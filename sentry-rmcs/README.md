@@ -1,4 +1,4 @@
-# PolarBear Sentry · RMCS 上位机化
+# Polar Upper Computer Control · RMCS Sentry Migration
 
 把深北莫北极熊战队的哨兵电控，从「**C 板跑全部控制**」迁移到 RMCS 的
 「**NUC 跑全部控制，C 板退化成数据管道**」架构。
