@@ -47,44 +47,57 @@ public:
 
     // 直接给误差
     double calc_error(double error, double dt) {
-        if (dt <= 0.0 || !std::isfinite(dt))
-            return out_;
+        // 非有限输入绝不允许进入 clamp：std::clamp(+Inf, -max, max)
+        // 会变成 +max，反而生成满输出。任何脏输入都按“本周期零输出”处理。
+        if (!std::isfinite(error) || !std::isfinite(dt) || dt <= 0.0 ||
+            !std::isfinite(g_.kp) || !std::isfinite(g_.ki) ||
+            !std::isfinite(g_.kd) || !std::isfinite(g_.max_out) ||
+            !std::isfinite(g_.max_iout) || g_.max_out <= 0.0) {
+            reset();
+            return 0.0;
+        }
 
         const double p = g_.kp * error;
 
-        // ⚠️ 不乘 dt。
-        // 原 StandardRobotpp 的 pid.c:78 是
-        //     pid->Iout += pid->Ki * pid->error[0];
-        // 即"每周期累加"，**不含时间量纲**。
-        // 如果这里乘 dt（500Hz → 乘 0.002），所有从 C 照抄来的 Ki 都会弱 500 倍，
-        // 表现为稳态有静差。这和微分项是同一个坑，必须一致处理。
-        integral_ += g_.ki * error;
-        if (g_.max_iout > 0.0)
-            integral_ = std::clamp(integral_, -g_.max_iout, g_.max_iout);
-
         double deriv = 0.0;
         if (initialized_ && g_.kd != 0.0) {
-            // ⚠️ 不除 dt。
-            // 原 StandardRobotpp 的 pid.c:82-83（N=0 时）是
-            //     Dbuf[0] = error[0] - error[1];
-            //     Dout    = Kd * Dbuf[0];
-            // 即 D = Kd·Δe，**每周期差分，不含时间量纲**。
-            // 如果这里除 dt（500Hz → 乘 500），所有从 C 照抄来的 Kd 都会被放大 500 倍。
+            // 保持原 C 的“每周期差分”，不除以 dt。
             const double raw = g_.kd * (error - last_error_);
-            if (g_.d_cutoff_hz > 0.0) {
-                const double rc = 1.0 / (2.0 * M_PI * g_.d_cutoff_hz);
-                const double alpha = dt / (rc + dt);
-                deriv = last_deriv_ + alpha * (raw - last_deriv_);
-            } else {
-                deriv = raw;
+            if (std::isfinite(raw)) {
+                if (g_.d_cutoff_hz > 0.0) {
+                    const double rc = 1.0 / (2.0 * M_PI * g_.d_cutoff_hz);
+                    const double alpha = dt / (rc + dt);
+                    deriv = last_deriv_ + alpha * (raw - last_deriv_);
+                } else {
+                    deriv = raw;
+                }
             }
-            last_deriv_ = deriv;
         }
 
-        out_ = p + integral_ + deriv;
-        if (g_.max_out > 0.0)
-            out_ = std::clamp(out_, -g_.max_out, g_.max_out);
+        // 原 C 的 max_iout <= 0 表示积分限幅为 0（不是无限积分）。
+        double next_integral = integral_ + g_.ki * error;
+        if (!std::isfinite(next_integral))
+            next_integral = 0.0;
+        if (g_.max_iout > 0.0)
+            next_integral = std::clamp(next_integral, -g_.max_iout, g_.max_iout);
+        else
+            next_integral = 0.0;
 
+        const double unclamped = p + next_integral + deriv;
+        if (!std::isfinite(unclamped)) {
+            reset();
+            return 0.0;
+        }
+
+        double out = std::clamp(unclamped, -g_.max_out, g_.max_out);
+        const bool pushing_further =
+            (unclamped > g_.max_out && error > 0.0) ||
+            (unclamped < -g_.max_out && error < 0.0);
+        // 条件积分：饱和且误差继续把输出推向同一方向时，不再继续积累。
+        if (!pushing_further)
+            integral_ = next_integral;
+
+        out_ = out;
         last_error_ = error;
         initialized_ = true;
         return out_;
