@@ -113,7 +113,7 @@ def main():
     if not args.confirm:
         raise SystemExit('refusing to move motors without --confirm; keep the robot supported')
     # yaw has no gravity load; pitch remains more conservative because it can fall.
-    limit = 0.50 if args.axis == 'yaw' else 0.10
+    limit = 0.50 if args.axis == 'yaw' else 0.25
     if not math.isfinite(args.torque) or abs(args.torque) > limit:
         raise SystemExit(f'torque must be finite and |torque| <= {limit:.2f} N*m for {args.axis}')
     if not args.yes:
