@@ -165,7 +165,8 @@ def main():
               f'max_current={max_current:.0f}', flush=True)
         improved = abs(error1) + 0.01 < abs(error0)
         stable = transitions <= 5 and max_speed <= 2.0
-        print(f'[verdict] improved={improved} stable={stable}', flush=True)
+        crossed = error0 * error1 < 0.0
+        print(f'[verdict] improved={improved} stable={stable} crossed_target={crossed}', flush=True)
         print(f'[csv] {args.out}', flush=True)
     finally:
         if enabled:

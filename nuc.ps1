@@ -99,6 +99,15 @@ switch ($Cmd.ToLower()) {
             Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/yaw_return_test.py --target-yaw-mid $target --duration 5 --max-torque 0.25 --confirm-bench'"
         }
         finally {
+            try {
+                Invoke-Nuc "mkdir -p ~/sentry-rmcs-deploy/data && docker cp ${CT}:/tmp/yaw_return_test.csv ~/sentry-rmcs-deploy/data/yaw_return_test.csv" | Out-Null
+                $localData = Join-Path $ROOT 'build_artifacts\yaw_return_test.csv'
+                New-Item -ItemType Directory -Force -Path (Split-Path $localData) | Out-Null
+                scp "${HOST_}:~/sentry-rmcs-deploy/data/yaw_return_test.csv" $localData | Out-Null
+                Write-Host ">> 测试 CSV: $localData" -ForegroundColor Cyan
+            } catch {
+                Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
+            }
             Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
             Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh"
         }
