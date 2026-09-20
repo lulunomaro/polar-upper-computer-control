@@ -152,11 +152,12 @@ def main():
                       'pitch output active')
         node.wait_for(lambda: node.state is not None and node.state.initialized, 10.0,
                       'pitch initialized')
-
-        print(f'>>> 开始 pitch +{args.step:.3f} rad 阶跃。', flush=True)
-        baseline = node.run_signal(0.0, 1.0)
-        step_rows = node.run_signal(args.step, 3.0)
-        return_rows = node.run_signal(0.0, 3.0)
+        node.spin(0.5)
+        initial_ref = float(node.state.pitch)
+        print(f'>>> 当前 pitch={initial_ref:+.4f} rad；开始 +{args.step:.3f} rad 阶跃。', flush=True)
+        baseline = node.run_signal(initial_ref, 1.0)
+        step_rows = node.run_signal(initial_ref + args.step, 3.0)
+        return_rows = node.run_signal(initial_ref, 3.0)
         node.stop_signal()
         node.spin(0.3)
 
