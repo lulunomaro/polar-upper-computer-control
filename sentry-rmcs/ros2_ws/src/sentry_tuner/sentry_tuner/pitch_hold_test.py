@@ -96,8 +96,8 @@ def main():
         node.wait_for(lambda: node.rc is not None, 5.0, 'remote control')
         node.wait_for(lambda: node.attitude is not None, 5.0, 'attitude')
         node.wait_for(lambda: 1 in node.motors and 2 in node.motors, 5.0, 'gimbal motors')
-        print('>>> 请先把 SC 拨到下档（s0=2），脚本会等待 30 秒。', flush=True)
-        node.wait_for(lambda: node.rc.s[0] == 2, 30.0, 'SC down (s0=2)')
+        print('>>> 请保持 SC 在中档（s0=3）。脚本会等待 30 秒。', flush=True)
+        node.wait_for(lambda: node.rc.s[0] == 3, 30.0, 'SC middle (s0=3)')
         yaw_mid = node.motors[1].angle
         pitch_mid = node.motors[2].angle
         print(f'SC down confirmed. yaw_mid={yaw_mid:+.4f} pitch_mid={pitch_mid:+.4f}', flush=True)
@@ -119,7 +119,7 @@ def main():
         node.spin(3.0)
         set_param('enable_output', True)
         enabled = True
-        print('>>> 现在把 SC 从下档拨到中档。脚本会等待 output_active=true。', flush=True)
+        print('>>> SC 中档已确认，等待 output_active=true。', flush=True)
         node.wait_for(lambda: node.state is not None and node.state.output_active, 30.0,
                       'pitch output active')
         print('>>> output_active=true，开始记录 pitch 保持。', flush=True)
