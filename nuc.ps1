@@ -23,7 +23,7 @@
     .\nuc.ps1 push clean          先清增量缓存再全量编译
 
   ★ 刷 C 板固件（跟镜像无关）:
-    .\nuc.ps1 yaw-test [target] 一键 yaw-only 0.25N·m 回中测试（自动编译/采集/分析/落闸）
+    .\nuc.ps1 yaw-test [target] 一键 yaw-only 回中测试（默认 0.25N·m，可传第二参数）（自动编译/采集/分析/落闸）
     .\nuc.ps1 pitch-test          一键 pitch-only 0.5N·m 重力保持测试（yaw 输出为 0）
     .\nuc.ps1 cbfw <路径.dfu>     把 .dfu 传上去并用 dfu-util 刷（C 板需已在 DFU 模式）
 #>
@@ -86,7 +86,8 @@ switch ($Cmd.ToLower()) {
     }
 
     'yaw-test' {
-        $target = if ($Rest) { $Rest[0] } else { '1.747971' }
+        $target = if ($Rest.Count -ge 1) { $Rest[0] } else { '1.747971' }
+        $torque = if ($Rest.Count -ge 2) { $Rest[1] } else { '0.25' }
         Write-Host ">> 先同步并编译最新代码" -ForegroundColor Cyan
         & $PSCommandPath push
         $test = Join-Path $ROOT 'sentry-rmcs\ros2_ws\src\sentry_tuner\sentry_tuner\yaw_return_test.py'
@@ -97,7 +98,7 @@ switch ($Cmd.ToLower()) {
             Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             scp $test "${HOST_}:~/sentry-rmcs-deploy/yaw_return_test.py" | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/yaw_return_test.py ${CT}:/tmp/yaw_return_test.py"
-            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/yaw_return_test.py --target-yaw-mid $target --duration 5 --max-torque 0.25 --confirm-bench'"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/yaw_return_test.py --target-yaw-mid $target --duration 5 --max-torque $torque --confirm-bench'"
         }
         finally {
             try {

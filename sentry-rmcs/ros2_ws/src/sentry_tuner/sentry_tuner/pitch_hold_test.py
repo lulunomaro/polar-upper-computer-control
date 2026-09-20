@@ -140,19 +140,23 @@ def main():
 
         if not rows:
             raise RuntimeError('no samples collected while output was active')
-        start = rows[0][5]
-        endp = rows[-1][5]
+        motor_start = rows[0][6]
+        motor_end = rows[-1][6]
+        imu_start = rows[0][2]
+        imu_end = rows[-1][2]
         vels = [r[4] for r in rows]
         max_speed = max(abs(v) for v in vels)
         signs = [1 if v > 0.02 else (-1 if v < -0.02 else 0) for v in vels]
         transitions = sum(1 for a, b in zip(signs, signs[1:]) if a and b and a != b)
         max_current = max(abs(r[8]) for r in rows)
-        drift = endp - start
-        print(f'[result] pitch start={start:+.4f} end={endp:+.4f} drift={drift:+.4f} rad', flush=True)
+        motor_drift = motor_end - motor_start
+        imu_drift = imu_end - imu_start
+        print(f'[result] motor_pitch start={motor_start:+.4f} end={motor_end:+.4f} drift={motor_drift:+.4f} rad', flush=True)
+        print(f'[result] imu_pitch start={imu_start:+.4f} end={imu_end:+.4f} drift={imu_drift:+.4f} rad', flush=True)
         print(f'[result] max_speed={max_speed:.4f} rad/s sign_changes={transitions} '
               f'max_current={max_current:.0f}', flush=True)
         stable = transitions <= 5 and max_speed <= 0.5
-        held = abs(drift) <= 0.15
+        held = abs(imu_drift) <= 0.05
         print(f'[verdict] held={held} stable={stable}', flush=True)
         print(f'[csv] {args.out}', flush=True)
     finally:
