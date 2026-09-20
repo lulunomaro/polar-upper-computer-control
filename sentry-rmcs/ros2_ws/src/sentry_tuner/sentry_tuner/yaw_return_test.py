@@ -106,7 +106,8 @@ def main():
         node.wait_for(lambda: node.rc is not None, 5.0, 'remote control')
         node.wait_for(lambda: node.attitude is not None, 5.0, 'attitude')
         node.wait_for(lambda: 1 in node.motors and 2 in node.motors, 5.0, 'gimbal motors')
-        node.wait_for(lambda: node.rc.s[0] == 2, 15.0, 'SC down (s0=2)')
+        print('>>> 请先把 SC 拨到下档（s0=2），脚本会等待 30 秒。', flush=True)
+        node.wait_for(lambda: node.rc.s[0] == 2, 30.0, 'SC down (s0=2)')
         pitch_mid = node.motors[2].angle
         print(f'SC down confirmed. current yaw motor={node.motors[1].angle:+.4f} '
               f'target={args.target_yaw_mid:+.4f} pitch_mid={pitch_mid:+.4f}', flush=True)
