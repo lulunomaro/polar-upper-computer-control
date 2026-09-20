@@ -75,8 +75,10 @@ def main():
     args = ap.parse_args()
     if not args.confirm:
         raise SystemExit('refusing to move motors without --confirm; keep the robot supported')
-    if not math.isfinite(args.torque) or abs(args.torque) > 0.05:
-        raise SystemExit('torque must be finite and |torque| <= 0.05 N*m for first test')
+    # yaw has no gravity load; pitch remains more conservative because it can fall.
+    limit = 0.20 if args.axis == 'yaw' else 0.10
+    if not math.isfinite(args.torque) or abs(args.torque) > limit:
+        raise SystemExit(f'torque must be finite and |torque| <= {limit:.2f} N*m for {args.axis}')
     if not args.yes:
         raise SystemExit('also pass --yes after physically supporting the gimbal')
 
