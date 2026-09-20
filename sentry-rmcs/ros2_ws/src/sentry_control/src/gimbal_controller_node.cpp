@@ -378,12 +378,15 @@ private:
     bool use_imu_feedback() const { return angle_feedback_source_ == "imu"; }
 
     // 原 C 的 Angle_solution(): 用同一时刻的电机机械角和 IMU 角建立固定偏移。
-    // 之后控制环只用 IMU 角，电机角只负责把"机械中值"映射到 IMU 坐标。
-    void update_imu_zero_if_needed() {
-        if (imu_zero_valid_ || !use_imu_feedback())
-            return;
+    // 关键：只能在 INIT 已经用编码器回到机械中值之后锁存，不能在任意上电位置
+    // 提前锁存。否则云台不在中值时，INIT 会朝错误方向顶。
+    bool latch_imu_zero() {
+        if (!use_imu_feedback())
+            return true;
+        if (imu_zero_valid_)
+            return true;
         if (!attitude_online() || !yaw_valid_ || !pitch_valid_)
-            return;
+            return false;
         yaw_imu_zero_ = wrap_pi(
             static_cast<double>(attitude_.yaw) -
             wrap_pi(yaw_angle_motor_ - yaw_mid_));
@@ -391,8 +394,9 @@ private:
                           (pitch_angle_motor_ - pitch_mid_);
         imu_zero_valid_ = true;
         RCLCPP_WARN(get_logger(),
-                    "IMU 机械零位已建立：yaw_zero=%.4f pitch_zero=%.4f",
+                    "INIT 完成，锁存 IMU 机械零位：yaw_zero=%.4f pitch_zero=%.4f",
                     yaw_imu_zero_, pitch_imu_zero_);
+        return true;
     }
 
     bool output_active(uint8_t mode) const {
@@ -406,8 +410,13 @@ private:
             return false;
         if (!rc_online() || !yaw_valid_ || !pitch_valid_)
             return false;
-        if (use_imu_feedback() && (!attitude_online() || !imu_zero_valid_))
-            return false;
+        if (use_imu_feedback()) {
+            // INIT 阶段允许使用编码器找机械中值；找到后再锁 IMU 零位。
+            if (!attitude_online())
+                return false;
+            if (mode != sentry_msgs::msg::GimbalState::MODE_INIT && !imu_zero_valid_)
+                return false;
+        }
         if (use_imu_velocity() && !attitude_online())
             return false;
         return true;
@@ -424,9 +433,6 @@ private:
         // ---- 1. 模式判定（优先级：掉线/解析错误 > 下档安全 > 上/中档）----
         // ET08A：rc.s[0] 是 SC（云台模式），rc.s[1] 是 SB。
         //       SC 下=安全，中=IMU，上=自瞄。不要拿 SB 当云台安全开关。
-        // 先建立 IMU 与机械中值的固定偏移；没有这个偏移，位置环不能启动。
-        update_imu_zero_if_needed();
-
         uint8_t mode = sentry_msgs::msg::GimbalState::MODE_ZERO_FORCE;
         const bool rc_ok = rc_online();
         const int sw = rc_ok ? rc_.s[0] : -1;
@@ -493,16 +499,18 @@ private:
         // ---- 2. 更新目标角度 ----
         switch (mode) {
         case sentry_msgs::msg::GimbalState::MODE_INIT: {
-            // 校准：转到机械中值。这里的 current_yaw/pitch 已经由 IMU 零位
-            // 映射到与电机机械中值同一坐标系。
+            // INIT 阶段 current_yaw/pitch 还没锁 IMU 零位，因此自动退回
+            // 电机编码器角，把机械中值作为 0 点。到位稳定后才锁 IMU 零位。
             ref_yaw_ = 0.0;
             ref_pitch_ = 0.0;
             const double dy = wrap_pi(ref_yaw_ - current_yaw());
             const double dp = ref_pitch_ - current_pitch();
             if (std::abs(dy) < 0.02 && std::abs(dp) < 0.02 &&
                 std::abs(yaw_vel_fdb_) < 0.05 && std::abs(pitch_vel_fdb_) < 0.05) {
-                initialized_ = true;
-                reset_pids();
+                if (latch_imu_zero()) {
+                    initialized_ = true;
+                    reset_pids();
+                }
             } else {
                 init_elapsed_ += dt;
                 if (init_elapsed_ > init_timeout_sec_) {
