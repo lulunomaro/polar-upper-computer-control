@@ -25,6 +25,7 @@
   ★ 刷 C 板固件（跟镜像无关）:
     .\nuc.ps1 yaw-test [target] 一键 yaw-only 回中测试（默认 0.25N·m，可传第二参数）（自动编译/采集/分析/落闸）
     .\nuc.ps1 pitch-test          一键 pitch-only 0.5N·m 重力保持测试（yaw 输出为 0）
+    .\nuc.ps1 pitch-step [step]   一键 pitch 小角度阶跃测试（默认 +0.1 rad）
     .\nuc.ps1 cbfw <路径.dfu>     把 .dfu 传上去并用 dfu-util 刷（C 板需已在 DFU 模式）
 #>
 [CmdletBinding()]
@@ -134,6 +135,35 @@ switch ($Cmd.ToLower()) {
                 $localData = Join-Path $ROOT 'build_artifacts\pitch_hold_test.csv'
                 New-Item -ItemType Directory -Force -Path (Split-Path $localData) | Out-Null
                 scp "${HOST_}:~/sentry-rmcs-deploy/data/pitch_hold_test.csv" $localData | Out-Null
+                Write-Host ">> 测试 CSV: $localData" -ForegroundColor Cyan
+            } catch {
+                Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
+            }
+            Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
+            Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh"
+        }
+    }
+
+    'pitch-step' {
+        $step = if ($Rest.Count -ge 1) { $Rest[0] } else { '0.1' }
+        Write-Host ">> 先同步并编译最新代码" -ForegroundColor Cyan
+        & $PSCommandPath push
+        $test = Join-Path $ROOT 'sentry-rmcs\ros2_ws\src\sentry_tuner\sentry_tuner\pitch_step_test.py'
+        if (-not (Test-Path $test)) { throw "找不到自动化脚本: $test" }
+        try {
+            Write-Host ">> 启动 pitch-step 测试容器" -ForegroundColor Cyan
+            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
+            Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
+            scp $test "${HOST_}:~/sentry-rmcs-deploy/pitch_step_test.py" | Out-Null
+            Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_step_test.py ${CT}:/tmp/pitch_step_test.py"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_step_test.py --step $step --torque 0.5 --confirm-bench'"
+        }
+        finally {
+            try {
+                Invoke-Nuc "mkdir -p ~/sentry-rmcs-deploy/data && docker cp ${CT}:/tmp/pitch_step_test.csv ~/sentry-rmcs-deploy/data/pitch_step_test.csv" | Out-Null
+                $localData = Join-Path $ROOT 'build_artifacts\pitch_step_test.csv'
+                New-Item -ItemType Directory -Force -Path (Split-Path $localData) | Out-Null
+                scp "${HOST_}:~/sentry-rmcs-deploy/data/pitch_step_test.csv" $localData | Out-Null
                 Write-Host ">> 测试 CSV: $localData" -ForegroundColor Cyan
             } catch {
                 Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
