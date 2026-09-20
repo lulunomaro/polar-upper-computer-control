@@ -455,6 +455,9 @@ private:
         } else if (sw == 2) {                 // 下档：安全档
             mode = sentry_msgs::msg::GimbalState::MODE_ZERO_FORCE;
             initialized_ = false;
+            // 每次回到下档都撤销 arm；必须重新“下档保持 -> 离开下档”。
+            if (require_arm_cycle_)
+                armed_ = false;
             if (last_sw_ != 2)
                 arm_hold_elapsed_ = 0.0;
             arm_hold_elapsed_ += dt;

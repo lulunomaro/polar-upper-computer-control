@@ -23,6 +23,7 @@
     .\nuc.ps1 push clean          先清增量缓存再全量编译
 
   ★ 刷 C 板固件（跟镜像无关）:
+    .\nuc.ps1 yaw-test [target] 一键 yaw-only 0.25N·m 回中测试（自动编译/采集/分析/落闸）
     .\nuc.ps1 cbfw <路径.dfu>     把 .dfu 传上去并用 dfu-util 刷（C 板需已在 DFU 模式）
 #>
 [CmdletBinding()]
@@ -81,6 +82,26 @@ switch ($Cmd.ToLower()) {
         if ($Rest -contains 'start') { $rebuildArgs += '--start' }
         Write-Host ">> 在 NUC 上编译（默认不启动容器）" -ForegroundColor Cyan
         Invoke-Nuc "cd ~/sentry-rmcs-deploy && ./rebuild.sh $($rebuildArgs -join ' ')"
+    }
+
+    'yaw-test' {
+        $target = if ($Rest) { $Rest[0] } else { '1.747971' }
+        Write-Host ">> 先同步并编译最新代码" -ForegroundColor Cyan
+        & $PSCommandPath push
+        $test = Join-Path $ROOT 'sentry-rmcs\ros2_ws\src\sentry_tuner\sentry_tuner\yaw_return_test.py'
+        if (-not (Test-Path $test)) { throw "找不到自动化脚本: $test" }
+        try {
+            Write-Host ">> 启动 yaw-only 测试容器" -ForegroundColor Cyan
+            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
+            Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
+            scp $test "${HOST_}:~/sentry-rmcs-deploy/yaw_return_test.py" | Out-Null
+            Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/yaw_return_test.py ${CT}:/tmp/yaw_return_test.py"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/yaw_return_test.py --target-yaw-mid $target --duration 5 --max-torque 0.25 --confirm-bench'"
+        }
+        finally {
+            Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
+            Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh"
+        }
     }
 
     'cbfw' {
