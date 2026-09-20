@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>sentry_bringup</name>
+  <version>0.1.0</version>
+  <description>PolarBear RM sentry 上位机的 launch 与参数</description>
+  <maintainer email="dev@polarbear.local">PolarBear E-Control</maintainer>
+  <license>GPL-3.0-or-later</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>sentry_bridge</exec_depend>
+  <exec_depend>sentry_control</exec_depend>
+  <exec_depend>sentry_referee</exec_depend>
+  <exec_depend>sentry_msgs</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

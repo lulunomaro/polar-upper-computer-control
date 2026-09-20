@@ -1,0 +1,270 @@
+# SSH 远程调参工作流
+
+本文回答：**怎么通过 SSH 连到 NUC，把 PID 调出来。**
+
+---
+
+## 0. 前提：这套东西为什么能远程调
+
+三个改动让"远程调 PID"从不可能变成可能：
+
+| 原来 | 现在 |
+|---|---|
+| PID 在 C 板，改参数要 Keil 编译 + 烧录 | PID 在 NUC，改参数是 `ros2 param set` |
+| **参数改了但不生效**（静默失效） | 控制器注册了 `on_set_parameters_callback`，**改了立刻生效** |
+| 没有激励、没有记录，只能靠手感 | `sentry-tune` 注入测试信号、记录响应、算指标、自动搜索 |
+
+---
+
+## 1. SSH 连上 NUC
+
+NUC 跑 Ubuntu，容器在它上面。所以是 **SSH 到 NUC 宿主机**，再用 `docker exec` 进容器。
+
+### 1.1 NUC 侧准备（一次性）
+
+```bash
+# 在 NUC 上
+sudo apt install -y openssh-server
+sudo systemctl enable --now ssh
+ip a | grep 'inet '          # 记下 NUC 的 IP
+
+# 建议配免密（在开发机上做）
+ssh-keygen -t ed25519 -C "polarbear-sentry"
+ssh-copy-id <user>@<nuc-ip>
+```
+
+验证：
+```bash
+ssh <user>@<nuc-ip> 'echo ok'
+```
+
+### 1.2 连上之后进容器
+
+```bash
+# 一个函数，方便反复用；加到开发机的 ~/.bashrc 里
+sentry() {
+  ssh <user>@<nuc-ip> "docker exec -it sentry-rmcs bash -lc '$*'"
+}
+
+# 试试
+sentry 'source /opt/sentry_ws/install/setup.bash && ros2 node list'
+```
+
+> 注意：`docker exec` 默认**不会** source 我们的工作区，
+> 所以命令里要带上 `source /opt/sentry_ws/install/setup.bash`。
+> 或者直接 `docker exec -it sentry-rmcs bash`，entrypoint 已经 source 好了。
+
+更省事的写法（推荐）：把 source 塞进容器里的 bashrc。
+
+```bash
+sentry 'echo "source /opt/sentry_ws/install/setup.bash" >> ~/.bashrc'
+```
+
+之后就能：
+```bash
+sentry 'ros2 node list'
+```
+
+---
+
+## 2. 调参前先确认链路
+
+```bash
+# 1. C 板在不在
+sentry 'lsusb -d a11c:'
+
+# 2. 节点在不在
+sentry 'ros2 node list'
+# 期望看到：/sentry_bridge /imu_ekf /chassis_controller /gimbal_controller
+#           /shoot_controller /referee /sentry_ui
+
+# 3. 电机有没有数据
+sentry 'ros2 topic echo /sentry/motors --once'
+
+# 4. 看一下有哪些环能调（这一步很关键）
+sentry 'ros2 topic echo /sentry/test/loop_response --once'
+```
+
+第 4 步会打印类似：
+```
+loop: chassis_wheel0
+setpoint: 0.0
+feedback: 0.0
+output: 0.0
+```
+
+**如果这条一直没有输出**，说明控制器没在发（可能没收到电机数据），先解决数据问题再调参。
+
+---
+
+## 3. 可调的环名一览
+
+| 环名 | 单位 | 说明 |
+|---|---|---|
+| `chassis_wheel0` .. `chassis_wheel3` | rad/s（电机侧） | 四个驱动轮速度环 |
+| `gimbal_yaw_angle` | rad | 云台 yaw 角度环 |
+| `gimbal_yaw_vel` | rad/s | 云台 yaw 角速度环 |
+| `gimbal_pitch_angle` | rad | 云台 pitch 角度环 |
+| `gimbal_pitch_vel` | rad/s | 云台 pitch 角速度环 |
+| `shoot_friction_l` / `shoot_friction_r` | rad/s | 摩擦轮速度环 |
+| `shoot_trigger` | rad/s | 拨弹盘速度环 |
+
+对应的参数前缀：
+
+| 环 | 节点 | 参数前缀 |
+|---|---|---|
+| `chassis_wheel0..3` | `/chassis_controller` | `wheel_vel` |
+| `gimbal_yaw_angle` | `/gimbal_controller` | `yaw_angle` |
+| `gimbal_yaw_vel` | `/gimbal_controller` | `yaw_velocity` |
+| `gimbal_pitch_angle` | `/gimbal_controller` | `pitch_angle` |
+| `gimbal_pitch_vel` | `/gimbal_controller` | `pitch_velocity` |
+| `shoot_friction_*` | `/shoot_controller` | `friction` |
+| `shoot_trigger` | `/shoot_controller` | `trigger` |
+
+---
+
+## 4. 手动调参（想自己看着调的时候）
+
+```bash
+# 改一个增益，立刻生效，控制器日志会打 [tuner] 确认
+sentry 'ros2 param set /chassis_controller wheel_vel_kp 250.0'
+sentry 'ros2 param set /chassis_controller wheel_vel_ki 0.02'
+sentry 'ros2 param set /gimbal_controller yaw_angle_kp 18.0'
+
+# 看当前值
+sentry 'ros2 param get /chassis_controller wheel_vel_kp'
+
+# 看控制器的实时日志（会打出每次更新的增益）
+sentry 'docker logs -f sentry-rmcs'   # 或者 docker compose logs -f
+```
+
+**注意**：改的只是在内存里。重启节点会回到 `sentry.yaml` 的值。
+调好之后要把最终值写进 yaml（见第 7 节）。
+
+---
+
+## 5. 自动调参
+
+### 5.1 阶跃响应（最常用）
+
+```bash
+sentry 'sentry-tune step --loop chassis_wheel0 --amp 50 --duration 2 --out /tmp/w0.csv'
+```
+
+输出：
+```
+==> 阶跃  loop=chassis_wheel0 amp=50.0 duration=2.0s
+    已保存 812 点到 /tmp/w0.csv
+    指标: n=812  RMSE=4.79  超调=0.0%  上升=52ms  稳定=94ms  静差=0.000  振荡=0.000
+```
+
+指标含义：
+
+| 指标 | 看什么 |
+|---|---|
+| **上升时间** | 响应快不快。太大 → 加 kp |
+| **超调** | 冲过头多少。太大 → 减 kp / 加 kd |
+| **稳定时间** | 多久稳下来 |
+| **静差** | 稳态误差。不为 0 → 加 ki |
+| **振荡** | 尾段标准差。大 → 减 kp / 加 kd |
+| **RMSE** | 综合误差，最直观 |
+
+### 5.2 方波 / 扫频
+
+```bash
+# 方波：看反复阶跃下的表现
+sentry 'sentry-tune square --loop gimbal_yaw_angle --amp 0.3 --freq 0.5 --duration 6 --out /tmp/g.csv'
+
+# 扫频：拿 CSV 做 FFT 可得频率特性（找机械谐振点很有用）
+sentry 'sentry-tune chirp --loop gimbal_yaw_vel --amp 20 --f0 0.5 --f1 30 --duration 15 --out /tmp/chirp.csv'
+```
+
+### 5.3 全自动搜索
+
+```bash
+sentry 'sentry-tune autotune \
+    --loop chassis_wheel0 \
+    --node /chassis_controller \
+    --prefix wheel_vel \
+    --kp 100,200,300,400 \
+    --ki 0,0.01,0.05 \
+    --kd 0,0.1,0.3 \
+    --iters 12 \
+    --amp 50 \
+    --duration 1.5 \
+    --target-overshoot 15 \
+    --apply'
+```
+
+它会：
+1. 按候选组合逐个设置增益（**轮转铺开在 kp 上**，不会只试最小 kp）
+2. 每个组合跑一次阶跃，记录并算指标
+3. 用代价函数 `w_rise·上升 + w_steady·静差 + w_osc·振荡 + 超调惩罚` 排序
+4. 打印前 5 名
+5. `--apply` 时把最优值写回，并打印要填进 yaml 的行
+
+代价函数的权重可以在 `sentry_tuner/tuner.py` 的 `cost_of()` 里改。
+
+---
+
+## 6. 安全
+
+这套东西能动电机，**必须**按下面的顺序来：
+
+1. **先架起来**：轮子离地、云台空载、摩擦轮别装弹
+2. **幅度从小到大**：`--amp` 先给额定值的 20%
+3. **一只手在遥控器上**：下档随时能让电机失能
+4. **看门狗是兜底的**：tuner 挂了、SSH 断了，控制器 1 秒内自动停止注入
+5. **别在自动调参时走开**
+
+注入的安全机制（三层）：
+- `LoopSignal.enable=false` 时完全不注入，走正常控制
+- 控制器侧 1 秒看门狗：收不到信号就自动关掉注入
+- 注入值仍会被控制器自己的限幅钳住（电流限幅、云台角度限位）
+
+---
+
+## 7. 调完之后：持久化
+
+参数改在内存里，重启就没了。要固化：
+
+```bash
+# 1. 在开发机改 yaml
+notepad sentry-rmcs\ros2_ws\src\sentry_bringup\config\sentry.yaml
+
+# 2. 重新构建镜像
+cd sentry-rmcs\docker
+./scripts/build.sh
+./scripts/export-image.sh
+
+# 3. 传到 NUC，重载
+scp dist/sentry-rmcs-*.tar.gz <user>@<nuc-ip>:~/
+ssh <user>@<nuc-ip> 'cd ~/sentry-rmcs-docker && ./scripts/load-and-run.sh ~/sentry-rmcs-*.tar.gz'
+```
+
+> 如果只想临时验证、不想重建镜像，也可以把 yaml 挂进容器：
+> 在 `docker-compose.yml` 加一行
+> `- ./sentry.yaml:/opt/sentry_ws/install/share/sentry_bringup/config/sentry.yaml`
+> 然后 `docker compose restart sentry`。
+
+---
+
+## 8. 常见问题
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `找不到服务 .../set_parameters` | 节点名写错，或节点没起 | `ros2 node list` 确认名字 |
+| 等不到 loop_response | 控制器没收到电机数据 | 先 `ros2 topic echo /sentry/motors` |
+| `param set` 成功但电机没反应 | 遥控器不在对应档位 | 云台要中/上档，射击要中/上档 |
+| 调完重启就回旧值 | 只改了内存 | 见第 7 节 |
+| 注入信号关不掉 | 看门狗 1 秒后会兜底 | 等 1 秒；或 `ros2 topic pub --once /sentry/test/loop_signal ...` 发一条 enable=false |
+| 电机抖 | kp 太大或 kd 太大 | 先降 kp，再看 |
+
+### 应急：手动关掉注入
+
+```bash
+sentry 'ros2 topic pub --once /sentry/test/loop_signal sentry_msgs/msg/LoopSignal \
+  "{loop: \"\", signal: 0.0, enable: false}"'
+```
+
+或者直接把遥控器打到底档（所有控制器都会回到安全状态）。

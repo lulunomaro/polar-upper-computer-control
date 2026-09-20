@@ -1,0 +1,57 @@
+# =============================================================================
+#  PolarBear Sentry RMCS — docker compose
+#
+#  !! 不干扰 NUC 原环境的关键点 !!
+#    1. name: 固定 project 名，容器/网络/卷都在 sentryrmcs 命名空间下，
+#       不会和 NUC 上已有的容器重名或被 compose down 误删
+#    2. 不映射任何 host 端口（用 network_mode: host + ROS_DOMAIN_ID 隔离）
+#    3. 不写 host 的 /etc、不装 host 包、不改 host 的 udev；
+#       USB 权限靠 privileged + /dev 挂载解决
+#    4. 镜像里自带完整 ROS2，不依赖 NUC 上的 ROS 安装
+# =============================================================================
+name: sentryrmcs
+
+services:
+  sentry:
+    image: ${SENTRY_IMAGE:-polarbear/sentry-rmcs:3.3.0b1}
+    container_name: sentry-rmcs
+    hostname: sentry-rmcs
+
+    # 与控制板通信需要访问 USB 设备；privileged 可避免写 udev 规则
+    privileged: true
+    # 让容器看到宿主机所有设备（含 USB /dev/bus/usb）
+    volumes:
+      - /dev:/dev
+      # 可选：把日志/录包落到 NUC 上，方便赛后复盘，不想留就注释掉
+      - ./data:/data
+      # ★ ROS2 构建产物：用 ../rebuild.sh 在 NUC 上编译（改代码不用重建镜像）
+      #   目录不存在时 Docker 会创建一个空目录 → 节点会找不到，所以先跑一次 rebuild.sh
+      - ../ws_install:/opt/sentry_ws/install:ro
+
+    # 与 NUC 上的其它 ROS2 节点互通；靠 ROS_DOMAIN_ID 避免和原有系统串台
+    network_mode: host
+
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
+      TZ: Asia/Shanghai
+      # 哨兵硬件参数（按实车改）
+      SENTRY_BOARD_SERIAL: ${SENTRY_BOARD_SERIAL:-}
+      SENTRY_ENABLED: ${SENTRY_ENABLED:-bridge,imu,referee}
+
+    # 容器内是 root 跑的实时控制进程
+    # 默认 no：NUC 重启后不自动拉起控制器。安全模式验证完成后，
+    # 再显式在 .env 里改成 unless-stopped。
+    restart: ${SENTRY_RESTART_POLICY:-no}
+
+    # 实时性：给控制线程足够权限
+    ulimits:
+      rtprio: 99
+      memlock: -1
+    cap_add:
+      - SYS_NICE
+
+    command: >
+      ros2 launch sentry_bringup sentry.launch.py
+      enabled:=${SENTRY_ENABLED:-bridge,imu,referee}
+      log_level:=${LOG_LEVEL:-info}

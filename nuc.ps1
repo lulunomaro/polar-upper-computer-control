@@ -1,0 +1,96 @@
+<#
+  nuc.ps1 —— 哨兵 NUC (NXROBO Spark) 快捷操作
+
+  用法:
+    .\nuc.ps1                     进入 NUC 的 shell
+    .\nuc.ps1 ps                  容器状态
+    .\nuc.ps1 logs [行数]         容器日志（默认 50 行）
+    .\nuc.ps1 follow              实时日志
+    .\nuc.ps1 nodes               ROS2 节点列表
+    .\nuc.ps1 topics              ROS2 话题列表
+    .\nuc.ps1 state <话题>        看某个话题（默认 /sentry/gimbal/state）
+    .\nuc.ps1 rc                  看遥控器数据
+    .\nuc.ps1 imu                 看姿态 + 温度
+    .\nuc.ps1 params <节点>        列出节点参数
+    .\nuc.ps1 set <节点> <参数> <值>   热更新参数
+    .\nuc.ps1 tune <参数...>       转发给 sentry-tune
+    .\nuc.ps1 restart             重启容器
+    .\nuc.ps1 usb                 NUC 上的 USB 设备
+    .\nuc.ps1 shell              在容器内开 shell
+
+  ★ 改代码后一键推送 + 重编（不重建镜像、不传镜像）:
+    .\nuc.ps1 push                把 ros2_ws/src 传上去并在 NUC 上编译 (约 40 秒)
+    .\nuc.ps1 push clean          先清增量缓存再全量编译
+
+  ★ 刷 C 板固件（跟镜像无关）:
+    .\nuc.ps1 cbfw <路径.dfu>     把 .dfu 传上去并用 dfu-util 刷（C 板需已在 DFU 模式）
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Position=0)][string]$Cmd = 'ssh',
+    [Parameter(Position=1, ValueFromRemainingArguments=$true)][string[]]$Rest
+)
+$ErrorActionPreference = 'Stop'
+$HOST_ = 'nuc'
+$CT    = 'sentry-rmcs'
+$WS    = 'source /opt/sentry_ws/install/setup.bash'
+$ROOT  = $PSScriptRoot
+
+function Invoke-Nuc([string]$bash) { ssh $HOST_ $bash }
+
+switch ($Cmd.ToLower()) {
+    'ssh'      { ssh $HOST_ }
+    'shell'    { ssh -t $HOST_ "docker exec -it $CT bash" }
+    'ps'       { Invoke-Nuc "docker ps --filter name=$CT --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}'" }
+    'logs'     { $n = if ($Rest) { $Rest[0] } else { '50' }
+                 Invoke-Nuc "docker logs --tail $n $CT 2>&1" }
+    'follow'   { ssh -t $HOST_ "docker logs -f --tail 30 $CT" }
+    'nodes'    { Invoke-Nuc "docker exec $CT bash -lc '$WS && ros2 node list'" }
+    'topics'   { Invoke-Nuc "docker exec $CT bash -lc '$WS && ros2 topic list'" }
+    'state'    { $t = if ($Rest) { $Rest[0] } else { '/sentry/gimbal/state' }
+                 Invoke-Nuc "docker exec $CT bash -lc '$WS && timeout 5 ros2 topic echo $t --once'" }
+    'rc'       { Invoke-Nuc "docker exec $CT bash -lc '$WS && timeout 5 ros2 topic echo /sentry/remote_control --once'" }
+    'imu'      { Invoke-Nuc "docker exec $CT bash -lc '$WS && timeout 5 ros2 topic echo /sentry/attitude --once'" }
+    'params'   { if (-not $Rest) { throw '用法: .\nuc.ps1 params <节点名>' }
+                 Invoke-Nuc "docker exec $CT bash -lc '$WS && ros2 param list /$($Rest[0])'" }
+    'set'      { if ($Rest.Count -lt 3) { throw '用法: .\nuc.ps1 set <节点> <参数> <值>' }
+                 Invoke-Nuc "docker exec $CT bash -lc '$WS && ros2 param set /$($Rest[0]) $($Rest[1]) $($Rest[2])'" }
+    'tune'     { Invoke-Nuc "docker exec $CT bash -lc '$WS && sentry-tune $($Rest -join ' ')'" }
+    'safe'     { Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh" }
+    'start'    { Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate && docker compose ps" }
+    'restart'  { Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose restart && docker compose ps" }
+    'usb'      { Invoke-Nuc 'lsusb | grep -E "a11c|0483" || lsusb' }
+
+    'push' {
+        $src = Join-Path $ROOT 'sentry-rmcs\ros2_ws\src'
+        $docker = Join-Path $ROOT 'sentry-rmcs\docker'
+        $safe = Join-Path $ROOT 'sentry-rmcs\sentry-safe-off.sh'
+        if (-not (Test-Path $src)) { throw "找不到源码目录: $src" }
+        if (-not (Test-Path $safe)) { throw "找不到安全脚本: $safe" }
+        Write-Host ">> 推送源码到 NUC（约 0.5 MB）" -ForegroundColor Cyan
+        scp -r "$src\*" "${HOST_}:~/sentry-rmcs-deploy/src/" | Out-Null
+        Write-Host ">> 同步安全配置（compose/.env/rebuild/safe-off）" -ForegroundColor Cyan
+        scp "$docker\docker-compose.yml" "$docker\.env" "${HOST_}:~/sentry-rmcs-deploy/docker/" | Out-Null
+        scp "$docker\rebuild.sh" "${HOST_}:~/sentry-rmcs-deploy/rebuild.sh" | Out-Null
+        scp $safe "${HOST_}:~/sentry-rmcs-deploy/sentry-safe-off.sh" | Out-Null
+        Invoke-Nuc "chmod +x ~/sentry-rmcs-deploy/rebuild.sh ~/sentry-rmcs-deploy/sentry-safe-off.sh" | Out-Null
+        $rebuildArgs = @()
+        if ($Rest -contains 'clean') { $rebuildArgs += '--clean' }
+        if ($Rest -contains 'start') { $rebuildArgs += '--start' }
+        Write-Host ">> 在 NUC 上编译（默认不启动容器）" -ForegroundColor Cyan
+        Invoke-Nuc "cd ~/sentry-rmcs-deploy && ./rebuild.sh $($rebuildArgs -join ' ')"
+    }
+
+    'cbfw' {
+        if (-not $Rest) { throw '用法: .\nuc.ps1 cbfw <路径.dfu>   (C 板需已在 DFU 模式)' }
+        $f = $Rest[0]
+        if (-not (Test-Path $f)) { throw "找不到固件: $f" }
+        $name = [IO.Path]::GetFileName($f)
+        Write-Host ">> 传固件 $name" -ForegroundColor Cyan
+        scp $f "${HOST_}:~/sentry-rmcs-deploy/firmware/$name" | Out-Null
+        Write-Host ">> dfu-util 刷写" -ForegroundColor Cyan
+        Invoke-Nuc "cd ~/sentry-rmcs-deploy && echo spark | sudo -S dfu-util -d a11c:d401 -a 0 -D firmware/$name"
+    }
+
+    default    { throw "未知命令: $Cmd" }
+}

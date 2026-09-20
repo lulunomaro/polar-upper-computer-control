@@ -1,0 +1,55 @@
+# ---- independent upstream/reference git repositories ----
+/StandardRobotpp/
+/StandardRobotpp-sentry/
+
+# ---- generated release/build artifacts ----
+/release/
+/build_artifacts/
+/sentry-rmcs/dist/
+/sentry-rmcs/ws_install/
+**/build/
+**/install/
+**/log/
+**/__pycache__/
+*.pyc
+
+# ---- archives / images ----
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+
+# ---- Keil/MDK generated files (keep .uvprojx/.uvoptx/source) ----
+**/MDK-ARM/**/*.o
+**/MDK-ARM/**/*.crf
+**/MDK-ARM/**/*.d
+**/MDK-ARM/**/*.axf
+**/MDK-ARM/**/*.hex
+**/MDK-ARM/**/*.map
+**/MDK-ARM/**/*.lst
+**/MDK-ARM/**/*.htm
+**/MDK-ARM/**/*.build_log.htm
+**/MDK-ARM/**/*.dep
+**/MDK-ARM/**/*.bak
+**/MDK-ARM/**/*.Bak
+**/MDK-ARM/**/*.lnp
+**/MDK-ARM/**/*.iex
+**/MDK-ARM/**/*.sct
+**/MDK-ARM/**/*.tra
+**/MDK-ARM/**/*.ddk
+**/MDK-ARM/**/*.uvguix.*
+**/MDK-ARM/**/*.dbgconf
+
+# ---- vendored binary toolchain ----
+/tools/openocd/
+
+# ---- OS/editor noise ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vs/
+.idea/
+*.swp
+*~

@@ -1,0 +1,1 @@
+C:\Users\lulu\Desktop\claude\openzenuicodexver\polarbearrobostander\tools\openocd\xpack-openocd-0.12.0-7\bin\openocd.exe

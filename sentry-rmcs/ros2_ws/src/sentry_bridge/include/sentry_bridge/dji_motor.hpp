@@ -1,0 +1,243 @@
+#pragma once
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <numbers>
+#include <span>
+
+#include <sentry_bridge/can_ids.hpp>
+
+namespace sentry_bridge {
+
+// -----------------------------------------------------------------------------
+// DJI 电机模型
+//
+// 职责：把"输出端物理量"和"CAN 原始值"互相换算。
+// 上层控制器只跟 angle[rad] / velocity[rad/s] / torque[N·m] 打交道，
+// 电机的转矩常数、减速比、编码器零点都封在这里。
+//
+// 参数来自 StandardRobotpp 的 robot_param_sentineil.h：
+//   底盘   M3508  减速比 14
+//   云台   GM6020 减速比 1
+//   摩擦轮 M3508  减速比 1
+//   拨弹盘 M2006  减速比 1（TRIGGER_REDUCTION_RATIO）
+// -----------------------------------------------------------------------------
+enum class MotorType : uint8_t {
+    kM2006 = 0,
+    kM3508 = 1,
+    kGM6020 = 2,
+};
+
+// 原始指令满量程。
+//   M2006  : motor.h DJI_GM2006_MAX_CURRENT   = 10000
+//   M3508  : motor.h DJI_GM3508_MAX_CURRENT   = 16384
+//   GM6020 : motor.h DJI_GM6020_MAX_VOLTAGE   = 30000   ← 是"电压"，不是电流
+//            （GM6020 走 0x1FF 电压帧；C 的云台 PID max_out 也是 30000）
+inline constexpr std::array<int16_t, 3> kRawCurrentMax{10000, 16384, 30000};
+
+inline constexpr std::array<double, 3> kCurrentMax{10.0, 20.0, 3.0};
+
+// 电机端转矩常数 (N·m/A)
+inline constexpr std::array<double, 3> kTorqueConstant{
+    0.18 * 1.0 / 36.0,           // M2006
+    0.3 * 187.0 / 3591.0,        // M3508
+    0.741,                       // GM6020
+};
+
+class DjiMotor {
+public:
+    struct Config {
+        MotorType type = MotorType::kM3508;
+        uint8_t id = 1;
+        double reduction_ratio = 1.0;
+        bool reversed = false;
+        int encoder_zero_point = 0;
+        bool multi_turn = false;
+    };
+
+    DjiMotor() = default;
+
+    void configure(const Config& cfg) {
+        cfg_ = cfg;
+        sign_ = cfg.reversed ? -1.0 : 1.0;
+
+        // ⚠️ 单位口径：**输出端 SI**（和 RMCS 一致）。
+        //
+        //   angle    [rad]      输出端角度
+        //   velocity [rad/s]    输出端角速度
+        //   torque   [N·m]      输出端转矩
+        //
+        // 即：raw 值一律**除以 reduction_ratio**（角度/速度），转矩**乘** reduction_ratio。
+        // reversal（sign）一致地作用于三者。
+        //
+        // 为什么用输出端而不是原 C 的转子侧：
+        //   1. RMCS 就是这么做的（rmcs_core/.../device/dji_motor.hpp）
+        //   2. 控制器只跟物理量打交道，减速比不出设备层
+        //   3. 运动学（omni.hpp）天然输出端（v/R），不需要再乘 ratio
+        //
+        // ⚠️ 三条必须同时成立，否则就是当初那个 14 倍错误：
+        //     DjiMotor 反馈 = 输出端
+        //     omni.hpp 设定 = 输出端
+        //     yaml 增益按 ratio² 换算
+        //
+        // 编码器 0..8191 -> 输出端弧度
+        double const kRawFull = 8192.0;
+        raw_angle_to_angle_ = sign_ / cfg.reduction_ratio / kRawFull * 2.0 * std::numbers::pi;
+        angle_to_raw_angle_ = 1.0 / raw_angle_to_angle_;
+
+        // 转速 rpm -> 输出端 rad/s
+        raw_rpm_to_velocity_ = sign_ / cfg.reduction_ratio / 60.0 * 2.0 * std::numbers::pi;
+        velocity_to_raw_rpm_ = 1.0 / raw_rpm_to_velocity_;
+
+        // 原始电流 -> 输出端转矩
+        const size_t idx = static_cast<size_t>(cfg.type);
+        raw_current_to_torque_ =
+            sign_ * cfg.reduction_ratio * kTorqueConstant[idx] / kRawCurrentMax[idx] * kCurrentMax[idx];
+        torque_to_raw_current_ = 1.0 / raw_current_to_torque_;
+
+        max_torque_ = cfg.reduction_ratio * kTorqueConstant[idx] * kCurrentMax[idx];
+        initialized_ = true;
+    }
+
+    [[nodiscard]] bool initialized() const { return initialized_; }
+    [[nodiscard]] uint8_t id() const { return cfg_.id; }
+    [[nodiscard]] MotorType type() const { return cfg_.type; }
+    [[nodiscard]] double max_torque() const { return max_torque_; }
+
+    // ---- CAN 帧 -> 物理量 -------------------------------------------------
+    void update_from_can(std::span<const std::byte, 8> data) {
+        raw_ecd_ = read_u16(data, 0);
+        raw_rpm_ = static_cast<int16_t>(read_u16(data, 2));
+        raw_current_ = static_cast<int16_t>(read_u16(data, 4));
+        temperature_ = static_cast<uint8_t>(std::to_integer<uint8_t>(data[6]));
+
+        // 编码器零点 + 多圈累积
+        int32_t ecd = static_cast<int32_t>(raw_ecd_) - cfg_.encoder_zero_point;
+        ecd %= 8192;
+        if (ecd < 0)
+            ecd += 8192;
+
+        if (cfg_.multi_turn) {
+            int32_t delta = ecd - last_ecd_;
+            if (delta > 4096)
+                delta -= 8192;
+            else if (delta < -4096)
+                delta += 8192;
+            multi_turn_count_ += delta;
+            last_ecd_ = ecd;
+            angle_ = static_cast<double>(multi_turn_count_) * raw_angle_to_angle_;
+        } else {
+            // 单圈角，和 C 的 `ecd * 2π / 8192 - π` 同口径（范围 [-π, π]）
+            angle_ = static_cast<double>(ecd) * raw_angle_to_angle_
+                   - sign_ * std::numbers::pi;
+            last_ecd_ = ecd;
+        }
+
+        velocity_ = static_cast<double>(raw_rpm_) * raw_rpm_to_velocity_;
+        torque_ = static_cast<double>(raw_current_) * raw_current_to_torque_;
+        valid_ = true;
+    }
+
+    // ---- 反馈 CAN ID --------------------------------------------------------
+    // 原 StandardRobotpp 的做法（application/robot_cmd/CAN_receive.c:468-481）：
+    //   M2006 / M3508 : 反馈 ID = 0x200 + id
+    //   GM6020        : 反馈 ID = 0x204 + id   （原代码是 get(id + 3)，等价）
+    //
+    // 这两个区间在 0x205..0x208 上重叠，所以**必须按电机类型判别**，
+    // 不能按 CAN ID 落在哪个区间来猜类型。
+    [[nodiscard]] uint32_t feedback_can_id() const {
+        const uint32_t base =
+            (cfg_.type == MotorType::kGM6020) ? 0x204u : 0x200u;
+        return base + cfg_.id;
+    }
+
+    // ---- 电流/电压控制帧归属 ------------------------------------------------
+    // M3508 / M2006 用电流帧：id 1-4 走 0x200，5-8 走 0x1FF
+    // GM6020        用电压帧：id 1-4 走 0x1FF，5-7 走 0x2FF
+    [[nodiscard]] uint32_t control_can_id() const {
+        if (cfg_.type == MotorType::kGM6020)
+            return (cfg_.id <= 4) ? 0x1FFu : 0x2FFu;
+        return (cfg_.id <= 4) ? 0x200u : 0x1FFu;
+    }
+    // 在一帧 4 槽里的位置（0..3），不在范围内返回 -1
+    [[nodiscard]] int control_slot() const {
+        const int id = static_cast<int>(cfg_.id);
+        if (cfg_.type == MotorType::kGM6020)
+            return (id >= 1 && id <= 4) ? id - 1 : (id >= 5 && id <= 7 ? id - 5 : -1);
+        return (id >= 1 && id <= 4) ? id - 1 : (id >= 5 && id <= 8 ? id - 5 : -1);
+    }
+
+    // ---- 原始电流限幅（上层直接给 CAN 电流值时用）---------------------------
+    [[nodiscard]] int16_t clamp_raw_current(int16_t raw) const {
+        const auto idx = static_cast<size_t>(cfg_.type);
+        const int16_t lim = kRawCurrentMax[idx];
+        return std::clamp(raw, static_cast<int16_t>(-lim), lim);
+    }
+
+    // ---- 物理量 -> CAN 原始电流 -------------------------------------------
+    [[nodiscard]] int16_t torque_to_raw(double torque) const {
+        double raw = torque * torque_to_raw_current_;
+        const auto idx = static_cast<size_t>(cfg_.type);
+        raw = std::clamp(raw, -static_cast<double>(kRawCurrentMax[idx]),
+                         static_cast<double>(kRawCurrentMax[idx]));
+        return static_cast<int16_t>(std::lround(raw));
+    }
+
+    [[nodiscard]] double angle() const { return angle_; }
+    [[nodiscard]] double velocity() const { return velocity_; }
+    [[nodiscard]] double torque() const { return torque_; }
+    [[nodiscard]] uint8_t temperature() const { return temperature_; }
+    [[nodiscard]] uint16_t raw_ecd() const { return raw_ecd_; }
+    [[nodiscard]] int16_t raw_rpm() const { return raw_rpm_; }
+    [[nodiscard]] int16_t raw_current() const { return raw_current_; }
+    [[nodiscard]] bool valid() const { return valid_; }
+
+private:
+    static uint16_t read_u16(std::span<const std::byte, 8> d, size_t off) {
+        return static_cast<uint16_t>(std::to_integer<uint8_t>(d[off]))
+             | (static_cast<uint16_t>(std::to_integer<uint8_t>(d[off + 1])) << 8);
+    }
+
+    Config cfg_{};
+    double sign_ = 1.0;
+    double raw_angle_to_angle_ = 0.0;
+    double angle_to_raw_angle_ = 0.0;
+    double raw_rpm_to_velocity_ = 0.0;
+    double velocity_to_raw_rpm_ = 0.0;
+    double raw_current_to_torque_ = 0.0;
+    double torque_to_raw_current_ = 0.0;
+    double max_torque_ = 0.0;
+
+    int32_t last_ecd_ = 0;
+    int32_t multi_turn_count_ = 0;
+
+    double angle_ = 0.0;
+    double velocity_ = 0.0;
+    double torque_ = 0.0;
+    uint16_t raw_ecd_ = 0;
+    int16_t raw_rpm_ = 0;
+    int16_t raw_current_ = 0;
+    uint8_t temperature_ = 0;
+
+    bool initialized_ = false;
+    bool valid_ = false;
+};
+
+// -----------------------------------------------------------------------------
+// 把 4 个 int16 打包成 8 字节 CAN 数据（小端，和 StandardRobotpp 一致）
+// -----------------------------------------------------------------------------
+inline std::array<std::byte, 8> pack_int16x4(
+    int16_t a, int16_t b, int16_t c, int16_t d) {
+    std::array<std::byte, 8> out{};
+    const int16_t v[4]{a, b, c, d};
+    for (size_t i = 0; i < 4; ++i) {
+        const uint16_t u = static_cast<uint16_t>(v[i]);
+        out[i * 2] = static_cast<std::byte>(u & 0xFF);
+        out[i * 2 + 1] = static_cast<std::byte>((u >> 8) & 0xFF);
+    }
+    return out;
+}
+
+}  // namespace sentry_bridge

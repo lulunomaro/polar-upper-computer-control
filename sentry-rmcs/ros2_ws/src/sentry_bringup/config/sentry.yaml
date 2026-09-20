@@ -1,0 +1,281 @@
+# =============================================================================
+#  哨兵整车参数
+#
+#  迁移说明：
+#    原来这些参数在 StandardRobotpp/application/robot_param_sentineil.h 里，
+#    改一次要重新编译烧录；现在全部在这里，改完 restart 节点即可生效。
+#
+#    数值默认取自实车调好的那份（RMUL2026 + y19zhc fork 的调参结果）。
+#
+#  ⚠️ 单位约定（对齐 RMCS 的做法）
+#    PID 的**输出**是转矩 N·m，不是 CAN 原始电流。
+#    设备的 raw ↔ SI 换算全部封在 sentry_bridge 里，控制器不碰 CAN 语义。
+#
+#    从原 C 的"原始电流"增益换算到转矩域：
+#        Kp_torque = Kp_raw * ratio * torque_per_raw
+#        Ki_torque = Ki_raw * ratio * torque_per_raw
+#        Kd_torque = Kd_raw * ratio * torque_per_raw
+#        max_out   = max_out_raw * torque_per_raw
+#    其中 torque_per_raw = ratio * τ_const / i_max_raw * i_rated
+#
+#    各电机 torque_per_raw（输出端）：
+#        M3508 @14:1  2.6699e-4 N·m/raw   τ=0.0156228, 16384↔20A
+#        M3508 @1:1   1.9070e-5 N·m/raw
+#        M2006 @1:1   5.0000e-6 N·m/raw   τ=0.005,     10000↔10A
+#        GM6020 @1:1  7.4100e-5 N·m/raw   τ=0.741,     30000↔3A
+#          （GM6020 走电压帧，30000 是 DJI_GM6020_MAX_VOLTAGE；
+#            这里的"转矩"是等效量纲，只用于让 PID 输出可解释，见 RMCS_ALIGNMENT.md）
+#
+#    输出端最大转矩：
+#        M3508 @14:1  4.374 N·m      M3508 @1:1  0.3125 N·m
+#        M2006 @1:1   0.05  N·m      GM6020      2.223  N·m
+#
+#    下面每个参数后面括号里是原 C 宏的数值，方便对照。
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+#  硬件桥
+# -----------------------------------------------------------------------------
+sentry_bridge:
+  ros__parameters:
+    board_serial: ""          # 留空 = 自动选第一个 RMCS C 板
+    transmit_rate: 500.0      # 下行 CAN 发送频率 (Hz)
+    motor_publish_rate: 250.0 # 电机/IMU 上报频率 (Hz)
+                              #   控制器跑 500~1000Hz，反馈要跟得上，
+                              #   否则 PID 微分项会变成稀疏尖峰
+    status_rate: 10.0         # 板级连接状态上报频率 (Hz)
+    command_timeout_ms: 100.0 # 指令看门狗：超过这么久没收到控制指令就把电流置 0
+                              #   防止控制节点崩溃后电机保持最后输出
+
+    # 遥控器协议：0 = DBUS(DT7, 18 字节)，1 = SBUS(ET08A / AT9S PRO, 25 字节)
+    # ⚠️ 本机器人 __RC_TYPE == RC_ET08A，必须用 1；填错会解析出乱跳的摇杆值
+    rc_protocol: 1
+
+# -----------------------------------------------------------------------------
+#  姿态解算
+# -----------------------------------------------------------------------------
+imu_ekf:
+  ros__parameters:
+    # BMI088 量程由 C 板固件固定（±6g / ±2000dps），一般不用改
+    accel_lsb_per_g: 5461.333333
+    gyro_lsb_per_dps: 16.384
+
+    accel_noise: 0.5        # 越大越不信加速度计（快速运动时可调大）
+    gyro_noise: 0.005
+    bias_noise: 0.00001
+    accel_gate: 1.0         # 加速度模长门限（g），超出该帧丢弃
+
+    gyro_bias_yaw: -0.000586855   # 实测 yaw 零飘（对应 __GYRO_BIAS_YAW）
+
+# -----------------------------------------------------------------------------
+#  底盘（全向轮）
+# -----------------------------------------------------------------------------
+chassis_controller:
+  ros__parameters:
+    control_rate: 500.0
+    can_bus: 1
+    wheel_ids: [1, 2, 3, 4]
+
+    # 几何
+    wheel_radius: 0.08
+    wheel_center_distance: 0.295
+    reduction_ratio: 14.0
+
+    # 遥控器映射
+    rc_deadband: 20.0        # CHASSIS_RC_DEADLINE
+    rc_max_range: 660.0      # CHASSIS_RC_MAX_RANGE
+    rc_max_speed: 3.0        # CHASSIS_RC_MAX_SPEED  (m/s)
+    rc_max_velocity: 2.0     # CHASSIS_RC_MAX_VELOCITY (rad/s)
+
+    # 单个驱动轮输出端最大转矩 (N·m)，用于下发前限幅
+    max_wheel_torque: 4.374
+
+    # 上游（自瞄/导航/决策）崩溃后的接管超时。
+    # 超过这么久没收到 /sentry/command 就当作"没有接管"，回到遥控器控制。
+    # 不加这条的话，上游一挂底盘会以最后速度一直开下去。
+    command_timeout_sec: 0.3
+
+    # 驱动轮速度环（KP_OMNI_VEL / KI / KD）
+    wheel_vel_kp: 0.74756       # 原 KP_OMNI_VEL 200
+    wheel_vel_ki: 3.7378e-5     # 原 KI 0.01
+    wheel_vel_kd: 3.7378e-4     # 原 KD 0.1
+    wheel_vel_max_out: 4.2718   # 原 MAX_OUT 16000（= M3508@14 最大转矩）
+    wheel_vel_max_iout: 0.26699 # 原 MAX_IOUT 1000
+    wheel_vel_d_cutoff_hz: 100.0
+
+    # 跟随云台角度环（KP_CHASSIS_FOLLOW_GIMBAL / ...）
+    follow_kp: 7.0
+    follow_ki: 0.01
+    follow_kd: 0.3
+    follow_max_out: 15.0
+    follow_max_iout: 0.0
+
+    # 小陀螺
+    spin_velocity: 6.0       # rad/s
+
+    # 功率限制（系数来自 chassis_power_control.c 的实车标定）
+    power_enable: true
+    power_limit: 45.0        # W，正式比赛时改成裁判系统给的值
+    power_k1: 0.295858
+    power_k2: 0.00308219
+    power_no_load: 11.37
+    power_mess: 22.0
+
+# -----------------------------------------------------------------------------
+#  云台（yaw/pitch 直连）
+# -----------------------------------------------------------------------------
+gimbal_controller:
+  ros__parameters:
+    control_rate: 1000.0    # 原车云台 1ms
+    can_bus: 2
+    yaw_motor_id: 1
+    pitch_motor_id: 2
+
+    # 机械中值与限位（GIMBAL_DIRECT_YAW_MID / PITCH_MID / 限位）
+    yaw_mid: -0.500
+    pitch_mid: 2.732
+    pitch_upper_limit: 0.24
+    pitch_lower_limit: -0.66
+
+    # 操控灵敏度
+    rc_deadband: 20.0
+    mouse_sensitivity: 200000.0
+    rc_sensitivity: 100000.0
+
+    # ---- 自瞄搜索扫描（丢目标 / 上游超时后）----
+    # search_velocity 是扫描的**峰值角速度** (rad/s)，search_range 是半幅 (rad)。
+    # 旧版把 search_rate 当"相位速率"用（0.015），峰值角速度只有
+    # search_range*0.015 ≈ 0.018 rad/s，10 秒才动 10 度，等于不扫描。
+    search_velocity: 0.8     # rad/s 峰值（原来是从 SEARCHING_RATE 换算错的）
+    search_range: 1.2        # 扫描半幅 (rad)
+    search_hold_sec: 0.8     # 丢目标后先原地保持，再开始扫掠
+
+    # ---- 自瞄目标安全门（详见 docs/AIM_SAFETY.md）----
+    # 实车那份 C 板 fork 丢目标后云台乱甩，就是缺了这几道门。
+    aim_max_slew_rad_s: 10.0        # 参考 yaw 最大变化率；必须 > 小陀螺 6 rad/s
+    aim_max_slew_pitch_rad_s: 6.0   # 参考 pitch 最大变化率
+    aim_yaw_limit_rad: 4.0          # |上游 yaw| 超过就判脏帧（丢帧而非跟随）
+    aim_pitch_limit_rad: 1.40       # |上游 pitch| 超过就判脏帧
+
+    # ---- NUC 闭环上电安全门（默认绝对不出力）----
+    # 第一次上电必须保持 false；先只跑 bridge,imu,gimbal，手动转动云台，
+    # 看日志 [fb] 里 motor/imu 的方向和量级，确认没有正反馈后再显式打开。
+    enable_output: false
+    require_arm_cycle: true
+    feedback_timeout_sec: 0.10
+    max_abs_feedback_vel: 20.0
+    velocity_feedback_source: imu   # imu 或 motor；默认用 BMI088 陀螺角速度
+    yaw_imu_sign: 1.0
+    pitch_imu_sign: 1.0
+    yaw_output_sign: 1.0
+    pitch_output_sign: 1.0
+    debug_feedback: true
+
+    # YAW 角度环（KP_GIMBAL_YAW_ANGLE / ...）
+    yaw_angle_kp: 15.0
+    yaw_angle_ki: 0.008
+    yaw_angle_kd: 0.15
+    yaw_angle_max_out: 13.0
+    yaw_angle_max_iout: 1.0
+
+    # YAW 角速度环
+    yaw_velocity_kp: 1.48200        # 原 KP_GIMBAL_YAW_VELOCITY 20000
+    yaw_velocity_ki: 1.4820e-4      # 原 KI 2.0
+    yaw_velocity_kd: 7.4100e-5      # 原 KD 1.0
+    yaw_velocity_max_out: 0.2223    # 首轮安全值：完整值 2.2230
+    yaw_velocity_max_iout: 0.88920  # 原 MAX_IOUT 12000
+
+    # PITCH 角度环
+    pitch_angle_kp: 15.0
+    pitch_angle_ki: 0.01
+    pitch_angle_kd: 0.3
+    pitch_angle_max_out: 15.0
+    pitch_angle_max_iout: 2.0
+
+    # PITCH 角速度环
+    pitch_velocity_kp: 0.237120     # 原 KP_GIMBAL_PITCH_VELOCITY 3200
+    pitch_velocity_ki: 1.48200e-3   # 原 KI 20.0
+    pitch_velocity_kd: 2.74170e-3   # 原 KD 37.0
+    pitch_velocity_max_out: 0.2223  # 首轮安全值：完整值 2.2230
+    pitch_velocity_max_iout: 1.63020 # 原 MAX_IOUT 22000
+
+    # 云台电机输出端最大转矩 (N·m)
+    max_gimbal_torque: 0.2223   # 首轮安全值：满量程的 10%
+
+    command_timeout_sec: 0.3   # 上游崩溃后不再朝旧目标顶
+
+# -----------------------------------------------------------------------------
+#  射击（摩擦轮 + 拨弹盘）
+# -----------------------------------------------------------------------------
+shoot_controller:
+  ros__parameters:
+    control_rate: 1000.0    # 原车射击 1ms
+    can_bus: 2
+    friction_l_id: 1
+    friction_r_id: 2
+    trigger_id: 3
+
+    # 目标转速 (rad/s，电机侧)
+    friction_l_speed: -655.0
+    friction_r_speed: 655.0
+    trigger_speed: 690.0
+    trigger_speed_reverse: -280.0
+
+    # 防堵转（实车调好的值）
+    block_speed_threshold: 5.0
+    block_time_ms: 170
+    reverse_time_ms: 110
+
+    # 热量
+    heat_per_shot: 10        # 一发消耗的热量（裁判系统口径）
+    heat_reserved: 75        # SHOOT_HEAT_REMAIN_VALUE
+    single_shot_gap_ms: 250
+    command_timeout_sec: 0.3   # 上游崩溃后停止开火
+
+    # 上游开火是否必须同时有 tracking（已锁定）标志。
+    # true（默认，比赛用）= 没锁定就不打。对应官方 SRpp_RMUL2026 的
+    #   if (GetSCcmdtracking())；实车那份 fork 把这道门删了，
+    #   结果自瞄丢目标后只要 fire 还是 1 就继续泼弹。
+    # false（调车/检录用）= 只认 fire 字段。
+    require_tracking_to_fire: true
+
+    # 裁判系统掉线时是否允许开火。
+    # false（默认，比赛用）= 没有裁判数据就不能打，避免串口一断就无限开火。
+    # true（训练用）= 不限热量。
+    allow_no_referee_fire: false
+
+    # 摩擦轮速度环（FRIC_SPEED_PID_KP / ...）
+    friction_kp: 0.012014       # 原 FRIC_SPEED_PID_KP 630
+    friction_ki: 1.52563e-6     # 原 KI 0.08
+    friction_kd: 8.20027e-5     # 原 KD 4.3
+    friction_max_out: 0.305126  # 原 MAX_OUT 16000（= M3508@1 最大转矩）
+    friction_max_iout: 0.0209774 # 原 MAX_IOUT 1100
+    friction_d_cutoff_hz: 100.0
+
+    # 拨弹盘速度环（TRIGGER_SPEED_PID_KP / ...）
+    trigger_kp: 1.6e-3      # 原 TRIGGER_SPEED_PID_KP 320
+    trigger_ki: 1.5e-6      # 原 KI 0.3
+    trigger_kd: 2.5e-6      # 原 KD 0.5
+    trigger_max_out: 0.05   # 原 MAX_OUT 10000（= M2006 最大转矩）
+    trigger_max_iout: 0.005 # 原 MAX_IOUT 1000
+    trigger_d_cutoff_hz: 100.0
+
+# -----------------------------------------------------------------------------
+#  裁判系统
+# -----------------------------------------------------------------------------
+referee:
+  ros__parameters:
+    timeout_sec: 1.0
+
+# -----------------------------------------------------------------------------
+#  选手端 UI
+# -----------------------------------------------------------------------------
+sentry_ui:
+  ros__parameters:
+    robot_id: 7              # 7 = 红方哨兵，107 = 蓝方哨兵
+    sender_id: 257           # 0x0101
+    center_x: 980
+    center_y: 500
+    cross_half_len: 80
+    tick_len: 70
+    draw_static: true

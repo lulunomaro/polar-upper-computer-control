@@ -1,0 +1,158 @@
+# 架构与迁移设计
+
+## 1. 为什么要做这件事
+
+现在哨兵的控制逻辑全压在一块 STM32F407 上：
+
+- 底盘 PID、云台双环 PID、射击闭环、功率控制、热量管理、姿态解算、UI 绘制
+- 好处是实时性确定、不依赖上位机
+- 代价是**算法上限被锁死**：想上 MPC / ADRC / 系统辨识，算力不够；
+  想改一个参数要重新编译烧录；想调试得靠上位机看波形
+
+RMCS 的路线反过来：**把业务逻辑放到 NUC 的 Linux 上**，C 板只做总线搬运。
+
+| | 现在（StandardRobotpp） | 迁移后（RMCS 路线） |
+|---|---|---|
+| 控制在哪 | STM32 | NUC (Ubuntu + ROS2) |
+| 迭代方式 | 改代码 → Keil 编译 → 烧录 | 改代码 → colcon build → 重跑容器 |
+| 算法上限 | MCU 算力 | x86 随便用 |
+| 调试 | 上位机看波形 | ros2 topic / rqt / rosbag / rviz |
+| 实时性 | FreeRTOS 硬实时 | Linux + 实时优先级（需要调优） |
+| 板子角色 | 控制 + 采集 | **纯数据管道** |
+
+---
+
+## 2. 分层设计
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ 应用层      auto_aim / navigation / decision                  │
+│             （复用你们已有的 sentry_ws）                       │
+├───────────────────────────────────────────────────────────────┤
+│ 控制层      chassis_ctrl / gimbal_ctrl / shoot_ctrl           │
+│             power_ctrl / heat_ctrl / referee                  │
+│             —— 这一层就是原来 C 板上的那些 .c 文件              │
+├───────────────────────────────────────────────────────────────┤
+│ 状态层      imu_ekf（姿态解算，从 IMU_solve.c 移植）           │
+├───────────────────────────────────────────────────────────────┤
+│ 硬件层      sentry_bridge                                     │
+│             librmcs <-> ROS2 话题，只搬运不计算                │
+├───────────────────────────────────────────────────────────────┤
+│ 传输层      librmcs Host SDK（USB Bulk 协议）                  │
+├───────────────────────────────────────────────────────────────┤
+│ C 板        librmcs c_board 固件                              │
+│             CAN / UART / SPI / GPIO / 时间戳 / 看门狗          │
+└───────────────────────────────────────────────────────────────┘
+```
+
+### 接口契约（关键）
+
+**硬件层向上只暴露两件事：**
+
+1. `/sentry/motors` —— 每个电机的 `angle[rad] / velocity[rad/s] / torque[N·m] / temperature`
+2. `/sentry/motor_commands` —— 每个电机的目标 `torque[N·m]`
+
+**转矩常数、减速比、编码器零点全部封在 `sentry_bridge` 内部。**
+控制层永远不碰 CAN 原始电流值。这样换电机（M3508 → M2006 → 达妙）
+只需要改 `dji_motor.hpp` 和 `make_default_layout()`，控制层一行都不用动。
+
+**IMU 只上传原始值**（int16 + 时间戳），姿态解算放 NUC。
+这和 RMCS 的做法一致（RMCS 的 BMI088 原始数据也是直传上位机）。
+
+---
+
+## 3. 时间同步
+
+librmcs 的 IMU 数据带**板端时间戳**（单位 0.25 µs）：
+
+```cpp
+struct ImuAccelerometerDataView {
+    int16_t x, y, z;
+    uint32_t timestamp_quarter_us;
+};
+```
+
+自瞄要做弹道预测，必须知道"这一帧 IMU 是什么时候采的"。
+所以 `imu_ekf` 应该用板端时间戳做积分，而不是用 ROS 的接收时间。
+
+CAN 电机反馈**没有**板端时间戳（CAN 帧本身不带），
+只能近似用接收时刻，误差在 1 个 USB 帧周期（约 1 ms）量级。
+
+---
+
+## 4. USB 带宽与频率
+
+C 板是 USB 2.0 **Full Speed**（12 Mbps，实际 Bulk 吞吐约 1 MB/s）。
+
+哨兵一个控制周期（1 kHz）的流量：
+
+| 方向 | 内容 | 字节 |
+|---|---|---|
+| 上行 | 9 个电机反馈帧（8 字节数据 + CAN ID） | ~90 |
+| 上行 | BMI088 gyro | ~22 |
+| 上行 | BMI088 accel | ~22 |
+| 上行 | DBUS 18 字节 | ~30 |
+| 下行 | 3 个控制帧 | ~40 |
+| **合计** | | **~204 B/ms ≈ 204 KB/s** |
+
+占 USB FS 带宽约 20%，**余量充足**。
+
+但要**避免"发完等回"的往返延迟**：控制周期应该流水线化——
+本周期用上一周期收到的最新反馈算控制量并下发，不要在周期内同步等回包。
+
+---
+
+## 5. 迁移对照表
+
+| 原 C 板文件 | 行数 | 迁移到 | 说明 |
+|---|---|---|---|
+| `application/chassis/chassis_omni.c` | ~600 | `sentry_control/chassis` | 全向轮解算 + 速度环 + 小陀螺 |
+| `application/chassis/chassis_power_control.c` | ~200 | `sentry_control/power` | 功率限制（超电/缓冲能量） |
+| `application/gimbal/gimbal_yaw_pitch_direct.c` | ~800 | `sentry_control/gimbal` | yaw/pitch 角度环 + 角速度环 + 搜索/跟踪 |
+| `application/shoot/shoot_fric_trigger.c` | ~500 | `sentry_control/shoot` | 摩擦轮 + 拨弹 + 防堵转（含反转脱困） |
+| `application/IMU/IMU_solve.c` | ~500 | `sentry_control/imu_ekf` | 四元数 EKF + 零飘补偿 |
+| `application/referee/referee.c` | ~350 | `sentry_control/referee` | 裁判系统解析 |
+| `Src/RM_Cilent_UI.c` | 669 | `sentry_control/ui` | 选手端 UI 绘制（发到裁判串口） |
+| `Src/user_task.c` | 180 | `sentry_control/ui` | UI 任务（准心/刻度/状态指示） |
+| `application/communication/usb_task.c` | ~1200 | **废弃** | 由 librmcs 取代 |
+| `application/robot_cmd/CAN_*.c` | ~1500 | **废弃** | 由 librmcs + `dji_motor.hpp` 取代 |
+| `application/assist/data_exchange.c` | 100 | **废弃** | 改用 ROS2 话题 |
+| `Src/freertos.c` | — | **废弃** | C 板不再跑 RTOS |
+
+### 参数对照
+
+原 `robot_param_sentineil.h` 里的参数，迁移后分成两处：
+
+- **电机/机械参数** → `sentry_bridge/src/board_bridge_node.cpp` 的 `make_default_layout()`
+  （减速比、反向、编码器零点）
+- **控制参数** → `sentry_bringup/config/sentry.yaml`
+  （PID 增益、限幅、速度上限、云台限位、发射频率）
+
+这样调参不用重新编译，改 yaml 重启节点即可。
+
+---
+
+## 6. 分阶段落地
+
+| 阶段 | 内容 | 验收 |
+|---|---|---|
+| **P0** | Docker 环境 + C 板固件 | NUC 上 `load && up` 成功；`lsusb` 看到 C 板 |
+| **P1** | `sentry_bridge` 打通 | `ros2 topic echo /sentry/motors` 有数据；能发转矩让电机转 |
+| **P2** | 底盘 + 云台控制 | 车能跑、云台能跟手 |
+| **P3** | 射击 + 功率 + 热量 | 能打弹、不超功率 |
+| **P4** | `imu_ekf` + 裁判系统 | 姿态稳、图传上能看到 UI |
+| **P5** | 接入 `sentry_ws` | 全自动哨兵 |
+
+**P0/P1 不依赖任何控制逻辑**，可以立刻做，风险最低。
+
+---
+
+## 7. 已知风险
+
+| 风险 | 影响 | 缓解 |
+|---|---|---|
+| Linux 非硬实时 | 控制周期抖动 | 调 `rtprio` / CPU 隔离 / `PREEMPT_RT` 内核；executor 里加延迟统计 |
+| USB 掉线 | 整车失控 | C 板看门狗 + NUC 侧心跳超时 → 电机转矩归零 |
+| NUC 崩溃 | 整车失控 | 同上；建议保留一个"遥控器直控"的降级路径 |
+| GPL-3.0 传染 | 不能闭源 | 要么全开源，要么换掉 librmcs（接口契约见本文第 2 节） |
+| librmcs 仍是 beta | API 可能变 | 锁定 v3.3.0b1（tag `v3.3.0b1`），升级前先看 changelog |

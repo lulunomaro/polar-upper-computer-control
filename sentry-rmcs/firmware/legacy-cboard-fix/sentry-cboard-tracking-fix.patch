@@ -1,0 +1,380 @@
+diff --git a/application/communication/supervisory_computer_cmd.h b/application/communication/supervisory_computer_cmd.h
+index 62cf1fa..db99d9c 100644
+--- a/application/communication/supervisory_computer_cmd.h
++++ b/application/communication/supervisory_computer_cmd.h
+@@ -33,6 +33,10 @@ extern inline uint8_t GetScCmdFire(void);
+ extern inline uint8_t GetScCmdFricOn(void);
+ extern inline float GetVirtualRcCh(uint8_t channel);
+ extern inline char GetVirtualRcSw(uint8_t channel);
++//自瞄是否锁定目标。官方新版用它切换 SEARCHING/TRACKING，本 fork 漏了声明。
++extern inline bool GetSCcmdtracking(void);
++//上位机云台角度指令是否可信（掉线 / NaN / Inf / 越界都为 false）。
++extern inline bool GetScCmdGimbalValid(void);
+ 
+ #endif  // USB_H
+ /*------------------------------ End of File ------------------------------*/
+diff --git a/application/communication/usb_task.c b/application/communication/usb_task.c
+index c5e92b1..ea7cd9a 100644
+--- a/application/communication/usb_task.c
++++ b/application/communication/usb_task.c
+@@ -20,6 +20,7 @@
+ 
+ #include <stdbool.h>
+ #include <string.h>
++#include <float.h>
+ 
+ #include "CRC8_CRC16.h"
+ #include "cmsis_os.h"
+@@ -44,6 +45,11 @@ uint32_t usb_high_water;
+ #define USB_OFFLINE_THRESHOLD 100  // ms
+ #define USB_CONNECT_CNT 10
+ 
++//上位机云台角度指令的可信范围 (rad)。
++//超出这个范围基本可以断定是错帧，绝不能当成目标角用。
++#define SC_CMD_YAW_LIMIT    (4.0f)
++#define SC_CMD_PITCH_LIMIT  (1.4f)
++
+ // clang-format off
+ 
+ #define SEND_DURATION_Debug       5   // ms
+@@ -123,6 +129,9 @@ static const ground_robot_position_t * GROUND_ROBOT_POSITION;
+ //static const robot_custom_data_3_t * ROBOT_CUSTOM_DATA3;
+ // 判断USB连接状态用到的一些变量
+ static bool USB_OFFLINE = true;
++
++//上位机云台角度指令是否可信。只在收到新包时更新，掉线时清零。
++static bool SC_CMD_GIMBAL_VALID = false;
+ static uint32_t RECEIVE_TIME = 0;
+ static uint32_t LATEST_RX_TIMESTAMP = 0;
+ static uint32_t CONTINUE_RECEIVE_CNT = 0;
+@@ -253,6 +262,17 @@ static void UsbSendRobotMotionData(void);
+ /* Receive Function                                                            */
+ /*******************************************************************************/
+ 
++/**
++ * @brief   判断浮点数是否为有限值（非 NaN、非 +/-Inf）
++ * @note    刻意不用 C99 的 isfinite()：有些编译模式下 math.h 里没有这个宏。
++ *          用最朴素的写法，任何编译器行为都一致。
++ *          NaN 的特点是 v != v；+/-Inf 会超出 FLT_MAX。
++ */
++static bool float_is_finite(float v)
++{
++    return (v == v) && (v <= FLT_MAX) && (v >= -FLT_MAX);
++}
++
+ static void GetCmdData(void);
+ static void GetVirtualRcCtrlData(void);
+ 
+@@ -285,6 +305,9 @@ void usb_task(void const * argument)
+         if (HAL_GetTick() - RECEIVE_TIME > USB_OFFLINE_THRESHOLD) {
+             USB_OFFLINE = true;
+             CONTINUE_RECEIVE_CNT = 0;
++            //掉线（上位机崩了 / USB 掉了）之后绝不能再拿最后一帧继续顶，
++            //否则云台会保持最后角度死顶着不动。
++            SC_CMD_GIMBAL_VALID = false;
+         } else if (CONTINUE_RECEIVE_CNT > USB_CONNECT_CNT) {
+             USB_OFFLINE = false;
+         } else {
+@@ -684,7 +707,26 @@ static void UsbReceiveData(void)
+             if (crc16_ok) {
+                 switch (data_id) {
+                     case ROBOT_CMD_DATA_RECEIVE_ID: {
+-                        memcpy(&RECEIVE_ROBOT_CMD_DATA, sof_address, sizeof(ReceiveDataRobotCmd_s));
++                        // 必须校验长度再 memcpy。
++                        // 原来不管 data_len 直接拷 49 字节，上位机结构体一旦有 padding
++                        // 或打包方式不一致，gimbal.yaw 就读到错位字节 -> 纯随机的大角度。
++                        if (data_len == (uint8_t)(sizeof(ReceiveDataRobotCmd_s) - 6)) {
++                            memcpy(
++                                &RECEIVE_ROBOT_CMD_DATA, sof_address,
++                                sizeof(ReceiveDataRobotCmd_s));
++
++                            // 指令有效性判定：只在收到新包时做。
++                            // 原来无条件拷贝且不做任何检查，丢目标时上位机给的
++                            // NaN / Inf / 越界值会被直接当成目标角。
++                            const float sc_yaw   = RECEIVE_ROBOT_CMD_DATA.data.gimbal.yaw;
++                            const float sc_pitch = RECEIVE_ROBOT_CMD_DATA.data.gimbal.pitch;
++                            SC_CMD_GIMBAL_VALID = float_is_finite(sc_yaw) &&
++                                                  float_is_finite(sc_pitch) &&
++                                                  (sc_yaw   <=  SC_CMD_YAW_LIMIT) &&
++                                                  (sc_yaw   >= -SC_CMD_YAW_LIMIT) &&
++                                                  (sc_pitch <=  SC_CMD_PITCH_LIMIT) &&
++                                                  (sc_pitch >= -SC_CMD_PITCH_LIMIT);
++                        }
+                     } break;
+                     case PID_DEBUG_DATA_RECEIVE_ID: {
+                         memcpy(&RECEIVE_PID_DEBUG_DATA, sof_address, sizeof(ReceiveDataPidDebug_s));
+@@ -1267,6 +1309,20 @@ inline float GetScCmdGimbalAngle(uint8_t axis)
+     return 0.0f;
+ }
+ 
++/**
++ * @brief   获取上位机云台角度指令是否可信
++ * @return  true 可信，可以当目标角用；
++ *          false 以下任一情况：
++ *                  1. USB 掉线 / 超过 USB_OFFLINE_THRESHOLD 没收到新包
++ *                  2. 收到 NaN / Inf
++ *                  3. |yaw| > SC_CMD_YAW_LIMIT 或 |pitch| > SC_CMD_PITCH_LIMIT
++ * @note    云台在 AUTO_AIM 下必须判这个，否则丢目标时上位机给什么就追什么。
++ */
++inline bool GetScCmdGimbalValid(void)
++{
++    return SC_CMD_GIMBAL_VALID;
++}
++
+ /**
+  * @brief 获取上位机控制指令：底盘坐标系下axis方向运动线速度
+  * @param axis 轴id，可配合定义好的轴id宏使用
+diff --git a/application/gimbal/gimbal_yaw_pitch_direct.c b/application/gimbal/gimbal_yaw_pitch_direct.c
+index 461a058..313cb7f 100644
+--- a/application/gimbal/gimbal_yaw_pitch_direct.c
++++ b/application/gimbal/gimbal_yaw_pitch_direct.c
+@@ -27,6 +27,18 @@
+ Gimbal_s gimbal_direct;
+ PID_t gimbal_direct_pid;
+ 
++/*---------------------- 自瞄安全参数 ----------------------*/
++//云台任务周期：gimbal_task.c 里 #define GIMBAL_CONTROL_TIME 1 => 1 ms / 1 kHz
++#define GIMBAL_TASK_PERIOD_MS   (1.0f)
++
++//TRACKING 下参考 yaw 的最大变化率 (rad/s)。
++//  * 必须 > 底盘小陀螺角速度，否则转起来自瞄跟不上；
++//  * 也不要超过云台真正能稳定输出的角速度，否则等于没限速。
++#define GIMBAL_REF_SLEW_RATE    (10.0f)
++
++//换算成"每周期最大步进" (rad)
++#define GIMBAL_REF_SLEW_STEP    (GIMBAL_REF_SLEW_RATE * GIMBAL_TASK_PERIOD_MS / 1000.0f)
++
+ 
+ /*--------------------------------Internal functions---------------------------------------*/
+ /**以下函数均不会被外部调用，请注意！**/
+@@ -190,9 +202,19 @@ void GimbalInit(void)
+    gimbal_direct.init_base_record = false;
+ 
+    //step8 自瞄行为状态记录初始化
+-   gimbal_direct.aim_mode = TRACKING;
++   //上电先当作"没锁定"，等上位机真的发 tracking=1 才进 TRACKING。
++   gimbal_direct.aim_mode      = SEARCHING;
++   gimbal_direct.last_aim_mode = TRACKING;
++
++   gimbal_direct.search_base_time = 0;
++   gimbal_direct.search_time      = 0.0f;
++
++   gimbal_direct.ref_yaw_limited = 0.0f;
++   gimbal_direct.ref_yaw_init    = 0;
+ 
+-   gimbal_direct.is_dead = false;
++   gimbal_direct.is_dead      = false;
++   gimbal_direct.last_is_dead = false;
++   gimbal_direct.trans        = false;
+ }
+ /*-------------------- Set mode --------------------*/
+ 
+@@ -308,30 +330,29 @@ void GimbalObserver(void)
+ 
+   if (gimbal_direct.mode == GIMBAL_AUTO_AIM)
+   {
+-    if (gimbal_direct.last_is_dead == true && gimbal_direct.is_dead == false)
++    if (gimbal_direct.last_mode != GIMBAL_AUTO_AIM)
+     {
+-      gimbal_direct.trans = true;
++      //刚进自瞄：先当作没锁定，等下一周期看上位机的 tracking
++      gimbal_direct.aim_mode      = SEARCHING;
++      gimbal_direct.last_aim_mode = TRACKING;
+     }
+-
+-    if(gimbal_direct.feedback_pos.pitch < PITCH_OUT+gimbal_direct.angle_zero_for_imu )
++    else
+     {
+-      gimbal_direct.trans = true;
+-    }
+-    
+-    if (gimbal_direct.trans == true)
+-    {
+-      if(pitch_init_judge())
++      gimbal_direct.last_aim_mode = gimbal_direct.aim_mode;
++
++      //★ 关键修复：消费上位机的 tracking 标志位。
++      //  锁定了才 TRACKING；没锁定 / USB 掉线 / 角度脏 -> SEARCHING。
++      //  原来这两个信号都没人读，云台无条件跟随上位机角度，
++      //  丢目标时就会大幅度甩出去。
++      if (GetSCcmdtracking() == true && GetScCmdGimbalValid() == true)
+       {
+-        gimbal_direct.trans = false;
+         gimbal_direct.aim_mode = TRACKING;
+       }
+       else
+       {
+-        gimbal_direct.aim_mode = DEAD;
++        gimbal_direct.aim_mode = SEARCHING;
+       }
+     }
+-    
+-
+   }
+ }
+ 
+@@ -379,14 +400,37 @@ void GimbalReference(void)
+ 
+   else if (gimbal_direct.mode == GIMBAL_AUTO_AIM)
+   {
+-      if (gimbal_direct.aim_mode == TRACKING)
++      if (gimbal_direct.aim_mode == SEARCHING)
+       {
+-        gimbal_direct.reference.pitch = fp32_constrain(GetScCmdGimbalAngle(AX_PITCH), GIMBAL_LOWER_LIMIT_PITCH+gimbal_direct.angle_zero_for_imu  , GIMBAL_UPPER_LIMIT_PITCH+gimbal_direct.angle_zero_for_imu );
+-        gimbal_direct.reference.yaw   = loop_fp32_constrain(GetScCmdGimbalAngle(AX_YAW), -M_PI , M_PI );
++        //注意：SEARCHING 下 reference.yaw 是"目标角速度"，不是角度！
++        //  它直接进 yaw 速度环（见 GimbalConsole 的 SEARCHING 分支），
++        //  所以这里不要再对它做角度限幅 / 环绕。
++        if (gimbal_direct.last_aim_mode != SEARCHING)
++        {
++          //刚丢目标：原地停住（yaw 目标角速度 = 0），先给自瞄一次重捕获机会
++          gimbal_direct.reference.pitch  = gimbal_direct.feedback_pos.pitch;
++          gimbal_direct.reference.yaw    = 0.0f;
++          gimbal_direct.search_base_time = xTaskGetTickCount();
++        }
++        else if ((xTaskGetTickCount() - gimbal_direct.search_base_time) <=
++                 SEARCHING_HOLD_TIME)
++        {
++          //保持时间内继续原地停
++          gimbal_direct.reference.pitch = gimbal_direct.feedback_pos.pitch;
++          gimbal_direct.reference.yaw   = 0.0f;
++        }
++        else
++        {
++          //保持时间结束：开始扫掠
++          //俯仰在 0.10~0.20 rad 之间轻轻上下找
++          gimbal_direct.reference.pitch = GenerateSinWave(0.05f, 0, 5) + 0.15f;
++          //yaw 以 SEARCHING_RATE 的角速度扫
++          gimbal_direct.reference.yaw   = SEARCHING_RATE;
++        }
+       }
+-      else if (gimbal_direct.aim_mode == DEAD)
++      else if (gimbal_direct.aim_mode == TRACKING)
+       {
+-        gimbal_direct.reference.pitch = loop_fp32_constrain(gimbal_direct.pitch.direction * (GIMBAL_DIRECT_PITCH_MID - gimbal_direct.pitch.fdb.pos) + gimbal_direct.feedback_pos.pitch , -M_PI , M_PI);
++        gimbal_direct.reference.pitch = fp32_constrain(GetScCmdGimbalAngle(AX_PITCH), GIMBAL_LOWER_LIMIT_PITCH+gimbal_direct.angle_zero_for_imu  , GIMBAL_UPPER_LIMIT_PITCH+gimbal_direct.angle_zero_for_imu );
+         gimbal_direct.reference.yaw   = loop_fp32_constrain(GetScCmdGimbalAngle(AX_YAW), -M_PI , M_PI );
+       }
+   }
+@@ -424,12 +468,48 @@ void GimbalConsole(void)
+ 
+   else if (gimbal_direct.mode == GIMBAL_AUTO_AIM)
+   {
++      //pitch 两个子模式都是角度控制
+       gimbal_direct.pitch.set.vel=PID_calc(&gimbal_direct_pid.pitch_angle,gimbal_direct.feedback_pos.pitch,gimbal_direct.reference.pitch);
+       gimbal_direct.pitch.set.curr=gimbal_direct.pitch.direction * PID_calc(&gimbal_direct_pid.pitch_velocity,gimbal_direct.feedback_vel.pitch,gimbal_direct.pitch.set.vel);
+ 
+-      fp32 delta_yaw=loop_fp32_constrain(gimbal_direct.reference.yaw-gimbal_direct.feedback_pos.yaw,-M_PI,M_PI);
+-      gimbal_direct.yaw.set.vel=PID_calc(&gimbal_direct_pid.yaw_angle,0,delta_yaw);
+-      gimbal_direct.yaw.set.curr=gimbal_direct.yaw.direction * PID_calc(&gimbal_direct_pid.yaw_velocity,gimbal_direct.feedback_vel.yaw,gimbal_direct.yaw.set.vel);
++      if (gimbal_direct.aim_mode == SEARCHING)
++      {
++        //SEARCHING：reference.yaw 是"目标角速度"，直接进速度环
++        gimbal_direct.yaw.set.curr = gimbal_direct.yaw.direction *
++            PID_calc(&gimbal_direct_pid.yaw_velocity, gimbal_direct.feedback_vel.yaw,
++                     gimbal_direct.reference.yaw);
++        //搜索时清掉角度环积分，免得重捕获瞬间被旧积分推一下
++        PID_clear(&gimbal_direct_pid.yaw_angle);
++        gimbal_direct.ref_yaw_init = 0;   //下次进 TRACKING 重新对齐限速基准
++      }
++      else
++      {
++        //★ 关键修复：参考角速率限制。
++        //  原来直接把上位机角度当 setpoint，丢目标时那一帧的阶跃会让角度环输出
++        //  瞬间顶到 MAX_OUT(13 rad/s)，角速度环随即满电流 30000 —— 这就是
++        //  "大幅度甩云台"的根因。这里把参考角的每周期最大变化限制在
++        //  GIMBAL_REF_SLEW_STEP（1ms 周期 * 10 rad/s = 0.010 rad），
++        //  角度环误差恒小，云台最多按这个速率转过去。
++        fp32 d;
++        fp32 delta_yaw;
++
++        if (gimbal_direct.ref_yaw_init == 0)
++        {
++          gimbal_direct.ref_yaw_limited = gimbal_direct.feedback_pos.yaw;
++          gimbal_direct.ref_yaw_init    = 1;
++        }
++
++        d = loop_fp32_constrain(
++            gimbal_direct.reference.yaw - gimbal_direct.ref_yaw_limited, -M_PI, M_PI);
++        if (d >  GIMBAL_REF_SLEW_STEP) d =  GIMBAL_REF_SLEW_STEP;
++        if (d < -GIMBAL_REF_SLEW_STEP) d = -GIMBAL_REF_SLEW_STEP;
++        gimbal_direct.ref_yaw_limited =
++            loop_fp32_constrain(gimbal_direct.ref_yaw_limited + d, -M_PI, M_PI);
++
++        delta_yaw=loop_fp32_constrain(gimbal_direct.ref_yaw_limited-gimbal_direct.feedback_pos.yaw,-M_PI,M_PI);
++        gimbal_direct.yaw.set.vel=PID_calc(&gimbal_direct_pid.yaw_angle,0,delta_yaw);
++        gimbal_direct.yaw.set.curr=gimbal_direct.yaw.direction * PID_calc(&gimbal_direct_pid.yaw_velocity,gimbal_direct.feedback_vel.yaw,gimbal_direct.yaw.set.vel);
++      }
+   }
+ 
+   else if (gimbal_direct.mode == GIMBAL_TEST)
+diff --git a/application/gimbal/gimbal_yaw_pitch_direct.h b/application/gimbal/gimbal_yaw_pitch_direct.h
+index cd85d47..2d6c194 100644
+--- a/application/gimbal/gimbal_yaw_pitch_direct.h
++++ b/application/gimbal/gimbal_yaw_pitch_direct.h
+@@ -54,7 +54,7 @@ typedef enum {
+ } GimbalMode_e;
+ 
+ typedef enum{
+-    DEAD,          
++    SEARCHING,          //未锁定目标：先原地保持，再缓慢扫掠
+     TRACKING,           //跟踪模式
+ }GimbalAutoAimMode_e;
+ 
+@@ -101,7 +101,10 @@ typedef struct
+ 
+     bool init_continue; //是否继续进行校准模式
+ 
+-    fp32 search_base_time,search_time;
++    //xTaskGetTickCount() 返回 TickType_t(uint32)，用 float 存会在超过
++    //2^24 ms（约 4.6 小时）后丢精度，长时间比赛会出问题。
++    uint32_t search_base_time;
++    fp32     search_time;
+ 
+     uint16_t hp;
+ 
+@@ -109,6 +112,10 @@ typedef struct
+     bool last_is_dead;
+ 
+     bool trans;
++
++    //自瞄 TRACKING 下的参考角限速器状态
++    fp32 ref_yaw_limited;   //限速后的参考角
++    bool ref_yaw_init;      //限速基准是否已对齐
+ } Gimbal_s;
+ 
+ extern void GimbalInit(void);
+diff --git a/application/robot_param_sentineil.h b/application/robot_param_sentineil.h
+index 472b151..518f42c 100644
+--- a/application/robot_param_sentineil.h
++++ b/application/robot_param_sentineil.h
+@@ -158,7 +158,11 @@
+ #define MAX_OUT_GIMBAL_PITCH_VELOCITY (30000.0f)
+ 
+ //AUTO_AIM Searching parameters ---------------------
+-#define SEARCHING_RATE (0.015f)
++//注意：在 SEARCHING 下它是"目标角速度" (rad/s)，直接送进 yaw 速度环，
++//  不是相位速率。原来的 0.015 会让扫掠几乎不动（10 秒才 10 度）。
++#define SEARCHING_RATE      (0.8f)
++//丢目标后先原地保持多久再开始扫 (ms)，给自瞄一次重捕获机会
++#define SEARCHING_HOLD_TIME (1000)
+ 
+ /*-------------------- Shoot --------------------*/
+ //physical parameters ---------------------
+diff --git a/application/shoot/shoot_fric_trigger.c b/application/shoot/shoot_fric_trigger.c
+index a320566..5278340 100644
+--- a/application/shoot/shoot_fric_trigger.c
++++ b/application/shoot/shoot_fric_trigger.c
+@@ -129,7 +129,11 @@ void ShootSetMode(void)
+       {
+         SHOOT.state = FRIC_READY;
+ 
+-        if ( GetScCmdFire() )
++        //★ 关键修复：没锁定目标就不许开火。
++        //  原来只判 GetScCmdFire()，自瞄丢目标后只要 fire 字段还是 1 就继续泼弹
++        //  （官方 SRpp_RMUL2026 这里用的是 if (GetSCcmdtracking())）。
++        //  GetScCmdGimbalValid() 额外挡掉掉线 / NaN / Inf / 越界的情况。
++        if ( GetSCcmdtracking() && GetScCmdGimbalValid() )
+         {
+           SHOOT.mode = LOAD_BURSTFIRE;
+         }
