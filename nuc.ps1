@@ -146,6 +146,7 @@ switch ($Cmd.ToLower()) {
 
     'pitch-step' {
         $step = if ($Rest.Count -ge 1) { $Rest[0] } else { '0.1' }
+        $torque = if ($Rest.Count -ge 2) { $Rest[1] } else { '0.5' }
         Write-Host ">> 先同步并编译最新代码" -ForegroundColor Cyan
         & $PSCommandPath push
         $test = Join-Path $ROOT 'sentry-rmcs\ros2_ws\src\sentry_tuner\sentry_tuner\pitch_step_test.py'
@@ -156,7 +157,7 @@ switch ($Cmd.ToLower()) {
             Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             scp $test "${HOST_}:~/sentry-rmcs-deploy/pitch_step_test.py" | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_step_test.py ${CT}:/tmp/pitch_step_test.py"
-            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_step_test.py --step $step --torque 0.5 --confirm-bench'"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_step_test.py --step $step --torque $torque --confirm-bench'"
         }
         finally {
             try {

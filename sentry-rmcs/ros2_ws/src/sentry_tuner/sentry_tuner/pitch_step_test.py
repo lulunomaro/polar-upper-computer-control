@@ -114,8 +114,8 @@ def main():
     args = ap.parse_args()
     if not args.confirm_bench:
         raise SystemExit('refusing to move motors without --confirm-bench')
-    if not (0.0 < args.torque <= 0.5):
-        raise SystemExit('torque must be in (0, 0.5] N*m')
+    if not (0.0 < args.torque <= 1.5):
+        raise SystemExit('torque must be in (0, 1.5] N*m')
     if not (0.02 <= args.step <= 0.2):
         raise SystemExit('step must be in [0.02, 0.2] rad')
 
