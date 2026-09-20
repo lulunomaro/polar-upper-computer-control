@@ -422,6 +422,8 @@ private:
             dt = 1.0 / control_rate_;
 
         // ---- 1. 模式判定（优先级：掉线/解析错误 > 下档安全 > 上/中档）----
+        // ET08A：rc.s[0] 是 SC（云台模式），rc.s[1] 是 SB。
+        //       SC 下=安全，中=IMU，上=自瞄。不要拿 SB 当云台安全开关。
         // 先建立 IMU 与机械中值的固定偏移；没有这个偏移，位置环不能启动。
         update_imu_zero_if_needed();
 
@@ -677,10 +679,10 @@ private:
             RCLCPP_INFO_THROTTLE(
                 get_logger(), *get_clock(), 1000,
                 "[fb] motor yaw=%.3f pitch=%.3f | motor w=%.3f/%.3f | "
-                "imu yaw=%.3f pitch=%.3f | imu w=%.3f/%.3f | active=%d armed=%d fault=%d",
+                "imu yaw=%.3f pitch=%.3f | imu w=%.3f/%.3f | rc s0(SC)=%d s1(SB)=%d | active=%d armed=%d fault=%d",
                 yaw_angle_motor_, pitch_angle_motor_, yaw_vel_motor_, pitch_vel_motor_,
                 attitude_.yaw, attitude_.pitch, attitude_.yaw_vel, attitude_.pitch_vel,
-                active ? 1 : 0, armed_ ? 1 : 0, fault_latched_ ? 1 : 0);
+                rc_.s[0], rc_.s[1], active ? 1 : 0, armed_ ? 1 : 0, fault_latched_ ? 1 : 0);
         }
     }
 

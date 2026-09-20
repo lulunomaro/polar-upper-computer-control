@@ -5,6 +5,9 @@
 
 ## 0. 出厂安全默认
 
+> ET08A 的云台模式开关是 **SC**：下=安全，中=IMU，上=自瞄。
+> **SB 不是云台安全开关**，不要拿它做云台安全判断。
+
 当前安全配置：
 
 - `enable_output: false`
@@ -79,7 +82,7 @@ docker logs -f sentry-rmcs
    ```bash
    ros2 param set /gimbal_controller enable_output true
    ```
-4. 遥控器先在下档保持 0.25 秒，再切到中档。
+4. SC 先在下档保持 0.25 秒，再切到中档。
 5. gimbal 应进入 `MODE_INIT`，1.5 秒内到达中值；如果超时，会进入 `MODE_ERROR` 并且输出归零。
 6. 出现异常就拨回下档，或直接断电。
 
@@ -99,6 +102,6 @@ docker logs -f sentry-rmcs
 
 1. 整车电池断电；
 2. 拔 GM6020 动力线 / CAN 线；
-3. 遥控器拨回下档；
+3. SC 拨回下档；
 4. `docker compose down`；
 5. 在 NUC 运行 `./sentry-safe-off.sh`。
