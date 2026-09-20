@@ -107,14 +107,35 @@ TEST(DjiMotorParse, DecodesRpmAsOutputShaft) {
     m.configure(c);
 
     std::array<std::byte, 8> d{};
-    d[2] = std::byte{60};      // raw_rpm = 60（转子）
-    d[3] = std::byte{0};
-    d[4] = std::byte{0xE8};    // raw_current = 1000
-    d[5] = std::byte{0x03};
+    d[2] = std::byte{0};       // raw_rpm = 60（大端：0x00,0x3C）
+    d[3] = std::byte{60};
+    d[4] = std::byte{0x03};    // raw_current = 1000（大端：0x03,0xE8）
+    d[5] = std::byte{0xE8};
     m.update_from_can(d);
 
     // 转子 60 rpm = 2π rad/s  →  输出端 = 2π / 14
     EXPECT_NEAR(m.velocity(), 2.0 * 3.14159265358979323846 / 14.0, 1e-9);
+}
+
+TEST(DjiMotorByteOrder, BigEndianWireFormatMatchesOriginalCBoard) {
+    auto m = make(MotorType::kM3508, 1);
+    std::array<std::byte, 8> d{};
+    d[0] = std::byte{0x12};    // ecd = 0x1234
+    d[1] = std::byte{0x34};
+    d[2] = std::byte{0x00};    // rpm = 60
+    d[3] = std::byte{0x3C};
+    d[4] = std::byte{0x03};    // current = 1000
+    d[5] = std::byte{0xE8};
+    m.update_from_can(d);
+    EXPECT_EQ(m.raw_ecd(), 0x1234u);
+    EXPECT_EQ(m.raw_rpm(), 60);
+    EXPECT_EQ(m.raw_current(), 1000);
+
+    const auto tx = sentry_bridge::pack_int16x4(0x1234, -2, 0, 0);
+    EXPECT_EQ(std::to_integer<uint8_t>(tx[0]), 0x12);
+    EXPECT_EQ(std::to_integer<uint8_t>(tx[1]), 0x34);
+    EXPECT_EQ(std::to_integer<uint8_t>(tx[2]), 0xFF);
+    EXPECT_EQ(std::to_integer<uint8_t>(tx[3]), 0xFE);
 }
 
 TEST(DjiMotorParse, ClampsRawCurrentPerType) {

@@ -32,8 +32,9 @@ std::array<std::byte, 8> make_feedback_frame(int16_t rpm, int16_t current = 0,
                                              uint16_t ecd = 0) {
     std::array<std::byte, 8> d{};
     auto put16 = [&](size_t off, uint16_t v) {
-        d[off] = static_cast<std::byte>(v & 0xFF);
-        d[off + 1] = static_cast<std::byte>((v >> 8) & 0xFF);
+        // DJI CAN feedback is big-endian, matching CAN_receive.c:97-99.
+        d[off] = static_cast<std::byte>((v >> 8) & 0xFF);
+        d[off + 1] = static_cast<std::byte>(v & 0xFF);
     };
     put16(0, ecd);
     put16(2, static_cast<uint16_t>(rpm));

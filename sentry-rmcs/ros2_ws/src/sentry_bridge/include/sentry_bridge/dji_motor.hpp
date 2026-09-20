@@ -195,9 +195,13 @@ public:
     [[nodiscard]] bool valid() const { return valid_; }
 
 private:
+    // ⚠️ DJI 电机 CAN 反馈使用大端：CAN_receive.c:97-99
+    //     ecd   = rx[0] << 8 | rx[1]
+    //     rpm   = rx[2] << 8 | rx[3]
+    //     current = rx[4] << 8 | rx[5]
     static uint16_t read_u16(std::span<const std::byte, 8> d, size_t off) {
-        return static_cast<uint16_t>(std::to_integer<uint8_t>(d[off]))
-             | (static_cast<uint16_t>(std::to_integer<uint8_t>(d[off + 1])) << 8);
+        return (static_cast<uint16_t>(std::to_integer<uint8_t>(d[off])) << 8)
+             | static_cast<uint16_t>(std::to_integer<uint8_t>(d[off + 1]));
     }
 
     Config cfg_{};
@@ -234,8 +238,9 @@ inline std::array<std::byte, 8> pack_int16x4(
     const int16_t v[4]{a, b, c, d};
     for (size_t i = 0; i < 4; ++i) {
         const uint16_t u = static_cast<uint16_t>(v[i]);
-        out[i * 2] = static_cast<std::byte>(u & 0xFF);
-        out[i * 2 + 1] = static_cast<std::byte>((u >> 8) & 0xFF);
+        // 原 C CAN_cmd_dji.c:96-102 也是大端：先高字节。
+        out[i * 2] = static_cast<std::byte>((u >> 8) & 0xFF);
+        out[i * 2 + 1] = static_cast<std::byte>(u & 0xFF);
     }
     return out;
 }
