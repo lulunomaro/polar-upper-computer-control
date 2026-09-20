@@ -2,7 +2,8 @@
 """Short, bounded open-loop torque polarity test for the gimbal.
 
 The gimbal controller MUST NOT be running. This script sends one motor a small
-torque pulse, then commands NaN/zero, and records the resulting IMU change.
+torque pulse, then commands NaN/zero, and records the resulting IMU and motor
+feedback.
 """
 import argparse
 import math
@@ -12,20 +13,47 @@ import time
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, qos_profile_sensor_data
-from sentry_msgs.msg import Attitude, DjiMotorState, MotorCommandArray, MotorCommand
+from sentry_msgs.msg import (
+    Attitude,
+    DjiMotorState,
+    DjiMotorStateArray,
+    MotorCommandArray,
+    MotorCommand,
+)
 
 
 class OpenLoopProbe(Node):
     def __init__(self):
         super().__init__('gimbal_open_loop_probe')
         self.attitude = None
+        self.target_motor = None
+        self.target_id = 1
         self.create_subscription(
             Attitude, '/sentry/attitude', self.on_attitude, qos_profile_sensor_data)
+        self.create_subscription(
+            DjiMotorStateArray, '/sentry/motors', self.on_motors, qos_profile_sensor_data)
         self.pub = self.create_publisher(
             MotorCommandArray, '/sentry/gimbal/motor_commands', QoSProfile(depth=10))
 
     def on_attitude(self, msg):
         self.attitude = msg
+
+    def on_motors(self, msg):
+        for motor in msg.motors:
+            if (motor.can_bus == 2 and motor.motor_type == DjiMotorState.TYPE_M6020
+                    and motor.motor_id == self.target_id):
+                self.target_motor = motor
+
+    def row(self):
+        if self.attitude is None:
+            return None
+        a = self.attitude
+        m = self.target_motor
+        if m is None:
+            return (a.yaw, a.pitch, a.yaw_vel, a.pitch_vel,
+                    float('nan'), float('nan'), float('nan'), float('nan'))
+        return (a.yaw, a.pitch, a.yaw_vel, a.pitch_vel,
+                m.angle, m.velocity, m.raw_current, m.raw_rpm)
 
 
 def spin_for(node, seconds):
@@ -39,14 +67,15 @@ def sample(node, seconds):
     deadline = time.monotonic() + seconds
     while rclpy.ok() and time.monotonic() < deadline:
         rclpy.spin_once(node, timeout_sec=0.002)
-        if node.attitude is not None:
-            a = node.attitude
-            out.append((a.yaw, a.pitch, a.yaw_vel, a.pitch_vel))
+        row = node.row()
+        if row is not None:
+            out.append(row)
     return out
 
 
 def mean(vals, idx):
-    return statistics.fmean(x[idx] for x in vals) if vals else float('nan')
+    finite = [x[idx] for x in vals if math.isfinite(x[idx])]
+    return statistics.fmean(finite) if finite else float('nan')
 
 
 def publish_torque(node, motor_id, torque, seconds, rate=200.0):
@@ -65,10 +94,18 @@ def publish_torque(node, motor_id, torque, seconds, rate=200.0):
         rclpy.spin_once(node, timeout_sec=period)
 
 
+def show(label, vals):
+    print(
+        f'{label:8s} imu_yaw={mean(vals,0):+.4f} imu_pitch={mean(vals,1):+.4f} '
+        f'imu_yaw_vel={mean(vals,2):+.4f} motor_angle={mean(vals,4):+.4f} '
+        f'motor_vel={mean(vals,5):+.4f} raw_current={mean(vals,6):+.1f} '
+        f'raw_rpm={mean(vals,7):+.1f}', flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description='Bounded open-loop gimbal polarity probe')
     ap.add_argument('--axis', choices=['yaw', 'pitch'], required=True)
-    ap.add_argument('--torque', type=float, required=True, help='N*m; keep <= 0.05')
+    ap.add_argument('--torque', type=float, required=True)
     ap.add_argument('--duration', type=float, default=0.20)
     ap.add_argument('--confirm', action='store_true')
     ap.add_argument('--yes', action='store_true')
@@ -84,22 +121,22 @@ def main():
 
     rclpy.init()
     node = OpenLoopProbe()
-    motor_id = 1 if args.axis == 'yaw' else 2
+    node.target_id = 1 if args.axis == 'yaw' else 2
     print('waiting for IMU...', flush=True)
     spin_for(node, 2.0)
     if node.attitude is None:
         raise SystemExit('no /sentry/attitude data')
     base = sample(node, 0.30)
-    print(f'axis={args.axis} motor_id={motor_id} torque={args.torque:+.4f} N*m duration={args.duration:.3f}s', flush=True)
-    print(f'baseline yaw={mean(base,0):+.4f} pitch={mean(base,1):+.4f} yaw_vel={mean(base,2):+.4f} pitch_vel={mean(base,3):+.4f}', flush=True)
+    print(f'axis={args.axis} motor_id={node.target_id} torque={args.torque:+.4f} N*m duration={args.duration:.3f}s', flush=True)
+    show('baseline', base)
 
-    publish_torque(node, motor_id, args.torque, args.duration)
+    publish_torque(node, node.target_id, args.torque, args.duration)
     during = sample(node, args.duration)
-    publish_torque(node, motor_id, math.nan, 0.30)
+    publish_torque(node, node.target_id, math.nan, 0.30)
     after = sample(node, 1.0)
-    print(f'during   yaw={mean(during,0):+.4f} pitch={mean(during,1):+.4f} yaw_vel={mean(during,2):+.4f} pitch_vel={mean(during,3):+.4f}', flush=True)
-    print(f'after    yaw={mean(after,0):+.4f} pitch={mean(after,1):+.4f} yaw_vel={mean(after,2):+.4f} pitch_vel={mean(after,3):+.4f}', flush=True)
-    print(f'delta_yaw={mean(during,0)-mean(base,0):+.4f} delta_pitch={mean(during,1)-mean(base,1):+.4f}', flush=True)
+    show('during', during)
+    show('after', after)
+    print(f'delta_imu_yaw={mean(during,0)-mean(base,0):+.4f} delta_imu_pitch={mean(during,1)-mean(base,1):+.4f}', flush=True)
     node.destroy_node()
     rclpy.shutdown()
 
