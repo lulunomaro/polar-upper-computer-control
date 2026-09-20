@@ -67,6 +67,8 @@ switch ($Cmd.ToLower()) {
         $safe = Join-Path $ROOT 'sentry-rmcs\sentry-safe-off.sh'
         if (-not (Test-Path $src)) { throw "找不到源码目录: $src" }
         if (-not (Test-Path $safe)) { throw "找不到安全脚本: $safe" }
+        Write-Host ">> 先安全落闸（如 NUC 上已有旧容器，先停掉）" -ForegroundColor Yellow
+        Invoke-Nuc "test -f ~/sentry-rmcs-deploy/sentry-safe-off.sh && bash ~/sentry-rmcs-deploy/sentry-safe-off.sh || true" | Out-Null
         Write-Host ">> 推送源码到 NUC（约 0.5 MB）" -ForegroundColor Cyan
         scp -r "$src\*" "${HOST_}:~/sentry-rmcs-deploy/src/" | Out-Null
         Write-Host ">> 同步安全配置（compose/.env/rebuild/safe-off）" -ForegroundColor Cyan
