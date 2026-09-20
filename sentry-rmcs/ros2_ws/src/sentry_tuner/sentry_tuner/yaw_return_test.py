@@ -96,8 +96,8 @@ def main():
     args = ap.parse_args()
     if not args.confirm_bench:
         raise SystemExit('refusing to move motors without --confirm-bench')
-    if not (0.0 < args.max_torque <= 0.25):
-        raise SystemExit('max torque must be in (0, 0.25] N*m')
+    if not (0.0 < args.max_torque <= 0.5):
+        raise SystemExit('max torque must be in (0, 0.5] N*m')
 
     rclpy.init()
     node = YawReturnTest()
