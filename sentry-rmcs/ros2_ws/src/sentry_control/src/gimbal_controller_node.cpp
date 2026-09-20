@@ -277,7 +277,15 @@ public:
             });
         rc_sub_ = create_subscription<sentry_msgs::msg::RemoteControl>(
             "/sentry/remote_control", rclcpp::SensorDataQoS(),
-            [this](sentry_msgs::msg::RemoteControl::SharedPtr m) { rc_ = *m; rc_stamp_ = now(); });
+            [this](sentry_msgs::msg::RemoteControl::SharedPtr m) {
+                rc_stamp_ = now();
+                // 单帧 online=false 不能立刻清 arm；保留最后一帧有效遥控器数据，
+                // 由 rc_online() 的 0.3s 超时决定是否真的掉线。
+                if (m->online) {
+                    rc_ = *m;
+                    rc_valid_stamp_ = rc_stamp_;
+                }
+            });
         command_sub_ = create_subscription<sentry_msgs::msg::SentryCommand>(
             "/sentry/command", rclcpp::QoS(10),
             [this](sentry_msgs::msg::SentryCommand::SharedPtr m) {
@@ -347,7 +355,7 @@ private:
     }
 
     bool rc_online() const {
-        return rc_.online && (now() - rc_stamp_).seconds() < 0.3;
+        return (now() - rc_valid_stamp_).seconds() < 0.3;
     }
 
     bool attitude_online() const {
@@ -808,6 +816,7 @@ private:
 
     sentry_msgs::msg::RemoteControl rc_{};
     rclcpp::Time rc_stamp_{0, 0, RCL_ROS_TIME};
+    rclcpp::Time rc_valid_stamp_{0, 0, RCL_ROS_TIME};
     sentry_msgs::msg::Attitude attitude_{};
     rclcpp::Time attitude_stamp_{0, 0, RCL_ROS_TIME};
     sentry_msgs::msg::SentryCommand command_{};
