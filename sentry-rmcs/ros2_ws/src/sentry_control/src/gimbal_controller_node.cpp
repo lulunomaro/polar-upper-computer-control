@@ -391,7 +391,7 @@ private:
             static_cast<double>(attitude_.yaw) -
             wrap_pi(yaw_angle_motor_ - yaw_mid_));
         pitch_imu_zero_ = static_cast<double>(attitude_.pitch) -
-                          (pitch_angle_motor_ - pitch_mid_);
+                          wrap_pi(pitch_angle_motor_ - pitch_mid_);
         imu_zero_valid_ = true;
         RCLCPP_WARN(get_logger(),
                     "INIT 完成，锁存 IMU 机械零位：yaw_zero=%.4f pitch_zero=%.4f",
@@ -740,7 +740,9 @@ private:
     [[nodiscard]] double current_pitch() const {
         if (use_imu_feedback() && imu_zero_valid_)
             return static_cast<double>(attitude_.pitch) - pitch_imu_zero_;
-        return pitch_angle_motor_ - pitch_mid_;
+        // GM6020 编码器是单圈角；机械中值 2.732 靠近 +pi，
+        // 跨越 ±pi 时必须取最短角差，不能直接相减得到 -2pi 量级误差。
+        return wrap_pi(pitch_angle_motor_ - pitch_mid_);
     }
 
     // 自瞄目标不可用时提示一次（1s 节流），方便现场定位到底是哪一类问题。
