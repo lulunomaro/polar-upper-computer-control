@@ -395,8 +395,25 @@ private:
         double dt = std::chrono::duration<double>(now - last_time_).count();
         last_time_ = now;
 
-        std::array<int16_t, 3> accel{m.accel_raw[0], m.accel_raw[1], m.accel_raw[2]};
-        std::array<int16_t, 3> gyro{m.gyro_raw[0], m.gyro_raw[1], m.gyro_raw[2]};
+        const std::array<int16_t, 3> raw_accel{
+            m.accel_raw[0], m.accel_raw[1], m.accel_raw[2]};
+        const std::array<int16_t, 3> raw_gyro{
+            m.gyro_raw[0], m.gyro_raw[1], m.gyro_raw[2]};
+
+        // 与 StandardRobotpp 的 BMI088_BOARD_INSTALL_SPIN_MATRIX 保持一致：
+        //     body_x =  raw_y
+        //     body_y = -raw_x
+        //     body_z =  raw_z
+        // librmcs 固件上报的是 BMI088 原始轴；缺这一步会把 roll 轴当 pitch 轴，
+        // 云台速度内环立刻变成正反馈。
+        const std::array<int16_t, 3> accel{
+            raw_accel[1],
+            static_cast<int16_t>(-static_cast<int32_t>(raw_accel[0])),
+            raw_accel[2]};
+        const std::array<int16_t, 3> gyro{
+            raw_gyro[1],
+            static_cast<int16_t>(-static_cast<int32_t>(raw_gyro[0])),
+            raw_gyro[2]};
 
         ekf_.update(accel, gyro, dt);
 
@@ -425,17 +442,17 @@ private:
         }
 
         // 机体系角速度（去掉零偏）
-        out.yaw_vel = static_cast<float>(static_cast<double>(m.gyro_raw[2]) /
+        out.yaw_vel = static_cast<float>(static_cast<double>(gyro[2]) /
                                           (32768.0 / 2000.0) * 3.14159265358979 / 180.0 - b[2]);
-        out.pitch_vel = static_cast<float>(static_cast<double>(m.gyro_raw[1]) /
+        out.pitch_vel = static_cast<float>(static_cast<double>(gyro[1]) /
                                             (32768.0 / 2000.0) * 3.14159265358979 / 180.0 - b[1]);
-        out.roll_vel = static_cast<float>(static_cast<double>(m.gyro_raw[0]) /
+        out.roll_vel = static_cast<float>(static_cast<double>(gyro[0]) /
                                            (32768.0 / 2000.0) * 3.14159265358979 / 180.0 - b[0]);
 
         for (size_t i = 0; i < 3; ++i) {
-            out.accel[i] = static_cast<float>(static_cast<double>(m.accel_raw[i]) /
+            out.accel[i] = static_cast<float>(static_cast<double>(accel[i]) /
                                                (32768.0 / 6.0) * 9.80665);
-            out.gyro[i] = static_cast<float>(static_cast<double>(m.gyro_raw[i]) /
+            out.gyro[i] = static_cast<float>(static_cast<double>(gyro[i]) /
                                               (32768.0 / 2000.0) * 3.14159265358979 / 180.0);
         }
 
