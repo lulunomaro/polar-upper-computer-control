@@ -36,7 +36,8 @@ scp -r 02-NUC部署 spark@<nuc-ip>:~/sentry-rmcs-deploy
 ~/sentry-rmcs-deploy/
 ├── sentry-rmcs-3.3.0b1-amd64-v2.tar.gz   ← Docker 镜像
 ├── src/                                    ← ROS2 源码（改代码只动这里）
-├── rebuild.sh                              ← ★ NUC 上重编译（35 秒，不用重建镜像）
+├── rebuild.sh                              ← ★ NUC 上重编译（只编译，不自动启动）
+├── sentry-safe-off.sh                      ← ★ 上电后第一道安全落闸
 ├── docker/                                 ← compose + 配置
 └── docs/                                   ← 文档
 ```
@@ -53,11 +54,13 @@ chmod +x rebuild.sh docker/scripts/*.sh
 # ① 加载镜像
 gunzip -c sentry-rmcs-3.3.0b1-amd64-v2.tar.gz | docker load
 
-# ② 编译 ROS2 工作区（用镜像里的工具链，约 35 秒）
-#    ⚠️ 这一步不能省：compose 把 ws_install/ 挂到容器里覆盖镜像内那份旧的
+# ② 编译 ROS2 工作区（只编译，不会自动启动容器）
 ./rebuild.sh
 
-# ③ 启动
+# ③ 先确认安全落闸文件存在
+ls sentry-safe-off.sh
+
+# ④ 显式启动安全模式（默认只启 bridge,imu,referee）
 cd docker && docker compose up -d
 ```
 
@@ -87,7 +90,7 @@ cd docker && docker compose up -d
 ## 4. 验证
 
 ```bash
-cd ~/sentry-rmcs-docker
+cd ~/sentry-rmcs-deploy/docker
 
 docker compose ps                          # 容器在跑
 docker compose logs -f sentry              # 看启动日志
@@ -131,11 +134,9 @@ ros2 launch sentry_bringup sentry.launch.py enabled:=bridge,imu
 # 加裁判：确认裁判系统
 ros2 launch sentry_bringup sentry.launch.py enabled:=bridge,imu,referee
 
-# 加底盘：车会开始能动
-ros2 launch sentry_bringup sentry.launch.py enabled:=bridge,imu,chassis
-
-# 全开
-ros2 launch sentry_bringup sentry.launch.py
+# 加云台：enable_output 仍为 false，零输出，可安全手转做方向检查
+# 先看 ../docs/SAFETY_BRINGUP.md，确认 motor/imu 方向一致后再考虑打开输出。
+ros2 launch sentry_bringup sentry.launch.py enabled:=bridge,imu,gimbal
 ```
 
 ---
@@ -282,7 +283,7 @@ g++ 13.3.0  ·  cmake  ·  colcon  ·  librmcs 头文件与库(/opt/librmcs)
 | 你改什么 | 重建镜像? | 传多少 | 怎么做 | 耗时 |
 |---|---|---|---|---|
 | **调 PID / 改参数值** | ❌ | **0** | `ros2 param set`（热更新） | 立即 |
-| **改 NUC 侧 ROS2 代码** | ❌ | **0.5 MB** | `./rebuild.sh` | **~35 秒** |
+| **改 NUC 侧 ROS2 代码** | ❌ | **0.5 MB** | `./rebuild.sh`（只编译） | **~35 秒** |
 | **刷 C 板固件** | ❌ | **120 KB** | `dfu-util -D xxx.dfu` | ~10 秒 |
 | 改 `Dockerfile` / 装新 apt 包 / 换 ROS 版本 | ✅ | 305 MB | 重建镜像 | ~10 分钟 |
 
@@ -292,11 +293,14 @@ g++ 13.3.0  ·  cmake  ·  colcon  ·  librmcs 头文件与库(/opt/librmcs)
 # 开发机：只传源码（0.5 MB）
 scp -r sentry-rmcs/ros2_ws/src/* spark@<nuc-ip>:~/sentry-rmcs-deploy/src/
 
-# NUC：编译 + 重启（35 秒）
+# NUC：只编译（35 秒，不启动容器）
 cd ~/sentry-rmcs-deploy && ./rebuild.sh
 
 # 想全量重编时
 ./rebuild.sh --clean
+
+# 确认 enable_output=false 且完成方向检查后，才显式启动
+# cd docker && docker compose up -d --force-recreate
 ```
 
 `rebuild.sh` 做的事：
@@ -308,13 +312,14 @@ docker run --rm                                          # 用运行时镜像当
     -v sentry_build_cache:/ws/build                      # 增量缓存（命名卷，不丢）
     -v sentry_log_cache:/ws/log
     --entrypoint bash <镜像> -lc 'colcon build ...'
-→ docker compose up -d                                   # 重建容器，加载新产物
+# 安全默认到此结束，不自动启动容器
 ```
 
-### 为什么改完要 `up -d` 而不是 `restart`
+### 为什么必须显式 `up -d`
 
-产物是**挂载**进去的，`docker compose up -d` 会让容器用新文件重建；
-`restart` 有时因为容器配置没变而复用旧的挂载视图，`up -d` 更稳。
+产物是**挂载**进去的，容器运行中不会自动加载新二进制。
+确认安全门后，显式执行 `docker compose up -d --force-recreate`；
+不要依赖旧的 `restart` 流程。
 
 ### 改了参数（yaml）怎么办
 

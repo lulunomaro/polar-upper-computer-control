@@ -97,6 +97,7 @@ Copy-Tree (Join-Path $Repo 'docker\scripts') (Join-Path $d2 'scripts')
 #   改 ROS2 代码时不用重建镜像，在 NUC 上跑 ./rebuild.sh 即可（约 35 秒）
 Copy-Tree (Join-Path $Repo 'ros2_ws\src') (Join-Path $f2 'src')
 Copy-Item -LiteralPath (Join-Path $Repo 'docker\rebuild.sh') -Destination (Join-Path $f2 'rebuild.sh')
+Copy-Item -LiteralPath (Join-Path $Repo 'sentry-safe-off.sh') -Destination (Join-Path $f2 'sentry-safe-off.sh')
 Copy-Tree (Join-Path $Repo 'docs')           (Join-Path $f2 'docs')
 
 # ---------------------------------------------------------------------------
