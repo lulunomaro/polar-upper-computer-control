@@ -20,6 +20,7 @@ setup(
     entry_points={
         'console_scripts': [
             'sentry-tune = sentry_tuner.tuner:main',
+            'sentry-gimbal-sign-check = sentry_tuner.gimbal_sign_check:main',
         ],
     },
 )
