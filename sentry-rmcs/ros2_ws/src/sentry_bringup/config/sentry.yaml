@@ -146,14 +146,14 @@ gimbal_controller:
     # search_velocity 是扫描的**峰值角速度** (rad/s)，search_range 是半幅 (rad)。
     # 旧版把 search_rate 当"相位速率"用（0.015），峰值角速度只有
     # search_range*0.015 ≈ 0.018 rad/s，10 秒才动 10 度，等于不扫描。
-    search_velocity: 0.8     # rad/s 峰值（原来是从 SEARCHING_RATE 换算错的）
-    search_range: 1.2        # 扫描半幅 (rad)
-    search_hold_sec: 0.8     # 丢目标后先原地保持，再开始扫掠
+    search_velocity: 0.5     # rad/s 峰值（首轮保守值；稳定后再放大）
+    search_range: 0.9        # 扫描半幅 (rad)
+    search_hold_sec: 1.0     # 丢目标后先原地保持，再开始扫掠
 
     # ---- 自瞄目标安全门（详见 docs/AIM_SAFETY.md）----
     # 实车那份 C 板 fork 丢目标后云台乱甩，就是缺了这几道门。
-    aim_max_slew_rad_s: 10.0        # 参考 yaw 最大变化率；必须 > 小陀螺 6 rad/s
-    aim_max_slew_pitch_rad_s: 6.0   # 参考 pitch 最大变化率
+    aim_max_slew_rad_s: 6.0         # 首轮保守值，仍足以跟随小陀螺
+    aim_max_slew_pitch_rad_s: 3.0   # 参考 pitch 最大变化率
     aim_yaw_limit_rad: 4.0          # |上游 yaw| 超过就判脏帧（丢帧而非跟随）
     aim_pitch_limit_rad: 1.40       # |上游 pitch| 超过就判脏帧
 
@@ -164,7 +164,10 @@ gimbal_controller:
     require_arm_cycle: true
     feedback_timeout_sec: 0.10
     max_abs_feedback_vel: 20.0
+    angle_feedback_source: imu      # 必须和 velocity_feedback_source 一致
     velocity_feedback_source: imu   # imu 或 motor；默认用 BMI088 陀螺角速度
+    init_timeout_sec: 1.5           # INIT 超时直接锁死，不能持续顶机械限位
+    arm_hold_sec: 0.25              # 下档保持这么久后，离开下档才解锁
     yaw_imu_sign: 1.0
     pitch_imu_sign: 1.0
     yaw_output_sign: 1.0
@@ -176,31 +179,31 @@ gimbal_controller:
     yaw_angle_ki: 0.008
     yaw_angle_kd: 0.15
     yaw_angle_max_out: 13.0
-    yaw_angle_max_iout: 1.0
+    yaw_angle_max_iout: 0.1         # 首轮 anti-windup 上限
 
     # YAW 角速度环
     yaw_velocity_kp: 1.48200        # 原 KP_GIMBAL_YAW_VELOCITY 20000
     yaw_velocity_ki: 1.4820e-4      # 原 KI 2.0
     yaw_velocity_kd: 7.4100e-5      # 原 KD 1.0
-    yaw_velocity_max_out: 0.2223    # 首轮安全值：完整值 2.2230
-    yaw_velocity_max_iout: 0.88920  # 原 MAX_IOUT 12000
+    yaw_velocity_max_out: 0.05      # 首轮安全值：约 2.2% raw command
+    yaw_velocity_max_iout: 0.02     # 首轮 anti-windup 上限
 
     # PITCH 角度环
     pitch_angle_kp: 15.0
     pitch_angle_ki: 0.01
     pitch_angle_kd: 0.3
     pitch_angle_max_out: 15.0
-    pitch_angle_max_iout: 2.0
+    pitch_angle_max_iout: 0.2       # 首轮 anti-windup 上限
 
     # PITCH 角速度环
     pitch_velocity_kp: 0.237120     # 原 KP_GIMBAL_PITCH_VELOCITY 3200
     pitch_velocity_ki: 1.48200e-3   # 原 KI 20.0
     pitch_velocity_kd: 2.74170e-3   # 原 KD 37.0
-    pitch_velocity_max_out: 0.2223  # 首轮安全值：完整值 2.2230
-    pitch_velocity_max_iout: 1.63020 # 原 MAX_IOUT 22000
+    pitch_velocity_max_out: 0.05    # 首轮安全值：约 2.2% raw command
+    pitch_velocity_max_iout: 0.03   # 首轮 anti-windup 上限
 
     # 云台电机输出端最大转矩 (N·m)
-    max_gimbal_torque: 0.2223   # 首轮安全值：满量程的 10%
+    max_gimbal_torque: 0.05     # 首轮安全值；方向验证通过后再逐步放大
 
     command_timeout_sec: 0.3   # 上游崩溃后不再朝旧目标顶
 
