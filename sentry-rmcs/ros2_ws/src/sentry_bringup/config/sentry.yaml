@@ -168,8 +168,13 @@ gimbal_controller:
     #   量纲 N·m。**不要用阶跃辨识**：pitch 被炮管重力压在止点上，力矩阶跃会在
     #   静摩擦处攒力-挣脱-砸回，出现连续卡顿（2026-09-21 台架两次实测）。
     #   用 sentry_tuner/pitch_gravity_id.py 的 0.02 rad/s 慢斜坡辨识后填。
-    pitch_gravity_ff_cos: 0.0
-    pitch_gravity_ff_sin: 0.0
+    # ✅ 2026-09-21 台架辨识结果（pitch-id，慢斜坡 + 最小二乘）：
+    #    重力矩 tau_g(theta) = -0.205*cos(theta) - 0.054*sin(theta) [N*m]
+    #    负号 = 向上托。theta 是控制坐标 pitch（0 = INIT 锁定的机械中位）。
+    #    同时实测出**静摩擦脱开力矩约 0.36 N*m**（与重力矩同量级），
+    #    所以 0.05 N*m 顶不动、必须给足力矩才不卡。
+    pitch_gravity_ff_cos: -0.205
+    pitch_gravity_ff_sin: -0.054
     # 操控灵敏度
     rc_deadband: 20.0
     mouse_sensitivity: 200000.0
@@ -228,7 +233,7 @@ gimbal_controller:
     # ⚠️ 速度环 max_out 是**力矩的硬限幅**：它会把速度环输出夹在这个值以内，
     #    所以只放大 max_gimbal_torque 而忘了它，pitch 仍然只有 0.05 N·m 可用
     #    （台架"力太小抬不起来"的直接原因）。代码默认已对齐 0.05。
-    yaw_velocity_max_out: 0.05      # 首轮安全值：约 2.2% raw command
+    yaw_velocity_max_out: 1.0       # 2026-09-21 辨识后放开：yaw 回中/跟踪需要约 1 N*m 才能克服静摩擦
     yaw_velocity_max_iout: 0.02     # 首轮 anti-windup 上限（代码默认已对齐 0.02）
 
     # PITCH 角度环
@@ -242,7 +247,7 @@ gimbal_controller:
     pitch_velocity_kp: 0.237120     # 原 KP_GIMBAL_PITCH_VELOCITY 3200
     pitch_velocity_ki: 1.48200e-3   # 原 KI 20.0
     pitch_velocity_kd: 2.74170e-3   # 原 KD 37.0
-    pitch_velocity_max_out: 0.05    # 首轮安全值：约 2.2% raw command（代码默认已对齐 0.05；放大见下面"放大顺序"）
+    pitch_velocity_max_out: 0.6     # 2026-09-21 辨识后放开：重力 0.2 + 静摩擦脱开 0.36 -> 留 0.6 余量
     pitch_velocity_max_iout: 0.03   # 首轮 anti-windup 上限（代码默认已对齐 0.03）
 
     # 云台电机输出端最大转矩 (N·m)
@@ -264,7 +269,7 @@ gimbal_controller:
     #    ③ 再逐级放大：0.05 -> 0.1 -> 0.2 -> 0.5 -> 1.0 -> 2.223，
     #       每级都重走下档保持 → 中档流程，确认 INIT 到位且无卡顿。
     # 详见 docs/SAFETY_BRINGUP.md 第 5 节。
-    max_gimbal_torque: 0.05     # 首轮安全值；方向验证通过后再逐步放大
+    max_gimbal_torque: 1.0      # 2026-09-21：下发前最终 clamp。yaw 跟踪需要约 1 N*m；pitch 由 pitch_velocity_max_out 限制
 
     command_timeout_sec: 0.3   # 上游崩溃后不再朝旧目标顶
 
