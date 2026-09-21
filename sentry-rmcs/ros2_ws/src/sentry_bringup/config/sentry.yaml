@@ -133,9 +133,9 @@ gimbal_controller:
 
     # 机械中值与限位（GIMBAL_DIRECT_YAW_MID / PITCH_MID / 限位）
     yaw_mid: -0.500
-    pitch_mid: 2.732
-    pitch_upper_limit: 0.24
-    pitch_lower_limit: -0.66
+    pitch_mid: -2.732
+    pitch_upper_limit: 0.66
+    pitch_lower_limit: -0.24
 
     # 操控灵敏度
     rc_deadband: 20.0
