@@ -86,7 +86,13 @@ def main():
         node.wait(lambda: node.rc is not None, 10.0, "remote control")
         print(">>> 自瞄需要 SC 上档（sw==1）。请把 SC 拨到上档；当前: "
               f"online={node.rc.online} s0(SC)={node.rc.s[0]}", flush=True)
-        node.wait(lambda: node.rc.online and node.rc.s[0] == 1, 120.0, "RC online + SC 上档")
+        if getattr(args, "no_rc", False):
+            sc = int(getattr(args, "bench_sc", 1))
+            print(f">>> 台架旁路：bench_no_rc=true + bench_sw_sc={sc}（模拟 SC 档位）", flush=True)
+            set_param("bench_no_rc", True)
+            set_param("bench_sw_sc", sc)
+        else:
+            node.wait(lambda: node.rc.online and node.rc.s[0] == 1, 120.0, "RC online + SC 上档")
         print(">>> SC 上档已确认，等待云台节点就绪并进入 AUTO_AIM…", flush=True)
 
         set_param("max_gimbal_torque", args.max_torque)
