@@ -97,7 +97,7 @@ def main():
     ap.add_argument("--guard-error", type=float, default=3.0,
                     help="abort if |wrap(motor_yaw-target)| exceeds this [rad]")
     ap.add_argument("--abort-vel", type=float, default=15.0, help="motor yaw speed guard [rad/s]")
-    ap.add_argument("--max-current", type=float, default=2500.0, help="raw GM6020 current guard")
+    ap.add_argument("--max-current", type=float, default=8000.0, help="raw GM6020 电流守卫（原 2500=0.19N*m 小于 yaw 静摩擦，会误拦）")
     ap.add_argument("--out", default="/tmp/yaw_return_test.csv")
     ap.add_argument("--confirm-bench", action="store_true")
     ap.add_argument("--no-rc", action="store_true")
