@@ -60,7 +60,10 @@ function Invoke-Nuc([string]$bash) {
             Start-Sleep -Seconds 2
             continue
         }
-        $out; return
+        # 重试也失败: 必须响亮失败, 绝不带着没生效的命令继续跑。
+        # 2026-09-21 踩过: sed 设置 SENTRY_ENABLED 被网络抖动打断, 容器
+        # 就用旧节点集合起来, 脚本等不到 gimbal state 白跑一轮。
+        throw ('ssh 命令失败(退出码 {0}): {1}' -f $code, (($out -join ' ').Trim()))
     }
 }
 
@@ -74,7 +77,7 @@ function Invoke-Scp([string[]]$ScpArgs) {
             Start-Sleep -Seconds 2
             continue
         }
-        $out; return
+        throw ('scp 失败(退出码 {0}): {1}' -f $code, (($out -join ' ').Trim()))
     }
 }
 
@@ -132,8 +135,8 @@ switch ($Cmd.ToLower()) {
         if (-not (Test-Path $test)) { throw "找不到自动化脚本: $test" }
         try {
             Write-Host ">> 启动 yaw-only 测试容器" -ForegroundColor Cyan
-            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
-            Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
+            # 一条链: 设置 + 校验 + 启动; 任何一步失败都抛异常(不会再静默用旧配置起容器)
+            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env && grep -q '^SENTRY_ENABLED=bridge,imu,gimbal' ~/sentry-rmcs-deploy/docker/.env && cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/yaw_return_test.py") | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/yaw_return_test.py ${CT}:/tmp/yaw_return_test.py"
             Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/yaw_return_test.py --target-yaw-mid $target --duration 5 --max-torque $torque --confirm-bench$RC_ARG'"
@@ -149,7 +152,8 @@ switch ($Cmd.ToLower()) {
                 Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
             }
             Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
-            Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh"
+            try { Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh" }
+            catch { Write-Host ">> WARN: 落闸命令未能确认，请手动核对: $($_.Exception.Message)" -ForegroundColor Red }
         }
     }
 
@@ -160,8 +164,8 @@ switch ($Cmd.ToLower()) {
         if (-not (Test-Path $test)) { throw "找不到自动化脚本: $test" }
         try {
             Write-Host ">> 启动 pitch-only 测试容器" -ForegroundColor Cyan
-            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
-            Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
+            # 一条链: 设置 + 校验 + 启动; 任何一步失败都抛异常(不会再静默用旧配置起容器)
+            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env && grep -q '^SENTRY_ENABLED=bridge,imu,gimbal' ~/sentry-rmcs-deploy/docker/.env && cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/pitch_hold_test.py") | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_hold_test.py ${CT}:/tmp/pitch_hold_test.py"
             Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_hold_test.py --duration 5 --max-torque 0.5 --confirm-bench$RC_ARG'"
@@ -177,7 +181,8 @@ switch ($Cmd.ToLower()) {
                 Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
             }
             Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
-            Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh"
+            try { Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh" }
+            catch { Write-Host ">> WARN: 落闸命令未能确认，请手动核对: $($_.Exception.Message)" -ForegroundColor Red }
         }
     }
 
@@ -193,8 +198,8 @@ switch ($Cmd.ToLower()) {
         if (-not (Test-Path $test)) { throw "找不到自动化脚本: $test" }
         try {
             Write-Host ">> 启动 pitch-step 测试容器" -ForegroundColor Cyan
-            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
-            Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
+            # 一条链: 设置 + 校验 + 启动; 任何一步失败都抛异常(不会再静默用旧配置起容器)
+            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env && grep -q '^SENTRY_ENABLED=bridge,imu,gimbal' ~/sentry-rmcs-deploy/docker/.env && cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/pitch_step_test.py") | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_step_test.py ${CT}:/tmp/pitch_step_test.py"
             Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_step_test.py --step $step --torque $torque --confirm-bench$RC_ARG$kp'"
@@ -210,7 +215,8 @@ switch ($Cmd.ToLower()) {
                 Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
             }
             Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
-            Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh"
+            try { Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh" }
+            catch { Write-Host ">> WARN: 落闸命令未能确认，请手动核对: $($_.Exception.Message)" -ForegroundColor Red }
         }
     }
 
@@ -226,8 +232,8 @@ switch ($Cmd.ToLower()) {
         if (-not (Test-Path $test)) { throw "找不到辨识脚本: $test" }
         try {
             Write-Host ">> 启动 pitch 重力辨识容器（慢斜坡 $rate rad/s，力矩上限 $torque N·m）" -ForegroundColor Cyan
-            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
-            Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
+            # 一条链: 设置 + 校验 + 启动; 任何一步失败都抛异常(不会再静默用旧配置起容器)
+            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env && grep -q '^SENTRY_ENABLED=bridge,imu,gimbal' ~/sentry-rmcs-deploy/docker/.env && cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/pitch_gravity_id.py") | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_gravity_id.py ${CT}:/tmp/pitch_gravity_id.py"
             Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_gravity_id.py --span $span --ramp-rate $rate --max-torque $torque --confirm-bench$RC_ARG'"
@@ -243,7 +249,8 @@ switch ($Cmd.ToLower()) {
                 Write-Host ">> 未能复制辨识 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
             }
             Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
-            Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh"
+            try { Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh" }
+            catch { Write-Host ">> WARN: 落闸命令未能确认，请手动核对: $($_.Exception.Message)" -ForegroundColor Red }
         }
     }
 
