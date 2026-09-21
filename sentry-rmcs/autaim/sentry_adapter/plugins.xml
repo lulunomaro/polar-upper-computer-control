@@ -1,0 +1,5 @@
+<library path="sentry_adapter_component">
+  <class type="rmcs::SentryAdapterComponent" base_class_type="rmcs_executor::Component">
+    <description>Bridges RMCS auto-aim bus to sentry-rmcs ROS2 topics.</description>
+  </class>
+</library>

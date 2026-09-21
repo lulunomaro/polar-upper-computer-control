@@ -1,0 +1,74 @@
+// 哨兵 RMCS 自瞄 <-> sentry-rmcs ROS2 桥（RMCS 组件）
+//   RMCS -> ROS2 : /auto_aim/{should_control,should_shoot,control_direction}
+//                  -> /sentry/autoaim_out (Float64MultiArray = [dx,dy,dz,control,shoot])
+//   ROS2 -> RMCS : /sentry/imu_raw (Float64MultiArray = [qx,qy,qz,qw,gx,gy,gz])
+//                  -> /gimbal/auto_aim/imu_snapshot (rmcs_msgs::ImuSnapshot)
+#include <rmcs_executor/component.hpp>
+#include <rmcs_msgs/imu_snapshot.hpp>
+#include <Eigen/Geometry>
+#include <pluginlib/class_list_macros.hpp>
+#include <rclcpp/rclcpp.hpp>
+#include <std_msgs/msg/float64_multi_array.hpp>
+#include <chrono>
+#include <limits>
+#include <memory>
+
+namespace rmcs {
+
+class SentryAdapterComponent final : public rmcs_executor::Component {
+public:
+    SentryAdapterComponent() {
+        static const double kNaN = std::numeric_limits<double>::quiet_NaN();
+        register_input("/auto_aim/should_control", should_control_, false);
+        register_input("/auto_aim/should_shoot", should_shoot_, false);
+        register_input("/auto_aim/control_direction", direction_, Eigen::Vector3d{kNaN, kNaN, kNaN});
+        register_output("/gimbal/auto_aim/imu_snapshot", imu_snapshot_, rmcs_msgs::ImuSnapshot{});
+
+        pub_ = node_->create_publisher<std_msgs::msg::Float64MultiArray>(
+            "/sentry/autoaim_out", rclcpp::QoS(10).best_effort());
+        sub_ = node_->create_subscription<std_msgs::msg::Float64MultiArray>(
+            "/sentry/imu_raw", rclcpp::QoS(10).best_effort(),
+            [this](std_msgs::msg::Float64MultiArray::SharedPtr msg) { on_imu(*msg); });
+        RCLCPP_INFO(
+            node_->get_logger(),
+            "sentry_adapter ready: RMCS auto_aim -> /sentry/autoaim_out ; /sentry/imu_raw -> ImuSnapshot");
+    }
+
+    void update() override {
+        if (rclcpp::ok())
+            rclcpp::spin_some(node_);
+        if (!direction_.ready())
+            return;
+        const auto d = *direction_;
+        std_msgs::msg::Float64MultiArray out;
+        out.data = {d.x(), d.y(), d.z(),
+                    should_control_.ready() && *should_control_ ? 1.0 : 0.0,
+                    should_shoot_.ready() && *should_shoot_ ? 1.0 : 0.0};
+        pub_->publish(out);
+    }
+
+private:
+    void on_imu(const std_msgs::msg::Float64MultiArray& msg) {
+        if (msg.data.size() < 7)
+            return;
+        auto& snap = *imu_snapshot_;
+        snap.orientation = Eigen::Quaterniond(msg.data[3], msg.data[0], msg.data[1], msg.data[2]);
+        snap.orientation.normalize();
+        snap.gyro_body = Eigen::Vector3d(msg.data[4], msg.data[5], msg.data[6]);
+        snap.timestamp = rmcs_msgs::BoardClock::time_point{
+            std::chrono::duration_cast<rmcs_msgs::BoardClock::duration>(
+                std::chrono::steady_clock::now().time_since_epoch())};
+    }
+
+    std::shared_ptr<rclcpp::Node> node_ = std::make_shared<rclcpp::Node>("sentry_adapter");
+    InputInterface<bool> should_control_;
+    InputInterface<bool> should_shoot_;
+    InputInterface<Eigen::Vector3d> direction_;
+    OutputInterface<rmcs_msgs::ImuSnapshot> imu_snapshot_;
+    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr pub_;
+    rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr sub_;
+};
+
+}  // namespace rmcs
+
+PLUGINLIB_EXPORT_CLASS(rmcs::SentryAdapterComponent, rmcs_executor::Component)
