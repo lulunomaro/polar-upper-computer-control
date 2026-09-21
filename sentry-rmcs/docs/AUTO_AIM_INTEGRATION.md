@@ -82,3 +82,113 @@ else if (sw == 1) mode = MODE_AUTO_AIM;   // SC 上档
 - 我们这边：`/sentry/command` 的订阅已改 **best_effort**（对自瞄侧 RELIABLE/BEST_EFFORT 都兼容）
 - 遥测：`GimbalState` 新增 `joint_yaw`/`joint_pitch`（纯编码器关节角）供底盘跟随
 - 遥控器目前 **未开机**（`/sentry/remote_control` 的 `online:false`），所以自瞄模式暂时进不去
+
+## 八、2026-09-22 修掉的致命 bug：追踪中丢靶后"大幅甩云台、彻底丢目标"
+
+现场症状（用户原话）：**"追踪装甲板时出现了追逐、丢后大幅度转动云台，完全丢掉目标"**。
+抓到的遥测特征（`docker exec sentry-rmcs tail -f /tmp/autoaim_bridge.log`）：
+
+```
+yaw: -2.7357  ref: -2.7376  aim_mode:1     ← 锁得好好的，误差 0.002 rad
+yaw: +2.8588  ref: +2.8568  aim_mode:1     ← ±pi 环绕
+yaw: -3.0057  ref: -3.0057  aim_mode:0     ← 掉出跟踪，进 SEARCH
+yaw: +3.1149  ref: +3.1101  aim_mode:1     ← 又锁上
+```
+
+`aim_mode` 在 1↔0 之间反复跳，就是"追着追着甩出去"的直接形态。
+
+### 根因 1（主因）：桥下发的 yaw 没做 ±pi 环绕，被云台侧安全门判为"越界脏帧"
+
+`autoaim_bridge.py` 里的相对增量是
+
+```python
+cmd_yaw = state.yaw + wrap(yaw_world - att.yaw)
+```
+
+`state.yaw ∈ [-pi, pi]`、`wrap(...) ∈ [-pi, pi]`，两者相加**可以到 ±2pi**。
+而云台侧 `TargetGate::check()` 有
+
+```cpp
+if (std::abs(raw_yaw) > p_.yaw_limit_rad)   // aim_yaw_limit_rad 默认 4.0
+    return TargetVerdict::kOutOfRange;
+```
+
+于是每当云台操作点靠近 ±pi（本次实测稳定停在 -2.7 ~ -3.1），
+**只要目标再偏一点，下发的 yaw 就超过 4.0 → 判越界 → 立刻掉出 TRACKING 进 SEARCH**；
+下一帧角度小一点又变回 kOk → `reset_pids()` + 重新按 `aim_max_slew_rad_s` 爬过去。
+来回切几十次，表现就是"追着追着大幅甩一下、彻底丢目标"。
+
+**修复**：桥侧 `wrap_pi()` 后再下发（并加 `--yaw-limit`，默认 pi），
+保证 `|cmd_yaw| <= pi < 4.0`，永远过不了越界判定。
+
+### 根因 2：RMCS 的"无目标"报文是 **NaN 方向 + control=0**，桥必须显式翻译
+
+实机抓到的原帧：
+
+```
+/sentry/autoaim_out = [nan, nan, nan, 0.0, 0.0]
+```
+
+桥如果按"数值非有限就整帧丢弃"，就会**一句话都不发**。
+云台侧 `command_timeout_sec_ = 0.3` 一到，`age > timeout` → `kStale` → 同样进 SEARCH。
+后果一样（甩/扫掠），但**从日志上完全看不出来**，排障时会被误判成"云台自己乱动"。
+
+**修复**：新增纯函数 `classify_frame()`：
+
+| 上游帧 | 判定 | 动作 |
+|---|---|---|
+| control=1 + 有效方向 | `track` | 正常跟随 |
+| control=0 + 有效方向 | `search` | 算出方向但走丢帧迟滞 |
+| control=0 + NaN/退化方向 | `search` | **显式**下发 `tracking=false` |
+| control=1 + NaN/退化方向 | `drop` | 丢弃（绝不按 0 方向转回正前方） |
+| control/shoot 非有限 | `drop` | 丢弃 |
+
+### 根因 3：云台侧 SEARCH 中心在"上电后从未锁定过"时会停在初值 0（= 正前方）
+
+`gimbal_controller_node.cpp` 只在 `last_verdict_ == kOk` 的那一拍才
+`search_center_yaw_ = current_yaw()`。如果进入 AUTO_AIM 后**第一帧就不是 kOk**
+（上电没靶、自瞄还没出目标），中心就一直是初值 `0.0`；
+此时云台若停在 ±pi 附近，第一次扫掠会先甩接近 pi 的回中动作。
+
+**修复**：新增 `search_center_set_` 标志——"每次真正进搜索只按当前位置居中一次"，
+并在换档（`mode != last_mode_`）和重新跟踪（kOk）时清零。
+
+### 顺带的健壮性修复（同样的现场）
+
+* `--glitch-jump`（默认 1.2 rad）：持续跟踪期间单帧 yaw 跳变超阈值判为脏帧，
+  **保持上一帧命令继续发**（重打时间戳，避开云台侧 0.3s 超时），
+  连续超过 `--glitch-max-frames`（默认 6 ≈ 0.25s @24fps）才承认是真跳变。
+* `--loss-confirm-frames`（默认 3）：单帧漏检不再立刻 `tracking=false`，
+  滤掉 0/1 抖动（云台一进 SEARCH 就开始扫掠）。
+* `--pitch-limit`（默认 1.30 < 云台侧 1.40）：靶子高度差大时 `elev` 会把 pitch
+  推出 `aim_pitch_limit_rad`，同样触发 `kOutOfRange` 退搜索。
+
+### 验证方式（可复现）
+
+```bash
+# 纯逻辑单测（不需要 ROS 运行时数据，25 例，含"旧公式必然越界"的回归断言）
+docker run --rm -v ~/sentry-rmcs-deploy/src:/src:ro \
+  -v ~/sentry-rmcs-deploy/ws_install:/opt/sentry_ws/install:ro \
+  polarbear/sentry-rmcs:3.3.0b1 bash -lc \
+  'source /opt/ros/jazzy/setup.bash; source /opt/sentry_ws/install/setup.bash; python3 -m pytest /src/sentry_tuner/test -q -p no:cacheprovider'
+# -> 26 passed（25 个新用例 + 1 个原有 import 用例）
+
+# 云台控制器 C++ 单测
+docker run --rm -v ~/sentry-rmcs-deploy/src:/src:ro polarbear/sentry-rmcs:3.3.0b1 bash -lc \
+  'mkdir -p /tmp/tws/src && cp -a /src/* /tmp/tws/src/ && cd /tmp/tws && source /opt/ros/jazzy/setup.bash && \
+   colcon build --packages-select sentry_msgs sentry_control --cmake-args -DBUILD_TESTING=ON && \
+   colcon test --packages-select sentry_control --event-handlers console_direct+'
+# -> 11 tests from 2 test suites 全部 PASSED
+```
+
+未上电状态下的活体验证（`enable_output=false`，云台不出力）：
+
+```
+[autoaim] dir=(+nan,+nan,+nan) ctrl=0 shoot=0 act=search | att yaw=+0.068 p=+0.640
+          state yaw=-0.555 p=+0.532 -> cmd yaw=-0.555 p=+0.532
+          | frames=14007 glitch=0 loss_hold=0 search=14007 clamps=0 bad=0
+```
+
+即：RMCS 的 NaN 帧现在被**显式**翻译成 search，`clamps=0`（说明 wrap 后再没有越界值）。
+`frames/glitch/loss_hold/search/clamps/bad` 五个计数器是排障入口：
+`clamps>0` 表示曾接近越界，`bad>0` 表示上游给过锁定态脏方向。

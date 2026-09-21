@@ -22,7 +22,8 @@ public:
         register_input("/auto_aim/should_control", should_control_, false);
         register_input("/auto_aim/should_shoot", should_shoot_, false);
         register_input("/auto_aim/control_direction", direction_, false);   // 输入第 3 参是 required，不是默认值
-        register_output("/gimbal/auto_aim/imu_snapshot", imu_snapshot_, rmcs_msgs::ImuSnapshot{});
+        // ⚠️ 采集组件把这个话题注册为 Event 输入 -> 这里必须是 Event 输出（不能用普通 Output）
+        register_output("/gimbal/auto_aim/imu_snapshot", imu_snapshot_);
 
         pub_ = node_->create_publisher<std_msgs::msg::Float64MultiArray>(
             "/sentry/autoaim_out", rclcpp::QoS(10).best_effort());
@@ -51,7 +52,7 @@ private:
     void on_imu(const std_msgs::msg::Float64MultiArray& msg) {
         if (msg.data.size() < 7)
             return;
-        auto& snap = *imu_snapshot_;
+        rmcs_msgs::ImuSnapshot snap;
         snap.orientation = Eigen::Quaterniond(msg.data[3], msg.data[0], msg.data[1], msg.data[2]);
         snap.orientation.normalize();
         snap.gyro_body = Eigen::Vector3d(msg.data[4], msg.data[5], msg.data[6]);
@@ -64,13 +65,14 @@ private:
         snap.timestamp = rmcs_msgs::BoardClock::time_point{
             std::chrono::duration_cast<rmcs_msgs::BoardClock::duration>(
                 std::chrono::steady_clock::now().time_since_epoch())};
+        imu_snapshot_.emit(snap);
     }
 
     std::shared_ptr<rclcpp::Node> node_ = std::make_shared<rclcpp::Node>("sentry_adapter");
     InputInterface<bool> should_control_;
     InputInterface<bool> should_shoot_;
     InputInterface<Eigen::Vector3d> direction_;
-    OutputInterface<rmcs_msgs::ImuSnapshot> imu_snapshot_;
+    EventOutputInterface<rmcs_msgs::ImuSnapshot> imu_snapshot_;
     rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr pub_;
     rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr sub_;
 };

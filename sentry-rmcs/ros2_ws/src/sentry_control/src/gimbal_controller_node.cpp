@@ -896,6 +896,8 @@ private:
         if (mode != last_mode_) {
             search_phase_ = 0.0;
             search_hold_elapsed_ = 0.0;
+            // 换档后下一次进搜索要重新按"当前位置"居中（见 MODE_AUTO_AIM 分支）
+            search_center_set_ = false;
             // ⚠️ 这里必须挡非有限值：切换那一刻 IMU 恰好正常/掉线的边界上
             //    会把 NaN 写进参考角，之后 wrap_pi(NaN)==0 会把它悄悄变成
             //    "转到正前方"，或者让参考角永远粘住。
@@ -1035,12 +1037,20 @@ private:
                 ref_yaw_ = gate_.slew_toward(ref_yaw_, target_yaw_, dt);
                 ref_pitch_ = gate_.slew_pitch_toward(ref_pitch_, target_pitch_, dt);
                 aim_mode_ = sentry_msgs::msg::GimbalState::AIM_TRACKING;
+                // 下次丢目标要重新以"丢的那一刻所在位置"为中心
+                search_center_set_ = false;
             } else {
                 // 丢目标 / 上游超时 / tracking=false / NaN / 越界。
                 // 关键：先原地保持 search_hold_sec，再以"丢目标时所在位置"为中心扫掠。
                 // 旧版直接以绝对 0 为中心扫，目标丢失瞬间会把云台拉回正前方，
                 // 表现就是大幅甩一下、彻底丢失目标。
-                if (last_verdict_ == TargetVerdict::kOk) {
+                // ⚠️ 除了「锁着锁着丢了」，还有一条路径会进搜索：
+                //    上电后一直没锁到目标（进入 AUTO_AIM 后第一帧就不是 kOk）。
+                //    那时 search_center_yaw_ 还停在初值 0.0 = 正前方；如果云台
+                //    此刻在 ±pi 附近，第一次扫掠会先甩接近 pi 的回中动作。
+                //    用 search_center_set_ 保证「每次真正进搜索只居中一次」，
+                //    而且一定是按「当前所在位置」居中。
+                if (last_verdict_ == TargetVerdict::kOk || !search_center_set_) {
                     // 丢失目标瞬间先清两个环，否则旧积分会继续推动云台。
                     reset_pids();
                     search_phase_ = 0.0;
@@ -1048,6 +1058,7 @@ private:
                     // 以"丢目标那一刻所在位置"为中心扫掠；IMU 恰好非有限时
                     // 退回上一个参考角，绝不把它折成 0（= 正前方）。
                     search_center_yaw_ = finite_or(current_yaw(), ref_yaw_);
+                    search_center_set_ = true;
                 }
                 aim_mode_ = sentry_msgs::msg::GimbalState::AIM_SEARCHING;
                 if (search_hold_elapsed_ < search_hold_sec_) {
@@ -1399,6 +1410,8 @@ private:
     double search_phase_ = 0.0;
     double search_hold_elapsed_ = 0.0;
     double search_center_yaw_ = 0.0;
+    // search_center_yaw_ 是否已按"当前所在位置"设置过（每次进搜索只居中一次）
+    bool search_center_set_ = false;
     uint8_t aim_mode_ = sentry_msgs::msg::GimbalState::AIM_SEARCHING;
     uint8_t last_mode_ = sentry_msgs::msg::GimbalState::MODE_ZERO_FORCE;
     TargetGate gate_;

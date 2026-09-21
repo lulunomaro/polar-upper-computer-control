@@ -5,9 +5,39 @@
    （喂给 RMCS 自瞄的 ImuSnapshot，姿态约定要与它的 OdomImu 对齐；
      用 --yaw-offset/--pitch-offset/--roll-offset 和 --axis-map 现场标定）
 2) /sentry/autoaim_out [dx,dy,dz,control,shoot] -> /sentry/command (SentryCommand)
-   yaw   = atan2(dy,dx)*yaw-sign + yaw-offset
-   pitch = -atan2(dz,hypot(dx,dy))*pitch-sign + pitch-offset   （我们：正 pitch = 低头）
-   并做安全处理：control=False -> tracking=False（让云台回搜索）；数值非有限 -> 不发
+
+   ⚠️ 坐标契约（详见 docs/AUTO_AIM_INTEGRATION.md，实测确认，不要翻）：
+     * 自瞄给的是**世界绝对方向** (dx,dy,dz)；
+     * 我们 /sentry/command 的 gimbal_yaw/gimbal_pitch 是
+       "启动锁存零位之后的**相对角**"，符号与 IMU 一致（pitch 正 = 低头）；
+     * 所以必须走**相对增量**，不能把世界绝对角直接发下去：
+         cmd_yaw   = wrap(state.yaw + wrap(yaw_world - att.yaw))
+         cmd_pitch = state.pitch - (elev + att.pitch)      # elev = atan2(dz,horiz)
+
+   ⚠️ RMCS 侧"没有目标"的约定（2026-09-22 实机抓到）：
+         data = [nan, nan, nan, 0.0, 0.0]
+     即**方向用 NaN + control=0** 表示"没锁定"。桥必须把这一帧翻译成
+     tracking=false 下发给云台（让它按自己的 SEARCHING 逻辑走），
+     不能因为"数值非有限"就整帧丢掉：桥一旦静默，云台侧
+     command_timeout_sec(0.3s) 超时 -> kStale -> 同样进 SEARCH，
+     但状态不可控、日志也看不出来。宁可显式发。
+
+   安全处理（每一条都对应一次实车事故）：
+     a) cmd_yaw 必须 wrap 到 [-pi,pi]。state.yaw 最坏情况贴 ±pi，加上 dyaw
+        会跑到 ±2pi；而云台侧 TargetGate 有 aim_yaw_limit_rad（默认 4.0）
+        范围检查，超了直接判 kOutOfRange -> 退回 SEARCH 扫掠，表现就是
+        "锁着锁着突然大幅甩出去、目标全丢"。
+     b) cmd_pitch 同样限幅到 TargetGate 的 aim_pitch_limit_rad（默认 1.40）。
+        靶子高度差大时 elev 会把 pitch 推出去，同样触发 kOutOfRange。
+     c) 持续跟踪期间单帧 yaw 跳变 > --glitch-jump 判为脏帧：保持上一帧命令
+        继续发（重打时间戳，避免云台侧超时退搜索），连续超过
+        --glitch-max-frames 帧才承认是真的跳变。
+     d) control=0 连丢 --loss-confirm-frames 帧才真的置 tracking=false，
+        滤掉单帧漏检造成的 0/1 抖动。
+     e) 锁定状态给脏方向(NaN) -> 整帧丢弃，绝不按 0 方向转正前方。
+
+   状态机本体是 CommandFilter，帧分类是 classify_frame（都不碰 ROS），
+   单测见 test/test_autoaim_bridge_math.py。
 """
 import argparse
 import math
@@ -16,8 +46,107 @@ import time
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
-from sentry_msgs.msg import Attitude, SentryCommand
+from sentry_msgs.msg import Attitude, GimbalState, SentryCommand
 from std_msgs.msg import Float64MultiArray
+
+TWO_PI = 2.0 * math.pi
+
+# 云台侧 TargetGate 的默认范围（rad）。留余量，保证一定过 gate。
+DEFAULT_YAW_LIMIT = math.pi          # gate 默认 4.0 -> wrap 之后必然通过
+DEFAULT_PITCH_LIMIT = 1.30           # gate 默认 1.40
+
+# 方向向量退化阈值（水平分量），小于它 atan2 没有意义
+MIN_HORIZ = 1e-6
+
+
+def wrap_pi(angle):
+    """把角度规整到 [-pi, pi]。非有限值原样返回，由调用方判定丢弃。"""
+    if not math.isfinite(angle):
+        return angle
+    return math.atan2(math.sin(angle), math.cos(angle))
+
+
+def classify_frame(dx, dy, dz, control, shoot):
+    """把一帧 /sentry/autoaim_out 分类成 'track' / 'search' / 'drop'。
+
+    纯函数，可单元测试 —— 这是最容易写出致命 bug 的地方：
+      * 锁定 + 有效方向           -> track
+      * 未锁定 + 有效方向         -> search（方向仍然算出来，交给重捕迟滞）
+      * 未锁定 + NaN/退化方向     -> search（RMCS 的"无目标"约定）
+      * 锁定 + NaN/退化方向       -> drop（脏帧，绝不按 0 方向转会正前方）
+      * control/shoot 本身非有限 -> drop
+    """
+    if not (math.isfinite(control) and math.isfinite(shoot)):
+        return "drop"
+    tracking_req = control > 0.5
+    dir_ok = (all(math.isfinite(v) for v in (dx, dy, dz))
+              and math.hypot(dx, dy) >= MIN_HORIZ)
+    if dir_ok:
+        return "track" if tracking_req else "search"
+    return "drop" if tracking_req else "search"
+
+
+def compute_target(state_yaw, state_pitch, att_yaw, att_pitch, dx, dy, dz,
+                   yaw_sign=1.0, yaw_offset=0.0, pitch_sign=1.0, pitch_offset=0.0):
+    """自瞄世界方向 -> 云台控制坐标下的相对角命令（纯函数，可单测）。
+
+    返回 (cmd_yaw, cmd_pitch, yaw_world, elev)，单位 rad。
+    """
+    yaw_world = math.atan2(dy, dx)
+    dyaw = wrap_pi(yaw_world - att_yaw)
+    cmd_yaw = wrap_pi(state_yaw + dyaw * yaw_sign + yaw_offset)
+    horiz = math.hypot(dx, dy)
+    elev = math.atan2(dz, horiz)
+    cmd_pitch = state_pitch - (elev + att_pitch) * pitch_sign + pitch_offset
+    return cmd_yaw, cmd_pitch, yaw_world, elev
+
+
+class CommandFilter:
+    """跟踪状态机：脏帧保持 / 丢帧迟滞。纯逻辑，不碰 ROS。
+
+    update() 返回 (yaw, pitch, tracking, fire, kind)，
+    kind ∈ {"accept", "hold_glitch", "hold_loss", "search"}。
+    """
+
+    def __init__(self, glitch_jump=1.2, glitch_max_frames=6, loss_confirm_frames=3):
+        if not math.isfinite(glitch_jump) or glitch_jump <= 0.0:
+            raise ValueError("glitch_jump must be a finite positive number")
+        if glitch_max_frames < 0 or loss_confirm_frames < 1:
+            raise ValueError("glitch_max_frames >= 0 and loss_confirm_frames >= 1")
+        self.glitch_jump = float(glitch_jump)
+        self.glitch_max_frames = int(glitch_max_frames)
+        self.loss_confirm_frames = int(loss_confirm_frames)
+        self.reset()
+
+    def reset(self):
+        self.last_track = None      # (yaw, pitch, fire) —— 最近一帧真正采纳的命令
+        self.glitch_n = 0
+        self.loss_n = 0
+
+    def update(self, cmd_yaw, cmd_pitch, control, fire):
+        if not control:
+            self.glitch_n = 0
+            self.loss_n += 1
+            if self.last_track is not None and self.loss_n < self.loss_confirm_frames:
+                y, p, f = self.last_track
+                return y, p, True, f, "hold_loss"
+            # 真丢：让云台进搜索（不再顶旧目标）
+            self.last_track = None
+            return cmd_yaw, cmd_pitch, False, 0, "search"
+
+        self.loss_n = 0
+        if self.last_track is not None:
+            jump = wrap_pi(cmd_yaw - self.last_track[0])
+            if math.isfinite(jump) and abs(jump) > self.glitch_jump:
+                self.glitch_n += 1
+                if self.glitch_n <= self.glitch_max_frames:
+                    y, p, f = self.last_track
+                    return y, p, True, f, "hold_glitch"
+            else:
+                self.glitch_n = 0
+
+        self.last_track = (cmd_yaw, cmd_pitch, fire)
+        return cmd_yaw, cmd_pitch, True, fire, "accept"
 
 
 def euler_to_quat(yaw, pitch, roll):
@@ -34,9 +163,21 @@ class Bridge(Node):
     def __init__(self, args):
         super().__init__("autoaim_bridge")
         self.a = args
+        self.att = None
+        self.state = None
         self.last_cmd = None
         self.last_cmd_t = 0.0
+        self.filt = CommandFilter(args.glitch_jump, args.glitch_max_frames,
+                                  args.loss_confirm_frames)
+        self.n_frames = 0
+        self.n_glitch = 0
+        self.n_loss_hold = 0
+        self.n_clamps = 0
+        self.n_bad = 0
+        self.n_search = 0
+
         self.create_subscription(Attitude, "/sentry/attitude", self.on_att, qos_profile_sensor_data)
+        self.create_subscription(GimbalState, "/sentry/gimbal/state", self.on_state, qos_profile_sensor_data)
         # ⚠️ 适配组件用 best_effort 发；RELIABLE 订阅会静默收不到
         self.create_subscription(Float64MultiArray, "/sentry/autoaim_out", self.on_cmd,
                                  QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
@@ -45,12 +186,18 @@ class Bridge(Node):
         # best_effort 发布对 RELIABLE/BEST_EFFORT 订阅都兼容
         self.cmd_pub = self.create_publisher(SentryCommand, "/sentry/command",
                                              QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
-        self.log_t = 0.0
         self.get_logger().info(
             f"autoaim_bridge 就绪: yaw_sign={args.yaw_sign} yaw_offset={args.yaw_offset} "
-            f"pitch_sign={args.pitch_sign} pitch_offset={args.pitch_offset}")
+            f"pitch_sign={args.pitch_sign} pitch_offset={args.pitch_offset} "
+            f"yaw_limit={args.yaw_limit:.3f} pitch_limit={args.pitch_limit:.3f} "
+            f"glitch_jump={args.glitch_jump} glitch_max_frames={args.glitch_max_frames} "
+            f"loss_confirm_frames={args.loss_confirm_frames}")
+
+    def on_state(self, m):
+        self.state = m
 
     def on_att(self, m):
+        self.att = m
         qx, qy, qz, qw = euler_to_quat(m.yaw, m.pitch, m.roll)
         out = Float64MultiArray()
         out.data = [qx, qy, qz, qw, m.gyro[2], m.gyro[1], m.gyro[0]]
@@ -60,17 +207,58 @@ class Bridge(Node):
         if len(m.data) < 5:
             return
         dx, dy, dz, control, shoot = m.data[:5]
-        if not all(math.isfinite(v) for v in (dx, dy, dz, control, shoot)):
+        kind = classify_frame(dx, dy, dz, control, shoot)
+        if kind == "drop":
+            self.n_bad += 1
             return
-        horiz = math.hypot(dx, dy)
-        yaw = math.atan2(dy, dx) * self.a.yaw_sign + self.a.yaw_offset
-        pitch = -math.atan2(dz, horiz) * self.a.pitch_sign + self.a.pitch_offset
-        self.last_cmd = (yaw, pitch, control, shoot, dx, dy, dz)
+        if self.att is None or self.state is None:
+            return
+
+        tracking_req = control > 0.5
+        fire = 2 if shoot > 0.5 else 0
+        if kind == "search":
+            # 未锁定：方向可能算了也没用（可能是 NaN 占位），
+            # 真正下发什么由 CommandFilter 决定（重捕迟滞要的是上一帧命令）。
+            if all(math.isfinite(v) for v in (dx, dy, dz)) and math.hypot(dx, dy) >= MIN_HORIZ:
+                cmd_yaw, cmd_pitch, _, _ = compute_target(
+                    float(self.state.yaw), float(self.state.pitch),
+                    float(self.att.yaw), float(self.att.pitch),
+                    dx, dy, dz, self.a.yaw_sign, self.a.yaw_offset,
+                    self.a.pitch_sign, self.a.pitch_offset)
+                cmd_yaw, cmd_pitch = self.clamp(cmd_yaw, cmd_pitch)
+            else:
+                cmd_yaw = float(self.state.yaw)
+                cmd_pitch = float(self.state.pitch)
+        else:
+            cmd_yaw, cmd_pitch, _, _ = compute_target(
+                float(self.state.yaw), float(self.state.pitch),
+                float(self.att.yaw), float(self.att.pitch),
+                dx, dy, dz, self.a.yaw_sign, self.a.yaw_offset,
+                self.a.pitch_sign, self.a.pitch_offset)
+            cmd_yaw, cmd_pitch = self.clamp(cmd_yaw, cmd_pitch)
+
+        yaw, pitch, tracking, fire_out, act = self.filt.update(
+            cmd_yaw, cmd_pitch, tracking_req, fire)
+        if act == "hold_glitch":
+            self.n_glitch += 1
+        elif act == "hold_loss":
+            self.n_loss_hold += 1
+        elif act == "search":
+            self.n_search += 1
+
+        self.n_frames += 1
+        self.last_cmd = (yaw, pitch, 1 if tracking_req else 0, shoot, dx, dy, dz, act)
         self.last_cmd_t = time.monotonic()
-        if not control:      # 未锁定 -> 明确让云台进搜索（不要顶旧目标）
-            self.send(yaw, pitch, tracking=False, fire=0)
-            return
-        self.send(yaw, pitch, tracking=True, fire=(2 if shoot > 0.5 else 0))
+        self.send(yaw, pitch, tracking=tracking, fire=fire_out)
+
+    def clamp(self, yaw, pitch):
+        """a)/b) 范围钳制：保证一定过云台侧 TargetGate。"""
+        raw_yaw, raw_pitch = yaw, pitch
+        yaw = max(-self.a.yaw_limit, min(self.a.yaw_limit, wrap_pi(yaw)))
+        pitch = max(-self.a.pitch_limit, min(self.a.pitch_limit, pitch))
+        if abs(yaw - raw_yaw) > 1e-9 or abs(pitch - raw_pitch) > 1e-9:
+            self.n_clamps += 1
+        return yaw, pitch
 
     def send(self, yaw, pitch, tracking, fire):
         c = SentryCommand()
@@ -91,6 +279,16 @@ def main():
     ap.add_argument("--yaw-offset", type=float, default=0.0)
     ap.add_argument("--pitch-sign", type=float, default=1.0)
     ap.add_argument("--pitch-offset", type=float, default=0.0)
+    ap.add_argument("--yaw-limit", type=float, default=DEFAULT_YAW_LIMIT,
+                    help="下发前 yaw 的绝对值上限 (rad)，必须 < 云台侧 aim_yaw_limit_rad")
+    ap.add_argument("--pitch-limit", type=float, default=DEFAULT_PITCH_LIMIT,
+                    help="下发前 pitch 的绝对值上限 (rad)，必须 < 云台侧 aim_pitch_limit_rad")
+    ap.add_argument("--glitch-jump", type=float, default=1.2,
+                    help="持续跟踪期间单帧 yaw 跳变超过此值判为脏帧 (rad)")
+    ap.add_argument("--glitch-max-frames", type=int, default=6,
+                    help="连续脏帧超过此帧数才承认是真的跳变（~0.25s @24fps）")
+    ap.add_argument("--loss-confirm-frames", type=int, default=3,
+                    help="连续丢帧超过此帧数才置 tracking=false（~0.12s @24fps）")
     args = ap.parse_args()
     rclpy.init()
     n = Bridge(args)
@@ -102,10 +300,13 @@ def main():
             if now - last_log > 1.0:
                 last_log = now
                 if n.last_cmd:
-                    y, p, c, s, dx, dy, dz = n.last_cmd
+                    y, p, c, s, dx, dy, dz, act = n.last_cmd
                     n.get_logger().info(
-                        f"[autoaim] dir=({dx:+.3f},{dy:+.3f},{dz:+.3f}) control={int(c)} shoot={int(s)}"
-                        f" -> yaw={y:+.3f} pitch={p:+.3f} rad")
+                        f"[autoaim] dir=({dx:+.3f},{dy:+.3f},{dz:+.3f}) ctrl={c} shoot={int(s)} act={act}"
+                        f" | att yaw={n.att.yaw:+.3f} p={n.att.pitch:+.3f} state yaw={n.state.yaw:+.3f} p={n.state.pitch:+.3f}"
+                        f" -> cmd yaw={y:+.3f} p={p:+.3f}"
+                        f" | frames={n.n_frames} glitch={n.n_glitch} loss_hold={n.n_loss_hold}"
+                        f" search={n.n_search} clamps={n.n_clamps} bad={n.n_bad}")
                 else:
                     n.get_logger().info("[autoaim] 还没收到 /sentry/autoaim_out")
     finally:
