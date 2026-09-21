@@ -162,10 +162,12 @@ def main():
                       'pitch initialized')
         node.spin(0.5)
         initial_ref = float(node.state.pitch)
-        print(f'>>> 当前 pitch={initial_ref:+.4f} rad；开始 +{args.step:.3f} rad 阶跃。', flush=True)
+        print(f'>>> 当前 pitch={initial_ref:+.4f} rad；先保持 1 秒测真实基线。', flush=True)
         baseline = node.run_signal(initial_ref, 1.0)
-        step_rows = node.run_signal(initial_ref + args.step, 3.0)
-        return_rows = node.run_signal(initial_ref, 3.0)
+        baseline_actual = statistics.fmean(r[1] for r in baseline) if baseline else initial_ref
+        print(f'>>> 实际保持基线={baseline_actual:+.4f} rad；开始 +{args.step:.3f} rad 阶跃。', flush=True)
+        step_rows = node.run_signal(baseline_actual + args.step, 3.0)
+        return_rows = node.run_signal(baseline_actual, 3.0)
         node.stop_signal()
         node.spin(0.3)
 
