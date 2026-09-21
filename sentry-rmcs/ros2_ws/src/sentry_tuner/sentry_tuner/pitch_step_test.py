@@ -116,8 +116,8 @@ def main():
         raise SystemExit('refusing to move motors without --confirm-bench')
     if not (0.0 < args.torque <= 2.223):
         raise SystemExit('torque must be in (0, 2.223] N*m')
-    if not (0.02 <= args.step <= 0.2):
-        raise SystemExit('step must be in [0.02, 0.2] rad')
+    if not (0.02 <= abs(args.step) <= 0.2):
+        raise SystemExit('|step| must be in [0.02, 0.2] rad')
 
     rclpy.init()
     node = PitchStep()
@@ -171,9 +171,13 @@ def main():
         base = mean_last(baseline, 1)
         step_final = mean_last(step_rows, 1)
         return_final = mean_last(return_rows, 1)
-        peak = max(r[1] for r in step_rows)
+        if args.step > 0:
+            extreme = max(r[1] for r in step_rows)
+            overshoot = extreme - base - args.step
+        else:
+            extreme = min(r[1] for r in step_rows)
+            overshoot = base + args.step - extreme
         reached = step_final - base
-        overshoot = peak - base - args.step
         vels = [r[2] for r in all_rows]
         max_speed = max(abs(v) for v in vels)
         signs = [1 if v > 0.02 else (-1 if v < -0.02 else 0) for v in vels]
@@ -182,8 +186,8 @@ def main():
         print(f'[result] base={base:+.4f} step_final={step_final:+.4f} return_final={return_final:+.4f}', flush=True)
         print(f'[result] reached={reached:+.4f} overshoot={overshoot:+.4f} rad', flush=True)
         print(f'[result] max_speed={max_speed:.4f} sign_changes={transitions} max_current={max_current:.0f}', flush=True)
-        reached_ok = reached >= 0.6 * args.step
-        overshoot_ok = overshoot <= 0.5 * args.step
+        reached_ok = reached * (1.0 if args.step > 0 else -1.0) >= 0.6 * abs(args.step)
+        overshoot_ok = overshoot <= 0.5 * abs(args.step)
         return_ok = abs(return_final - base) <= 0.05
         stable = transitions <= 8 and max_speed <= 1.0
         print(f'[verdict] reached_ok={reached_ok} overshoot_ok={overshoot_ok} return_ok={return_ok} stable={stable}', flush=True)
