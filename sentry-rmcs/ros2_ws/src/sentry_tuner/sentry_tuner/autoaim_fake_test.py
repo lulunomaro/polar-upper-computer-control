@@ -75,7 +75,7 @@ def main():
     node = FakeAutoAim()
     enabled = False
     try:
-        wait_for(lambda: node.state is not None, 20.0, "gimbal state")
+        wait_for(lambda: node.state is not None, 60.0, "gimbal state")
         wait_for(lambda: node.rc is not None, 10.0, "remote control")
         print(">>> 自瞄需要 SC 上档（sw==1）。请把 SC 拨到上档；当前: "
               f"online={node.rc.online} s0(SC)={node.rc.s[0]}", flush=True)
