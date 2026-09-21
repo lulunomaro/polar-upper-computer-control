@@ -90,6 +90,8 @@ def main():
                     help="target MOTOR yaw encoder angle [rad], not IMU yaw")
     ap.add_argument("--duration", type=float, default=5.0)
     ap.add_argument("--max-torque", type=float, default=0.25)
+    # 角度环速度参考上限 [rad/s]：太大时大角度回中会冲过头（实测 13 会超调 ~3 rad）
+    ap.add_argument("--angle-max-out", type=float, default=5.0)
     ap.add_argument("--torque-slew", type=float, default=1.0, help="torque slew limit [N*m/s]")
     ap.add_argument("--yaw-iout", type=float, default=0.05)
     ap.add_argument("--guard-error", type=float, default=3.0,
@@ -154,7 +156,7 @@ def main():
         set_param("pitch_velocity_max_out", args.max_torque)
         set_param("yaw_velocity_max_iout", args.yaw_iout)
         set_param("pitch_velocity_max_iout", 0.0)
-        set_param("yaw_angle_max_out", 13.0)
+        set_param("yaw_angle_max_out", args.angle_max_out)
         set_param("pitch_angle_max_out", 15.0)
         set_param("max_torque_slew_nm_s", args.torque_slew)
         set_param("init_timeout_sec", 3.0)
