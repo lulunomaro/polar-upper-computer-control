@@ -126,7 +126,7 @@ def main():
         # 刻意停发 1 秒，验证上游超时后退出跟踪（安全门）
         print(">>> 停发 1 秒，验证上游超时安全门…", flush=True)
         node.spin(1.0)
-        timed_out_mode = int(node.state.mode) if node.state else -1
+        # 丢目标后**大模式仍然是 AUTO_AIM(4)**，只是子模式切到 SEARCHING(0) —— 要看 aim_mode
         node.send(y0, p0)
         node.spin(0.5)
 
@@ -139,9 +139,9 @@ def main():
         if n:
             print(f"[result] yaw  |err| max={max(ey):.4f} mean={sum(ey)/n:.4f} rad", flush=True)
             print(f"[result] pitch|err| max={max(ep):.4f} mean={sum(ep)/n:.4f} rad", flush=True)
-        print(f"[result] 停发 1s 后 state.mode={timed_out_mode}（应不再是 {AUTO_AIM}，即退出跟踪）",
+        timed_out_aim = int(node.state.aim_mode) if node.state else -1
               flush=True)
-        ok = n > 0 and auto_n > n * 0.8 and act_n > n * 0.8 and (n == 0 or max(ey) < 0.35)
+        print(f"[result] 停发 1s 后 aim_mode={timed_out_aim}（0=SEARCHING 即已退出跟踪；1=还在 TRACKING 才是 bug）", flush=True)\n        ok = (n > 0 and auto_n > n * 0.8 and act_n > n * 0.8 and timed_out_aim != 1 and max(ep) < 0.15)
         print(f"[verdict] autoaim_link_ok={ok}", flush=True)
     finally:
         try:
