@@ -162,6 +162,7 @@ gimbal_controller:
     # 看日志 [fb] 里 motor/imu 的方向和量级，确认没有正反馈后再显式打开。
     enable_output: false
     require_arm_cycle: true
+    bench_no_rc: false             # 仅自动化台架测试设置为 true，正常/交付必须 false
     feedback_timeout_sec: 0.10
     max_abs_feedback_vel: 20.0
     angle_feedback_source: imu      # 必须和 velocity_feedback_source 一致

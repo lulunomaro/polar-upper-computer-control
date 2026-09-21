@@ -83,6 +83,7 @@ def main():
     ap.add_argument('--max-torque', type=float, default=0.5)
     ap.add_argument('--out', default='/tmp/pitch_hold_test.csv')
     ap.add_argument('--confirm-bench', action='store_true')
+    ap.add_argument('--no-rc', action='store_true')
     args = ap.parse_args()
     if not args.confirm_bench:
         raise SystemExit('refusing to move motors without --confirm-bench')
@@ -96,8 +97,13 @@ def main():
         node.wait_for(lambda: node.rc is not None, 5.0, 'remote control')
         node.wait_for(lambda: node.attitude is not None, 5.0, 'attitude')
         node.wait_for(lambda: 1 in node.motors and 2 in node.motors, 5.0, 'gimbal motors')
-        print('>>> 请保持 SC 在中档（s0=3）。脚本会等待 30 秒。', flush=True)
-        node.wait_for(lambda: node.rc.s[0] == 3, 30.0, 'SC middle (s0=3)')
+        if args.no_rc:
+            print('>>> bench_no_rc=true：跳过遥控器检查（仅台架）。', flush=True)
+            set_param('bench_no_rc', True)
+        else:
+            print('>>> 请保持 SC 在中档（s0=3）。脚本会等待 30 秒。', flush=True)
+            node.wait_for(lambda: node.rc.s[0] == 3, 30.0, 'SC middle (s0=3)')
+            set_param('bench_no_rc', False)
         yaw_mid = node.motors[1].angle
         pitch_mid = node.motors[2].angle
         print(f'SC down confirmed. yaw_mid={yaw_mid:+.4f} pitch_mid={pitch_mid:+.4f}', flush=True)
@@ -166,6 +172,10 @@ def main():
                 set_param('enable_output', False)
             except Exception as e:
                 print(f'[warn] disable output failed: {e}', flush=True)
+        try:
+            set_param('bench_no_rc', False)
+        except Exception:
+            pass
         try:
             set_param('require_arm_cycle', True)
         except Exception:
