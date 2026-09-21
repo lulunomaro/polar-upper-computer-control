@@ -43,7 +43,7 @@ $HOST_ = 'nuc'
 $CT    = 'sentry-rmcs'
 $WS    = 'source /opt/sentry_ws/install/setup.bash'
 $ROOT  = $PSScriptRoot
-$RC_ARG = if ($NoRc) { ' --no-rc' } else { '' }
+$RC_ARG = if ($NoRc -or ($Rest -contains '-NoRc') -or ($Rest -contains '--no-rc')) { ' --no-rc' } else { '' }
 
 # 原生命令的 stderr 不要变成 terminating error（否则 docker 一句 warning 就中断流程）
 $PSNativeCommandUseErrorActionPreference = $false
@@ -224,7 +224,7 @@ switch ($Cmd.ToLower()) {
     'pitch-id' {
         # pitch 重力前馈辨识：慢斜坡（绝不用阶跃），最多 torque N·m
         #   .\nuc.ps1 pitch-id 1.0 0.02 -0.40 -NoRc
-        $torque = if ($Rest.Count -ge 1) { $Rest[0] } else { '1.0' }
+        $torque = if ($Rest.Count -ge 1 -and $Rest[0] -notlike '-*') { $Rest[0] } else { '1.0' }
         $rate   = if ($Rest.Count -ge 2) { $Rest[1] } else { '0.02' }
         $span   = if ($Rest.Count -ge 3) { $Rest[2] } else { '-0.40' }
         Write-Host ">> 先同步并编译最新代码" -ForegroundColor Cyan
@@ -258,7 +258,7 @@ switch ($Cmd.ToLower()) {
     'autoaim-test' {
         # 阶段① 假自瞄：不需要相机/RMCS 依赖，直接发 /sentry/command 验证自瞄全链路。
         #   前提：遥控器开机 + SC 拨到上档（sw==1 才进 MODE_AUTO_AIM）
-        $torque = if ($Rest.Count -ge 1) { $Rest[0] } else { '1.0' }
+        $torque = if ($Rest.Count -ge 1 -and $Rest[0] -notlike '-*') { $Rest[0] } else { '1.0' }
         $dur    = if ($Rest.Count -ge 2) { $Rest[1] } else { '12' }
         Write-Host ">> 先同步并编译最新代码" -ForegroundColor Cyan
         & $PSCommandPath push
