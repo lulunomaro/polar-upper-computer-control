@@ -26,6 +26,7 @@
     .\nuc.ps1 yaw-test [target] 一键 yaw-only 回中测试（默认 0.25N·m，可传第二参数）（自动编译/采集/分析/落闸）
     .\nuc.ps1 pitch-test          一键 pitch-only 0.5N·m 重力保持测试（yaw 输出为 0）
     .\nuc.ps1 pitch-step [step]   一键 pitch 小角度阶跃测试（默认 +0.1 rad）
+    .\nuc.ps1 pitch-id [torque] [rate] [span]   一键 pitch 重力前馈辨识（慢斜坡，默认 1.0 N·m / 0.02 rad/s / -0.40 rad）
     .\nuc.ps1 cbfw <路径.dfu>     把 .dfu 传上去并用 dfu-util 刷（C 板需已在 DFU 模式）
 #>
 [CmdletBinding()]
@@ -213,8 +214,40 @@ switch ($Cmd.ToLower()) {
         }
     }
 
-    'cbfw' {
-        if (-not $Rest) { throw '用法: .\nuc.ps1 cbfw <路径.dfu>   (C 板需已在 DFU 模式)' }
+    'pitch-id' {
+        # pitch 重力前馈辨识：慢斜坡（绝不用阶跃），最多 torque N·m
+        #   .\nuc.ps1 pitch-id 1.0 0.02 -0.40 -NoRc
+        $torque = if ($Rest.Count -ge 1) { $Rest[0] } else { '1.0' }
+        $rate   = if ($Rest.Count -ge 2) { $Rest[1] } else { '0.02' }
+        $span   = if ($Rest.Count -ge 3) { $Rest[2] } else { '-0.40' }
+        Write-Host ">> 先同步并编译最新代码" -ForegroundColor Cyan
+        & $PSCommandPath push
+        $test = Join-Path $ROOT 'sentry-rmcs\ros2_ws\src\sentry_tuner\sentry_tuner\pitch_gravity_id.py'
+        if (-not (Test-Path $test)) { throw "找不到辨识脚本: $test" }
+        try {
+            Write-Host ">> 启动 pitch 重力辨识容器（慢斜坡 $rate rad/s，力矩上限 $torque N·m）" -ForegroundColor Cyan
+            Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
+            Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
+            Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/pitch_gravity_id.py") | Out-Null
+            Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_gravity_id.py ${CT}:/tmp/pitch_gravity_id.py"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_gravity_id.py --span $span --ramp-rate $rate --max-torque $torque --confirm-bench$RC_ARG'"
+        }
+        finally {
+            try {
+                Invoke-Nuc "mkdir -p ~/sentry-rmcs-deploy/data && docker cp ${CT}:/tmp/pitch_gravity_id.csv ~/sentry-rmcs-deploy/data/pitch_gravity_id.csv" | Out-Null
+                $localData = Join-Path $ROOT 'build_artifacts\pitch_gravity_id.csv'
+                New-Item -ItemType Directory -Force -Path (Split-Path $localData) | Out-Null
+                Invoke-Scp @("${HOST_}:~/sentry-rmcs-deploy/data/pitch_gravity_id.csv", "$localData") | Out-Null
+                Write-Host ">> 辨识 CSV: $localData" -ForegroundColor Cyan
+            } catch {
+                Write-Host ">> 未能复制辨识 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
+            }
+            Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
+            Invoke-Nuc "cd ~/sentry-rmcs-deploy && bash sentry-safe-off.sh"
+        }
+    }
+
+    'cbfw' {        if (-not $Rest) { throw '用法: .\nuc.ps1 cbfw <路径.dfu>   (C 板需已在 DFU 模式)' }
         $f = $Rest[0]
         if (-not (Test-Path $f)) { throw "找不到固件: $f" }
         $name = [IO.Path]::GetFileName($f)
