@@ -20,13 +20,20 @@ CTRL = '/gimbal_controller'
 LOOP = 'gimbal_pitch_angle'
 
 
-def set_param(name, value):
+def set_param(name, value, tries=6):
+    # 容器刚起来时 ros2 param set 可能撞上 gimbal_controller 还没就绪（Node not found），
+    # 这里做几次重试，避免测试因为启动竞态直接失败。
     text = str(value).lower() if isinstance(value, bool) else str(value)
-    r = subprocess.run(['ros2', 'param', 'set', CTRL, name, text],
-                       capture_output=True, text=True, timeout=5.0)
-    if r.returncode != 0:
-        raise RuntimeError(f'param set {name}={value} failed: {r.stderr.strip()}')
-    print(f'[param] {name}={value}', flush=True)
+    last = ''
+    for _ in range(tries):
+        r = subprocess.run(['ros2', 'param', 'set', CTRL, name, text],
+                           capture_output=True, text=True, timeout=5.0)
+        if r.returncode == 0:
+            print(f'[param] {name}={value}', flush=True)
+            return
+        last = (r.stderr or r.stdout).strip()
+        time.sleep(0.5)
+    raise RuntimeError(f'param set {name}={value} failed: {last}')
 
 
 class PitchStep(Node):
@@ -148,6 +155,8 @@ def main():
         node.wait_for(lambda: node.rc is not None, 5.0, 'remote control')
         node.wait_for(lambda: node.attitude is not None, 5.0, 'attitude')
         node.wait_for(lambda: 1 in node.motors and 2 in node.motors, 5.0, 'gimbal motors')
+        # bridge / imu 会先起来，云台节点晚 1~2 秒；不等它就会出现 Node not found
+        node.wait_for(lambda: node.state is not None, 15.0, 'gimbal controller state')
         if args.no_rc:
             print('>>> bench_no_rc=true：跳过遥控器检查（仅台架）。', flush=True)
             set_param('bench_no_rc', True)
