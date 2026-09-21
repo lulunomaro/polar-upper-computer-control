@@ -229,7 +229,7 @@ gimbal_controller:
     # YAW 角速度环
     yaw_velocity_kp: 1.48200        # 2026-09-21：先回原值（2.5 在"几乎无摩擦"的 yaw 上疑似失稳）；符号已实测自洽
     yaw_velocity_ki: 1.4820e-4      # 原 KI 2.0
-    yaw_velocity_kd: 7.4100e-5      # 原 KD 1.0
+    yaw_velocity_kd: 0.01           # 2026-09-22 台架扫参：原值(=KD 1.0 raw 换算)阻尼不足，yaw 几乎无摩擦会超调 3.5 倍/发散；0.01 时 step+0.2rad 到位误差 0.0024rad、峰值速度 0.41rad/s。角度环/Kp 保持原值即可
     # ⚠️ 速度环 max_out 是**力矩的硬限幅**：它会把速度环输出夹在这个值以内，
     #    所以只放大 max_gimbal_torque 而忘了它，pitch 仍然只有 0.05 N·m 可用
     #    （台架"力太小抬不起来"的直接原因）。代码默认已对齐 0.05。
