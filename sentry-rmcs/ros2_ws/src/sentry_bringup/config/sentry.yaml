@@ -132,11 +132,21 @@ gimbal_controller:
     pitch_motor_id: 2
 
     # 机械中值与限位（GIMBAL_DIRECT_YAW_MID / PITCH_MID / 限位）
+    #
+    # ⚠️ pitch 符号已台架标定（2026-09-21，见 docs/PITCH_SIGN_CALIBRATION.md）：
+    #      正数 = 炮口向下（低头），负数 = 炮口向上（抬头）
+    #      实测：最高点 imu=-0.637 / motor=+1.994(ecd 6696)
+    #            最低点 imu=+0.646 / motor=-3.011(ecd 170)
+    #            行程 1.28 rad(73.5°)，IMU 与电机同号，控制器不需要反转
+    #      这和原车固件完全一致（同一个 SPIN_MATRIX、同一个 asin(2(q0q2-q1q3))）。
+    #      若自瞄算的是"正=抬头"，要在自瞄侧乘 -1，不要在这里翻。
+    #
+    # 限位相对"启动时锁定的零位"：现有值都在机械行程内（抬头余量 4.4°，
+    # 低头余量 17.6°），上电前必须保证俯仰轴能自由转到 pitch_mid。
     yaw_mid: -0.500
     pitch_mid: 2.732
     pitch_upper_limit: 0.24
     pitch_lower_limit: -0.66
-
     # 操控灵敏度
     rc_deadband: 20.0
     mouse_sensitivity: 200000.0
