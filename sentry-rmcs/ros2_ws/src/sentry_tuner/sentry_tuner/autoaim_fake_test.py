@@ -41,6 +41,11 @@ class FakeAutoAim(Node):
         while rclpy.ok() and time.monotonic() < end:
             rclpy.spin_once(self, timeout_sec=0.005)
 
+    def wait(self, pred, timeout, label):
+        # ⚠️ bench_common.wait_for 必须传 spin 回调，否则它不 spin 节点 -> 永远收不到消息
+        return wait_for(pred, timeout, label,
+                        spin=lambda dt: rclpy.spin_once(self, timeout_sec=dt))
+
     def send(self, yaw, pitch, tracking=True, fire=0):
         m = SentryCommand()
         m.header.stamp = self.get_clock().now().to_msg()
@@ -77,11 +82,11 @@ def main():
     node = FakeAutoAim()
     enabled = False
     try:
-        wait_for(lambda: node.state is not None, 60.0, "gimbal state")
-        wait_for(lambda: node.rc is not None, 10.0, "remote control")
+        node.wait(lambda: node.state is not None, 60.0, "gimbal state")
+        node.wait(lambda: node.rc is not None, 10.0, "remote control")
         print(">>> 自瞄需要 SC 上档（sw==1）。请把 SC 拨到上档；当前: "
               f"online={node.rc.online} s0(SC)={node.rc.s[0]}", flush=True)
-        wait_for(lambda: node.rc.online and node.rc.s[0] == 1, 120.0, "RC online + SC 上档")
+        node.wait(lambda: node.rc.online and node.rc.s[0] == 1, 120.0, "RC online + SC 上档")
         print(">>> SC 上档已确认，等待云台节点就绪并进入 AUTO_AIM…", flush=True)
 
         set_param("max_gimbal_torque", args.max_torque)
@@ -91,8 +96,8 @@ def main():
         set_param("require_arm_cycle", False)
         set_param("enable_output", True)
         enabled = True
-        wait_for(lambda: node.state is not None and node.state.output_active, 15.0, "output active")
-        wait_for(lambda: node.state is not None and node.state.mode == AUTO_AIM, 10.0, "AUTO_AIM 模式")
+        node.wait(lambda: node.state is not None and node.state.output_active, 15.0, "output active")
+        node.wait(lambda: node.state is not None and node.state.mode == AUTO_AIM, 10.0, "AUTO_AIM 模式")
         print(">>> 已进入 MODE_AUTO_AIM，开始慢扫（跟踪误差应为小量）", flush=True)
 
         y0, p0 = float(node.state.yaw), float(node.state.pitch)
