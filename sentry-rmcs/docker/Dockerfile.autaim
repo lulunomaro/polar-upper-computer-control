@@ -1,12 +1,35 @@
+# syntax=docker/dockerfile:1
 FROM ros:jazzy
 ENV TZ=Asia/Shanghai DEBIAN_FRONTEND=noninteractive
 SHELL ["/bin/bash", "-c"]
-RUN apt-get update && apt-get install -y --no-install-recommends wget curl unzip git usbutils net-tools libusb-1.0-0-dev libeigen3-dev libopencv-dev libyaml-cpp-dev libgoogle-glog-dev libgflags-dev libsuitesparse-dev libceres-dev ros-${ROS_DISTRO}-tf2-ros ros-${ROS_DISTRO}-pluginlib ros-${ROS_DISTRO}-visualization-msgs ros-${ROS_DISTRO}-type-description-interfaces ros-${ROS_DISTRO}-ament-index-cpp python3-colcon-common-extensions python3-rosdep && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends wget curl unzip git usbutils net-tools libusb-1.0-0-dev libeigen3-dev libopencv-dev libyaml-cpp-dev libgoogle-glog-dev libgflags-dev libsuitesparse-dev libceres-dev ros-${ROS_DISTRO}-tf2-ros ros-${ROS_DISTRO}-pluginlib ros-${ROS_DISTRO}-visualization-msgs ros-${ROS_DISTRO}-type-description-interfaces ros-${ROS_DISTRO}-ament-index-cpp ros-${ROS_DISTRO}-xacro ros-${ROS_DISTRO}-joint-state-publisher python3-colcon-common-extensions && apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /etc/apt/keyrings && wget -qO /etc/apt/keyrings/intel-openvino.asc https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB && chmod 644 /etc/apt/keyrings/intel-openvino.asc && echo "deb [signed-by=/etc/apt/keyrings/intel-openvino.asc] https://apt.repos.intel.com/openvino ubuntu24 main" > /etc/apt/sources.list.d/intel-openvino.list && apt-get update && apt-get install -y --no-install-recommends openvino-2025.2.0 && apt-get clean && rm -rf /var/lib/apt/lists/*
-RUN mkdir -p /tmp/mvs-src /opt/mvs-usb3-core/lib/64 /opt/mvs-usb3-core/lib/cmake/MVSUSB3Core /opt/mvs-usb3-core/include && curl -fsSL -o /tmp/mvs.tar.gz https://github.com/Alliance-Algorithm/hik-mvs/releases/latest/download/mvs-sdk-x86_64.tar.gz && tar -xzf /tmp/mvs.tar.gz -C /tmp/mvs-src && cp -a /tmp/mvs-src/lib/64/. /opt/mvs-usb3-core/lib/64/ && cp -a /tmp/mvs-src/include/. /opt/mvs-usb3-core/include/ && rm -f /opt/mvs-usb3-core/lib/64/libusb-1.0.so.0 && rm -rf /tmp/mvs-src /tmp/mvs.tar.gz
-RUN printf %s\\n "get_filename_component(MVSUSB3Core_ROOT \"${CMAKE_CURRENT_LIST_DIR}/../../..\" ABSOLUTE)" "set(MVSUSB3Core_INCLUDE_DIR \"${MVSUSB3Core_ROOT}/include\")" "set(MVSUSB3Core_INCLUDE_DIRS \"${MVSUSB3Core_INCLUDE_DIR}\")" "set(MVSUSB3Core_LIBRARY_DIR \"${MVSUSB3Core_ROOT}/lib/64\")" "set(MVSUSB3Core_LIBRARY \"${MVSUSB3Core_LIBRARY_DIR}/libMvCameraControl.so\")" "set(MVSUSB3Core_LIBRARIES \"${MVSUSB3Core_LIBRARY}\")" "if(NOT TARGET MVSUSB3Core::MVSUSB3Core)" "add_library(MVSUSB3Core::MVSUSB3Core SHARED IMPORTED GLOBAL)" "set_target_properties(MVSUSB3Core::MVSUSB3Core PROPERTIES IMPORTED_LOCATION \"${MVSUSB3Core_LIBRARY}\" INTERFACE_INCLUDE_DIRECTORIES \"${MVSUSB3Core_INCLUDE_DIR}\")" "endif()" "set(MVSUSB3Core_FOUND TRUE)" > /opt/mvs-usb3-core/lib/cmake/MVSUSB3Core/MVSUSB3CoreConfig.cmake
+RUN mkdir -p /tmp/mvs-src /opt/mvs-usb3-core/lib/64 /opt/mvs-usb3-core/lib/cmake/MVSUSB3Core /opt/mvs-usb3-core/include && curl -fsSL --retry 8 --retry-all-errors --retry-delay 3 -o /tmp/mvs.tar.gz https://github.com/Alliance-Algorithm/hik-mvs/releases/latest/download/mvs-sdk-x86_64.tar.gz && tar -xzf /tmp/mvs.tar.gz -C /tmp/mvs-src && cp -a /tmp/mvs-src/lib/64/. /opt/mvs-usb3-core/lib/64/ && cp -a /tmp/mvs-src/include/. /opt/mvs-usb3-core/include/ && rm -f /opt/mvs-usb3-core/lib/64/libusb-1.0.so.0 && rm -rf /tmp/mvs-src /tmp/mvs.tar.gz
+RUN cat > /opt/mvs-usb3-core/lib/cmake/MVSUSB3Core/MVSUSB3CoreConfig.cmake <<'CMAKEEOF'
+get_filename_component(MVSUSB3Core_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+set(MVSUSB3Core_INCLUDE_DIR "${MVSUSB3Core_ROOT}/include")
+set(MVSUSB3Core_INCLUDE_DIRS "${MVSUSB3Core_INCLUDE_DIR}")
+set(MVSUSB3Core_LIBRARY_DIR "${MVSUSB3Core_ROOT}/lib/64")
+set(MVSUSB3Core_LIBRARY "${MVSUSB3Core_LIBRARY_DIR}/libMvCameraControl.so")
+set(MVSUSB3Core_LIBRARIES "${MVSUSB3Core_LIBRARY}")
+if(NOT TARGET MVSUSB3Core::MVSUSB3Core)
+  add_library(MVSUSB3Core::MVSUSB3Core SHARED IMPORTED GLOBAL)
+endif()
+set_target_properties(MVSUSB3Core::MVSUSB3Core PROPERTIES
+  IMPORTED_CONFIGURATIONS RELEASE
+  IMPORTED_LOCATION "${MVSUSB3Core_LIBRARY}"
+  IMPORTED_LOCATION_RELEASE "${MVSUSB3Core_LIBRARY}"
+  INTERFACE_INCLUDE_DIRECTORIES "${MVSUSB3Core_INCLUDE_DIR}")
+set(MVSUSB3Core_FOUND TRUE)
+CMAKEEOF
+RUN cat /opt/mvs-usb3-core/lib/cmake/MVSUSB3Core/MVSUSB3CoreConfig.cmake
 ENV MVSUSB3Core_DIR=/opt/mvs-usb3-core/lib/cmake/MVSUSB3Core
 ENV LD_LIBRARY_PATH=/opt/mvs-usb3-core/lib/64
 WORKDIR /ws
 COPY rmcs_ws/src /ws/src
-RUN source /opt/ros/${ROS_DISTRO}/setup.bash && (rosdep init 2>/dev/null || true) && rosdep update --rosdistro ${ROS_DISTRO} && rosdep install -y --from-paths src --ignore-src --rosdistro ${ROS_DISTRO} && colcon build --merge-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+RUN cp -a /opt/mvs-usb3-core/lib/64/. /ws/src/hikcamera/src/sdk/lib/ && (cp -a /opt/mvs-usb3-core/include/. /ws/src/hikcamera/src/sdk/include/ 2>/dev/null || true)
+# 自瞄的额外依赖：boost(loclfree 队列)、gstreamer(视频流)、nlohmann-json
+RUN apt-get update && apt-get install -y --no-install-recommends libboost-dev libboost-system-dev libboost-thread-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev nlohmann-json3-dev && apt-get clean && rm -rf /var/lib/apt/lists/*
+# 自瞄用了 C++23 的 <generator>，Ubuntu 24.04 默认 GCC 13 没有该头 -> 装 GCC 14
+RUN apt-get update && apt-get install -y --no-install-recommends gcc-14 g++-14 && apt-get clean && rm -rf /var/lib/apt/lists/*
+RUN source /opt/ros/${ROS_DISTRO}/setup.bash && export CC=gcc-14 CXX=g++-14 && colcon build --merge-install --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF

@@ -21,7 +21,7 @@ public:
         static const double kNaN = std::numeric_limits<double>::quiet_NaN();
         register_input("/auto_aim/should_control", should_control_, false);
         register_input("/auto_aim/should_shoot", should_shoot_, false);
-        register_input("/auto_aim/control_direction", direction_, Eigen::Vector3d{kNaN, kNaN, kNaN});
+        register_input("/auto_aim/control_direction", direction_, false);   // 输入第 3 参是 required，不是默认值
         register_output("/gimbal/auto_aim/imu_snapshot", imu_snapshot_, rmcs_msgs::ImuSnapshot{});
 
         pub_ = node_->create_publisher<std_msgs::msg::Float64MultiArray>(
@@ -55,6 +55,12 @@ private:
         snap.orientation = Eigen::Quaterniond(msg.data[3], msg.data[0], msg.data[1], msg.data[2]);
         snap.orientation.normalize();
         snap.gyro_body = Eigen::Vector3d(msg.data[4], msg.data[5], msg.data[6]);
+        // 节流日志：现场确认"我们的 IMU 真的喂给自瞄了"
+        RCLCPP_INFO_THROTTLE(
+            node_->get_logger(), *node_->get_clock(), 5000,
+            "imu -> RMCS: q=(%.3f,%.3f,%.3f,%.3f) gyro=(%.3f,%.3f,%.3f)", snap.orientation.w(),
+            snap.orientation.x(), snap.orientation.y(), snap.orientation.z(), snap.gyro_body.x(),
+            snap.gyro_body.y(), snap.gyro_body.z());
         snap.timestamp = rmcs_msgs::BoardClock::time_point{
             std::chrono::duration_cast<rmcs_msgs::BoardClock::duration>(
                 std::chrono::steady_clock::now().time_since_epoch())};
