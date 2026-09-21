@@ -30,10 +30,14 @@
      b) cmd_pitch 同样限幅到 TargetGate 的 aim_pitch_limit_rad（默认 1.40）。
         靶子高度差大时 elev 会把 pitch 推出去，同样触发 kOutOfRange。
      c) 持续跟踪期间单帧 yaw 跳变 > --glitch-jump 判为脏帧：保持上一帧命令
-        继续发（重打时间戳，避免云台侧超时退搜索），连续超过
-        --glitch-max-frames 帧才承认是真的跳变。
-     d) control=0 连丢 --loss-confirm-frames 帧才真的置 tracking=false，
-        滤掉单帧漏检造成的 0/1 抖动。
+        继续发（重打时间戳，避免云台侧超时退搜索），超过 --glitch-hold-sec
+        秒才承认是真的跳变。
+     d) control=0 后先维持 tracking=true --loss-hold-sec 秒（默认 0.30），
+        短暂漏检不再立刻退 SEARCH —— 2026-09-22 实测：上游一次丢帧中位数
+        0.69s，若立刻退搜索，云台会在 1s 后开始 ±0.9rad 扫掠、直接跑离目标
+        （这就是"丢靶后大幅转动云台、完全丢目标"的最后一段机制）。
+     ⚠️ 这两个阈值必须按**时间**：/sentry/autoaim_out 是 RMCS executor 心跳
+        （实测 ~2000 Hz），不是相机帧率，按帧数等于没有迟滞。
      e) 锁定状态给脏方向(NaN) -> 整帧丢弃，绝不按 0 方向转正前方。
 
    状态机本体是 CommandFilter，帧分类是 classify_frame（都不碰 ROS），
@@ -104,47 +108,62 @@ def compute_target(state_yaw, state_pitch, att_yaw, att_pitch, dx, dy, dz,
 class CommandFilter:
     """跟踪状态机：脏帧保持 / 丢帧迟滞。纯逻辑，不碰 ROS。
 
+    ⚠️ 阈值必须按**时间**而不是按帧数：RMCS 的 /sentry/autoaim_out 是
+    executor 心跳（实测 ~2000 Hz），不是相机帧率（24 fps）。按帧数就等于
+    没有迟滞 —— "丢 3 帧" 在 2000 Hz 下只有 1.5 ms。
+
     update() 返回 (yaw, pitch, tracking, fire, kind)，
     kind ∈ {"accept", "hold_glitch", "hold_loss", "search"}。
     """
 
-    def __init__(self, glitch_jump=1.2, glitch_max_frames=6, loss_confirm_frames=3):
+    def __init__(self, glitch_jump=1.2, glitch_hold_sec=0.25, loss_hold_sec=0.30,
+                 clock=time.monotonic):
         if not math.isfinite(glitch_jump) or glitch_jump <= 0.0:
             raise ValueError("glitch_jump must be a finite positive number")
-        if glitch_max_frames < 0 or loss_confirm_frames < 1:
-            raise ValueError("glitch_max_frames >= 0 and loss_confirm_frames >= 1")
+        for name, v in (("glitch_hold_sec", glitch_hold_sec), ("loss_hold_sec", loss_hold_sec)):
+            if not math.isfinite(v) or v < 0.0:
+                raise ValueError(f"{name} must be a finite non-negative number")
         self.glitch_jump = float(glitch_jump)
-        self.glitch_max_frames = int(glitch_max_frames)
-        self.loss_confirm_frames = int(loss_confirm_frames)
+        self.glitch_hold_sec = float(glitch_hold_sec)
+        self.loss_hold_sec = float(loss_hold_sec)
+        self.clock = clock
         self.reset()
 
     def reset(self):
         self.last_track = None      # (yaw, pitch, fire) —— 最近一帧真正采纳的命令
-        self.glitch_n = 0
-        self.loss_n = 0
+        self.glitch_since = None
+        self.loss_since = None
 
-    def update(self, cmd_yaw, cmd_pitch, control, fire):
+    def update(self, cmd_yaw, cmd_pitch, control, fire, now=None):
+        now = self.clock() if now is None else now
+
         if not control:
-            self.glitch_n = 0
-            self.loss_n += 1
-            if self.last_track is not None and self.loss_n < self.loss_confirm_frames:
-                y, p, f = self.last_track
-                return y, p, True, f, "hold_loss"
-            # 真丢：让云台进搜索（不再顶旧目标）
+            self.glitch_since = None
+            if self.last_track is not None:
+                if self.loss_since is None:
+                    self.loss_since = now
+                # 短暂丢帧（相机单帧漏检 / 换靶瞬间）先原地保持，
+                # 别一丢就进 SEARCH —— 云台一进 SEARCH 就开始扫掠，会自己跑掉。
+                if now - self.loss_since < self.loss_hold_sec:
+                    y, p, f = self.last_track
+                    return y, p, True, f, "hold_loss"
             self.last_track = None
+            self.loss_since = None
             return cmd_yaw, cmd_pitch, False, 0, "search"
 
-        self.loss_n = 0
+        self.loss_since = None
         if self.last_track is not None:
             jump = wrap_pi(cmd_yaw - self.last_track[0])
             if math.isfinite(jump) and abs(jump) > self.glitch_jump:
-                self.glitch_n += 1
-                if self.glitch_n <= self.glitch_max_frames:
+                if self.glitch_since is None:
+                    self.glitch_since = now
+                if now - self.glitch_since < self.glitch_hold_sec:
                     y, p, f = self.last_track
                     return y, p, True, f, "hold_glitch"
             else:
-                self.glitch_n = 0
+                self.glitch_since = None
 
+        self.glitch_since = None
         self.last_track = (cmd_yaw, cmd_pitch, fire)
         return cmd_yaw, cmd_pitch, True, fire, "accept"
 
@@ -167,8 +186,8 @@ class Bridge(Node):
         self.state = None
         self.last_cmd = None
         self.last_cmd_t = 0.0
-        self.filt = CommandFilter(args.glitch_jump, args.glitch_max_frames,
-                                  args.loss_confirm_frames)
+        self.filt = CommandFilter(args.glitch_jump, args.glitch_hold_sec,
+                                  args.loss_hold_sec)
         self.n_frames = 0
         self.n_glitch = 0
         self.n_loss_hold = 0
@@ -190,8 +209,8 @@ class Bridge(Node):
             f"autoaim_bridge 就绪: yaw_sign={args.yaw_sign} yaw_offset={args.yaw_offset} "
             f"pitch_sign={args.pitch_sign} pitch_offset={args.pitch_offset} "
             f"yaw_limit={args.yaw_limit:.3f} pitch_limit={args.pitch_limit:.3f} "
-            f"glitch_jump={args.glitch_jump} glitch_max_frames={args.glitch_max_frames} "
-            f"loss_confirm_frames={args.loss_confirm_frames}")
+            f"glitch_jump={args.glitch_jump} glitch_hold_sec={args.glitch_hold_sec} "
+            f"loss_hold_sec={args.loss_hold_sec}")
 
     def on_state(self, m):
         self.state = m
@@ -285,10 +304,10 @@ def main():
                     help="下发前 pitch 的绝对值上限 (rad)，必须 < 云台侧 aim_pitch_limit_rad")
     ap.add_argument("--glitch-jump", type=float, default=1.2,
                     help="持续跟踪期间单帧 yaw 跳变超过此值判为脏帧 (rad)")
-    ap.add_argument("--glitch-max-frames", type=int, default=6,
-                    help="连续脏帧超过此帧数才承认是真的跳变（~0.25s @24fps）")
-    ap.add_argument("--loss-confirm-frames", type=int, default=3,
-                    help="连续丢帧超过此帧数才置 tracking=false（~0.12s @24fps）")
+    ap.add_argument("--glitch-hold-sec", type=float, default=0.25,
+                    help="脏帧最长保持时间 [s]（按时间不是帧数：上游是 2kHz 心跳）")
+    ap.add_argument("--loss-hold-sec", type=float, default=0.30,
+                    help="丢帧后维持 tracking=true 的最长时间 [s]，超时才退 SEARCH（防扫掠跑掉）")
     args = ap.parse_args()
     rclpy.init()
     n = Bridge(args)

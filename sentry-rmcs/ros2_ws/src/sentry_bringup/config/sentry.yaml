@@ -188,9 +188,14 @@ gimbal_controller:
     # search_velocity 是扫描的**峰值角速度** (rad/s)，search_range 是半幅 (rad)。
     # 旧版把 search_rate 当"相位速率"用（0.015），峰值角速度只有
     # search_range*0.015 ≈ 0.018 rad/s，10 秒才动 10 度，等于不扫描。
-    search_velocity: 0.5     # rad/s 峰值（首轮保守值；稳定后再放大）
-    search_range: 0.9        # 扫描半幅 (rad)
-    search_hold_sec: 1.0     # 丢目标后先原地保持，再开始扫掠
+    search_velocity: 0.3     # rad/s 峰值（丢靶扫掠要慢，别把相机甩离目标）
+    search_range: 0.45       # 扫描半幅 rad（±26°，围绕丢失点；原 ±52° 会把相机甩出目标视野）
+    search_hold_sec: 3.0     # 丢目标后先原地保持这么久再扫掠（实测上游丢靶中位 0.69s、最长 5.98s）
+    #  ↑ 2026-09-22 实机 25s 闭环录制（build_artifacts/autoaim_live_20260922.csv）：
+    #    原 hold=1.0 / range=0.9 / velocity=0.5 时，一次丢靶后 ref_yaw 在 2.9s 内
+    #    跑出 0.92 rad（52°），相机直接离开目标视野 —— 这就是"丢靶后大幅转动
+    #    云台、完全丢掉目标"。改 hold=3.0 + range=0.45 + velocity=0.3 后，绝大多数
+    #    丢靶（中位 0.69s）根本不会启动扫掠，长丢靶也只在丢失点 ±26° 内慢扫。
 
     # ---- 自瞄目标安全门（详见 docs/AIM_SAFETY.md）----
     # 实车那份 C 板 fork 丢目标后云台乱甩，就是缺了这几道门。

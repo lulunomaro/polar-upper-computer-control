@@ -192,3 +192,67 @@ docker run --rm -v ~/sentry-rmcs-deploy/src:/src:ro polarbear/sentry-rmcs:3.3.0b
 即：RMCS 的 NaN 帧现在被**显式**翻译成 search，`clamps=0`（说明 wrap 后再没有越界值）。
 `frames/glitch/loss_hold/search/clamps/bad` 五个计数器是排障入口：
 `clamps>0` 表示曾接近越界，`bad>0` 表示上游给过锁定态脏方向。
+
+## 九、2026-09-22 第二轮：丢靶后"跑掉"的最后一段机制（SEARCH 扫掠 + 迟滞按帧写错）
+
+第一轮修完（§八）再上电实测，症状变成：**能锁上，但锁一下又丢、反复扫掠**。
+25 秒 armed 录制里只有 28% 时间在 TRACKING、`aim_mode` 跳了 19 次。
+
+### 抓到的三个量化事实
+
+1. **上游丢靶是"长丢"，不是单帧抖动**：一次丢靶时长中位 **0.69s**、最长 **5.98s**
+   （10 段：1.0 / 3.74 / 0.55 / 0.75 / 0.42 / 0.63 / 0.46 / 5.98 / 4.28 / 0.15 s）。
+2. **SEARCH 扫掠会把相机甩出目标视野**：`search_hold_sec=1.0` 太短，
+   丢靶 1 s 后就开始 ±0.9 rad、峰值 0.5 rad/s 的扫掠；
+   实测一次丢靶里 `ref_yaw` 在 **2.9 s 内跑出 0.92 rad（52°）** —— 这就是用户说的
+   "大幅度转动云台、完全丢掉目标"。
+3. **桥的迟滞按"帧数"写是错的**：`/sentry/autoaim_out` 是 RMCS executor 心跳
+   （实测 **~2000 Hz**），不是 24 fps 相机帧率。原来的"连丢 3 帧才退搜索"
+   = **1.5 ms**，等于完全没有迟滞；"连续 6 帧脏帧才承认"同理（3 ms）。
+
+### 改动
+
+| 位置 | 原来 | 现在 | 依据 |
+|---|---|---|---|
+| `sentry.yaml` `search_hold_sec` | 1.0 s | **3.0 s** | 丢靶中位 0.69 s，绝大多数丢靶根本不启动扫掠 |
+| `sentry.yaml` `search_range` | 0.9 rad (±52°) | **0.45 rad (±26°)** | 丢靶后应留在"最后看到目标的位置"附近 |
+| `sentry.yaml` `search_velocity` | 0.5 rad/s | **0.3 rad/s** | 扫掠本身就是丢靶原因之一，越慢越容易重捕 |
+| `autoaim_bridge.py` 丢帧迟滞 | 3 帧（=1.5 ms） | **`--loss-hold-sec` 0.30 s** | 按时间不是按帧数 |
+| `autoaim_bridge.py` 脏帧保持 | 6 帧（=3 ms） | **`--glitch-hold-sec` 0.25 s** | 同上 |
+
+`CommandFilter.update()` 现在接收单调时间戳，阈值全部是**秒**；
+单测里专门加了一条 `test_loss_hold_covers_2khz_heartbeat_gap`
+（2 kHz 心跳下必须真的扛住 0.3 s ≈ 600 帧）。
+
+### 实测对比（同一套台架，`enable_output` 由记录器自动 arm/落闸）
+
+| 指标 | 第一轮（修 §八 后） | 第二轮（再加 §九） |
+|---|---|---|
+| armed 录制时长 | 25.0 s | 30.0 s |
+| TRACKING 占比 | 7.1 s / **28.3%** | 30.0 s / **100%** |
+| `aim_mode` 跳变次数 | **19** | **0** |
+| 跟踪误差 \|ref−yaw\| max / mean / p95 | 0.2202 / 0.0789 / 0.1715 rad | **0.0506 / 0.0062 / 0.0157 rad** |
+| yaw 角速度 max / mean | 1.626 / 0.605 rad/s | **0.327 / 0.023 rad/s** |
+| \|ref_yaw\| max（越界会退搜索） | 1.701 rad | 0.237 rad |
+| 锁定段数 | 10 段（最长 2.34 s） | **1 段（30.01 s 连续）** |
+
+第二轮 `aim_mode` **全程是 TRACKING、一次跳变都没有**，误差 p95 只有 0.9°，
+yaw 角速度均值 0.023 rad/s —— 即"看见装甲板就一直稳稳跟住"。
+
+> 注：第二轮用户把靶举得比第一轮稳，两台车况不完全可比；但
+> "0 次跳变 / 连续 30 s 锁定 / 误差 p95 0.016 rad" 是硬指标，
+> 第一轮那种反复甩出视野的现象没有再出现。
+
+### 复现命令
+
+```powershell
+.\nuc.ps1 push                       # 重建（含新 yaml 与桥）
+ssh nuc 'sed -i "s/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/" ~/sentry-rmcs-deploy/docker/.env;
+         cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate'
+ssh nuc "docker exec -d sentry-rmcs bash -lc 'source /opt/sentry_ws/install/setup.bash &&
+         python3 -m sentry_tuner.autoaim_bridge > /tmp/autoaim_bridge.log 2>&1'"
+# 台架闭环记录（等首次锁定自动 arm，录完自动落闸）
+ssh nuc "docker cp ~/sentry-rmcs-deploy/src/sentry_tuner/sentry_tuner/autoaim_live_log.py sentry-rmcs:/tmp/ &&
+         docker exec -d sentry-rmcs bash -lc 'source /opt/sentry_ws/install/setup.bash &&
+         python3 /tmp/autoaim_live_log.py --confirm-bench --duration 30 --max-torque 0.8 > /tmp/autoaim_live_run.log 2>&1'"
+```

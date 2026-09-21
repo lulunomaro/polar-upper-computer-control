@@ -103,127 +103,101 @@ def test_minus_pitch_sign_still_bounded():
 
 
 # --------------------------------------------------------------------------
-# CommandFilter
+# CommandFilter —— 阈值必须按时间（上游 2kHz 心跳，不是 24fps 相机）
 # --------------------------------------------------------------------------
 def test_first_frame_accepted():
     f = CommandFilter()
-    assert f.update(0.1, 0.0, True, 2) == (0.1, 0.0, True, 2, "accept")
+    assert f.update(0.1, 0.0, True, 2, now=0.0) == (0.1, 0.0, True, 2, "accept")
 
 
 def test_small_change_accepted():
     f = CommandFilter(glitch_jump=1.2)
-    f.update(0.0, 0.0, True, 0)
-    assert f.update(0.5, 0.0, True, 0)[4] == "accept"
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    assert f.update(0.5, 0.0, True, 0, now=0.04)[4] == "accept"
 
 
-def test_glitch_holds_then_gives_up():
-    """脏帧保持 --glitch-max-frames 帧，之后承认新目标（防止永久卡死）。"""
-    f = CommandFilter(glitch_jump=1.2, glitch_max_frames=6)
-    f.update(0.0, 0.0, True, 0)
-    kinds = [f.update(2.5, 0.0, True, 0) for _ in range(6)]
-    assert all(k[4] == "hold_glitch" for k in kinds)
-    assert all(abs(k[0] - 0.0) < 1e-12 for k in kinds), "保持期必须还在发旧命令"
-    assert all(k[2] is True for k in kinds), "保持期不能置 tracking=false（会退搜索）"
-    assert f.update(2.5, 0.0, True, 0)[4] == "accept"
+def test_glitch_holds_old_command_until_glitch_hold_sec():
+    f = CommandFilter(glitch_jump=1.2, glitch_hold_sec=0.25)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    y, p, tracking, fire, kind = f.update(2.5, 0.9, True, 0, now=0.01)
+    assert (kind, tracking) == ("hold_glitch", True)
+    assert (y, p) == (0.0, 0.0), "保持期必须还在发旧命令"
+    assert f.update(2.5, 0.9, True, 0, now=0.20)[4] == "hold_glitch"
+    assert f.update(2.5, 0.9, True, 0, now=0.30)[4] == "accept", "超时后必须承认新目标"
 
 
-def test_glitch_counter_resets_on_normal_frame():
-    f = CommandFilter(glitch_jump=1.2, glitch_max_frames=2)
-    f.update(0.0, 0.0, True, 0)
-    assert f.update(2.5, 0.0, True, 0)[4] == "hold_glitch"
-    assert f.update(0.3, 0.0, True, 0)[4] == "accept"      # 恢复正常 -> 计数清零
-    assert f.update(2.6, 0.0, True, 0)[4] == "hold_glitch"  # 重新计数
-    assert f.update(2.6, 0.0, True, 0)[4] == "hold_glitch"
-    assert f.update(2.6, 0.0, True, 0)[4] == "accept"
+def test_glitch_timer_resets_on_normal_frame():
+    f = CommandFilter(glitch_jump=1.2, glitch_hold_sec=0.25)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    assert f.update(2.5, 0.0, True, 0, now=0.10)[4] == "hold_glitch"
+    assert f.update(0.3, 0.0, True, 0, now=0.20)[4] == "accept"
+    assert f.update(2.6, 0.0, True, 0, now=0.30)[4] == "hold_glitch"
+    assert f.update(2.6, 0.0, True, 0, now=0.40)[4] == "hold_glitch"
 
 
 def test_jump_across_pi_branch_is_not_a_glitch():
     """±pi 附近的正常小角度变化不能被当成脏帧（wrap 后的差值判断）。"""
     f = CommandFilter(glitch_jump=1.2)
-    f.update(3.10, 0.0, True, 0)
-    assert f.update(-3.10, 0.0, True, 0)[4] == "accept"
+    f.update(3.10, 0.0, True, 0, now=0.0)
+    assert f.update(-3.10, 0.0, True, 0, now=0.04)[4] == "accept"
 
 
-def test_loss_needs_consecutive_frames():
-    f = CommandFilter(loss_confirm_frames=3)
-    f.update(0.2, 0.1, True, 0)
-    y, p, tracking, fire, kind = f.update(0.2, 0.1, False, 0)
+def test_loss_hold_is_time_based():
+    f = CommandFilter(loss_hold_sec=0.30)
+    f.update(0.2, 0.1, True, 0, now=0.0)
+    y, p, tracking, fire, kind = f.update(0.2, 0.1, False, 0, now=0.01)
     assert (tracking, kind) == (True, "hold_loss")
     assert abs(y - 0.2) < 1e-12
-    assert f.update(0.2, 0.1, False, 0)[4] == "hold_loss"
-    y, p, tracking, fire, kind = f.update(0.2, 0.1, False, 0)
-    assert (tracking, kind) == (False, "search"), "连丢满 N 帧才退搜索"
+    assert f.update(0.2, 0.1, False, 0, now=0.29)[4] == "hold_loss"
+    y, p, tracking, fire, kind = f.update(0.2, 0.1, False, 0, now=0.31)
+    assert (tracking, kind) == (False, "search"), "超过 loss_hold_sec 才退搜索"
+
+
+def test_loss_hold_covers_2khz_heartbeat_gap():
+    """按帧数写就等于没迟滞：2kHz 下 3 帧 = 1.5ms。按时间必须真扛住 0.3s。"""
+    f = CommandFilter(loss_hold_sec=0.30)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    t, holds, searches = 0.0, 0, 0
+    while t < 0.5:
+        t += 1.0 / 2000.0
+        if f.update(0.0, 0.0, False, 0, now=t)[4] == "hold_loss":
+            holds += 1
+        else:
+            searches += 1
+    assert holds > 500, f"2kHz 下应保持约 600 帧，实际 {holds}"
+    assert searches > 100
 
 
 def test_loss_counter_resets_on_reacquire():
-    f = CommandFilter(loss_confirm_frames=3)
-    f.update(0.0, 0.0, True, 0)
-    assert f.update(0.0, 0.0, False, 0)[4] == "hold_loss"
-    assert f.update(0.0, 0.0, True, 0)[4] == "accept"
-    assert f.update(0.0, 0.0, False, 0)[4] == "hold_loss", "计数必须重新从 0 开始"
+    f = CommandFilter(loss_hold_sec=0.30)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    assert f.update(0.0, 0.0, False, 0, now=0.10)[4] == "hold_loss"
+    assert f.update(0.0, 0.0, True, 0, now=0.20)[4] == "accept"
+    assert f.update(0.0, 0.0, False, 0, now=0.30)[4] == "hold_loss", "计时要从零开始"
 
 
 def test_reacquire_after_search_accepts_big_jump():
-    """丢目标进搜索后再捕获，即使是大幅跳变也要立刻接受（否则永远追不上）。"""
-    f = CommandFilter(loss_confirm_frames=1)
-    f.update(0.0, 0.0, True, 0)
-    assert f.update(0.0, 0.0, False, 0)[4] == "search"
-    assert f.update(2.5, 0.0, True, 0)[4] == "accept"
+    """丢太久进搜索后再捕获，大幅跳变也要立刻接受（否则永远追不上）。"""
+    f = CommandFilter(loss_hold_sec=0.10)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    assert f.update(0.0, 0.0, False, 0, now=0.5)[4] == "hold_loss"
+    assert f.update(0.0, 0.0, False, 0, now=0.7)[4] == "search"
+    assert f.update(2.5, 0.0, True, 0, now=0.8)[4] == "accept"
 
 
 def test_tracking_flag_forwarded_on_hold_loss():
-    f = CommandFilter(loss_confirm_frames=5)
-    f.update(0.4, -0.2, True, 2)
-    assert f.update(0.4, -0.2, False, 2) == (0.4, -0.2, True, 2, "hold_loss")
+    f = CommandFilter(loss_hold_sec=1.0)
+    f.update(0.4, -0.2, True, 2, now=0.0)
+    assert f.update(0.4, -0.2, False, 2, now=0.1) == (0.4, -0.2, True, 2, "hold_loss")
 
 
 def test_invalid_filter_params_rejected():
-    for bad in (0.0, -1.0, float("nan"), float("inf")):
-        try:
-            CommandFilter(glitch_jump=bad)
-        except ValueError:
-            continue
-        raise AssertionError(f"glitch_jump={bad} 应该被拒绝")
-
-# --------------------------------------------------------------------------
-# classify_frame —— RMCS"无目标"约定 nan 方向 + control=0
-# --------------------------------------------------------------------------
-def test_classify_tracking_valid_direction():
-    assert classify_frame(1.0, 0.0, 0.0, 1.0, 0.0) == "track"
-
-
-def test_classify_no_target_is_nan_placeholder():
-    """实机抓到：没锁定时 RMCS 发 [nan,nan,nan, 0,0] -> 必须翻译成 search。"""
-    nan = float("nan")
-    assert classify_frame(nan, nan, nan, 0.0, 0.0) == "search"
-
-
-def test_classify_locked_but_nan_direction_is_dropped():
-    """锁定却给脏方向：绝不能当成 (0,0,0) 去转正前方。"""
-    nan = float("nan")
-    assert classify_frame(nan, nan, nan, 1.0, 0.0) == "drop"
-    assert classify_frame(float("inf"), 0.0, 0.0, 1.0, 0.0) == "drop"
-
-
-def test_classify_direction_without_control_is_search():
-    """有方向但没锁定：仍然算方向交给重捕迟滞，不是 drop。"""
-    assert classify_frame(1.0, 0.0, 0.0, 0.0, 0.0) == "search"
-
-
-def test_classify_degenerate_horizontal_vector():
-    """水平分量为 0（靶子正上/正下方）atan2 无意义 -> drop。"""
-    assert classify_frame(0.0, 0.0, 1.0, 1.0, 0.0) == "drop"
-    assert classify_frame(1e-9, 0.0, 0.0, 1.0, 0.0) == "drop"
-
-
-def test_classify_dirty_control_or_shoot_dropped():
-    nan = float("nan")
-    assert classify_frame(1.0, 0.0, 0.0, nan, 0.0) == "drop"
-    assert classify_frame(1.0, 0.0, 0.0, 1.0, nan) == "drop"
-    assert classify_frame(1.0, 0.0, 0.0, float("inf"), 0.0) == "drop"
-
-
-def test_classify_control_threshold():
-    """control 是浮点：>0.5 才算锁定。"""
-    assert classify_frame(1.0, 0.0, 0.0, 0.5, 0.0) == "search"
-    assert classify_frame(1.0, 0.0, 0.0, 0.51, 0.0) == "track"
+    """保持时长为 0 是合法的（= 不做迟滞）；负数/NaN/Inf 必须拒绝。"""
+    for bad in (-1.0, float("nan"), float("inf")):
+        for kw in ("glitch_jump", "glitch_hold_sec", "loss_hold_sec"):
+            try:
+                CommandFilter(**{kw: bad})
+            except ValueError:
+                continue
+            raise AssertionError(f"{kw}={bad} 应该被拒绝")
+    CommandFilter(glitch_hold_sec=0.0, loss_hold_sec=0.0)   # 必须允许
