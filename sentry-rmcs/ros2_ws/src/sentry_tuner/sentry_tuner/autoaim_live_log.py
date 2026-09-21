@@ -110,9 +110,13 @@ class Recorder(Node):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--duration", type=float, default=25.0, help="arm 后录制时长 [s]")
-    ap.add_argument("--max-torque", type=float, default=0.8)
-    ap.add_argument("--yaw-slew", type=float, default=1.5, help="台架参考 yaw 限速率 [rad/s]")
-    ap.add_argument("--pitch-slew", type=float, default=0.6, help="台架参考 pitch 限速率 [rad/s]")
+    # 默认就是 sentry.yaml 的交付值（这样台架测出来的就是上车后的真实表现）
+    ap.add_argument("--max-torque", type=float, default=1.0)
+    ap.add_argument("--yaw-vel-max", type=float, default=1.0, help="yaw 速度环输出上限 [rad/s]")
+    ap.add_argument("--pitch-vel-max", type=float, default=0.6, help="pitch 速度环输出上限 [rad/s]")
+    ap.add_argument("--torque-slew", type=float, default=4.0, help="力矩变化率限制 [N·m/s]")
+    ap.add_argument("--yaw-slew", type=float, default=6.0, help="参考 yaw 限速率 [rad/s]（yaml 交付值）")
+    ap.add_argument("--pitch-slew", type=float, default=3.0, help="参考 pitch 限速率 [rad/s]（yaml 交付值）")
     ap.add_argument("--rate", type=float, default=100.0, help="CSV 采样率 [Hz]")
     ap.add_argument("--lock-timeout", type=float, default=180.0, help="等首次锁定 [s]")
     ap.add_argument("--no-arm", action="store_true", help="INIT 后只观察，不重新 arm")
@@ -138,12 +142,13 @@ def main():
 
         # 安全力矩上限（INIT 也会用这一套）
         set_param("max_gimbal_torque", args.max_torque)
-        set_param("yaw_velocity_max_out", args.max_torque)
-        set_param("pitch_velocity_max_out", min(args.max_torque, 0.6))
-        set_param("max_torque_slew_nm_s", 2.0)
-        # 台架把"参考角限速率"放慢（yaml 交付值是 6.0/3.0，给跟随小陀螺留余量）
+        set_param("yaw_velocity_max_out", args.yaw_vel_max)
+        set_param("pitch_velocity_max_out", args.pitch_vel_max)
+        set_param("max_torque_slew_nm_s", args.torque_slew)
         set_param("aim_max_slew_rad_s", args.yaw_slew)
         set_param("aim_max_slew_pitch_rad_s", args.pitch_slew)
+        log(f">>> 限幅: torque={args.max_torque}N·m yaw_v_max={args.yaw_vel_max} "
+            f"pitch_v_max={args.pitch_vel_max} slew_xy={args.torque_slew}/{args.yaw_slew}")
         # 台架旁路：遥控器没电，模拟 SC 上档
         set_param("bench_no_rc", True)
         set_param("bench_sw_sc", 1)
