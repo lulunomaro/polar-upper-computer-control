@@ -147,6 +147,16 @@ gimbal_controller:
     pitch_mid: 2.732
     pitch_upper_limit: 0.24
     pitch_lower_limit: -0.66
+
+    # ---- 输出力矩变化率限制 / pitch 重力前馈 ----
+    # max_torque_slew_nm_s：输出力矩最大变化率 [N*m/s]。pitch 被炮管重力压死，
+    #   力矩从 0 跳变会在机械止点/静摩擦处出现 攒力-挣脱-砸回 的连续卡顿；
+    #   限速率后任何激励都变成平滑上升。0 = 不限速（只用于诊断）。
+    max_torque_slew_nm_s: 4.0
+    # pitch 重力前馈：tau_ff = cos_coef*cos(theta) + sin_coef*sin(theta)
+    #   theta = 控制坐标 pitch。0 = 关闭。系数用慢速开环斜坡辨识后填。
+    pitch_gravity_ff_cos: 0.0
+    pitch_gravity_ff_sin: 0.0
     # 操控灵敏度
     rc_deadband: 20.0
     mouse_sensitivity: 200000.0

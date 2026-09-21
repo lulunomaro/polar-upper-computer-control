@@ -74,6 +74,15 @@
 namespace sentry_control {
 
 namespace {
+// 力矩变化率限制：把本周期目标力矩限制在上一周期 ± max_delta 之内。
+// 静摩擦大的轴（pitch 被炮管重力压死）上，力矩从 0 直接跳到 1 N·m 会让机构
+// "攒力 → 挣脱 → 砸回" 地卡顿；限速率后任何激励都变成平滑上升。
+[[nodiscard]] inline double slew_limited(double target, double prev, double max_delta) {
+    if (!(max_delta > 0.0))
+        return target;
+    return std::clamp(target, prev - max_delta, prev + max_delta);
+}
+
 // wrap_pi / TargetGate 见 sentry_control/target_gate.hpp。
 // 那边的 wrap_pi 用 std::remainder 并且**先挡非有限值**——
 // 原 C 板 loop_fp32_constrain 的 while 循环遇到 +Inf 会死循环。
@@ -105,6 +114,12 @@ public:
         bench_no_rc_ = declare_parameter("bench_no_rc", false);
         feedback_timeout_sec_ = declare_parameter("feedback_timeout_sec", 0.10);
         max_abs_feedback_vel_ = declare_parameter("max_abs_feedback_vel", 20.0);
+        // 输出力矩变化率限制 [N·m/s]（0 = 不限速，仅调试用）
+        max_torque_slew_ = declare_parameter("max_torque_slew_nm_s", 4.0);
+        // pitch 重力前馈：tau_ff = cos_coef*cos(theta) + sin_coef*sin(theta)
+        // 系数 0 = 关闭。用慢速开环斜坡辨识（sentry_tuner/pitch_gravity_id.py）。
+        pitch_gravity_ff_cos_ = declare_parameter("pitch_gravity_ff_cos", 0.0);
+        pitch_gravity_ff_sin_ = declare_parameter("pitch_gravity_ff_sin", 0.0);
         init_timeout_sec_ = declare_parameter("init_timeout_sec", 1.5);
         arm_hold_sec_ = declare_parameter("arm_hold_sec", 0.25);
         velocity_feedback_source_ =
@@ -231,6 +246,13 @@ public:
         params_.on("yaw_output_sign", [this](const rclcpp::Parameter& p) { yaw_output_sign_ = p.as_double(); });
         params_.on("pitch_output_sign",
                    [this](const rclcpp::Parameter& p) { pitch_output_sign_ = p.as_double(); });
+        // 力矩变化率限制 + pitch 重力前馈：台架辨识/调参要走热更新
+        params_.on("max_torque_slew_nm_s",
+                   [this](const rclcpp::Parameter& p) { max_torque_slew_ = p.as_double(); });
+        params_.on("pitch_gravity_ff_cos",
+                   [this](const rclcpp::Parameter& p) { pitch_gravity_ff_cos_ = p.as_double(); });
+        params_.on("pitch_gravity_ff_sin",
+                   [this](const rclcpp::Parameter& p) { pitch_gravity_ff_sin_ = p.as_double(); });
         params_.on("search_velocity",
                    [this](const rclcpp::Parameter& p) { search_velocity_ = p.as_double(); });
         params_.on("search_range", [this](const rclcpp::Parameter& p) { search_range_ = p.as_double(); });
@@ -626,6 +648,10 @@ private:
             init_elapsed_ = 0.0;
             search_phase_ = 0.0;
             last_verdict_ = TargetVerdict::kStale;
+            // 无力期间把"上一周期力矩"清零，下次使能也从 0 平滑上升
+            yaw_out_prev_ = 0.0;
+            pitch_out_prev_ = 0.0;
+            pitch_ff_ = 0.0;
         } else if (yaw_valid_ && pitch_valid_) {
             tuner_.check_watchdog();
             select_velocity_feedback();
@@ -643,8 +669,12 @@ private:
             }
 
             // 角度环（可被 tuner 直接覆盖目标角）
-            ref_yaw_ = tuner_.value("gimbal_yaw_angle", ref_yaw_);
-            ref_pitch_ = tuner_.value("gimbal_pitch_angle", ref_pitch_);
+            // ⚠️ 注入值也必须限速：直接阶跃会让角度环瞬间要求一个大角速度，
+            //    在重力/静摩擦大的 pitch 轴上就是卡顿 + 砸回。
+            const double inj_yaw = tuner_.value("gimbal_yaw_angle", ref_yaw_);
+            const double inj_pitch = tuner_.value("gimbal_pitch_angle", ref_pitch_);
+            ref_yaw_ = gate_.slew_toward(ref_yaw_, inj_yaw, dt);
+            ref_pitch_ = gate_.slew_pitch_toward(ref_pitch_, inj_pitch, dt);
 
             const double yaw_err = wrap_pi(ref_yaw_ - current_yaw());
             const double pitch_err = ref_pitch_ - current_pitch();
@@ -661,6 +691,20 @@ private:
             if (!fault_latched_) {
                 yaw_current = yaw_vel_pid_.calc(yaw_vel_ref, yaw_vel_fdb_, dt);
                 pitch_current = pitch_vel_pid_.calc(pitch_vel_ref, pitch_vel_fdb_, dt);
+
+                // 重力前馈：炮管下重，单靠 P 硬顶必然在静摩擦/机械止点附近卡顿。
+                // 系数由慢速开环斜坡辨识（cos 项模拟力臂，sin 项修偏心）。
+                const double th = current_pitch();
+                pitch_ff_ = pitch_gravity_ff_cos_ * std::cos(th) +
+                            pitch_gravity_ff_sin_ * std::sin(th);
+
+                // 力矩变化率限制：任何激励（阶跃 / 丢目标 / 符号接反）都不会变成
+                // 一次性大力矩冲击。dt 用实测控制周期。
+                const double max_d = max_torque_slew_ * dt;
+                yaw_current = slew_limited(yaw_current, yaw_out_prev_, max_d);
+                pitch_current = slew_limited(pitch_current + pitch_ff_, pitch_out_prev_, max_d);
+                yaw_out_prev_ = yaw_current;
+                pitch_out_prev_ = pitch_current;
             }
             tuner_.publish("gimbal_yaw_vel", yaw_vel_ref, yaw_vel_fdb_, yaw_current);
             tuner_.publish("gimbal_pitch_vel", pitch_vel_ref, pitch_vel_fdb_, pitch_current);
@@ -794,6 +838,12 @@ private:
     bool debug_feedback_ = true;
     double feedback_timeout_sec_ = 0.10;
     double max_abs_feedback_vel_ = 20.0;
+    double max_torque_slew_ = 4.0;          // N·m/s，输出力矩变化率限制
+    double pitch_gravity_ff_cos_ = 0.0;     // N·m，乘 cos(控制坐标 pitch)
+    double pitch_gravity_ff_sin_ = 0.0;     // N·m，乘 sin(控制坐标 pitch)
+    double yaw_out_prev_ = 0.0;             // 上一周期实际下发力矩（控制器坐标）
+    double pitch_out_prev_ = 0.0;
+    double pitch_ff_ = 0.0;
     double init_timeout_sec_ = 1.5;
     double arm_hold_sec_ = 0.25;
     bool arm_seen_down_ = false;
