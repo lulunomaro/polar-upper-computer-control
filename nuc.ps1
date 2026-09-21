@@ -31,13 +31,17 @@
 [CmdletBinding()]
 param(
     [Parameter(Position=0)][string]$Cmd = 'ssh',
-    [Parameter(Position=1, ValueFromRemainingArguments=$true)][string[]]$Rest
+    [Parameter(Position=1, ValueFromRemainingArguments=$true)][string[]]$Rest,
+    # 台架旁路（遥控器没电/不想插遥控器时用，跳过 SC 档位检查）
+    #   用法: .\nuc.ps1 pitch-step -0.05 1.0 -NoRc
+    [switch]$NoRc
 )
 $ErrorActionPreference = 'Stop'
 $HOST_ = 'nuc'
 $CT    = 'sentry-rmcs'
 $WS    = 'source /opt/sentry_ws/install/setup.bash'
 $ROOT  = $PSScriptRoot
+$RC_ARG = if ($NoRc) { ' --no-rc' } else { '' }
 
 function Invoke-Nuc([string]$bash) { ssh $HOST_ $bash }
 
@@ -99,7 +103,7 @@ switch ($Cmd.ToLower()) {
             Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             scp $test "${HOST_}:~/sentry-rmcs-deploy/yaw_return_test.py" | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/yaw_return_test.py ${CT}:/tmp/yaw_return_test.py"
-            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/yaw_return_test.py --target-yaw-mid $target --duration 5 --max-torque $torque --confirm-bench'"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/yaw_return_test.py --target-yaw-mid $target --duration 5 --max-torque $torque --confirm-bench$RC_ARG'"
         }
         finally {
             try {
@@ -127,7 +131,7 @@ switch ($Cmd.ToLower()) {
             Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             scp $test "${HOST_}:~/sentry-rmcs-deploy/pitch_hold_test.py" | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_hold_test.py ${CT}:/tmp/pitch_hold_test.py"
-            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_hold_test.py --duration 5 --max-torque 0.5 --confirm-bench'"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_hold_test.py --duration 5 --max-torque 0.5 --confirm-bench$RC_ARG'"
         }
         finally {
             try {
@@ -157,7 +161,7 @@ switch ($Cmd.ToLower()) {
             Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
             scp $test "${HOST_}:~/sentry-rmcs-deploy/pitch_step_test.py" | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_step_test.py ${CT}:/tmp/pitch_step_test.py"
-            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_step_test.py --step $step --torque $torque --confirm-bench'"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_step_test.py --step $step --torque $torque --confirm-bench$RC_ARG'"
         }
         finally {
             try {
