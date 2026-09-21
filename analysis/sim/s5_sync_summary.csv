@@ -1,0 +1,29 @@
+metric,value,unit,description
+input_file_count,11,files,autoaim_live_*.csv with active tracking data
+raw_active_sample_count,21213,samples,ctrl>0.5 and out_active>0.5 at logger rate
+frame_40hz_sample_count,8520,frames,nearest resampling onto 25 ms grid
+mc_draw_count,40000,draws,fixed-seed frame bootstrap for every delta/delay
+omega_rms,1.139209415,rad/s,RMS yaw velocity; square preserves sign
+omega_p90_abs,2.042170000,rad/s,90th percentile absolute yaw velocity in MC sample
+omega_p99_abs,2.657460000,rad/s,99th percentile absolute yaw velocity in MC sample
+omega_max_abs,2.779610000,rad/s,maximum absolute yaw velocity in all 40 Hz frames
+delta0_rms,0.000000000,deg,isolated sync contribution by definition
+delta5_rms,0.325741386,deg,"residual delta=+5 ms, not delay_ms=5 configuration"
+delta5_p90_abs,0.585038610,deg,residual delta=+5 ms
+delta5_max_abs,0.796299608,deg,residual delta=+5 ms over MC frames
+delta10_rms,0.651482771,deg,residual delta=+10 ms
+delta10_p90_abs,1.170077220,deg,residual delta=+10 ms
+delta10_max_abs,1.592599217,deg,residual delta=+10 ms
+observed_jump_p99,17.385218478,deg,aggregate observed world-direction frame jump p99
+delta_required_for_observed_jump_p99,114.180195985,ms,if entire p99 jump were one frame of sync error at omega p99
+omega_required_for_observed_jump_at_delta10ms,30.342930362,rad/s,if delta=10 ms produced the observed p99 jump
+max_sync_jump_from_20ms_delta_change,3.185198434,deg,"worst inter-frame delta change over [-10,+10] ms at max recorded omega"
+sync_share_of_observed_jump_p99,18.321302305,%,physical upper bound using max omega / observed p99 jump
+natural_p99_direction_change_at_40fps,3.806531056,deg/frame,57.3*omega_p99*25 ms for context only
+implied_delta_median,9.565803140,ms,naive inversion of observed jumps; contaminated by target motion
+implied_delta_p90,65.213963994,ms,naive inversion of observed jumps
+implied_delta_p99,358.014729778,ms,naive inversion of observed jumps
+delay_prior_best_requested_grid,5.0,ms,"minimizes RMS under delta_baseline~U[0,10], not a calibrated optimum"
+delay_prior_rms_at_0ms,0.376908197,deg,Bayesian prior risk at configured delay 0
+delay_prior_rms_at_5ms,0.189128017,deg,Bayesian prior risk at configured delay 5
+delay_prior_rms_improvement_5ms_vs_0ms,49.821198215,%,"expected RMS risk reduction under U[0,10] prior"

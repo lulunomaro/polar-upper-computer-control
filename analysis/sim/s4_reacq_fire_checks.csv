@@ -1,0 +1,4 @@
+branch,expected_fire,actual_fire,tracking,passed
+hold_loss,0,2,True,False
+hold_glitch,0,2,True,False
+hold_reacq,0,0,True,True

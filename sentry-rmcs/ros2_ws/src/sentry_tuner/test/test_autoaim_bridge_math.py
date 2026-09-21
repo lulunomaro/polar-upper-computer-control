@@ -185,10 +185,37 @@ def test_reacquire_after_search_accepts_big_jump():
     assert f.update(2.5, 0.0, True, 0, now=0.8)[4] == "accept"
 
 
-def test_tracking_flag_forwarded_on_hold_loss():
+def test_hold_loss_keeps_position_but_clears_fire():
+    """保持位置，但 fire 必须清 0（2026-09-22 仿真 s4：否则漏检期间仍在开火）。"""
     f = CommandFilter(loss_hold_sec=1.0)
     f.update(0.4, -0.2, True, 2, now=0.0)
-    assert f.update(0.4, -0.2, False, 2, now=0.1) == (0.4, -0.2, True, 2, "hold_loss")
+    assert f.update(0.4, -0.2, False, 2, now=0.1) == (0.4, -0.2, True, 0, "hold_loss")
+
+
+def test_hold_glitch_keeps_position_but_clears_fire():
+    f = CommandFilter(glitch_jump=1.2, glitch_hold_sec=0.25)
+    f.update(0.0, 0.0, True, 2, now=0.0)
+    y, p, tracking, fire, kind = f.update(2.5, 0.0, True, 2, now=0.01)
+    assert (kind, tracking, fire) == ("hold_glitch", True, 0)
+    assert (y, p) == (0.0, 0.0)
+
+
+def test_reacq_hold_is_bounded():
+    """目标持续停在远处时，保持必须有上界，不能无限期不跟随（仿真 s4 的无界风险）。"""
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=1.2, reacq_confirm_sec=0.25,
+                      reacq_max_hold_sec=1.0)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    f.update(0.0, 0.0, False, 0, now=0.5)
+    f.update(0.0, 0.0, False, 0, now=0.7)
+    held = 0
+    t = 0.8
+    while t < 2.5:
+        kind = f.update(2.6, 0.0, True, 0, now=t, actual_yaw=0.0)[4]
+        if kind == "hold_reacq":
+            held += 1
+        t += 0.05
+    assert held > 0, "前期必须保持"
+    assert t >= 2.5 and kind == "accept", "超过 max_hold 必须放行，不能永久保持"
 
 
 def test_invalid_filter_params_rejected():
@@ -207,19 +234,19 @@ def test_invalid_filter_params_rejected():
 # 重捕确认 —— "丢靶后突然转 90 度" 的根治
 # 实测：丢靶后自瞄会报一个偏 150°+ 的假方向，只持续 0.1~0.2s
 # --------------------------------------------------------------------------
-def test_reacq_far_jump_is_held_then_confirmed():
-    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.4)
+def test_reacq_far_jump_is_held_until_max_hold():
+    """远处目标：先原地保持（过滤短假目标），持续到 max_hold 才承认（真目标不能永远追不上）。"""
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.25,
+                      reacq_max_hold_sec=1.0)
     f.update(0.0, 0.0, True, 0, now=0.0)
     f.update(0.0, 0.0, False, 0, now=0.5)          # 进搜索
     assert f.update(0.0, 0.0, False, 0, now=0.7)[4] == "search"
-    # 假目标：离当前实际角 2.6 rad(150°)
     y, p, tracking, fire, kind = f.update(2.6, 0.0, True, 0, now=1.0, actual_yaw=0.0)
     assert kind == "hold_reacq" and tracking is True
     assert abs(y) < 1e-9, "可疑重捕必须原地保持，不能跟过去"
-    assert f.update(2.6, 0.0, True, 0, now=1.2, actual_yaw=0.0)[4] == "hold_reacq"
-    assert f.update(2.6, 0.0, True, 0, now=1.3, actual_yaw=0.0)[4] == "hold_reacq"
-    # 持续超过 confirm 秒 -> 承认（真目标不能永远追不上）
-    assert f.update(2.6, 0.0, True, 0, now=1.45, actual_yaw=0.0)[4] == "accept"
+    assert f.update(2.6, 0.0, True, 0, now=1.5, actual_yaw=0.0)[4] == "hold_reacq"
+    # 到达 max_hold（1.0s）后放行
+    assert f.update(2.6, 0.0, True, 0, now=2.01, actual_yaw=0.0)[4] == "accept"
 
 
 def test_reacq_bogus_brief_target_is_never_chased():
@@ -242,16 +269,19 @@ def test_reacq_small_jump_accepted_immediately():
     assert f.update(0.5, 0.0, True, 0, now=0.8, actual_yaw=0.0)[4] == "accept"
 
 
-def test_reacq_timer_restarts_if_direction_changes():
-    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.4)
+def test_reacq_direction_change_does_not_extend_hold_forever():
+    """假目标自己缓慢移动时不能无限期重置计时 —— 保持由上界硬性封顶。"""
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.25,
+                      reacq_max_hold_sec=1.0)
     f.update(0.0, 0.0, True, 0, now=0.0)
     f.update(0.0, 0.0, False, 0, now=0.5)
     f.update(0.0, 0.0, False, 0, now=0.7)
     assert f.update(2.6, 0.0, True, 0, now=0.8, actual_yaw=0.0)[4] == "hold_reacq"
-    # 换了个方向（离上一次 1.5 rad）-> 重新计时
-    assert f.update(-1.5, 0.0, True, 0, now=1.0, actual_yaw=0.0)[4] == "hold_reacq"
-    assert f.update(-1.5, 0.0, True, 0, now=1.3, actual_yaw=0.0)[4] == "hold_reacq"
-    assert f.update(-1.5, 0.0, True, 0, now=1.45, actual_yaw=0.0)[4] == "accept"
+    # 每隔 0.3s 换一个方向（每次都能让"方向一致"计时重置）
+    assert f.update(-1.5, 0.0, True, 0, now=1.1, actual_yaw=0.0)[4] == "hold_reacq"
+    assert f.update(1.4, 0.0, True, 0, now=1.4, actual_yaw=0.0)[4] == "hold_reacq"
+    # 但 hard 计时从 0.8 起算 -> 1.8 之后必须放行
+    assert f.update(1.4, 0.0, True, 0, now=1.85, actual_yaw=0.0)[4] == "accept"
 
 
 def test_reacq_used_by_node_only_after_loss():

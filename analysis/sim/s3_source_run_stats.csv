@@ -1,0 +1,12 @@
+file,duration_s,valid_frames,valid_diffs,raw_jumps_gt15,raw_jumps_gt30,raw_jumps_gt90,episodes
+autoaim_live_20260922.csv,130.2603,710,699,11,6,1,5
+autoaim_live_20260922_round11_usb3.csv,72.1501,1665,1635,44,5,1,31
+autoaim_live_20260922_round12_usb3_40fps.csv,118.66000000000001,1662,1631,31,8,1,20
+autoaim_live_20260922_round14_reacq.csv,69.83999999999999,1689,1655,65,14,1,35
+autoaim_live_20260922_round2.csv,120.6099,3006,3004,0,0,0,0
+autoaim_live_20260922_round3.csv,65.6999,1832,1804,26,4,0,16
+autoaim_live_20260922_round4.csv,105.8899,2682,2660,25,1,0,21
+autoaim_live_20260922_round5.csv,53.1199,1394,1389,7,3,0,5
+autoaim_live_20260922_round6.csv,36.129900000000006,2006,2004,0,0,0,0
+autoaim_live_20260922_round7_ff.csv,69.81020000000001,1829,1805,47,10,2,31
+autoaim_live_20260922_round8_ff.csv,73.57000000000001,2739,2727,16,7,0,8

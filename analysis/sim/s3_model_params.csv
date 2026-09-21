@@ -1,0 +1,21 @@
+parameter,value,unit,definition
+episode_rate_mission,0.1878262183779,1/s,episode count / sum of CSV wall time
+episode_rate_tracking,0.8185409032503689,1/s,episode count / ctrl>0.5 valid time
+episode_rate_mission_per_min,11.269573102674,1/min,operational episode rate
+episode_rate_tracking_per_min,49.11245419502213,1/min,conditional while locked
+p_loss_within_1s,0.8197674418604651,probability,episode followed by ctrl loss within 1 s
+p_amplitude_tail_gt90,0.03488372093023256,probability,mixture tail probability
+amplitude_ordinary_lognormal_mu,3.1906643009362,log(deg),"lognormal mixture component, A<=90 deg"
+amplitude_ordinary_lognormal_sigma,0.3631986445641482,log(deg),"lognormal mixture component, A<=90 deg"
+amplitude_tail_min,103.31147264183666,deg,observed >90 deg tail
+amplitude_tail_max,178.59765767554757,deg,observed >90 deg tail
+p_single_frame_duration,0.01744186046511628,probability,duration <=21 ms
+duration_long_lognormal_mu,-1.9334669330670997,log(s),duration >21 ms
+duration_long_lognormal_sigma,0.9291008920257137,log(s),duration >21 ms
+loss_duration_lognormal_mu,-1.1516860960931048,log(s),first contiguous ctrl-off gap after loss-associated episode
+loss_duration_lognormal_sigma,1.3191942511063743,log(s),first contiguous ctrl-off gap after loss-associated episode
+reacq_gap_lognormal_mu,-0.756179105739907,log(s),gap between valid tracking segments
+reacq_gap_lognormal_sigma,1.3189951961182769,log(s),gap between valid tracking segments
+stale_error_law_intercept,2.8870561073164263,log(deg),"log(E_deg)=intercept+slope*log(T_s)+N(0,sigma)"
+stale_error_law_slope,0.3046112868976901,dimensionless,fitted exponent of loss gap
+stale_error_law_sigma,1.3742580949451364,log(deg),lognormal residual sigma

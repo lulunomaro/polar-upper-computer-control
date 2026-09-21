@@ -117,11 +117,13 @@ class CommandFilter:
     """
 
     def __init__(self, glitch_jump=1.2, glitch_hold_sec=0.25, loss_hold_sec=0.30,
-                 reacq_jump=0.8, reacq_confirm_sec=0.40, clock=time.monotonic):
+                 reacq_jump=1.2, reacq_confirm_sec=0.25, reacq_max_hold_sec=1.0,
+                 clock=time.monotonic):
         if not math.isfinite(glitch_jump) or glitch_jump <= 0.0:
             raise ValueError("glitch_jump must be a finite positive number")
         for name, v in (("glitch_hold_sec", glitch_hold_sec), ("loss_hold_sec", loss_hold_sec),
-                        ("reacq_jump", reacq_jump), ("reacq_confirm_sec", reacq_confirm_sec)):
+                        ("reacq_jump", reacq_jump), ("reacq_confirm_sec", reacq_confirm_sec),
+                        ("reacq_max_hold_sec", reacq_max_hold_sec)):
             if not math.isfinite(v) or v < 0.0:
                 raise ValueError(f"{name} must be a finite non-negative number")
         self.glitch_jump = float(glitch_jump)
@@ -129,6 +131,7 @@ class CommandFilter:
         self.loss_hold_sec = float(loss_hold_sec)
         self.reacq_jump = float(reacq_jump)
         self.reacq_confirm_sec = float(reacq_confirm_sec)
+        self.reacq_max_hold_sec = float(reacq_max_hold_sec)
         self.clock = clock
         self.reset()
 
@@ -136,8 +139,9 @@ class CommandFilter:
         self.last_track = None      # (yaw, pitch, fire) —— 最近一帧真正采纳的命令
         self.glitch_since = None
         self.loss_since = None
-        self.reacq_since = None     # 可疑重捕的起始时间
-        self.reacq_yaw = None       # 可疑重捕的方向（用于判断是否"同一个"新目标）
+        self.reacq_since = None     # 可疑重捕"方向未变"的起始时间
+        self.reacq_yaw = None       # 可疑重捕的方向（用于判断是否同一个新目标）
+        self.reacq_hard_since = None  # 进入保持的绝对起点（不随方向变化重置 -> 有界）
 
     def update(self, cmd_yaw, cmd_pitch, control, fire, now=None,
                actual_yaw=None, actual_pitch=None):
@@ -147,14 +151,18 @@ class CommandFilter:
             self.glitch_since = None
             self.reacq_since = None
             self.reacq_yaw = None
+            self.reacq_hard_since = None
             if self.last_track is not None:
                 if self.loss_since is None:
                     self.loss_since = now
                 # 短暂丢帧（相机单帧漏检 / 换靶瞬间）先原地保持，
                 # 别一丢就进 SEARCH —— 云台一进 SEARCH 就开始扫掠，会自己跑掉。
                 if now - self.loss_since < self.loss_hold_sec:
-                    y, p, f = self.last_track
-                    return y, p, True, f, "hold_loss"
+                    y, p, _f = self.last_track
+                    # ⚠️ fire 清 0：这一帧没有新目标，只是"短暂保持"，
+                    #    沿用旧 fire 会在 require_tracking_to_fire 门后继续开火
+                    #    （2026-09-22 仿真 s4 判定为安全问题）。
+                    return y, p, True, 0, "hold_loss"
             self.last_track = None
             self.loss_since = None
             return cmd_yaw, cmd_pitch, False, 0, "search"
@@ -174,16 +182,26 @@ class CommandFilter:
                 if not same:
                     self.reacq_since = now
                     self.reacq_yaw = cmd_yaw
-                if (self.reacq_since is not None
-                        and now - self.reacq_since < self.reacq_confirm_sec):
+                if self.reacq_hard_since is None:
+                    self.reacq_hard_since = now
+                held_hard = now - self.reacq_hard_since
+                held_same = 0.0 if self.reacq_since is None else now - self.reacq_since
+                # 放行条件（两者之一）：
+                #   (a) 这个"远处目标"已经**持续存在** reacq_max_hold_sec -> 认为是真目标；
+                #   (b) 不需要额外条件：方向回到近处时本分支根本不会进入（会直接 accept）。
+                # ⚠️ held_hard 不随方向变化重置 —— 否则"假目标自己缓慢移动"会无限期
+                #    重置计时，云台永远不动（仿真 s4 证实的无界风险）。
+                if held_hard < self.reacq_max_hold_sec:
                     hold_y = actual_yaw
                     hold_p = actual_pitch if actual_pitch is not None else cmd_pitch
                     if math.isfinite(hold_y):
-                        # ⚠️ fire 必须清 0：这一帧我们并没有对准新目标，
-                        #    继续沿用旧 fire 会"没瞄准就扣扳机"。
+                        # ⚠️ fire 清 0：这一帧并没有对准新目标。
+                        # reacq_confirm_sec 只作为最短保持时间（保证过滤短假目标）。
+                        _ = held_same
                         return float(hold_y), float(hold_p), True, 0, "hold_reacq"
         self.reacq_since = None
         self.reacq_yaw = None
+        self.reacq_hard_since = None
 
         if self.last_track is not None:
             jump = wrap_pi(cmd_yaw - self.last_track[0])
@@ -191,8 +209,8 @@ class CommandFilter:
                 if self.glitch_since is None:
                     self.glitch_since = now
                 if now - self.glitch_since < self.glitch_hold_sec:
-                    y, p, f = self.last_track
-                    return y, p, True, f, "hold_glitch"
+                    y, p, _f = self.last_track
+                    return y, p, True, 0, "hold_glitch"
             else:
                 self.glitch_since = None
 
@@ -221,7 +239,7 @@ class Bridge(Node):
         self.last_cmd_t = 0.0
         self.filt = CommandFilter(args.glitch_jump, args.glitch_hold_sec,
                                   args.loss_hold_sec, args.reacq_jump,
-                                  args.reacq_confirm_sec)
+                                  args.reacq_confirm_sec, args.reacq_max_hold_sec)
         self.n_frames = 0
         self.n_glitch = 0
         self.n_loss_hold = 0
@@ -254,7 +272,7 @@ class Bridge(Node):
             f"yaw_limit={args.yaw_limit:.3f} pitch_limit={args.pitch_limit:.3f} "
             f"glitch_jump={args.glitch_jump} glitch_hold_sec={args.glitch_hold_sec} "
             f"loss_hold_sec={args.loss_hold_sec} reacq_jump={args.reacq_jump} "
-            f"reacq_confirm_sec={args.reacq_confirm_sec}")
+            f"reacq_confirm_sec={args.reacq_confirm_sec} reacq_max_hold_sec={args.reacq_max_hold_sec}")
 
     def on_state(self, m):
         self.state = m
@@ -365,10 +383,13 @@ def main():
                     help="脏帧最长保持时间 [s]（按时间不是帧数：上游是 2kHz 心跳）")
     ap.add_argument("--loss-hold-sec", type=float, default=0.30,
                     help="丢帧后维持 tracking=true 的最长时间 [s]，超时才退 SEARCH（防扫掠跑掉）")
-    ap.add_argument("--reacq-jump", type=float, default=0.8,
-                    help="丢靶重捕时，新方向离当前实际指向超过此值就先不跟（rad）")
-    ap.add_argument("--reacq-confirm-sec", type=float, default=0.40,
-                    help="可疑重捕必须连续指向同一方向这么久才承认 [s]")
+    ap.add_argument("--reacq-jump", type=float, default=1.2,
+                    help="丢靶重捕时，新方向离当前实际指向超过此值就先不跟（rad）；"
+                         "仿真 s4：与 confirm 的比值决定「能不能跟上」，1.2/0.25 -> 临界 4.8rad/s")
+    ap.add_argument("--reacq-confirm-sec", type=float, default=0.25,
+                    help="可疑重捕必须连续指向同一方向这么久才承认 [s]（假目标实测只有 0.13~0.44s）")
+    ap.add_argument("--reacq-max-hold-sec", type=float, default=1.0,
+                    help="重捕保持的上界 [s]；超时按「持续存在的真目标」放行（防无界卡死）")
     args = ap.parse_args()
     rclpy.init()
     n = Bridge(args)

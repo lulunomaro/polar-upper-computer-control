@@ -1,0 +1,4 @@
+﻿actuator_tau_s,critical_kp_estimate,criterion
+0.005,50.91942141626068,step tail jitter RMS > 0.005 rad
+0.01,41.22251886065751,step tail jitter RMS > 0.005 rad
+0.02,35.36867198031384,step tail jitter RMS > 0.005 rad
