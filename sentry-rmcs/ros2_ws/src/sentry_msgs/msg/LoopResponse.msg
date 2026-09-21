@@ -16,5 +16,5 @@ std_msgs/Header header
 string  loop
 float32 setpoint      # 目标值
 float32 feedback      # 实测值
-float32 output        # 控制器输出（原始电流）
+float32 output        # 控制器输出（控制器量纲：云台/底盘/射击都是输出端转矩 N·m，不是 CAN 原始电流）
 float32 error         # setpoint - feedback

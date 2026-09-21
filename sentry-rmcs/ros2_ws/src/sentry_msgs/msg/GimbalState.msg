@@ -27,3 +27,11 @@ bool    initialized
 bool    output_enabled
 bool    output_armed
 bool    output_active
+
+# 云台-底盘**关节角**（纯编码器量：wrap(motor_angle - mid)）。
+# 底盘跟随/速度旋转必须用这两个，不能用上面的 yaw/pitch ——
+# 那是 IMU 世界相对角（attitude - 启动锁存零位），云台惯性稳定后
+# 底盘转动不改变它，拿它做跟随会误差不收敛导致底盘持续自转。
+# 原车对应量：GetGimbalDeltaYawMid() / CmdGimbalJointState()。
+float32 joint_yaw
+float32 joint_pitch

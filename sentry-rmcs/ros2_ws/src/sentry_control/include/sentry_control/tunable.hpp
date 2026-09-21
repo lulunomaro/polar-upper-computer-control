@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <functional>
 #include <map>
 #include <memory>
@@ -95,9 +96,22 @@ public:
             "/sentry/test/loop_signal", rclcpp::QoS(10),
             [this](sentry_msgs::msg::LoopSignal::SharedPtr m) {
                 std::lock_guard lk(mutex_);
-                active_ = m->enable && !m->loop.empty();
+                // ⚠️ signal 是**绝对 setpoint**（角度环 = rad，速度环 = rad/s），
+                //    并且会被控制器自己的限幅 / 力矩变化率限制钳住。
+                //    但 NaN / Inf / 荒谬大的值必须先在这里挡掉：
+                //      - NaN 会污染参考角（slew 若把 NaN 折成 0，
+                //        就等于"命令云台转回正前方"）
+                //      - 1e30 这类有限值会让参考角一路顶到限位并粘住
+                const bool sane =
+                    std::isfinite(m->signal) && std::abs(m->signal) <= kMaxAbsSignal;
+                if (m->enable && !m->loop.empty() && !sane) {
+                    RCLCPP_WARN(node_->get_logger(),
+                                "[tuner] 拒绝非法注入值 %.4g (loop=%s)，注入保持关闭",
+                                static_cast<double>(m->signal), m->loop.c_str());
+                }
+                active_ = m->enable && !m->loop.empty() && sane;
                 loop_ = m->loop;
-                signal_ = m->signal;
+                signal_ = sane ? static_cast<double>(m->signal) : 0.0;
                 last_rx_ = node_->now();
                 // 收到注入信号才打开上报（原来是常量 true，
                 // 导致三个节点平时也在发 ~9000 条/秒，调参时会拖垮控制周期）
@@ -135,16 +149,20 @@ public:
     }
 
     void publish(const std::string& loop, double setpoint, double feedback, double output) {
-        std::lock_guard lk(mutex_);
-        if (!reporting_)
-            return;
         sentry_msgs::msg::LoopResponse m;
-        m.header.stamp = node_->now();
-        m.loop = loop;
-        m.setpoint = static_cast<float>(setpoint);
-        m.feedback = static_cast<float>(feedback);
-        m.output = static_cast<float>(output);
-        m.error = static_cast<float>(setpoint - feedback);
+        {
+            std::lock_guard lk(mutex_);
+            if (!reporting_)
+                return;
+            m.header.stamp = node_->now();
+            m.loop = loop;
+            m.setpoint = static_cast<float>(setpoint);
+            m.feedback = static_cast<float>(feedback);
+            m.output = static_cast<float>(output);
+            m.error = static_cast<float>(setpoint - feedback);
+        }
+        // ⚠️ publish 放在锁**外**：这是从控制循环 1kHz 调用的，
+        //    不能因为订阅回调持锁而阻塞控制周期。
         response_pub_->publish(m);
     }
 
@@ -154,6 +172,10 @@ public:
     }
 
 private:
+    // 注入值的绝对值上限（rad / rad/s）。超过这个量级一定是发错了，
+    // 与其让它顶到机械限位，不如直接拒绝。
+    static constexpr double kMaxAbsSignal = 1.0e4;
+
     rclcpp::Node* node_ = nullptr;
     std::string node_tag_;
 

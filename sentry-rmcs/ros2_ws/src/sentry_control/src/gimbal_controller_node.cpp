@@ -36,6 +36,29 @@
 //       本文件对参考角做 slew 限速（aim_max_slew_rad_s），
 //       角度环误差恒小，不会再甩。
 //
+//  ⚠️ 符号自洽性（2026-09-21 台架两点标定 + 两次"抽搐"事故的结论）：
+//      IMU pitch 增大 = 低头；GM6020 pitch 编码器增大 = 低头；原 C 固件同向。
+//      于是三个环节的符号全部是 +1：
+//          位置反馈 (+1) x 被控对象 (+1) x 输出 (+1) = 闭环负反馈
+//      任何单独翻一个环节（例如只翻电机方向）都会把负反馈变成正反馈，
+//      表现为"上电即满转矩抽搐"。因此本节点强制：
+//          yaw_imu_sign = pitch_imu_sign = +1                  （严格 ±1，IMU 模式只准 +1）
+//          yaw_output_sign / pitch_output_sign ∈ {+1, 0}       （-1 被拒绝）
+//      其中输出符号的 0 是**台架单轴隔离**专用：该轴恒下发 0 力矩，
+//      例如测 pitch 时设 yaw_output_sign=0（sentry_tuner/pitch_*_test.py
+//      会 snapshot 原值并在 finally 里恢复；上车前必须回到 +1）。
+//      想改"正=抬头"这种约定，只能在上游（自瞄）乘 -1，不能在这里翻。
+//      详见 docs/PITCH_SIGN_CALIBRATION.md。
+//
+//  ⚠️ /sentry/command 的角度坐标系契约（自瞄作者必须按这个来）：
+//      gimbal_yaw / gimbal_pitch 都是"启动锁存零位之后的相对角"，即
+//          (IMU 原始角 - INIT 锁存的 IMU 零位)，单位 rad，符号与 IMU 一致
+//          （pitch 正 = 低头，pitch 负 = 抬头）
+//      这与原 C 板把 reference 直接喂给角度环的量**不是同一个坐标系**
+//      （原车用 raw IMU + 限位加 angle_zero_for_imu 偏移）。
+//      自瞄若按"原车 raw IMU"发，会稳定偏掉一个零位（实测 yaw≈0.02、
+//      pitch≈0.63 rad），必须在自瞄侧减掉同一个零位，或者改发相对角。
+//
 //  ⚠️ 安全上电策略（本版本强制）：
 //    1. enable_output 默认 false，节点启动后绝不自动出力；
 //    2. require_arm_cycle 默认 true，必须先在下档看到有效遥控器，
@@ -81,6 +104,41 @@ namespace {
     if (!(max_delta > 0.0))
         return target;
     return std::clamp(target, prev - max_delta, prev + max_delta);
+}
+
+// 限速率的 dt 上限：一次调度抖动（例如 200ms 卡顿）不能变成
+// "一次性授权跳满转矩"的通行证 —— 那正是台架上"攒力-挣脱-砸回"的激励源。
+inline constexpr double kMaxSlewDt = 0.02;
+
+// 原车 C 板的云台控制周期 1ms。遥控器增量式指令的灵敏度是按
+// "每 1ms 一格"标定的（原 C: reference.pitch -= deadline(rc.ch)/SENSITIVITY，
+// 1kHz 循环）；控制频率变了必须按实测 dt 归一化，否则 500Hz 下
+// 摇杆速度会莫名其妙减半、2kHz 下翻倍。
+inline constexpr double kCboardTickSec = 0.001;
+
+// 速度超限必须**连续**超过这么久才锁存输出：单帧 CAN 抖动 / 一帧脏数据
+// 不足以判定正反馈，而误锁存会让整车在比赛里直接瘫掉。
+inline constexpr double kOverSpeedHoldSec = 0.05;
+
+// pitch 编码器相对机械中值的合法范围哨兵 [rad]。
+// 机械行程实测 1.28 rad（上 -0.736 / 下 +0.547），给到 1.5 rad
+// 既不会误报，又能挡住"mid 配错 / 编码器跑到别的分支"这种整体错 2pi 的情况。
+inline constexpr double kPitchEncoderSanityRad = 1.5;
+
+// 遥控器原始通道死区，对应原 C 的
+// fp32_deadline(Value, REMOTE_CONTROLLER_MIN/MAX_DEADLINE) = ±20：
+// 死区内**直接归零**，而不是"减去死区"——后者在中位抖动时会持续
+// 输出一个很小的指令，云台会缓慢漂移。
+[[nodiscard]] inline double rc_deadband_apply(double v, double band) {
+    if (!std::isfinite(v) || !std::isfinite(band) || band < 0.0)
+        return 0.0;
+    return (std::abs(v) <= band) ? 0.0 : v;
+}
+
+// 参考角绝不允许被非有限值污染：ref_ 一旦变成 NaN 会一直粘住，
+// 而且 wrap_pi(NaN) == 0 会把 NaN 悄悄变成"转到正前方"。
+[[nodiscard]] inline double finite_or(double v, double fallback) {
+    return std::isfinite(v) ? v : fallback;
 }
 
 // wrap_pi / TargetGate 见 sentry_control/target_gate.hpp。
@@ -160,27 +218,60 @@ public:
         // search_velocity 是扫描的**峰值角速度** (rad/s)，search_range 是半幅 (rad)。
         // 旧版把它当"相位速率"用 (0.015)，峰值角速度只有 search_range*0.015 ≈ 0.018 rad/s，
         // 10 秒才动 10 度，等于不扫描。
-        search_velocity_ = declare_parameter("search_velocity", 0.8);
-        search_range_ = declare_parameter("search_range", 1.2);
-        search_hold_sec_ = declare_parameter("search_hold_sec", 0.8);
-        // 首轮上电安全上限：原满量程 2.223 N·m 的 10%。
-        // 方向/符号验证通过后，再由 yaml 或 ros2 param set 放大。
-        max_gimbal_torque_ = declare_parameter("max_gimbal_torque", 0.2223);
+        // ⚠️ 下面所有 declare_parameter 的默认值都**必须与
+        //    sentry_bringup/config/sentry.yaml 里的保守值一致**。
+        //    一旦 yaml 因为任何原因没加载（节点名拼错 / ros2 run 直接起 /
+        //    launch 漏了参数文件），代码默认值就是最后一道安全余量，
+        //    绝不允许比 yaml 更激进。调参只改 yaml，不要放代码默认值。
+        search_velocity_ = declare_parameter("search_velocity", 0.5);      // yaml: 0.5
+        search_range_ = declare_parameter("search_range", 0.9);            // yaml: 0.9
+        search_hold_sec_ = declare_parameter("search_hold_sec", 1.0);      // yaml: 1.0
+        // 安全默认：与 yaml 一致取 0.05 N·m（≈ 原满量程 2.223 的 2.2%）。
+        // 方向/符号验证通过后，由 yaml 或 ros2 param set 放大。
+        max_gimbal_torque_ = declare_parameter("max_gimbal_torque", 0.05);   // yaml: 0.05
         command_timeout_sec_ = declare_parameter("command_timeout_sec", 0.3);
+
+        // ---- 参数自检（必须在任何输出之前把明显错误挡掉）----
+        // 1) 灵敏度 / 死区：0 或负数会把摇杆值变成 ±Inf，
+        //    而 Inf 经 clamp 会变成"顶死限位"（不是安全归零）。
+        require_positive(rc_sensitivity_, "rc_sensitivity");
+        require_positive(mouse_sensitivity_, "mouse_sensitivity");
+        // 上游交付包把 max_gimbal_torque 当成"最后一道电流闸门"，
+        // 0 / 负数会让云台完全无力（而且 clamp(x,-0,0) 恒为 0）。
+        require_positive(max_gimbal_torque_, "max_gimbal_torque");
+        if (max_gimbal_torque_ > 2.223)
+            throw std::invalid_argument("max_gimbal_torque 不能超过 GM6020 满量程 2.223 N·m");
+        if (!std::isfinite(rc_deadband_) || rc_deadband_ < 0.0)
+            throw std::invalid_argument("rc_deadband 必须是有限的非负数");
+        // 2) pitch 数值限位必须有序（lower < upper）。
+        //    写反了会让 std::clamp 的 lo > hi -> 未定义行为 / 卡在某一端。
+        if (!std::isfinite(pitch_lower_) || !std::isfinite(pitch_upper_) ||
+            !(pitch_lower_ < pitch_upper_))
+            throw std::invalid_argument("pitch_lower_limit 必须小于 pitch_upper_limit");
+        if (!std::isfinite(yaw_mid_) || !std::isfinite(pitch_mid_))
+            throw std::invalid_argument("yaw_mid / pitch_mid 必须是有限值");
+        // 3) 符号自洽性（今天两次"抽搐"事故的根因，详见文件头）
+        enforce_sign_convention();
 
         // ---- 自瞄目标安全门（详见 include/sentry_control/target_gate.hpp）----
         TargetGateParams gp;
         gp.timeout_sec = command_timeout_sec_;
-        gp.max_slew_rad_s = declare_parameter("aim_max_slew_rad_s", 10.0);
-        gp.max_slew_pitch_rad_s = declare_parameter("aim_max_slew_pitch_rad_s", 6.0);
+        gp.max_slew_rad_s = declare_parameter("aim_max_slew_rad_s", 6.0);          // yaml: 6.0
+        gp.max_slew_pitch_rad_s =
+            declare_parameter("aim_max_slew_pitch_rad_s", 3.0);                    // yaml: 3.0
         gp.yaw_limit_rad = declare_parameter("aim_yaw_limit_rad", 4.0);
         gp.pitch_limit_rad = declare_parameter("aim_pitch_limit_rad", 1.40);
         gate_.set_params(gp);
 
-        g_["yaw_angle"] = make_gains(*this, "yaw_angle", 15.0, 0.008, 0.15, 13.0, 1.0);
-        g_["pitch_angle"] = make_gains(*this, "pitch_angle", 15.0, 0.01, 0.3, 15.0, 2.0);
-        g_["yaw_velocity"] = make_gains(*this, "yaw_velocity", 1.48200, 1.4820e-4, 7.4100e-5, 2.2230, 0.88920);
-        g_["pitch_velocity"] = make_gains(*this, "pitch_velocity", 0.237120, 1.48200e-3, 2.74170e-3, 2.2230, 1.63020);
+        // ⚠️ max_out / max_iout 的代码默认值同样必须与 yaml 的"首轮保守值"
+        //    一致（原来是满量程 2.223 / 积分 0.89~1.63，比 yaml 大 44 倍，
+        //    yaml 一旦没加载就等于没有限幅）。调参只改 yaml。
+        g_["yaw_angle"] = make_gains(*this, "yaw_angle", 15.0, 0.008, 0.15, 13.0, 0.1);   // yaml 13.0 / 0.1
+        g_["pitch_angle"] = make_gains(*this, "pitch_angle", 15.0, 0.01, 0.3, 15.0, 0.2); // yaml 15.0 / 0.2
+        g_["yaw_velocity"] =
+            make_gains(*this, "yaw_velocity", 1.48200, 1.4820e-4, 7.4100e-5, 0.05, 0.02);  // yaml 0.05 / 0.02
+        g_["pitch_velocity"] =
+            make_gains(*this, "pitch_velocity", 0.237120, 1.48200e-3, 2.74170e-3, 0.05, 0.03);  // yaml 0.05 / 0.03
         apply_all_gains();
 
         // ---- 参数热更新 ----
@@ -193,16 +284,59 @@ public:
             bind_gain(g + "_max_out", g, &g_[g].max_out);
             bind_gain(g + "_max_iout", g, &g_[g].max_iout);
         }
-        params_.on("yaw_mid", [this](const rclcpp::Parameter& p) { yaw_mid_ = p.as_double(); });
-        params_.on("pitch_mid", [this](const rclcpp::Parameter& p) { pitch_mid_ = p.as_double(); });
-        params_.on("pitch_upper_limit",
-                   [this](const rclcpp::Parameter& p) { pitch_upper_ = p.as_double(); });
-        params_.on("pitch_lower_limit",
-                   [this](const rclcpp::Parameter& p) { pitch_lower_ = p.as_double(); });
+        // ⚠️ mid / 限位都是"相对启动锁存零位 + 电机单圈角"的量：
+        //    改 mid 会让已锁存的 IMU 零位与限位不再对应（必须重启 +
+        //    重新 INIT 才自洽），所以这里只改值并强烈警告。
+        params_.on("yaw_mid", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v))
+                throw std::invalid_argument("yaw_mid 必须是有限值");
+            yaw_mid_ = v;
+            RCLCPP_WARN(get_logger(),
+                        "yaw_mid 已改为 %.4f：IMU 零位与限位对应关系已失效，"
+                        "请重启节点并重新 INIT",
+                        v);
+        });
+        params_.on("pitch_mid", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v))
+                throw std::invalid_argument("pitch_mid 必须是有限值");
+            pitch_mid_ = v;
+            RCLCPP_WARN(get_logger(),
+                        "pitch_mid 已改为 %.4f：IMU 零位与限位对应关系已失效，"
+                        "请重启节点并重新 INIT",
+                        v);
+        });
+        params_.on("pitch_upper_limit", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || !(pitch_lower_ < v))
+                throw std::invalid_argument("pitch_upper_limit 必须有限且大于 pitch_lower_limit");
+            pitch_upper_ = v;
+        });
+        params_.on("pitch_lower_limit", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || !(v < pitch_upper_))
+                throw std::invalid_argument("pitch_lower_limit 必须有限且小于 pitch_upper_limit");
+            pitch_lower_ = v;
+        });
         params_.on("enable_output", [this](const rclcpp::Parameter& p) {
-            enable_output_ = p.as_bool();
+            const bool v = p.as_bool();
+            // ⚠️ 故障锁存**只能**靠"回到下档保持 arm_hold_sec_"复位。
+            //    以前这里无条件写 fault_latched_ = false，于是超速锁存 /
+            //    INIT 超时锁存可以被一次 param set 静默解除 —— 等于把
+            //    "必须回下档才能复位"这道人工确认检查删掉了。
+            //    只在**落闸**（false）时才清故障：那是明确的"把车放下"动作。
+            if (v && fault_latched_) {
+                throw std::runtime_error(
+                    "故障锁存中，拒绝直接 enable_output=true。"
+                    "请先 enable_output=false（落闸），或回到遥控器下档保持后复位");
+            }
+            enable_output_ = v;
             armed_ = enable_output_ && !require_arm_cycle_;
-            fault_latched_ = false;
+            if (!v) {
+                fault_latched_ = false;   // 落闸 = 明确的人工确认
+                over_speed_elapsed_ = 0.0;
+            }
             reset_pids();
         });
         params_.on("require_arm_cycle", [this](const rclcpp::Parameter& p) {
@@ -218,9 +352,18 @@ public:
         });
         params_.on("max_abs_feedback_vel", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
+            // ⚠️ 这个门限必须**高于车辆正常工作时能达到的最大惯性角速度**
+            //    （小陀螺 yaw 速率 / 自瞄快速跟踪），否则正常动作会被
+            //    误判成正反馈而锁死输出。
             if (!std::isfinite(v) || v <= 0.5 || v > 100.0)
-                throw std::invalid_argument("max_abs_feedback_vel out of range");
+                throw std::invalid_argument("max_abs_feedback_vel out of range (0.5, 100]");
             max_abs_feedback_vel_ = v;
+        });
+        params_.on("feedback_timeout_sec", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0 || v > 1.0)
+                throw std::invalid_argument("feedback_timeout_sec 必须在 (0, 1] 内");
+            feedback_timeout_sec_ = v;
         });
         params_.on("init_timeout_sec", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
@@ -241,23 +384,79 @@ public:
         params_.on("velocity_feedback_source", [](const rclcpp::Parameter&) {
             throw std::runtime_error("velocity_feedback_source 需要重启节点才能修改");
         });
-        params_.on("yaw_imu_sign", [this](const rclcpp::Parameter& p) { yaw_imu_sign_ = p.as_double(); });
-        params_.on("pitch_imu_sign", [this](const rclcpp::Parameter& p) { pitch_imu_sign_ = p.as_double(); });
-        params_.on("yaw_output_sign", [this](const rclcpp::Parameter& p) { yaw_output_sign_ = p.as_double(); });
-        params_.on("pitch_output_sign",
-                   [this](const rclcpp::Parameter& p) { pitch_output_sign_ = p.as_double(); });
+        // ⚠️ 四个符号参数**不允许单独翻**：位置环、速度环、被控对象三者的
+        //    符号已经用两点标定实测过（见 docs/PITCH_SIGN_CALIBRATION.md），
+        //    任何一个人为改动都会让负反馈变正反馈 -> 上电即抽搐。
+        //    改这里之前先读文件头的"符号自洽性"说明。
+        params_.on("yaw_imu_sign", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            enforce_unit_sign(v, "yaw_imu_sign");
+            yaw_imu_sign_ = v;
+            enforce_sign_convention();
+        });
+        params_.on("pitch_imu_sign", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            enforce_unit_sign(v, "pitch_imu_sign");
+            pitch_imu_sign_ = v;
+            enforce_sign_convention();
+        });
+        params_.on("yaw_output_sign", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            enforce_axis_sign(v, "yaw_output_sign");
+            yaw_output_sign_ = v;
+            enforce_sign_convention();
+        });
+        params_.on("pitch_output_sign", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            enforce_axis_sign(v, "pitch_output_sign");
+            pitch_output_sign_ = v;
+            enforce_sign_convention();
+        });
         // 力矩变化率限制 + pitch 重力前馈：台架辨识/调参要走热更新
-        params_.on("max_torque_slew_nm_s",
-                   [this](const rclcpp::Parameter& p) { max_torque_slew_ = p.as_double(); });
-        params_.on("pitch_gravity_ff_cos",
-                   [this](const rclcpp::Parameter& p) { pitch_gravity_ff_cos_ = p.as_double(); });
-        params_.on("pitch_gravity_ff_sin",
-                   [this](const rclcpp::Parameter& p) { pitch_gravity_ff_sin_ = p.as_double(); });
-        params_.on("search_velocity",
-                   [this](const rclcpp::Parameter& p) { search_velocity_ = p.as_double(); });
-        params_.on("search_range", [this](const rclcpp::Parameter& p) { search_range_ = p.as_double(); });
-        params_.on("search_hold_sec",
-                   [this](const rclcpp::Parameter& p) { search_hold_sec_ = p.as_double(); });
+        params_.on("max_torque_slew_nm_s", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            // ⚠️ 这里必须校验：slew_limited 在 max_delta <= 0（含 NaN）时
+            //    直接返回 target，等于**静默关掉限速率**。所以只允许
+            //    有限非负数，并且 0（显式关闭）要打日志。
+            if (!std::isfinite(v) || v < 0.0)
+                throw std::invalid_argument("max_torque_slew_nm_s 必须是有限的非负数");
+            max_torque_slew_ = v;
+            if (v == 0.0)
+                RCLCPP_WARN(get_logger(),
+                            "max_torque_slew_nm_s=0：力矩变化率限制已关闭（仅限诊断！）");
+        });
+        params_.on("pitch_gravity_ff_cos", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v))
+                throw std::invalid_argument("pitch_gravity_ff_cos 必须是有限值");
+            pitch_gravity_ff_cos_ = v;
+        });
+        params_.on("pitch_gravity_ff_sin", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v))
+                throw std::invalid_argument("pitch_gravity_ff_sin 必须是有限值");
+            pitch_gravity_ff_sin_ = v;
+        });
+        params_.on("search_velocity", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v < 0.0)
+                throw std::invalid_argument("search_velocity 必须是有限的非负数");
+            search_velocity_ = v;
+        });
+        params_.on("search_range", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            // search_phase_step 用 |amplitude| 做分母；0 会让扫描停摆，
+            // 这里直接挡住（想停扫就把 search_velocity 设 0）。
+            if (!std::isfinite(v) || v <= 0.0)
+                throw std::invalid_argument("search_range 必须是有限正数");
+            search_range_ = v;
+        });
+        params_.on("search_hold_sec", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v < 0.0)
+                throw std::invalid_argument("search_hold_sec 必须是有限的非负数");
+            search_hold_sec_ = v;
+        });
         params_.on("max_gimbal_torque", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
             if (!std::isfinite(v) || v <= 0.0 || v > 2.223)
@@ -266,29 +465,48 @@ public:
             reset_pids();
         });
         params_.on("command_timeout_sec", [this](const rclcpp::Parameter& p) {
-            command_timeout_sec_ = p.as_double();
+            const double v = p.as_double();
+            // 0 / 负数 = 任何目标都判 stale；过大的值 = 永远新鲜，
+            // 会朝已经不存在的旧目标顶。限制在 (0, 5]。
+            if (!std::isfinite(v) || v <= 0.0 || v > 5.0)
+                throw std::invalid_argument("command_timeout_sec 必须在 (0, 5] 内");
+            command_timeout_sec_ = v;
             auto gp = gate_.params();
             gp.timeout_sec = command_timeout_sec_;
             gate_.set_params(gp);
         });
+        // ⚠️ 参考角限速率 <= 0 会让 slew_toward 变成"原地不动"——
+        //    云台看起来"没反应"，非常难查。所以必须为正数。
         params_.on("aim_max_slew_rad_s", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0 || v > 100.0)
+                throw std::invalid_argument("aim_max_slew_rad_s 必须在 (0, 100] 内");
             auto gp = gate_.params();
-            gp.max_slew_rad_s = p.as_double();
+            gp.max_slew_rad_s = v;
             gate_.set_params(gp);
         });
         params_.on("aim_max_slew_pitch_rad_s", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0 || v > 100.0)
+                throw std::invalid_argument("aim_max_slew_pitch_rad_s 必须在 (0, 100] 内");
             auto gp = gate_.params();
-            gp.max_slew_pitch_rad_s = p.as_double();
+            gp.max_slew_pitch_rad_s = v;
             gate_.set_params(gp);
         });
         params_.on("aim_yaw_limit_rad", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0)
+                throw std::invalid_argument("aim_yaw_limit_rad 必须是有限正数");
             auto gp = gate_.params();
-            gp.yaw_limit_rad = p.as_double();
+            gp.yaw_limit_rad = v;
             gate_.set_params(gp);
         });
         params_.on("aim_pitch_limit_rad", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0)
+                throw std::invalid_argument("aim_pitch_limit_rad 必须是有限正数");
             auto gp = gate_.params();
-            gp.pitch_limit_rad = p.as_double();
+            gp.pitch_limit_rad = v;
             gate_.set_params(gp);
         });
 
@@ -317,8 +535,19 @@ public:
                     rc_valid_stamp_ = rc_stamp_;
                 }
             });
+        // ⚠️ QoS：必须 best_effort（与 chassis_controller 一致）。
+        //    /sentry/command 的发布者是**外部自瞄/决策程序**（本仓库里没有
+        //    发布端）。ROS 2 的兼容规则是"订阅端可靠性子集"：
+        //        发布 RELIABLE   + 订阅 best_effort -> 可以通信
+        //        发布 best_effort + 订阅 best_effort -> 可以通信
+        //        发布 best_effort + 订阅 RELIABLE    -> **完全收不到，且不报错**
+        //    自瞄侧用 Python 的 qos_profile_sensor_data（或显式 BEST_EFFORT）
+        //    非常常见，那样 RELIABLE 订阅会静默失联，表现为"自瞄给了目标
+        //    但云台不动"，是最难查的一类故障。
+        //    命令本来就是周期性数据流，丢几帧无害（还有 command_timeout_sec
+        //    兜底：超时就退回搜索），所以这里用 best_effort 对两种发布端都兼容。
         command_sub_ = create_subscription<sentry_msgs::msg::SentryCommand>(
-            "/sentry/command", rclcpp::QoS(10),
+            "/sentry/command", rclcpp::QoS(10).best_effort(),
             [this](sentry_msgs::msg::SentryCommand::SharedPtr m) {
                 command_ = *m;
                 command_stamp_ = now();
@@ -366,6 +595,10 @@ private:
             if (m.motor_type != sentry_msgs::msg::DjiMotorState::TYPE_M6020)
                 continue;
 
+            // 电机反馈也要打时间戳：online 标志可能是最后一次为 true 的
+            // 陈旧值（bridge / 串口掉了以后没人来改它）。
+            motor_stamp_ = now();
+
             // online 与 NaN 双重检查（RMCS 约定：NaN = 无效）
             if (m.motor_id == static_cast<uint8_t>(yaw_id_)) {
                 const bool ok = m.online && std::isfinite(m.angle) && std::isfinite(m.velocity);
@@ -397,13 +630,92 @@ private:
 
     bool use_imu_velocity() const { return velocity_feedback_source_ == "imu"; }
 
-    void select_velocity_feedback() {
+    // 电机反馈新鲜度。⚠️ 不能只看 online 标志：反馈一旦停了，
+    // 最后一次写入的 online=true 会永远留着，云台会在没有真实
+    // 反馈的情况下继续出力。
+    bool motors_online() const {
+        return (now() - motor_stamp_).seconds() < feedback_timeout_sec_;
+    }
+
+    // 速度反馈刷新：**即使本周期不出力也要刷新**，否则状态话题里会一直
+    // 显示掉线前的最后一个（可能很大的）值，现场判断会被误导。
+    void refresh_feedback() {
         if (use_imu_velocity()) {
-            yaw_vel_fdb_ = yaw_imu_sign_ * attitude_.yaw_vel;
-            pitch_vel_fdb_ = pitch_imu_sign_ * attitude_.pitch_vel;
+            yaw_vel_fdb_ =
+                std::isfinite(attitude_.yaw_vel) ? yaw_imu_sign_ * attitude_.yaw_vel : 0.0;
+            pitch_vel_fdb_ = std::isfinite(attitude_.pitch_vel)
+                                 ? pitch_imu_sign_ * attitude_.pitch_vel
+                                 : 0.0;
         } else {
-            yaw_vel_fdb_ = yaw_vel_motor_;
-            pitch_vel_fdb_ = pitch_vel_motor_;
+            yaw_vel_fdb_ = yaw_valid_ ? yaw_vel_motor_ : 0.0;
+            pitch_vel_fdb_ = pitch_valid_ ? pitch_vel_motor_ : 0.0;
+        }
+    }
+
+    static void require_positive(double v, const char* name) {
+        if (!std::isfinite(v) || v <= 0.0)
+            throw std::invalid_argument(std::string{name} + " 必须是有限正数");
+    }
+
+    static bool is_pm_one(double v) {
+        return std::isfinite(v) && std::abs(std::abs(v) - 1.0) <= 1e-9;
+    }
+
+    static bool is_zero_or_pm_one(double v) {
+        return std::isfinite(v) && (is_pm_one(v) || std::abs(v) <= 1e-9);
+    }
+
+    // IMU 角符号：**严格 ±1**。
+    //   位置环用的是硬编码 +1（current_pitch() = attitude.pitch - zero），
+    //   速度环乘 imu_sign。两者必须同号，否则内环相对外环就是正反馈，
+    //   所以这里只允许 ±1，且 IMU 模式下必须 +1（见 enforce_sign_convention）。
+    static void enforce_unit_sign(double v, const char* name) {
+        if (!is_pm_one(v))
+            throw std::invalid_argument(std::string{name} + " 只能是 +1 或 -1");
+    }
+
+    // 轴输出符号：**允许多一个 0**。
+    // ⚠️ 0 的语义是"该轴恒下发 0 力矩"，专用于**台架单轴隔离**：
+    //    测 pitch 时把 yaw_output_sign 设 0、测 yaw 时把 pitch_output_sign 设 0
+    //    （见 sentry_tuner/pitch_hold_test.py、pitch_step_test.py、
+    //      pitch_gravity_id.py、yaw_return_test.py —— 它们会 snapshot 原值
+    //      并在 finally 里恢复）。0 是安全的：该轴完全没有闭环，不存在正反馈。
+    //    仍然拒绝 0.5 / 2 这类中间值，那只会让闭环增益莫名缩放。
+    static void enforce_axis_sign(double v, const char* name) {
+        if (!is_zero_or_pm_one(v))
+            throw std::invalid_argument(
+                std::string{name} + " 只能是 +1 / -1 / 0（0 = 台架单轴隔离）");
+    }
+
+    // 见文件头"符号自洽性"一节。用 IMU 角度反馈时闭环增益的符号是
+    //     位置反馈(+1) x 速度反馈(imu_sign) x 被控对象(+1，两点标定实测)
+    //                                  x 输出(output_sign)
+    // 要维持负反馈：imu_sign 必须 +1；output_sign 必须 +1 或 0。
+    // output_sign = -1 恰好就是"只翻输出方向"的正反馈组合（f2ebe60 那次
+    // "把 pitch 电机反过来"的错误），必须拒绝。
+    void enforce_sign_convention() const {
+        if (!use_imu_feedback())
+            return;   // motor 反馈模式（降级/诊断）不判定被控对象方向
+        if (yaw_imu_sign_ != 1.0 || pitch_imu_sign_ != 1.0) {
+            throw std::invalid_argument(
+                "yaw_imu_sign / pitch_imu_sign 必须为 +1：位置环固定 +1，"
+                "速度环乘 imu_sign，单独翻 imu_sign 会让内外环反号（正反馈）。"
+                "若要改角度正方向约定，请在自瞄侧乘 -1，不要在云台侧翻"
+                "（见 docs/PITCH_SIGN_CALIBRATION.md）");
+        }
+        if (yaw_output_sign_ < -1e-9 || pitch_output_sign_ < -1e-9) {
+            throw std::invalid_argument(
+                "yaw_output_sign / pitch_output_sign 不能为 -1：位置反馈与被控"
+                "对象实测都是 +1，单独翻输出方向会把负反馈变成正反馈，"
+                "表现为上电即满转矩抽搐（f2ebe60 那次事故）。"
+                "需要反向时请在自瞄侧处理（见 docs/PITCH_SIGN_CALIBRATION.md）");
+        }
+        if (std::abs(yaw_output_sign_) <= 1e-9 || std::abs(pitch_output_sign_) <= 1e-9) {
+            RCLCPP_WARN(get_logger(),
+                        "轴输出隔离生效：yaw_output_sign=%.1f pitch_output_sign=%.1f"
+                        "（被隔离轴恒下发 0 力矩）。这是**台架单轴隔离**用法，"
+                        "上车前必须恢复 +1！",
+                        yaw_output_sign_, pitch_output_sign_);
         }
     }
 
@@ -426,11 +738,25 @@ private:
             return true;
         if (!attitude_online() || !yaw_valid_ || !pitch_valid_)
             return false;
+        // ⚠️ pitch 是单圈编码器：wrap_pi(motor - mid) 只在
+        //    |真值| < pi 时才等于真实关节偏移。本车机械行程实测 1.28 rad
+        //    （上 -0.736 / 下 +0.547），所以给一个宽松但有效的哨兵：
+        //    偏出 ±1.5 rad 说明 pitch_mid 配错或编码器不在真值分支上，
+        //    此时锁存出来的零位会整体错掉（最多 2pi），必须拒绝而不是硬用。
+        const double pitch_rel = wrap_pi(pitch_angle_motor_ - pitch_mid_);
+        if (std::abs(pitch_rel) > kPitchEncoderSanityRad) {
+            RCLCPP_ERROR(get_logger(),
+                         "拒绝锁存零位：pitch 电机单圈角-中值 = %.3f rad 超出"
+                         "机械行程哨兵 %.2f rad（检查 pitch_mid / 编码器），"
+                         "本周期按无效处理",
+                         pitch_rel, kPitchEncoderSanityRad);
+            return false;
+        }
         yaw_imu_zero_ = wrap_pi(
             static_cast<double>(attitude_.yaw) -
             wrap_pi(yaw_angle_motor_ - yaw_mid_));
-        pitch_imu_zero_ = static_cast<double>(attitude_.pitch) -
-                          wrap_pi(pitch_angle_motor_ - pitch_mid_);
+        pitch_imu_zero_ =
+            static_cast<double>(attitude_.pitch) - pitch_rel;
         imu_zero_valid_ = true;
         RCLCPP_WARN(get_logger(),
                     "INIT 完成，锁存 IMU 机械零位：yaw_zero=%.4f pitch_zero=%.4f",
@@ -447,7 +773,10 @@ private:
             mode == sentry_msgs::msg::GimbalState::MODE_RC_ERR ||
             mode == sentry_msgs::msg::GimbalState::MODE_ERROR)
             return false;
-        if ((!rc_online() && !bench_no_rc_) || !yaw_valid_ || !pitch_valid_)
+        // ⚠️ 电机反馈必须"新鲜"：反馈停了以后 online 会一直留着 true，
+        //    没有这道门云台会拿陈旧反馈继续出力。
+        if ((!rc_online() && !bench_no_rc_) || !yaw_valid_ || !pitch_valid_ ||
+            !motors_online())
             return false;
         if (use_imu_feedback()) {
             // INIT 阶段允许使用编码器找机械中值；找到后再锁 IMU 零位。
@@ -466,7 +795,10 @@ private:
         const auto t = std::chrono::steady_clock::now();
         double dt = std::chrono::duration<double>(t - last_time_).count();
         last_time_ = t;
-        if (dt <= 0.0 || dt > 0.5)
+        // dt 双向截断：<=0 / NaN（时钟异常）和"一次大卡顿"都不能让
+        // 定时器 / PID 一步跨过去。上限 0.1s 覆盖 10Hz 级别的严重卡顿，
+        // 又不会让力矩限速率失效（限速率另用 kMaxSlewDt 截断）。
+        if (!(dt > 0.0) || dt > 0.1)
             dt = 1.0 / control_rate_;
 
         // ---- 1. 模式判定（优先级：掉线/解析错误 > 下档安全 > 上/中档）----
@@ -496,6 +828,11 @@ private:
             if (arm_hold_elapsed_ >= arm_hold_sec_) {
                 arm_seen_down_ = true;
                 fault_latched_ = false;       // 故障只能在下档保持后复位
+                // 明确的下档保持手势 -> 允许下一次 INIT 重新尝试回中
+                // （否则俯仰被重力压在止点上时，第一次放弃后就不再尝试，
+                //  操作手会把"不动"误判成故障）。
+                init_gave_up_ = false;
+                over_speed_elapsed_ = 0.0;
             }
             last_sw_ = 2;
         } else if (sw != 1 && sw != 3) {      // 遥控器解析异常：绝不猜模式
@@ -530,13 +867,16 @@ private:
         if (mode != last_mode_) {
             search_phase_ = 0.0;
             search_hold_elapsed_ = 0.0;
-            search_center_yaw_ = current_yaw();
+            // ⚠️ 这里必须挡非有限值：切换那一刻 IMU 恰好正常/掉线的边界上
+            //    会把 NaN 写进参考角，之后 wrap_pi(NaN)==0 会把它悄悄变成
+            //    "转到正前方"，或者让参考角永远粘住。
+            search_center_yaw_ = finite_or(current_yaw(), 0.0);
             init_elapsed_ = 0.0;
             last_verdict_ = TargetVerdict::kStale;
             if (mode == sentry_msgs::msg::GimbalState::MODE_IMU ||
                 mode == sentry_msgs::msg::GimbalState::MODE_AUTO_AIM) {
-                ref_yaw_ = current_yaw();
-                ref_pitch_ = current_pitch();
+                ref_yaw_ = finite_or(current_yaw(), 0.0);
+                ref_pitch_ = finite_or(current_pitch(), 0.0);
             }
             last_mode_ = mode;
         }
@@ -546,35 +886,94 @@ private:
         case sentry_msgs::msg::GimbalState::MODE_INIT: {
             // INIT 阶段 current_yaw/pitch 还没锁 IMU 零位，因此自动退回
             // 电机编码器角，把机械中值作为 0 点。到位稳定后才锁 IMU 零位。
+            const double cur_yaw = current_yaw();
+            const double cur_pitch = current_pitch();
+
+            // "放弃回中"的统一出口：就地锁存零位 + 把参考角贴到当前姿态
+            // （误差立刻归零，不会再往机械止点上顶）。
+            // ⚠️ 不用 fault_latched_ 是因为俯仰被炮管重力压在止点上时
+            //    "回到机械中值"物理上做不到（炮管会自己坠回去），把整车
+            //    锁死会让哨兵永远起不来；而锁存零位本身在任何位置都成立
+            //    （IMU 角和电机角是同一时刻读的，偏移量与位置无关）。
+            auto give_up = [&](const char* why) {
+                if (!latch_imu_zero()) {
+                    // 连零位都建立不起来（IMU / 电机反馈不可用）：
+                    // 没有安全工作点，只能锁死输出。
+                    fault_latched_ = true;
+                    reset_pids();
+                    RCLCPP_ERROR(get_logger(),
+                                 "云台 INIT 无法建立零位（%s），已锁死输出；"
+                                 "回到下档保持 %.2fs 可复位",
+                                 why, arm_hold_sec_);
+                    return;
+                }
+                initialized_ = true;
+                init_gave_up_ = true;
+                ref_yaw_ = cur_yaw;
+                ref_pitch_ = cur_pitch;
+                reset_pids();
+                RCLCPP_ERROR(get_logger(),
+                             "云台 INIT 未能在 %.2fs 内回到机械中值（%s），"
+                             "已放弃回中并**就地锁存零位** yaw=%.3f pitch=%.3f，"
+                             "参考角已贴到当前姿态（不会再顶机械限位）。"
+                             "请检查配重/摩擦；若确需回中，请加大 max_gimbal_torque "
+                             "或填入 pitch 重力前馈系数后重启",
+                             init_timeout_sec_, why, cur_yaw, cur_pitch);
+            };
+
+            if (init_gave_up_) {
+                // 本上电周期已经放弃过回中：不再重复顶机械止点。
+                give_up("本上电周期已放弃回中");
+                break;
+            }
+
             ref_yaw_ = 0.0;
             ref_pitch_ = 0.0;
-            const double dy = wrap_pi(ref_yaw_ - current_yaw());
-            const double dp = ref_pitch_ - current_pitch();
+            const double dy = wrap_pi(ref_yaw_ - cur_yaw);
+            const double dp = wrap_pi(ref_pitch_ - cur_pitch);
             if (std::abs(dy) < 0.02 && std::abs(dp) < 0.02 &&
                 std::abs(yaw_vel_fdb_) < 0.05 && std::abs(pitch_vel_fdb_) < 0.05) {
                 if (latch_imu_zero()) {
                     initialized_ = true;
+                    init_gave_up_ = false;
                     reset_pids();
+                    RCLCPP_INFO(get_logger(), "INIT 到位，已锁存 IMU 机械零位");
                 }
-            } else {
+            } else if (enable_output_ && armed_ && !fault_latched_) {
+                // ⚠️ 计时只在"确实在尝试回中"（已使能 + 已解锁）时累积，
+                //    而且**不允许被瞬时反馈抖动清零**：旧实现在
+                //    !output_active 分支里把 init_elapsed_ 归零，IMU 抖一下
+                //    计时就从头再来，云台可以无限期顶着机械止点。
                 init_elapsed_ += dt;
-                if (init_elapsed_ > init_timeout_sec_) {
-                    fault_latched_ = true;
-                    reset_pids();
-                    RCLCPP_ERROR(get_logger(),
-                                 "云台 INIT 超时（%.2f s），已锁死输出；"
-                                 "回到下档保持 %.2fs 可复位",
-                                 init_timeout_sec_, arm_hold_sec_);
-                }
+                if (init_elapsed_ > init_timeout_sec_)
+                    give_up("超时");
             }
             break;
         }
         case sentry_msgs::msg::GimbalState::MODE_IMU: {
-            // 遥控器 + 鼠标控制（增量式）
-            const double dy = (rc_.ch[0] / rc_sensitivity_ + rc_.mouse_x / mouse_sensitivity_);
-            const double dp = (rc_.ch[1] / rc_sensitivity_ + rc_.mouse_y / mouse_sensitivity_);
-            ref_yaw_ = wrap_pi(ref_yaw_ - dy);
-            ref_pitch_ = std::clamp(ref_pitch_ - dp, pitch_lower_, pitch_upper_);
+            // 遥控器 + 鼠标控制（增量式）；对应原 C
+            //   gimbal_yaw_pitch_direct.c:396-397
+            //   reference.pitch -= fp32_deadline(rc.ch[1], -20, 20)/SENSITIVITY
+            // ⚠️ 两处必须与原实现一致：
+            //   1) 摇杆先过 ±rc_deadband 死区 —— 旧移植把这个参数声明了却
+            //      从未使用，中位抖动会让云台持续缓慢漂移；
+            //   2) 原车是 1ms 周期，这里按实测 dt 归一化到 1ms，
+            //      改控制频率（500/1000/2000Hz）不会改变操控手感。
+            const double tick = dt / kCboardTickSec;
+            const double dy =
+                (rc_deadband_apply(rc_.ch[0], rc_deadband_) / rc_sensitivity_ +
+                 rc_.mouse_x / mouse_sensitivity_) * tick;
+            const double dp =
+                (rc_deadband_apply(rc_.ch[1], rc_deadband_) / rc_sensitivity_ +
+                 rc_.mouse_y / mouse_sensitivity_) * tick;
+            ref_yaw_ = wrap_pi(finite_or(ref_yaw_, 0.0) - dy);
+            // ⚠️ 限位是"相对启动零位"的数值范围。若云台当前已经落在限位
+            //    之外（上电被重力压在止点上、或 INIT 放弃回中），直接把 ref
+            //    夹回限位会产生一个回夹阶跃；所以把限位临时扩到包含当前角。
+            const double imu_pitch_now = current_pitch();
+            const double p_lo = std::min(pitch_lower_, imu_pitch_now);
+            const double p_hi = std::max(pitch_upper_, imu_pitch_now);
+            ref_pitch_ = std::clamp(finite_or(ref_pitch_, imu_pitch_now) - dp, p_lo, p_hi);
             aim_mode_ = sentry_msgs::msg::GimbalState::AIM_SEARCHING;
             last_verdict_ = TargetVerdict::kStale;   // 下次进自瞄重新判定
             break;
@@ -597,8 +996,13 @@ private:
                 //    （原 C 板 gimbal_yaw_pitch_direct.c:380 直接把上位机角度当 setpoint）。
                 //    这里改成按 aim_max_slew_rad_s 爬过去。
                 target_yaw_ = static_cast<double>(command_.gimbal_yaw);
-                target_pitch_ = std::clamp(static_cast<double>(command_.gimbal_pitch),
-                                           pitch_lower_, pitch_upper_);
+                // 同 MODE_IMU：限位扩展成"包含当前角"，避免云台已在限位
+                // 之外时目标被夹回限位而产生回夹阶跃。
+                const double imu_pitch_now = current_pitch();
+                target_pitch_ =
+                    std::clamp(static_cast<double>(command_.gimbal_pitch),
+                               std::min(pitch_lower_, imu_pitch_now),
+                               std::max(pitch_upper_, imu_pitch_now));
                 ref_yaw_ = gate_.slew_toward(ref_yaw_, target_yaw_, dt);
                 ref_pitch_ = gate_.slew_pitch_toward(ref_pitch_, target_pitch_, dt);
                 aim_mode_ = sentry_msgs::msg::GimbalState::AIM_TRACKING;
@@ -612,20 +1016,32 @@ private:
                     reset_pids();
                     search_phase_ = 0.0;
                     search_hold_elapsed_ = 0.0;
-                    search_center_yaw_ = current_yaw();
+                    // 以"丢目标那一刻所在位置"为中心扫掠；IMU 恰好非有限时
+                    // 退回上一个参考角，绝不把它折成 0（= 正前方）。
+                    search_center_yaw_ = finite_or(current_yaw(), ref_yaw_);
                 }
                 aim_mode_ = sentry_msgs::msg::GimbalState::AIM_SEARCHING;
                 if (search_hold_elapsed_ < search_hold_sec_) {
                     search_hold_elapsed_ += dt;
-                    // 原地保持：角度误差置零，不往任何新目标走
-                    ref_yaw_ = current_yaw();
-                    ref_pitch_ = current_pitch();
+                    // 原地保持：角度误差置零，不往任何新目标走。
+                    // ⚠️ IMU 万一给出非有限值，就保持上一个参考角，
+                    //    绝不把 NaN 折成 0（那等于"转回正前方"）。
+                    ref_yaw_ = finite_or(current_yaw(), ref_yaw_);
+                    ref_pitch_ = finite_or(current_pitch(), ref_pitch_);
                 } else {
                     search_phase_ += TargetGate::search_phase_step(
                         search_velocity_, search_range_, dt);
+                    // 相位长时间累积会掉精度（极端情况还会变非有限），
+                    // 规整到 [0, 2pi)：sin 是周期的，行为完全不变。
+                    search_phase_ = std::fmod(search_phase_, 2.0 * kPi);
+                    if (search_phase_ < 0.0)
+                        search_phase_ += 2.0 * kPi;
                     const double sweep = wrap_pi(
                         search_center_yaw_ +
                         TargetGate::search_target(search_phase_, search_range_));
+                    // ⚠️ reference 在这个分支是**角度**（不是角速度）：
+                    //    search_velocity_ 只用于推进正弦相位，真正的限制
+                    //    由 slew_toward 按 aim_max_slew_rad_s 施加。
                     ref_yaw_ = gate_.slew_toward(ref_yaw_, sweep, dt);
                     ref_pitch_ = gate_.slew_pitch_toward(ref_pitch_, 0.0, dt);
                 }
@@ -641,31 +1057,76 @@ private:
         // ---- 3. 双环 ----
         double yaw_current = 0.0, pitch_current = 0.0;
 
+        // ⚠️ 这里是本周期第一次调用 output_active()；第 4 步下发之前还会再
+        //    调用一次 —— 那不是冗余：如果本周期内速度超限刚把
+        //    fault_latched_ 置起来，第二次调用必须**立刻**反映出来
+        //    （发 NaN，而不是这一拍算出来的转矩）。
         const bool output_on = output_active(mode);
+        const bool resumed = output_on && !prev_output_on_;
+        // 注入看门狗每周期都跑：不出力期间也要让陈旧注入自动失效。
+        tuner_.check_watchdog();
         if (!output_on) {
             // 无力 / 掉线 / 未使能 / 未解锁 / 故障：清 PID，绝不保留旧积分
             reset_pids();
-            init_elapsed_ = 0.0;
+            // ⚠️ 这里**不能**清 init_elapsed_。旧实现清了，于是 INIT 期间
+            //    IMU 抖一下计时就归零，云台可以无限期顶着机械限位；
+            //    它只在离开 INIT / 回到下档时清零。
             search_phase_ = 0.0;
             last_verdict_ = TargetVerdict::kStale;
+            over_speed_elapsed_ = 0.0;
             // 无力期间把"上一周期力矩"清零，下次使能也从 0 平滑上升
             yaw_out_prev_ = 0.0;
             pitch_out_prev_ = 0.0;
             pitch_ff_ = 0.0;
+            refresh_feedback();   // 状态话题里不能是掉线前的陈旧速度
         } else if (yaw_valid_ && pitch_valid_) {
-            tuner_.check_watchdog();
-            select_velocity_feedback();
+            if (resumed && mode != sentry_msgs::msg::GimbalState::MODE_INIT) {
+                // 无力 -> 使能 的跳变（遥控器掉线恢复 / 重新解锁 / 故障复位）：
+                // 这段期间云台可能已经被重力带走了很远，沿用一个陈旧参考角
+                // 会产生一个大角度误差 -> 大角速度 -> 大转矩（"恢复那一下
+                // 猛甩"）。把参考贴回当前姿态，误差归零，之后由摇杆/自瞄正常驱动。
+                // 注意 INIT 例外：INIT 的任务就是主动走到机械中值。
+                ref_yaw_ = finite_or(current_yaw(), 0.0);
+                ref_pitch_ = finite_or(current_pitch(), 0.0);
+                reset_pids();
+                yaw_out_prev_ = 0.0;
+                pitch_out_prev_ = 0.0;
+                RCLCPP_WARN(get_logger(),
+                            "输出使能：参考角已重新贴到当前姿态 "
+                            "(yaw=%.3f pitch=%.3f)",
+                            ref_yaw_, ref_pitch_);
+            }
+            refresh_feedback();
 
-            // 软件超速保护：正反馈/符号错误时立刻锁死输出，直到回到下档。
+            // 软件超速保护：正反馈 / 符号接反时锁死输出，直到回到下档。
+            // ⚠️ 必须**持续超限** kOverSpeedHoldSec 才锁存：单帧 CAN 抖动或
+            //    一帧脏数据就让整车瘫到下次下档动作，是不可接受的
+            //    （台架上见过瞬时尖峰）。锁存前的这段窗口里力矩仍受
+            //    max_torque_slew_nm_s 限制，不会因为多等 50ms 就失控。
             if (std::abs(yaw_vel_fdb_) > max_abs_feedback_vel_ ||
                 std::abs(pitch_vel_fdb_) > max_abs_feedback_vel_) {
-                fault_latched_ = true;
-                reset_pids();
-                RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 500,
-                                      "云台反馈速度超限，已锁死输出 "
-                                      "(yaw=%.2f pitch=%.2f rad/s > %.2f)",
-                                      yaw_vel_fdb_, pitch_vel_fdb_,
-                                      max_abs_feedback_vel_);
+                over_speed_elapsed_ += dt;
+                if (over_speed_elapsed_ >= kOverSpeedHoldSec) {
+                    fault_latched_ = true;
+                    reset_pids();
+                    yaw_out_prev_ = 0.0;   // 下一拍从 0 起，不保留旧力矩
+                    pitch_out_prev_ = 0.0;
+                    RCLCPP_ERROR(get_logger(),
+                                 "云台反馈速度持续超限 %.3fs，已锁死输出 "
+                                 "(yaw=%.2f pitch=%.2f rad/s > %.2f)；"
+                                 "回到下档保持 %.2fs 可复位",
+                                 over_speed_elapsed_, yaw_vel_fdb_, pitch_vel_fdb_,
+                                 max_abs_feedback_vel_, arm_hold_sec_);
+                } else {
+                    RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 200,
+                                         "云台反馈速度超限 (yaw=%.2f pitch=%.2f > %.2f)"
+                                         " 已持续 %.3fs，达到 %.3fs 即锁存输出",
+                                         yaw_vel_fdb_, pitch_vel_fdb_,
+                                         max_abs_feedback_vel_, over_speed_elapsed_,
+                                         kOverSpeedHoldSec);
+                }
+            } else {
+                over_speed_elapsed_ = 0.0;
             }
 
             // 角度环（可被 tuner 直接覆盖目标角）
@@ -695,14 +1156,26 @@ private:
                 // 重力前馈：炮管下重，单靠 P 硬顶必然在静摩擦/机械止点附近卡顿。
                 // 系数由慢速开环斜坡辨识（cos 项模拟力臂，sin 项修偏心）。
                 const double th = current_pitch();
-                pitch_ff_ = pitch_gravity_ff_cos_ * std::cos(th) +
-                            pitch_gravity_ff_sin_ * std::sin(th);
+                pitch_ff_ = (std::isfinite(th) ? pitch_gravity_ff_cos_ * std::cos(th) +
+                                                     pitch_gravity_ff_sin_ * std::sin(th)
+                                               : 0.0);
+                if (!std::isfinite(pitch_ff_))
+                    pitch_ff_ = 0.0;
+
+                // ⚠️ 顺序很关键：**先按 max_gimbal_torque 夹一次，再做限速率**。
+                //    *_out_prev_ 必须始终等于"真正下发过的那个力矩"，否则把
+                //    max_gimbal_torque 从小改大时，限速率会以一个从未下发过的
+                //    大值为起点，直接跳变出去（限速率形同虚设）。
+                const double cap = max_gimbal_torque_;
+                yaw_current = std::clamp(yaw_current, -cap, cap);
+                pitch_current = std::clamp(pitch_current + pitch_ff_, -cap, cap);
 
                 // 力矩变化率限制：任何激励（阶跃 / 丢目标 / 符号接反）都不会变成
-                // 一次性大力矩冲击。dt 用实测控制周期。
-                const double max_d = max_torque_slew_ * dt;
+                // 一次性大力矩冲击。dt 用实测控制周期，但用 kMaxSlewDt 截断 ——
+                // 一次调度卡顿不能授权"直接跳满转矩"。
+                const double max_d = max_torque_slew_ * std::min(dt, kMaxSlewDt);
                 yaw_current = slew_limited(yaw_current, yaw_out_prev_, max_d);
-                pitch_current = slew_limited(pitch_current + pitch_ff_, pitch_out_prev_, max_d);
+                pitch_current = slew_limited(pitch_current, pitch_out_prev_, max_d);
                 yaw_out_prev_ = yaw_current;
                 pitch_out_prev_ = pitch_current;
             }
@@ -714,7 +1187,9 @@ private:
         sentry_msgs::msg::MotorCommandArray out;
         out.header.stamp = now();
         const double nan = std::numeric_limits<double>::quiet_NaN();
+        // 第二次调用（见上面注释）：本周期内可能刚被超速保护锁存。
         const bool active = output_active(mode);
+        prev_output_on_ = active;
         auto add = [&](int64_t id, double torque, bool valid) {
             sentry_msgs::msg::MotorCommand c;
             c.can_bus = static_cast<uint8_t>(can_bus_);
@@ -748,16 +1223,26 @@ private:
         st.output_enabled = enable_output_;
         st.output_armed = armed_;
         st.output_active = active;
+        // 云台-底盘**关节角**（纯编码器量）：底盘跟随/速度旋转必须用这个，
+        // 不能用上面的 st.yaw —— 那是 IMU 世界相对角，云台惯性稳定后底盘
+        // 转动不会改变它，拿它做跟随误差永不收敛，底盘会持续自转。
+        st.joint_yaw = static_cast<float>(wrap_pi(yaw_angle_motor_ - yaw_mid_));
+        st.joint_pitch = static_cast<float>(wrap_pi(pitch_angle_motor_ - pitch_mid_));
         state_pub_->publish(st);
 
         if (debug_feedback_) {
             RCLCPP_INFO_THROTTLE(
                 get_logger(), *get_clock(), 1000,
                 "[fb] motor yaw=%.3f pitch=%.3f | motor w=%.3f/%.3f | "
-                "imu yaw=%.3f pitch=%.3f | imu w=%.3f/%.3f | rc s0(SC)=%d s1(SB)=%d | active=%d armed=%d fault=%d",
+                "imu yaw=%.3f pitch=%.3f | imu w=%.3f/%.3f | "
+                "ctl yaw=%.3f pitch=%.3f ff=%.3f | "
+                "rc s0(SC)=%d s1(SB)=%d | active=%d armed=%d fault=%d "
+                "give_up=%d over=%.3f",
                 yaw_angle_motor_, pitch_angle_motor_, yaw_vel_motor_, pitch_vel_motor_,
                 attitude_.yaw, attitude_.pitch, attitude_.yaw_vel, attitude_.pitch_vel,
-                rc_.s[0], rc_.s[1], active ? 1 : 0, armed_ ? 1 : 0, fault_latched_ ? 1 : 0);
+                yaw_out_prev_, pitch_out_prev_, pitch_ff_,
+                rc_.s[0], rc_.s[1], active ? 1 : 0, armed_ ? 1 : 0, fault_latched_ ? 1 : 0,
+                init_gave_up_ ? 1 : 0, over_speed_elapsed_);
         }
     }
 
@@ -850,6 +1335,9 @@ private:
     int last_sw_ = -1;
     double arm_hold_elapsed_ = 0.0;
     double init_elapsed_ = 0.0;
+    bool init_gave_up_ = false;          // 本上电周期内 INIT 已放弃回中
+    bool prev_output_on_ = false;        // 上一周期是否真的在下发力矩
+    double over_speed_elapsed_ = 0.0;    // 反馈速度已持续超限的时间 [s]
     std::string angle_feedback_source_ = "imu";
     std::string velocity_feedback_source_ = "imu";
     double yaw_imu_sign_ = 1.0, pitch_imu_sign_ = 1.0;
@@ -881,6 +1369,7 @@ private:
     LoopTester tuner_;
 
     sentry_msgs::msg::RemoteControl rc_{};
+    rclcpp::Time motor_stamp_{0, 0, RCL_ROS_TIME};
     rclcpp::Time rc_stamp_{0, 0, RCL_ROS_TIME};
     rclcpp::Time rc_valid_stamp_{0, 0, RCL_ROS_TIME};
     sentry_msgs::msg::Attitude attitude_{};

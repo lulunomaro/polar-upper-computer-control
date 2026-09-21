@@ -61,7 +61,16 @@ public:
 
     void configure(const Config& cfg) {
         cfg_ = cfg;
-        sign_ = cfg.reversed ? -1.0 : 1.0;
+
+        // ⚠️ 防御：减速比必须是**正的有限值**。
+        //    一旦传进 0 / 负数 / NaN，下面所有换算系数会变成 inf 或 NaN：
+        //      - 反馈 angle/velocity/torque 全变 NaN（下游看到"轴失灵"）
+        //      - 命令端 torque_to_raw() 算出 inf/NaN 电流（比失灵更危险）
+        //    布局表里改错一个数字就会踩到，所以这里直接钳成 1.0（= 不做折算）。
+        if (!std::isfinite(cfg_.reduction_ratio) || cfg_.reduction_ratio <= 0.0)
+            cfg_.reduction_ratio = 1.0;
+
+        sign_ = cfg_.reversed ? -1.0 : 1.0;
 
         // ⚠️ 单位口径：**输出端 SI**（和 RMCS 一致）。
         //
@@ -106,8 +115,21 @@ public:
     [[nodiscard]] MotorType type() const { return cfg_.type; }
     [[nodiscard]] double max_torque() const { return max_torque_; }
 
+    // 下面三个只读访问器只为"启动时打印布局 / 自检"用：
+    // reversed / ratio 写错是实车上最常见的两类事故（轴反向、14 倍口径错），
+    // 打到日志里就不用再靠猜。
+    [[nodiscard]] bool reversed() const { return sign_ < 0.0; }
+    [[nodiscard]] double ratio() const { return cfg_.reduction_ratio; }
+    [[nodiscard]] bool multi_turn() const { return cfg_.multi_turn; }
+
     // ---- CAN 帧 -> 物理量 -------------------------------------------------
     void update_from_can(std::span<const std::byte, 8> data) {
+        // 没 configure() 过的电机（系数全是 0）不能解析反馈：
+        // 否则 angle 会算成 -π 这种"看起来合理"的假值，并且 valid_ 会被置 true，
+        // 下游就会在一路根本不存在的电机上闭环。
+        if (!initialized_) [[unlikely]]
+            return;
+
         raw_ecd_ = read_u16(data, 0);
         raw_rpm_ = static_cast<int16_t>(read_u16(data, 2));
         raw_current_ = static_cast<int16_t>(read_u16(data, 4));
@@ -120,19 +142,36 @@ public:
             ecd += 8192;
 
         if (cfg_.multi_turn) {
-            int32_t delta = ecd - last_ecd_;
-            if (delta > 4096)
-                delta -= 8192;
-            else if (delta < -4096)
-                delta += 8192;
-            multi_turn_count_ += delta;
-            last_ecd_ = ecd;
+            // ⚠️ 第一帧必须只做基准，不能拿默认的 last_ecd_ = 0 去算 delta。
+            //    否则首帧 delta 就是 ecd 本身（最多 ±4096 计数），multi_turn_count_
+            //    带着这个假偏移跑下去 —— 表现是"上电瞬间整轴角度跳一下"，
+            //    对有角度环的轴（底盘跟随/拨弹角度环）就是一次真实的位置冲击。
+            if (!have_last_ecd_) {
+                last_ecd_ = ecd;
+                multi_turn_count_ = 0;
+                have_last_ecd_ = true;
+            } else {
+                int32_t delta = ecd - last_ecd_;
+                if (delta > 4096)
+                    delta -= 8192;
+                else if (delta < -4096)
+                    delta += 8192;
+                multi_turn_count_ += delta;
+                last_ecd_ = ecd;
+            }
             angle_ = static_cast<double>(multi_turn_count_) * raw_angle_to_angle_;
         } else {
             // 单圈角，和 C 的 `ecd * 2π / 8192 - π` 同口径（范围 [-π, π]）
+            //
+            // ⚠️ 云台两个轴**必须**保持单圈语义，不要在这里改成 multi_turn：
+            //    实车 pitch 的机械行程（ecd 170..6696）会跨过 8192/0 这个 wrap 点
+            //    （最高点 +1.994 rad、最低点 -3.011 rad，差 1.278 rad 才是真行程）。
+            //    控制器靠 wrap_pi(angle - mid) 处理这个跳变并把 raw_ecd 一起发出去，
+            //    这里改成连续角会和它的解算口径打架。
             angle_ = static_cast<double>(ecd) * raw_angle_to_angle_
                    - sign_ * std::numbers::pi;
             last_ecd_ = ecd;
+            have_last_ecd_ = true;
         }
 
         velocity_ = static_cast<double>(raw_rpm_) * raw_rpm_to_velocity_;
@@ -178,6 +217,14 @@ public:
 
     // ---- 物理量 -> CAN 原始电流 -------------------------------------------
     [[nodiscard]] int16_t torque_to_raw(double torque) const {
+        // ⚠️ 必须先挡非有限值，**不能**指望下面的 std::clamp：
+        //    - NaN：clamp 内部全是 false 比较 → 原样放行 → std::lround(NaN)
+        //           是未定义行为（可能返回任意 int16 = 任意电流）
+        //    - ±Inf：会被 clamp 钳到满量程 → 满转矩输出，而不是"不要动"
+        //    按 RMCS 约定统一处理：非有限值 = 无效 = 0。
+        if (!std::isfinite(torque)) [[unlikely]]
+            return 0;
+
         double raw = torque * torque_to_raw_current_;
         const auto idx = static_cast<size_t>(cfg_.type);
         raw = std::clamp(raw, -static_cast<double>(kRawCurrentMax[idx]),
@@ -216,6 +263,7 @@ private:
 
     int32_t last_ecd_ = 0;
     int32_t multi_turn_count_ = 0;
+    bool have_last_ecd_ = false;   // 多圈累积的基准是否已经建立（见 update_from_can）
 
     double angle_ = 0.0;
     double velocity_ = 0.0;
@@ -230,7 +278,14 @@ private:
 };
 
 // -----------------------------------------------------------------------------
-// 把 4 个 int16 打包成 8 字节 CAN 数据（小端，和 StandardRobotpp 一致）
+// 把 4 个 int16 打包成 8 字节 CAN 数据（**大端**：每 2 字节先高字节，
+// 和 StandardRobotpp 一致）
+//
+// ⚠️ 这里以前把注释写成"小端"，把后来的人（包括当初移植的人）带偏过一次 ——
+//    实现和原车固件都是**大端**，别再改：
+//      CAN_cmd_dji.c  MultipleMotorControl(): tx_data[0]=value>>8, tx_data[1]=value
+//      CAN_receive.c  DjiFdbData():           ecd = rx[0]<<8 | rx[1]
+//    字节序代码（下面 out[i*2] 放高字节）是**对的**，不要动。
 // -----------------------------------------------------------------------------
 inline std::array<std::byte, 8> pack_int16x4(
     int16_t a, int16_t b, int16_t c, int16_t d) {

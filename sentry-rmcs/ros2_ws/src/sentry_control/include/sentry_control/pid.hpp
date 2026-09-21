@@ -23,7 +23,7 @@ public:
         double ki = 0.0;
         double kd = 0.0;
         double max_out = 0.0;     // 输出限幅（绝对值），<=0 表示不限
-        double max_iout = 0.0;    // 积分限幅（绝对值），<=0 表示不限
+        double max_iout = 0.0;    // 积分限幅（绝对值）; <=0 = 关闭积分项
         double d_cutoff_hz = 0.0; // 微分低通截止频率，<=0 表示不滤波
     };
 
@@ -52,7 +52,7 @@ public:
         if (!std::isfinite(error) || !std::isfinite(dt) || dt <= 0.0 ||
             !std::isfinite(g_.kp) || !std::isfinite(g_.ki) ||
             !std::isfinite(g_.kd) || !std::isfinite(g_.max_out) ||
-            !std::isfinite(g_.max_iout) || g_.max_out <= 0.0) {
+            !std::isfinite(g_.max_iout) || !std::isfinite(g_.d_cutoff_hz) || g_.max_out <= 0.0) {
             reset();
             return 0.0;
         }
@@ -67,11 +67,23 @@ public:
                 if (g_.d_cutoff_hz > 0.0) {
                     const double rc = 1.0 / (2.0 * M_PI * g_.d_cutoff_hz);
                     const double alpha = dt / (rc + dt);
+                    // ⚠️ 一阶低通的**状态必须回写**（last_deriv_ = deriv）。
+                    //    漏掉这一句时 deriv 恒等于 alpha*raw，D 项被静默衰减成
+                    //    alpha 倍（1kHz / 50Hz 截止 -> 只剩 24%），"低通"退化成一个
+                    //    不明所以的增益；而且与原 C 的差分（直流增益为 1）不再等价。
                     deriv = last_deriv_ + alpha * (raw - last_deriv_);
+                    last_deriv_ = deriv;
                 } else {
                     deriv = raw;
+                    last_deriv_ = raw;
                 }
+            } else {
+                // D 差分出现脏值：不要让滤波状态跟着坏掉
+                last_deriv_ = 0.0;
             }
+        } else {
+            // kd == 0 或尚未初始化：保持滤波状态干净，避免恢复时用陈旧状态
+            last_deriv_ = 0.0;
         }
 
         // 原 C 的 max_iout <= 0 表示积分限幅为 0（不是无限积分）。

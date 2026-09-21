@@ -41,6 +41,13 @@ namespace sentry_control {
 namespace {
 constexpr double kG = 9.80665;
 constexpr double kDegToRad = 3.14159265358979323846 / 180.0;
+
+// 初始姿态的"可信样本"门限：静止时 |a| 必须接近 1g（BMI088 零偏远小于 0.3g）。
+// 详见 ImuEkf::update() 里的说明。
+constexpr double kInitAccelToleranceG = 0.3;
+// 万一一直等不到可信样本（比如车一直在动），最多等这么多帧就退回"用当前帧"，
+// 免得永远不出姿态。按 250Hz 发帧算 ≈ 1s。
+constexpr int kInitForceAfterSamples = 250;
 }  // namespace
 
 // -----------------------------------------------------------------------------
@@ -88,10 +95,23 @@ public:
             gyro[i] = static_cast<double>(gyro_raw[i]) / p_.gyro_lsb_per_dps * kDegToRad;
         }
 
-        // 第一次收到数据时用加速度计初始化姿态，避免从任意初值慢慢收敛
+        // 第一次收到数据时用加速度计初始化姿态，避免从任意初值慢慢收敛。
+        //
+        // ⚠️ 但**不能见到第一帧就信**：BMI088 刚上电/温度未稳时数据可能离谱
+        //   （偏置、甚至整帧 0）。用一帧脏数据定下的姿态会被下游当成零位
+        //   （云台 INIT 就是拿 attitude 锁 yaw/pitch 零点的），而 EKF 之后纠正的
+        //   只是自己，下游那个零点不会跟着变。
+        //   所以：先要求加速度模长接近 1g（静止）才初始化；实在等不到（车一直在动）
+        //   就等满 kInitForceAfterSamples 帧后退回用当前帧，保证不会一直不出姿态。
         if (!initialized_) {
-            init_from_accel(accel);
-            initialized_ = true;
+            const double n = std::sqrt(accel[0] * accel[0] + accel[1] * accel[1] +
+                                       accel[2] * accel[2]);
+            const bool plausible = std::isfinite(n) && n > 1e-3 &&
+                                   std::abs(n - kG) <= kInitAccelToleranceG * kG;
+            if (!plausible && ++init_defer_count_ < kInitForceAfterSamples)
+                return;
+            // init_from_accel 失败（比如全 0 向量）就保持未初始化，下一帧再来
+            initialized_ = init_from_accel(accel);
             return;
         }
 
@@ -109,6 +129,8 @@ public:
     [[nodiscard]] std::array<double, 3> gyro_bias() const {
         return {x_[4], x_[5], x_[6]};
     }
+    // EKF 是否已经拿到可信的初始姿态（未初始化时上游不应该发布欧拉角）
+    [[nodiscard]] bool initialized() const { return initialized_; }
 
     // 四元数 -> ZYX 欧拉角 (yaw, pitch, roll)
     [[nodiscard]] std::array<double, 3> euler() const {
@@ -127,11 +149,12 @@ public:
 private:
     using MatN = std::array<std::array<double, kN>, kN>;
 
-    void init_from_accel(const std::array<double, 3>& a) {
-        // 用重力方向构造一个 roll/pitch 已知、yaw=0 的姿态
+    // 用重力方向构造一个 roll/pitch 已知、yaw=0 的姿态。
+    // 返回 false 表示这帧没法定姿（模长 0 / 非法），调用方应保持"未初始化"。
+    bool init_from_accel(const std::array<double, 3>& a) {
         const double n = std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
-        if (n < 1e-6)
-            return;
+        if (!(n > 1e-6) || !std::isfinite(n))
+            return false;
         const double ax = a[0] / n, ay = a[1] / n, az = a[2] / n;
 
         // 机体 z 轴在静止时应指向 -g 方向；这里按"加速度计测的是比力"的常用约定
@@ -145,6 +168,7 @@ private:
         x_[1] = sr * cp;
         x_[2] = cr * sp;
         x_[3] = -sr * sp;
+        return true;
     }
 
     void predict(const std::array<double, 3>& gyro, double dt) {
@@ -341,6 +365,7 @@ private:
     MatN P_{};
     double dt_ = 0.001;
     bool initialized_ = false;
+    int init_defer_count_ = 0;   // 为等静止样本而推迟初始化的帧数
 };
 
 // =============================================================================
@@ -417,6 +442,20 @@ private:
 
         ekf_.update(accel, gyro, dt);
 
+        // ⚠️ 没完成初始化就**不要发布**：四元数还是默认的 (1,0,0,0)
+        //    → 欧拉角 = (0,0,0)，看起来完全正常，但那是假的。
+        //    下游（云台 INIT）会把它当成机械零位锁下来，之后 EKF 收敛了，
+        //    下游的零点却不会跟着变 —— 表现为"上电后云台角度整体偏一个角"。
+        //    所以这里宁可"不发"（下游等超时会进安全态），也不发假数据。
+        if (!ekf_.initialized()) {
+            ++not_ready_frames_;
+            RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
+                                 "IMU 尚未完成初始化（等加速度接近 1g 的静止样本），"
+                                 "暂不发布 /sentry/attitude（已跳过 %llu 帧）",
+                                 static_cast<unsigned long long>(not_ready_frames_));
+            return;
+        }
+
         const auto e = ekf_.euler();
         const auto b = ekf_.gyro_bias();
 
@@ -464,6 +503,7 @@ private:
     ImuEkf ekf_;
     ParamBridge params_{this};
     std::chrono::steady_clock::time_point last_time_{std::chrono::steady_clock::now()};
+    uint64_t not_ready_frames_ = 0;
     rclcpp::Publisher<sentry_msgs::msg::Attitude>::SharedPtr attitude_pub_;
     rclcpp::Subscription<sentry_msgs::msg::ImuSample>::SharedPtr imu_sub_;
 };

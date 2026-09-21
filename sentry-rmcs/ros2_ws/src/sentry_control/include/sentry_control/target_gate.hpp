@@ -139,12 +139,16 @@ public:
 
     // 把参考角按给定最大角速度爬到 target，走最短路径（±pi 附近不绕远）。
     // dt 非法或 <= 0 时原样返回 current —— 宁可不动。
+    //
+    // ⚠️ 非有限输入**原样返回 current，绝不折成 0**：
+    //    把 NaN 折成 0.0 等于"命令云台转回正前方"，正是实车
+    //    "丢目标后大幅度甩云台"那一类事故的成因。NaN 必须一路
+    //    传到 PID（Pid::calc_error 会判非有限并本周期不出力）。
     [[nodiscard]] static double slew_toward_rate(double current, double target, double dt,
                                                 double max_rate) {
-        if (!std::isfinite(current))
-            current = 0.0;
-        if (!std::isfinite(target) || !std::isfinite(dt) || dt <= 0.0 ||
-            !std::isfinite(max_rate) || max_rate <= 0.0)
+        if (!std::isfinite(current) || !std::isfinite(target))
+            return current;
+        if (!std::isfinite(dt) || dt <= 0.0 || !std::isfinite(max_rate) || max_rate <= 0.0)
             return current;
         const double max_step = max_rate * dt;
         const double delta = wrap_pi(target - current);
@@ -153,14 +157,32 @@ public:
         return wrap_pi(current + std::copysign(max_step, delta));
     }
 
-    // yaw 用 max_slew_rad_s
+    // 线性轴版本：**不做 wrap**。
+    //   pitch 是线性轴（机械行程只有约 1.28 rad）。用 wrap_pi 算"最短路径"
+    //   在 |target-current| > pi 时会朝**反方向**绕大圈。现在 pitch 限位
+    //   (±1.4) 刚好压得住，但只要把 aim_pitch_limit_rad 放大到 > pi，
+    //   就会立刻变成"云台朝反方向猛冲"的 bug，所以单独留一个线性版本。
+    [[nodiscard]] static double slew_toward_rate_linear(double current, double target, double dt,
+                                                       double max_rate) {
+        if (!std::isfinite(current) || !std::isfinite(target))
+            return current;
+        if (!std::isfinite(dt) || dt <= 0.0 || !std::isfinite(max_rate) || max_rate <= 0.0)
+            return current;
+        const double max_step = max_rate * dt;
+        const double delta = target - current;
+        if (std::abs(delta) <= max_step)
+            return target;
+        return current + std::copysign(max_step, delta);
+    }
+
+    // yaw 用 max_slew_rad_s（圆周轴，走最短路径）
     [[nodiscard]] double slew_toward(double current, double target, double dt) const {
         return slew_toward_rate(current, target, dt, p_.max_slew_rad_s);
     }
 
-    // pitch 用 max_slew_pitch_rad_s
+    // pitch 用 max_slew_pitch_rad_s（线性轴，不 wrap）
     [[nodiscard]] double slew_pitch_toward(double current, double target, double dt) const {
-        return slew_toward_rate(current, target, dt, p_.max_slew_pitch_rad_s);
+        return slew_toward_rate_linear(current, target, dt, p_.max_slew_pitch_rad_s);
     }
 
     // 搜索扫描：以 peak_rate 为峰值角速度、amplitude 为半幅的正弦扫掠。
@@ -175,7 +197,9 @@ public:
     // 需要 d(phase)/dt = v / amplitude。
     [[nodiscard]] static double search_phase_step(double peak_rate, double amplitude,
                                                  double dt) {
-        if (!std::isfinite(peak_rate) || !std::isfinite(amplitude) || !std::isfinite(dt))
+        // dt <= 0 直接不动（否则相位会倒退，扫描变成反向）
+        if (!std::isfinite(peak_rate) || !std::isfinite(amplitude) || !std::isfinite(dt) ||
+            dt <= 0.0)
             return 0.0;
         if (std::abs(amplitude) < 1e-6)
             return 0.0;

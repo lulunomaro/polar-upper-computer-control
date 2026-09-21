@@ -14,7 +14,9 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
+#include <cstdio>
 #include <cstdint>
 #include <exception>
 #include <limits>
@@ -164,7 +166,16 @@ private:
 
     static RcFrame parse_dbus(std::span<const std::byte> d) {
         RcFrame f;
-        if (d.size() < 18)
+        // ⚠️ 长度必须**精确**等于 18，对齐 C 固件（remote_control.c 的
+        //    `this_time_rx_len == RC_FRAME_LENGTH`，RC_FRAME_LENGTH == 18）。
+        //
+        //    曾经这里只判 `>= 18`：本车实际是 SBUS(25 字节)，一旦 rc_protocol
+        //    误填 0，25 字节的 SBUS 帧会**通过**这个长度检查，再被按 DBUS 位域
+        //    解成随机摇杆/拨杆，而且 `valid` 还有可能是 true —— 上层拿它当有效
+        //    遥控器用（拨杆被解成"上档"就会解锁）。这正是 sentry.yaml 里
+        //    "填错会解析出乱跳的摇杆值" 那条警告的真实后果。
+        //    改成精确匹配后，协议填错只会让遥控器判为**离线**（安全侧）。
+        if (d.size() != 18)
             return f;
 
         const auto u8 = [&](size_t i) { return std::to_integer<uint8_t>(d[i]); };
@@ -194,8 +205,15 @@ private:
         for (int i = 0; i < 4; ++i)
             f.ch[i] = static_cast<int16_t>(raw[i]) - 1024;
         f.valid = !fs;
-        f.s0 = fs ? 2 : f.s0;
-        f.s1 = fs ? 2 : f.s1;
+        if (fs) {
+            // 失效 → 摇杆归零 + 拨杆下档（= 安全档），
+            // 和 SBUS 分支保持**同一套**默认值。以前这里只改拨杆、不动摇杆，
+            // 于是"online=false 但 ch 还是最后一帧的值"，两套协议的兜底语义不一致。
+            for (int i = 0; i < 4; ++i)
+                f.ch[i] = 0;
+            f.s0 = 2;
+            f.s1 = 2;
+        }
 
         const auto i16 = [&](size_t i) {
             return static_cast<int16_t>(u8(i) | (u8(i + 1) << 8));
@@ -216,8 +234,13 @@ private:
             return f;
 
         // 重同步：正常 payload 一定以 0x0F 开头；否则往后搜
+        //
+        // librmcs 的 C 板固件是按 IDLE 分帧的（firmware/.../uart/rx_buffer.hpp）：
+        // 出现 IDLE 中断就把累积字节整段发上来，否则按 32 字节分片，
+        // 所以这里**可能**收到不是从帧首开始的碎片 —— 才需要重同步。
         size_t base = 0;
-        if (std::to_integer<uint8_t>(d[0]) != 0x0F) {
+        const bool resync = std::to_integer<uint8_t>(d[0]) != 0x0F;
+        if (resync) {
             base = 1;
             while (base + 25 <= d.size() && std::to_integer<uint8_t>(d[base]) != 0x0F)
                 ++base;
@@ -236,6 +259,24 @@ private:
         const uint32_t sb3 = ((b(6) << 7) + (b(5) >> 1)) & 0x07FF;
         const uint32_t sb4 = ((b(7) << 4) + (b(6) >> 4)) & 0x07FF;
         const uint32_t sb5 = ((b(9) << 9) + (b(8) << 1) + (b(7) >> 7)) & 0x07FF;
+
+        // ⚠️ 重同步路径必须比正常路径**更严**：残帧里偶然冒出一个 0x0F、
+        //    且第 23 字节恰好是 0，就能凭空拼出一帧"看起来有效"的遥控器数据
+        //    （摇杆乱跳、拨杆可能被判成上档 → 解锁）。正常路径已经和 C 固件
+        //    逐字节一致，不再加额外门槛（避免把合法帧挡掉、让遥控器掉线）；
+        //    重同步路径额外要求 6 个通道原始值都落在合理窗口内。
+        if (resync) {
+            const auto in_window = [](uint32_t raw) {
+                // ET08A 摇杆/拨杆中心 1024、满行程按固件取 ±671；
+                // 标准 SBUS 满行程 172..1811（±852）也一并放行（留到 ±912）。
+                constexpr int kCenter = 1024;
+                constexpr int kMaxSpan = 912;
+                return std::abs(static_cast<int>(raw) - kCenter) <= kMaxSpan;
+            };
+            if (!in_window(sb0) || !in_window(sb1) || !in_window(sb2) ||
+                !in_window(sb3) || !in_window(sb4) || !in_window(sb5))
+                return f;   // 默认帧：online=false, s=[2,2]（安全档）
+        }
 
         // 标志位 byte 23：ET08A 正常连接时 == 0（ET08A_RC_CONNECTED_FLAG）
         const uint8_t flags = std::to_integer<uint8_t>(d[base + 23]);
@@ -335,7 +376,13 @@ public:
         // 遥控器协议：0 = DBUS(DT7, 18 字节)，1 = SBUS(ET08A / AT9S PRO, 25 字节)
         // 本机器人 __RC_TYPE == RC_ET08A，所以默认 1
         rc_protocol_ = static_cast<RcProtocol>(declare_parameter<int>("rc_protocol", 1));
-        command_timeout_ns_ = static_cast<int64_t>(command_timeout_ms_ * 1e6);
+
+        // ⚠️ 纵深防御：参数也要过一遍有限性/范围校验。
+        //    这几个值直接进 1.0/x 和 create_wall_timer()：yaml 里误写成
+        //    0 / 负数 / NaN / inf，会得到 inf 周期或直接抛异常 ——
+        //    现象是"节点一起来就死"或"完全不发帧"，现场极难定位。
+        //    非法值只回退到默认并打 ERROR，不改变任何合法配置的行为。
+        validate_parameters();
 
         motor_pub_ = create_publisher<sentry_msgs::msg::DjiMotorStateArray>(
             "/sentry/motors", rclcpp::SensorDataQoS());
@@ -348,16 +395,28 @@ public:
             "/sentry/board_status", rclcpp::QoS(1).transient_local());
 
         // 裁判系统串口透传：原始字节进出，解析交给 referee 节点
-        // ⚠️ 这三个 RX 发布是在 librmcs 的 I/O 线程上同步调用的。
+        // ⚠️ 这两个 RX 发布是在 librmcs 的 I/O 线程上同步调用的。
         //    用 RELIABLE 时，有订阅者且 ack 慢会阻塞到 max_blocking_time，
         //    期间 USB 的 receive transfer 不会被重新提交 → CAN/IMU/DBUS 一起丢。
-        //    改 best-effort 使其不可能阻塞。
+        //    改 best-effort 使其不可能阻塞。**这两个发布端不要改成 RELIABLE。**
         referee_rx_pub_ = create_publisher<std_msgs::msg::UInt8MultiArray>(
             "/sentry/referee/rx", rclcpp::QoS(100).best_effort());
         uart2_rx_pub_ = create_publisher<std_msgs::msg::UInt8MultiArray>(
             "/sentry/uart2/rx", rclcpp::QoS(200).best_effort());
+
+        // ⚠️ QoS 兼容性（这里踩过坑，写清楚免得再踩）：
+        //    ROS2 的匹配规则是**不对称**的 ——
+        //      RELIABLE   订阅 只能匹配 RELIABLE   发布（配 best-effort 发布 =
+        //                 永远一帧都收不到，而且不报错）
+        //      BEST_EFFORT 订阅 RELIABLE 和 BEST_EFFORT 两种发布**都能匹配**
+        //    本仓库里没有任何节点发布 /sentry/uart2/tx（板间通信还没接，
+        //    见 docs/RMCS_ALIGNMENT.md 的"板间通信：完全没接"；这条话题现在是
+        //    预留给多 C 板车型的透传口），将来外部节点的 QoS 无法预知，
+        //    所以取**兼容性最大**的 best_effort：即使对方是 best-effort，
+        //    也不会出现"订阅建好了但永远收不到指令"这种最难查的故障。
+        //    将来真要做多板链路、并要求不丢帧，**两端同时**改 RELIABLE 即可。
         uart2_tx_sub_ = create_subscription<std_msgs::msg::UInt8MultiArray>(
-            "/sentry/uart2/tx", rclcpp::QoS(200),
+            "/sentry/uart2/tx", rclcpp::QoS(200).best_effort(),
             [this](std_msgs::msg::UInt8MultiArray::SharedPtr msg) {
                 if (!bridge_ || !bridge_->ready() || msg->data.empty())
                     return;
@@ -434,6 +493,9 @@ public:
             command_torques_[i].store(0.0, std::memory_order_relaxed);
             command_stamp_ns_[i].store(0, std::memory_order_relaxed);
         }
+
+        // 布局自检 + 打印（只打日志，不改行为）。见 log_and_validate_layout()。
+        log_and_validate_layout();
 
         tx_timer_ = create_wall_timer(
             std::chrono::duration<double>(1.0 / transmit_rate_),
@@ -520,6 +582,128 @@ private:
             return static_cast<int>(i);
         }
         return -1;
+    }
+
+    // -----------------------------------------------------------------------
+    //  参数有限性/范围校验（纵深防御）
+    //  只拦"根本不能用"的值（0/负数/NaN/inf/荒谬范围），合法配置一律不动。
+    // -----------------------------------------------------------------------
+    void validate_parameters() {
+        const auto fix = [this](const char* name, double& v, double lo, double hi,
+                                double dflt) {
+            if (!std::isfinite(v) || v < lo || v > hi) {
+                RCLCPP_ERROR(get_logger(),
+                             "参数 %s = %g 非法（要求有限值且 %g <= v <= %g），"
+                             "已回退到 %g",
+                             name, v, lo, hi, dflt);
+                v = dflt;
+            }
+        };
+        fix("transmit_rate", transmit_rate_, 1.0, 5000.0, 500.0);
+        fix("status_rate", status_rate_, 0.1, 1000.0, 10.0);
+        fix("motor_publish_rate", motor_publish_rate_, 1.0, 5000.0, 250.0);
+        fix("command_timeout_ms", command_timeout_ms_, 1.0, 10000.0, 100.0);
+        command_timeout_ns_ = static_cast<int64_t>(command_timeout_ms_ * 1e6);
+
+        if (rc_protocol_ != RcProtocol::kDbus && rc_protocol_ != RcProtocol::kSbusEt08a) {
+            RCLCPP_ERROR(get_logger(),
+                         "参数 rc_protocol = %d 非法（0=DBUS/DT7 18B，1=SBUS/ET08A 25B），"
+                         "已回退到 1（本车 __RC_TYPE == RC_ET08A）",
+                         static_cast<int>(rc_protocol_));
+            rc_protocol_ = RcProtocol::kSbusEt08a;
+        }
+    }
+
+    static const char* motor_type_name(MotorType t) {
+        switch (t) {
+        case MotorType::kM2006: return "M2006";
+        case MotorType::kM3508: return "M3508";
+        case MotorType::kGM6020: return "GM6020";
+        }
+        return "?";
+    }
+
+    // -----------------------------------------------------------------------
+    //  启动自检：布局表（make_default_layout）到底能不能正确地收发
+    //
+    //  实车事故史：布局表和实车不一致时**运行时一个错都不报**，只表现成
+    //  "某个轴不动 / 指令打到别的电机上 / 反馈是另一路的值"。
+    //  所以宁可启动时吵一点，把冲突直接喊出来。只打日志，不改任何行为。
+    //
+    //  四类冲突（都是这里能静态判定的）：
+    //    1. (bus,type,id) 重复          → find_motor_index 永远命中前一个
+    //    2. 反馈 CAN ID 重复             → handle_can 把反馈记到前一个电机上
+    //    3. 同帧同槽位重复               → 每周期只有后者的指令发得出去
+    //    4. 同帧但"帧类型"不同（电压/电流）→ GM6020 id1..4 与 M3508/M2006 id5..8
+    //       都用 0x1FF，DJI 协议里同 ID 无法区分，硬件上不允许混接
+    // -----------------------------------------------------------------------
+    void log_and_validate_layout() {
+        for (size_t i = 0; i < motors_.size(); ++i) {
+            const auto& a = motors_[i];
+            const bool a_voltage = (a.motor.type() == MotorType::kGM6020);
+            for (size_t j = i + 1; j < motors_.size(); ++j) {
+                const auto& b = motors_[j];
+                if (a.can_bus != b.can_bus)
+                    continue;
+                const bool b_voltage = (b.motor.type() == MotorType::kGM6020);
+
+                if (a.motor.type() == b.motor.type() && a.motor.id() == b.motor.id()) {
+                    RCLCPP_ERROR(
+                        get_logger(),
+                        "布局冲突：%s 与 %s 都是 (CAN%u, type=%u, id=%u) —— "
+                        "find_motor_index 只会命中前者，后者永远收不到指令",
+                        a.name.c_str(), b.name.c_str(), static_cast<unsigned>(a.can_bus),
+                        static_cast<unsigned>(a.motor.type()),
+                        static_cast<unsigned>(a.motor.id()));
+                }
+                if (a.motor.feedback_can_id() == b.motor.feedback_can_id()) {
+                    RCLCPP_ERROR(
+                        get_logger(),
+                        "布局冲突：%s 与 %s 的反馈 CAN ID 都是 0x%03X —— "
+                        "handle_can 会把两路反馈都记到前者身上",
+                        a.name.c_str(), b.name.c_str(),
+                        static_cast<unsigned>(a.motor.feedback_can_id()));
+                }
+                if (a.motor.control_can_id() == b.motor.control_can_id() &&
+                    a.motor.control_slot() == b.motor.control_slot()) {
+                    RCLCPP_ERROR(
+                        get_logger(),
+                        "布局冲突：%s 与 %s 共用控制帧 0x%03X 的第 %d 槽 —— "
+                        "每周期只有后者的指令发得出去",
+                        a.name.c_str(), b.name.c_str(),
+                        static_cast<unsigned>(a.motor.control_can_id()),
+                        a.motor.control_slot());
+                }
+                if (a.motor.control_can_id() == b.motor.control_can_id() &&
+                    a_voltage != b_voltage) {
+                    RCLCPP_ERROR(
+                        get_logger(),
+                        "布局冲突：%s（%s）与 %s（%s）共用控制帧 0x%03X，但帧类型不同 —— "
+                        "GM6020 走电压帧、M3508/M2006 走电流帧，"
+                        "DJI 协议里同 ID 无法区分，硬件上不允许这样混接",
+                        a.name.c_str(), a_voltage ? "GM6020" : "M3508/M2006",
+                        b.name.c_str(), b_voltage ? "GM6020" : "M3508/M2006",
+                        static_cast<unsigned>(a.motor.control_can_id()));
+                }
+            }
+        }
+
+        std::string dump = "电机布局（" + std::to_string(motors_.size()) + " 个）:";
+        char line[192];
+        for (const auto& m : motors_) {
+            std::snprintf(
+                line, sizeof(line),
+                "\n  %-12s CAN%u %-6s id%u ratio=%-5g %s frame=0x%03X slot=%d "
+                "fb=0x%03X %s",
+                m.name.c_str(), static_cast<unsigned>(m.can_bus),
+                motor_type_name(m.motor.type()), static_cast<unsigned>(m.motor.id()),
+                m.motor.ratio(), m.motor.reversed() ? "REV" : "   ",
+                static_cast<unsigned>(m.motor.control_can_id()), m.motor.control_slot(),
+                static_cast<unsigned>(m.motor.feedback_can_id()),
+                m.motor.multi_turn() ? "multi_turn" : "single_turn");
+            dump += line;
+        }
+        RCLCPP_INFO(get_logger(), "%s", dump.c_str());
     }
 
     void transmit_loop() {
@@ -615,7 +799,21 @@ private:
 
         sentry_msgs::msg::BoardStatus st;
         st.header.stamp = now();
-        st.connected = has_board();
+
+        // ⚠️ connected 必须是"链路还活着"，不能只写 has_board()。
+        //    librmcs 没有"是否连上"的查询接口：board_ 建好之后 USB 拔掉它照样非空，
+        //    所以老代码在拔线后仍然报 connected=true —— 而 docs/MIGRATION.md 的
+        //    "USB 掉线 → connected=false" 就是这么被违背的（现场表现是"看着是好的，
+        //    实际上控制节点全程在超时发 0"）。
+        //    这里改用**上行数据的活跃度**判定：C 板上的 IMU 是常驻上报的（~1kHz），
+        //    所以"连续 kLinkTimeoutMs 一个上行包都没收到"就等于链路断了。
+        const uint64_t rx = rx_count_.load();
+        if (rx != last_rx_count_)
+            last_rx_change_time_ = t;
+        const bool link_alive =
+            (t - last_rx_change_time_) < std::chrono::milliseconds(kLinkTimeoutMs);
+        st.connected = has_board() && link_alive;
+
         any_cmd_nan_.exchange(false);
         const bool timed_out = any_cmd_timeout_.exchange(false);
         if (timed_out) {
@@ -624,13 +822,13 @@ private:
                                  command_timeout_ms_);
         }
         st.board_serial = board_serial_;
-        st.rx_packet_count = static_cast<uint32_t>(rx_count_.load());
+        st.rx_packet_count = static_cast<uint32_t>(rx);
         st.tx_packet_count = static_cast<uint32_t>(tx_count_.load());
         if (dt > 1e-6) {
-            st.rx_rate_hz = static_cast<float>((rx_count_.load() - last_rx_count_) / dt);
+            st.rx_rate_hz = static_cast<float>((rx - last_rx_count_) / dt);
             st.tx_rate_hz = static_cast<float>((tx_count_.load() - last_tx_count_) / dt);
         }
-        last_rx_count_ = rx_count_.load();
+        last_rx_count_ = rx;
         last_tx_count_ = tx_count_.load();
         status_pub_->publish(st);
     }
@@ -756,6 +954,11 @@ private:
     uint64_t last_tx_count_ = 0;
     std::chrono::steady_clock::time_point last_status_time_{std::chrono::steady_clock::now()};
 
+    // 上行数据存活窗口：超过这么久没收到任何上行包 → 认为 USB/链路已断（见 publish_status）
+    static constexpr int64_t kLinkTimeoutMs = 500;
+    std::chrono::steady_clock::time_point last_rx_change_time_{
+        std::chrono::steady_clock::now()};
+
     rclcpp::Publisher<sentry_msgs::msg::DjiMotorStateArray>::SharedPtr motor_pub_;
     rclcpp::Publisher<sentry_msgs::msg::ImuSample>::SharedPtr imu_pub_;
     rclcpp::Publisher<sentry_msgs::msg::RemoteControl>::SharedPtr rc_pub_;
@@ -788,16 +991,26 @@ Bridge::Bridge(BoardBridgeNode& node)
 //
 //    所以这里必须兜住所有异常、绝不 rethrow。
 //    这是整个桥唯一能覆盖所有下游异常的位置（librmcs 的 final 转发层在我们下游）。
+//
+//    ⚠️ 连**错误日志本身**也必须兜住：节点在收尾（rclcpp::shutdown()）期间
+//       logging 也可能抛 RCLError，而此时已经在 catch 块里，
+//       再抛出去就又回到"异常穿过线程入口 → std::terminate"的老路。
 #define SENTRY_BRIDGE_CALLBACK_GUARD(body)                                                  \
     try {                                                                                   \
         body                                                                                \
     } catch (const std::exception& e) {                                                     \
-        RCLCPP_ERROR_THROTTLE(                                                              \
-            node_.get_logger(), *node_.get_clock(), 2000,                                   \
-            "[bridge] 回调抛异常（已吞掉，防止 I/O 线程 terminate）: %s", e.what());         \
+        try {                                                                               \
+            RCLCPP_ERROR_THROTTLE(                                                          \
+                node_.get_logger(), *node_.get_clock(), 2000,                               \
+                "[bridge] 回调抛异常（已吞掉，防止 I/O 线程 terminate）: %s", e.what());     \
+        } catch (...) {                                                                     \
+        }                                                                                   \
     } catch (...) {                                                                         \
-        RCLCPP_ERROR_THROTTLE(node_.get_logger(), *node_.get_clock(), 2000,                 \
-                              "[bridge] 回调抛非 std 异常（已吞掉）");                        \
+        try {                                                                               \
+            RCLCPP_ERROR_THROTTLE(node_.get_logger(), *node_.get_clock(), 2000,             \
+                                  "[bridge] 回调抛非 std 异常（已吞掉）");                    \
+        } catch (...) {                                                                     \
+        }                                                                                   \
     }
 
 void Bridge::can_receive_callback(const Spec::Can& can, const View::Can& data) {
@@ -833,6 +1046,8 @@ void Bridge::temperature_receive_callback(const View::ImuTemperature& data) {
 }
 
 void Bridge::transmit_frames(const std::vector<CanOutFrame>& frames) {
+    if (!board_)
+        return;
     const auto& cans = Spec::kCans;
     // builder 在析构时真正把这一批发出去
     auto builder = board_->start_transmit();
@@ -908,6 +1123,18 @@ void BoardBridgeNode::handle_can(uint8_t bus, const librmcs::data::CanDataView& 
 }
 
 void BoardBridgeNode::handle_dbus(std::span<const std::byte> payload) {
+    // 帧长比配置的协议还短 → 一定是 rc_protocol 填错了（或者接收机没在发）。
+    // 这种情况解析结果必然是"离线"，喊一声省得再靠猜。
+    // 注意只判"更短"：librmcs 的 C 板固件按 32 字节分片，正常帧长也可能 >25。
+    const size_t least = (rc_protocol_ == RcProtocol::kSbusEt08a) ? 25u : 18u;
+    if (payload.size() < least) {
+        RCLCPP_WARN_THROTTLE(
+            get_logger(), *get_clock(), 5000,
+            "遥控器帧过短：收到 %zu 字节，rc_protocol=%d 至少需要 %zu 字节"
+            "（0=DBUS/DT7 18B，1=SBUS/ET08A 25B —— 本车是 ET08A，应为 1）",
+            payload.size(), static_cast<int>(rc_protocol_), least);
+    }
+
     // 协议可配置：0 = DBUS(DT7, 18B)，1 = SBUS(ET08A/AT9S, 25B)
     publish_rc(RcFrame::parse(payload, rc_protocol_));
 }

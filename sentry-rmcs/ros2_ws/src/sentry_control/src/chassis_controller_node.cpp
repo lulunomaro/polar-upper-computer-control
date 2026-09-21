@@ -20,6 +20,7 @@
 #include <limits>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 
 #include <rclcpp/rclcpp.hpp>
@@ -120,6 +121,21 @@ public:
 
         control_rate_ = declare_parameter("control_rate", 500.0);
         wheel_ids_ = declare_parameter<std::vector<int64_t>>("wheel_ids", {1, 2, 3, 4});
+        // ⚠️ 下面所有地方都按下标 0..3 索引 wheel_ids_ / wheel_fdb_ / wheel_pid_
+        //    （它们是 std::array<T,4>）。yaml 里多写一个 ID 就是**越界写**，
+        //    不会报错、只会踩内存（表现为随机跑飞）。宁可启动就崩，也不要带病上电。
+        if (wheel_ids_.size() != 4) {
+            throw std::invalid_argument(
+                "chassis_controller.wheel_ids 必须正好 4 个电机 ID（顺序 = 轮0..轮3，"
+                "对应 ID1..ID4），当前 " + std::to_string(wheel_ids_.size()) + " 个");
+        }
+        for (const int64_t id : wheel_ids_) {
+            if (id < 1 || id > 8) {
+                throw std::invalid_argument(
+                    "chassis_controller.wheel_ids 里的 ID 必须在 1..8（DJI 控制帧范围），当前 = " +
+                    std::to_string(id));
+            }
+        }
         chassis_can_ = declare_parameter("can_bus", 1);
 
         // ---- ROS 接口 ----
@@ -137,8 +153,16 @@ public:
         attitude_sub_ = create_subscription<sentry_msgs::msg::Attitude>(
             "/sentry/attitude", rclcpp::SensorDataQoS(),
             [this](sentry_msgs::msg::Attitude::SharedPtr m) { attitude_ = *m; });
+        // ⚠️ 这里必须是 best_effort：
+        //    DDS 的匹配规则是"订阅端请求的可靠性不能高于发布端提供的"，
+        //    而 /sentry/command 的发布端是**外部**自瞄/决策程序（本仓库里没有）。
+        //    如果它用 best_effort（Python 的 qos_profile_sensor_data 很常见），
+        //    用 rclcpp::QoS(10)（= RELIABLE）订阅就**一帧都收不到、还不报错** ——
+        //    现象是"自瞄给了目标但底盘不动"，极难查。
+        //    best_effort 订阅对 RELIABLE / BEST_EFFORT 两种发布端都兼容；
+        //    周期命令丢一两帧无所谓，超时由 command_timeout_sec_ 兜底。
         command_sub_ = create_subscription<sentry_msgs::msg::SentryCommand>(
-            "/sentry/command", rclcpp::QoS(10),
+            "/sentry/command", rclcpp::QoS(10).best_effort(),
             [this](sentry_msgs::msg::SentryCommand::SharedPtr m) {
                 command_ = *m;
                 command_stamp_ = now();
@@ -164,10 +188,16 @@ public:
 
         // 云台相对底盘的角度。原 C 里是 GetGimbalDeltaYawMid()
         // = yaw 编码器 - GIMBAL_DIRECT_YAW_MID，新体系由 gimbal_controller 发布。
+        // ⚠️ 必须用 joint_yaw（云台-底盘的**关节角**，纯 yaw 编码器量
+        //    = wrap(yaw_ecd - yaw_mid)），**不能**用 GimbalState.yaw。
+        //    GimbalState.yaw 是"IMU 世界相对角"（attitude.yaw - yaw_imu_zero_）：
+        //    它在云台锁死、车体被推着转的时候也会跟着变 → 拿它当关节角会导致
+        //    底盘跟随环永远消不掉误差，表现为**持续自转**。
+        //    实车 chassis_omni.c:133 用的就是 GetGimbalDeltaYawMid()（纯编码器）。
         gimbal_sub_ = create_subscription<sentry_msgs::msg::GimbalState>(
             "/sentry/gimbal/state", rclcpp::SensorDataQoS(),
             [this](sentry_msgs::msg::GimbalState::SharedPtr m) {
-                gimbal_yaw_ = m->yaw;
+                gimbal_yaw_ = m->joint_yaw;
                 gimbal_state_stamp_ = now();
             });
 
@@ -197,7 +227,9 @@ private:
                     m.motor_id == static_cast<uint8_t>(wheel_ids_[i])) {
                     // NaN = 反馈无效（RMCS 约定）。不只看 online，
                     // 这样即使上游忘了置 online，NaN 也会挡住闭环。
-                    const bool ok = m.online && !std::isnan(m.velocity);
+                    // ⚠️ 用 isfinite 而不是 isnan：+Inf 也能通过 isnan 的检查，
+                    //    进了 PID 就是无穷大误差（Pid 内部虽然也会挡，但这里是第一道门）。
+                    const bool ok = m.online && std::isfinite(m.velocity);
                     wheel_fdb_[i] = ok ? m.velocity : 0.0;   // 输出端 rad/s
                     wheel_valid_[i] = ok;
                 }
@@ -237,13 +269,47 @@ private:
         const bool command_fresh =
             command_.take_over && (now() - command_stamp_).seconds() < command_timeout_sec_;
 
-        if (command_fresh && rc_online()) {
-            // 上位机接管（自瞄 / 导航 / 决策给的整车指令）
-            ref_vx = command_.vx;
-            ref_vy = command_.vy;
-            ref_wz = command_.wz;
-            mode = sentry_msgs::msg::ChassisState::MODE_AUTO;
-        } else if (rc_online()) {
+        // ⚠️ SC（s[0]）是**整车**安全开关，不只是云台的。
+        //
+        // 实车 chassis_omni.c ChassisSetMode()（:84-111）：
+        //     SC 下档 -> CHASSIS_LOCK  目标全 0（电机被刹住）
+        //     SC 中档 -> FOLLOW / SPIN 遥控器
+        //     SC 上档 -> NAVI          上位机（自瞄/导航）
+        //     再加一条：遥控器掉线 -> CHASSIS_LOCK
+        //
+        // 原来这里**完全没有读 s[0]**，于是"SC 拨到下档"只锁了云台和射击，
+        // 底盘照样能开 —— 操作手以为整车已经安全，车轮实际还有劲。
+        // （云台与射击两个节点都读 s[0]，只有底盘漏了，已补齐。）
+        //
+        // ⚠️ 代价：现在"用 /sentry/command 驱动底盘"必须把 SC 打到**上档**，
+        //    中档 = 遥控器（含小陀螺），下档 = 整车锁死。
+        const int sc = rc_online() ? rc_.s[0] : -1;   // 1=上 3=中 2=下
+
+        if (sc == 2) {
+            // SC 下档：整车安全
+            mode = sentry_msgs::msg::ChassisState::MODE_IDLE;
+            spin_flag_ = false;
+        } else if (sc == 1) {
+            // SC 上档：上位机（自瞄 / 导航 / 决策）
+            if (command_fresh) {
+                ref_vx = command_.vx;
+                ref_vy = command_.vy;
+                ref_wz = command_.wz;
+                mode = sentry_msgs::msg::ChassisState::MODE_AUTO;
+            } else {
+                // 上档但上游没有新鲜指令：停车。
+                // ⚠️ 这里**不能**悄悄退回遥控器 —— 操作手把 SC 放到上档，
+                //    就是把控制权交给上位机；悄悄跟摇杆反而是更危险的意外。
+                mode = sentry_msgs::msg::ChassisState::MODE_IDLE;
+                RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
+                                     "SC 上档但 /sentry/command 不新鲜（take_over=%d, "
+                                     "age=%.2fs）-> 底盘保持停车",
+                                     command_.take_over ? 1 : 0,
+                                     (now() - command_stamp_).seconds());
+            }
+            spin_flag_ = false;
+        } else if (sc == 3) {
+            // SC 中档：遥控器
             const double vx_raw = deadline(rc_.ch[3], rc_deadband_);
             const double vy_raw = deadline(-rc_.ch[2], rc_deadband_);
             const double wz_raw = deadline(-rc_.ch[0], rc_deadband_);
@@ -262,22 +328,43 @@ private:
                 spin_flag_ = false;
             }
         } else {
+            // 遥控器掉线（或收到无效帧：拨杆值为 0）
             mode = sentry_msgs::msg::ChassisState::MODE_ERROR;
+            spin_flag_ = false;
         }
-
-        // ---- 2. 云台相对角（车体系旋转，让底盘"跟着云台走"）----
+        // ---- 2. 云台相对角（把"云台系"速度旋到车体系）----
+        //
+        // ⚠️ 实车遥控器档（FOLLOW/SPIN）**和**上位机档（NAVI）都要转这一下
+        //    （chassis_omni.c:204-205 / 237-238 / 261-262）。原因：
+        //    摇杆/上位机给的"前后左右"是相对**云台**的方向，不是车体。
+        //    云台转了 yaw_delta，车体系速度就要补回同样的角度，
+        //    车才会真的朝云台指的方向走。
+        //    原来只对 RC/SPIN 转，AUTO 直接用上位机的值 ——
+        //    云台一转，自瞄要"前进"实际会斜着走（甚至横着走）。
         if (mode == sentry_msgs::msg::ChassisState::MODE_RC ||
-            mode == sentry_msgs::msg::ChassisState::MODE_SPIN) {
-            // ⚠️ yaw_delta 就是**云台相对底盘的夹角**，纯编码器量。
+            mode == sentry_msgs::msg::ChassisState::MODE_SPIN ||
+            mode == sentry_msgs::msg::ChassisState::MODE_AUTO) {
+            // yaw_delta = **云台相对底盘的关节角**，纯编码器量。
             //
             // C 的实现（gimbal_yaw_pitch_direct.c:78-81）：
             //   GetGimbalDeltaYawMid() = constrain(yaw.fdb.pos - GIMBAL_DIRECT_YAW_MID)
             // —— 没有任何 IMU 项，chassis_omni.c:137 就是这么用的。
             //
-            // 这里原来多减了一个 attitude_.yaw（EKF 积分出来的绝对航向，会漂移），
-            // 会让底盘跟随环把"航向 = 云台相对角"当目标，持续自转。
-            // gimbal_yaw_ 来自 /sentry/gimbal/state 的 yaw，已经是相对中值角。
+            // ⚠️ 历史坑（两层，别改回去）：
+            //   1) 更早的版本在这里多减了 attitude_.yaw（EKF 积分出的绝对航向，会漂移）
+            //      → 跟随环把"航向"当目标，持续自转；
+            //   2) 后来改成读 /sentry/gimbal/state 的 `yaw`，但那还是 **IMU 世界相对角**
+            //      （gimbal_controller 的 current_yaw() = attitude.yaw - yaw_imu_zero_），
+            //      云台不动、车体被推着转的时候它同样会变 —— 症状和 (1) 一样。
+            //   现在读的是 GimbalState.joint_yaw（= wrap(yaw_ecd - yaw_mid)），
+            //   与实车 GetGimbalDeltaYawMid() 同源。
             const double yaw_delta = gimbal_yaw_;
+            const bool gimbal_stale = (now() - gimbal_state_stamp_).seconds() > 0.3;
+            if (mode == sentry_msgs::msg::ChassisState::MODE_AUTO && gimbal_stale) {
+                RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                                     "云台状态超过 0.3s 未更新，AUTO 档用最后的 yaw_delta "
+                                     "旋转指令（方向可能不准）");
+            }
             const double c = std::cos(yaw_delta), s = std::sin(yaw_delta);
             const double vx_r = ref_vx * c - ref_vy * s;
             const double vy_r = ref_vx * s + ref_vy * c;
@@ -288,11 +375,10 @@ private:
             // error = set - ref = +yaw_delta。
             // 若写成 calc(0.0, yaw_delta) 会得到 -yaw_delta，跟随环变成正反馈。
             if (mode == sentry_msgs::msg::ChassisState::MODE_RC && follow_enable_ &&
-                (now() - gimbal_state_stamp_).seconds() < 0.3) {
+                !gimbal_stale) {
                 ref_wz += follow_pid_.calc_error(yaw_delta, dt);
             }
         }
-
         st.ref_vx = static_cast<float>(ref_vx);
         st.ref_vy = static_cast<float>(ref_vy);
         st.ref_wz = static_cast<float>(ref_wz);
@@ -357,7 +443,9 @@ private:
         st.vy = static_cast<float>(fwd[1]);
         st.wz = static_cast<float>(fwd[2]);
         for (size_t i = 0; i < 4; ++i)
-            st.wheel_velocity[i] = static_cast<float>(wheel_fdb_[i]);
+            // 报文里 wheel_velocity 的单位是 m/s（见 ChassisState.msg），
+        // 而内部反馈是输出端角速度 rad/s —— 必须乘半径，否则差 1/R = 12.5 倍。
+        st.wheel_velocity[i] = static_cast<float>(wheel_fdb_[i] * geom_.wheel_radius);
         st.spin = spin_flag_;
         st.mode = mode;
         state_pub_->publish(st);

@@ -26,6 +26,9 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     bringup_share = get_package_share_directory('sentry_bringup')
+    # ⚠️ 参数文件按**节点名**取段：sentry.yaml 里的 sentry_bridge / imu_ekf / ...
+    #    必须和下面 nodes 表里 name= 算出的最终节点名逐字一致，否则那一段静默失效。
+    #    本文件对每个节点都传同一个 params_file，只有名字对上的那一段会被应用。
     default_params = os.path.join(bringup_share, 'config', 'sentry.yaml')
 
     params_file = LaunchConfiguration('params_file')
@@ -34,7 +37,15 @@ def generate_launch_description():
 
     # docker/.env 里的 SENTRY_BOARD_SERIAL 之前是个空操作：没有任何代码读它。
     # 这里把它映射到 bridge 的 ROS 参数 board_serial，多 C 板时才真正能选板。
-    board_serial = os.environ.get('SENTRY_BOARD_SERIAL', '')
+    #
+    # ⚠️ 只在 env 非空时才拼进 overrides。
+    #    之前是无条件塞空的 board_serial，env 没设时会把 sentry.yaml 里手填的
+    #    board_serial 静默覆盖成空串 —— 典型的"yaml 改了没效果"。
+    board_serial = os.environ.get('SENTRY_BOARD_SERIAL', '').strip()
+    if board_serial:
+        node_params = [params_file, {'board_serial': board_serial}]
+    else:
+        node_params = [params_file]
 
     def want(name):
         # enabled:=all 时全开；否则用逗号分隔的白名单
@@ -70,7 +81,7 @@ def generate_launch_description():
             name=exe.replace('_node', ''),
             output='screen',
             emulate_tty=True,
-            parameters=[params_file, {'board_serial': board_serial}],
+            parameters=node_params,
             arguments=['--ros-args', '--log-level', log_level],
             condition=want(name),
             # ⚠️ 必须 respawn。
@@ -78,7 +89,8 @@ def generate_launch_description():
             #    （host/src/transport/usb/usb.cpp 与 protocol/handler.cpp），
             #    所以拔 USB / C 板掉电 / 板子 IWDG 复位都会让 sentry_bridge 直接 abort。
             #    而且它是容器 PID 1（ros2 launch）的子进程：
-            #    子进程 abort 不会让容器退出，`restart: unless-stopped` 永远不会触发，
+            #    子进程 abort 不会让容器退出。compose 的 restart 策略（默认 no，
+            #    见 docker/docker-compose.yml 的 SENTRY_RESTART_POLICY）也救不回来，
             #    结果是"容器 Up、bridge 已死"——最危险的组合（看起来一切正常，实际车不动）。
             #    respawn 让 launch 在 1 秒后把它拉起来。
             #

@@ -45,14 +45,27 @@ public:
         status_pub_ = create_publisher<sentry_msgs::msg::RefereeStatus>(
             "/sentry/referee/status", rclcpp::QoS(10));
 
+        // ⚠️ QoS 必须与发布端**兼容**，否则 DDS 根本不建立匹配 —— 收不到任何一帧，
+        //    而且不会报错（只有 `ros2 topic info -v` 能看到 "0 matched"）。
+        //
+        // bridge 的 /sentry/referee/rx 是 `QoS(100).best_effort()`（librmcs 的 I/O
+        // 线程上不能阻塞，见 board_bridge_node.cpp 的说明）。
+        // DDS 规则：订阅端请求的可靠性**不能高于**发布端提供的。
+        // 这里原来写 `rclcpp::QoS(200)`（默认 RELIABLE，> BEST_EFFORT）→
+        // 永远匹配不上 → 裁判数据一直是 0 → shoot 的 allow_no_referee_fire=false
+        // 让拨弹**永远打不出去**（摩擦轮还能转，现象很迷惑）。
         rx_sub_ = create_subscription<std_msgs::msg::UInt8MultiArray>(
-            "/sentry/referee/rx", rclcpp::QoS(200),
+            "/sentry/referee/rx", rclcpp::QoS(200).best_effort(),
             [this](std_msgs::msg::UInt8MultiArray::SharedPtr m) { on_bytes(*m); });
 
         // 定时把状态发出去（裁判数据是 10Hz 左右，这里也按 10Hz 汇总发布）
         timer_ = create_wall_timer(std::chrono::milliseconds(100), [this] { publish(); });
 
-        last_rx_ = std::chrono::steady_clock::now();
+        // ⚠️ 初值必须是"很久以前"，不能是 now()：
+        //    否则节点启动后的 timeout_sec_（1s）内 online 会被算成 true ——
+        //    "还没收到任何裁判数据"≠"裁判系统在线"。
+        //    （当前下游是 fail-closed 的，不会因此开火，但语义必须正确。）
+        last_rx_ = std::chrono::steady_clock::time_point{};
         RCLCPP_INFO(get_logger(), "referee 就绪，等待 /sentry/referee/rx");
     }
 
@@ -60,6 +73,8 @@ private:
     void on_bytes(const std_msgs::msg::UInt8MultiArray& m) {
         if (m.data.empty())
             return;
+        // 收到任何字节（哪怕还没解出完整帧）就刷新"最近有数据"时间戳。
+        // ⚠️ 这里必须是 now()；上面构造函数才用 time_point{} 表示"从来没有"。
         last_rx_ = std::chrono::steady_clock::now();
         parser_.push(m.data.data(), m.data.size(),
                      [this](const FrameParser::Frame& f) { on_frame(f); });

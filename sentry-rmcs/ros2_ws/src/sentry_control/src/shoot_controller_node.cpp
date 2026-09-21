@@ -54,6 +54,11 @@ public:
         fric_r_speed_ = declare_parameter("friction_r_speed", 655.0);
         trigger_speed_ = declare_parameter("trigger_speed", 690.0);
         trigger_speed_reverse_ = declare_parameter("trigger_speed_reverse", -280.0);
+        // 摩擦轮软启动斜坡（原车 ShootReference()：FRIC_READY 时
+        //   ref = ±0.675 rad/s 每 ms，1s 后到位 → 0.675/ms = 675 rad/s²）。
+        // 直接给 ±655 rad/s 会让速度环瞬间顶到 max_out（0.3 N·m ≈ 14A/轮），
+        // 两个摩擦轮同时顶 = ~28A 冲击；裁判系统/电源都不喜欢这种台阶。
+        spinup_ramp_rate_ = declare_parameter("spinup_ramp_rate", 675.0);
 
         // 防堵转
         block_speed_threshold_ = declare_parameter("block_speed_threshold", 5.0);
@@ -133,8 +138,16 @@ public:
         referee_sub_ = create_subscription<sentry_msgs::msg::RefereeStatus>(
             "/sentry/referee/status", rclcpp::QoS(10),
             [this](sentry_msgs::msg::RefereeStatus::SharedPtr m) { referee_ = *m; });
+        // ⚠️ 这里必须是 best_effort：
+        //    DDS 的匹配规则是"订阅端请求的可靠性不能高于发布端提供的"，
+        //    而 /sentry/command 的发布端是**外部**自瞄/决策程序（本仓库里没有）。
+        //    如果它用 best_effort（Python 的 qos_profile_sensor_data 很常见），
+        //    用 rclcpp::QoS(10)（= RELIABLE）订阅就**一帧都收不到、还不报错** ——
+        //    现象是"自瞄给了目标但底盘不动"，极难查。
+        //    best_effort 订阅对 RELIABLE / BEST_EFFORT 两种发布端都兼容；
+        //    周期命令丢一两帧无所谓，超时由 command_timeout_sec_ 兜底。
         command_sub_ = create_subscription<sentry_msgs::msg::SentryCommand>(
-            "/sentry/command", rclcpp::QoS(10),
+            "/sentry/command", rclcpp::QoS(10).best_effort(),
             [this](sentry_msgs::msg::SentryCommand::SharedPtr m) {
                 command_ = *m;
                 command_stamp_ = now();
@@ -161,7 +174,8 @@ private:
             // ⚠️ 必须按 (type, id) 匹配。CAN2 上 M3508 id1/2 与 GM6020 id1/2 ID 重复，
             //    只按 id 过滤时，列表排在后面的 gimbal_yaw/pitch 会覆盖摩擦轮反馈
             //    （fric_l_vel_ 变成云台角速度 → 摩擦轮 PID 恒饱和）。
-            const bool ok = m.online && !std::isnan(m.velocity);
+            // ⚠️ isfinite 而不是 isnan：+Inf 也能骗过 isnan
+            const bool ok = m.online && std::isfinite(m.velocity);
             if (m.motor_type == sentry_msgs::msg::DjiMotorState::TYPE_M3508 &&
                 m.motor_id == static_cast<uint8_t>(fric_l_id_)) {
                 fric_l_valid_ = ok;
@@ -231,8 +245,20 @@ private:
         double fric_l_cur = 0.0, fric_r_cur = 0.0;
         tuner_.check_watchdog();
         if (mode != sentry_msgs::msg::ShootState::MODE_SAFE && fric_l_valid_ && fric_r_valid_) {
-            const double sp_l = tuner_.value("shoot_friction_l", fric_l_speed_);
-            const double sp_r = tuner_.value("shoot_friction_r", fric_r_speed_);
+            double sp_l = tuner_.value("shoot_friction_l", fric_l_speed_);
+            double sp_r = tuner_.value("shoot_friction_r", fric_r_speed_);
+            // 软启动：只限制"往大里加"，减小/停车立刻跟随（和原车的
+            // FRIC_NOT_READY → ref=0 一致，安全档要能马上停）。
+            const double target_mag = std::max(std::abs(sp_l), std::abs(sp_r));
+            if (fric_ref_mag_ < target_mag) {
+                fric_ref_mag_ =
+                    std::min(target_mag, fric_ref_mag_ + spinup_ramp_rate_ * dt);
+                const double scale = (target_mag > 1e-9) ? (fric_ref_mag_ / target_mag) : 1.0;
+                sp_l *= scale;
+                sp_r *= scale;
+            } else {
+                fric_ref_mag_ = target_mag;
+            }
             fric_l_cur = fric_l_pid_.calc(sp_l, fric_l_vel_, dt);
             fric_r_cur = fric_r_pid_.calc(sp_r, fric_r_vel_, dt);
             tuner_.publish("shoot_friction_l", sp_l, fric_l_vel_, fric_l_cur);
@@ -240,6 +266,7 @@ private:
         } else {
             fric_l_pid_.reset();
             fric_r_pid_.reset();
+            fric_ref_mag_ = 0.0;   // 停车后斜坡从头开始（与原车 FRIC_NOT_READY 一致）
         }
 
         // ---- 4. 拨弹 + 防堵转 ----
@@ -386,6 +413,7 @@ private:
     double control_rate_ = 500.0;
     double fric_l_speed_ = -655.0, fric_r_speed_ = 655.0;
     double trigger_speed_ = 690.0, trigger_speed_reverse_ = -280.0;
+    double spinup_ramp_rate_ = 675.0;   // rad/s²，摩擦轮软启动斜坡
     double block_speed_threshold_ = 5.0;
     int block_time_ms_ = 170, reverse_time_ms_ = 110;
     int heat_per_shot_ = 10, heat_reserved_ = 75, single_shot_gap_ms_ = 250;
@@ -398,6 +426,8 @@ private:
     // ---- 状态 ----
     double fric_l_vel_ = 0.0, fric_r_vel_ = 0.0, trigger_vel_ = 0.0;
     bool fric_l_valid_ = false, fric_r_valid_ = false, trigger_valid_ = false;
+
+    double fric_ref_mag_ = 0.0;   // 软启动用的当前摩擦轮目标幅值
 
     bool anti_jam_ = false, anti_jam_active_ = false;
     std::chrono::steady_clock::time_point block_since_{};
