@@ -5,10 +5,12 @@
 //                  -> /gimbal/auto_aim/imu_snapshot (rmcs_msgs::ImuSnapshot)
 #include <rmcs_executor/component.hpp>
 #include <rmcs_msgs/imu_snapshot.hpp>
+#include <rmcs_msgs/robot_id.hpp>
 #include <Eigen/Geometry>
 #include <pluginlib/class_list_macros.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <std_msgs/msg/float64_multi_array.hpp>
+#include <std_msgs/msg/int32.hpp>
 #include <chrono>
 #include <limits>
 #include <memory>
@@ -24,12 +26,21 @@ public:
         register_input("/auto_aim/control_direction", direction_, false);   // 输入第 3 参是 required，不是默认值
         // ⚠️ 采集组件把这个话题注册为 Event 输入 -> 这里必须是 Event 输出（不能用普通 Output）
         register_output("/gimbal/auto_aim/imu_snapshot", imu_snapshot_);
+        // 裁判系统机器人 ID -> 自瞄的 /referee/id（它据此判敌我颜色）。
+        // ⚠️ 只在"在线且 ID 合法"时写入：一旦写过，RMCS 侧 robot_id.ready() 就为真，
+        //    会**绕过** dangerous_fallback。所以绝不能在没数据时先写 UNKNOWN。
+        // 2026-09-22：不接这个之前只能开 dangerous_fallback（RMCS 注明"严禁比赛时启用"），
+        // 会把身份强绑红方 -> 实测出现偏 150°+ 的假目标方向。
+        register_output("/referee/id", robot_id_);
 
         pub_ = node_->create_publisher<std_msgs::msg::Float64MultiArray>(
             "/sentry/autoaim_out", rclcpp::QoS(10).best_effort());
         sub_ = node_->create_subscription<std_msgs::msg::Float64MultiArray>(
             "/sentry/imu_raw", rclcpp::QoS(10).best_effort(),
             [this](std_msgs::msg::Float64MultiArray::SharedPtr msg) { on_imu(*msg); });
+        sub_id_ = node_->create_subscription<std_msgs::msg::Int32>(
+            "/sentry/referee_id", rclcpp::QoS(10).reliable(),
+            [this](std_msgs::msg::Int32::SharedPtr msg) { on_referee_id(*msg); });
         RCLCPP_INFO(
             node_->get_logger(),
             "sentry_adapter ready: RMCS auto_aim -> /sentry/autoaim_out ; /sentry/imu_raw -> ImuSnapshot");
@@ -38,6 +49,12 @@ public:
     void update() override {
         if (rclcpp::ok())
             rclcpp::spin_some(node_);
+        // 裁判 ID 只在收到有效值时写一次（写多了会反复触发 RMCS 侧的回调）
+        if (pending_id_valid_ && !id_published_) {
+            *robot_id_ = rmcs_msgs::RobotId{static_cast<uint8_t>(pending_id_)};
+            id_published_ = true;
+            RCLCPP_INFO(node_->get_logger(), "referee id -> RMCS /referee/id = %d", pending_id_);
+        }
         if (!direction_.ready())
             return;
         const auto d = *direction_;
@@ -49,6 +66,16 @@ public:
     }
 
 private:
+    void on_referee_id(const std_msgs::msg::Int32& msg) {
+        if (msg.data <= 0 || msg.data > 255)
+            return;
+        if (msg.data != pending_id_) {
+            pending_id_ = msg.data;
+            id_published_ = false;      // ID 变了要重新下发（换阵营/换机器人）
+        }
+        pending_id_valid_ = true;
+    }
+
     void on_imu(const std_msgs::msg::Float64MultiArray& msg) {
         if (msg.data.size() < 7)
             return;
@@ -73,8 +100,13 @@ private:
     InputInterface<bool> should_shoot_;
     InputInterface<Eigen::Vector3d> direction_;
     EventOutputInterface<rmcs_msgs::ImuSnapshot> imu_snapshot_;
+    OutputInterface<rmcs_msgs::RobotId> robot_id_;
+    int pending_id_ = 0;
+    bool pending_id_valid_ = false;
+    bool id_published_ = false;
     rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr pub_;
     rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr sub_;
+    rclcpp::Subscription<std_msgs::msg::Int32>::SharedPtr sub_id_;
 };
 
 }  // namespace rmcs

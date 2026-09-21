@@ -256,3 +256,65 @@ ssh nuc "docker cp ~/sentry-rmcs-deploy/src/sentry_tuner/sentry_tuner/autoaim_li
          docker exec -d sentry-rmcs bash -lc 'source /opt/sentry_ws/install/setup.bash &&
          python3 /tmp/autoaim_live_log.py --confirm-bench --duration 30 --max-torque 0.8 > /tmp/autoaim_live_run.log 2>&1'"
 ```
+
+## 十、2026-09-22 专项复盘：为什么"锁不准/锁不死"（5 路并行审计结论）
+
+用户反馈："自瞄锁的不准 / 没有锁得很死的感觉 / 追踪时偶发突然转 90 度然后丢目标"。
+NUC 离线，改为对已录数据（`build_artifacts/autoaim_live_*.csv`，100Hz）与上游源码
+（`_refs/RMCS/rmcs_ws/src/rmcs_auto_aim_v2`、`hikcamera`）做静态复盘，分五路独立审计。
+
+### 10.1 量化结论（21,013 个有效方向帧）
+
+| 指标 | 数值 |
+|---|---|
+| 帧间方向跳变 中位 / p90 / p99 / 最大 | 0.31° / 2.32° / 17.4° / **178.6°** |
+| 跳变 >15° / >30° / >90° 占比 | 1.29% / 0.28% / 0.029%（272 / 58 / 6 次） |
+| >15° 事件后 1s 内丢锁 | **83.1%** |
+| 6 次 >90° 事件结局 | 全部 0.30s 内丢锁、无一回到原方向 |
+| 误差能量分解（方向 / 跟踪 / 交叉） | **54.5% / 32.0% / 13.5%** |
+| 静止靶时方向帧间跳变 | **中位 0.0°、p99 0.1°**（round2/round6） |
+
+→ **靶子静止时自瞄方向精度极高（0.0°）**；"锁不准"发生在**运动时**，由两块组成：
+(a) 上游方向输出偶发假目标（占误差能量 54.5%，是"突然转 90 度"的唯一原因）；
+(b) 云台跟随滞后（占 32%：1.8°@0.5rad/s、5.4°@1rad/s、10.6°@2rad/s，
+    等效带宽 1.0~1.9Hz、等效延迟 0.06~0.09s）。
+
+### 10.2 假目标方向的机制（源码级）
+
+1. `component.cpp:157-173`：`dangerous_fallback: "red"` 把机器人身份**强绑成红方**
+   （RMCS 注释原文："严禁比赛时启用"），使检测固定认为敌方是蓝方。
+   我们当时**没接 `/referee/id`**，只能靠它跑起来。
+2. `tracker.cpp:229-243`：丢靶后 **EKF 模型保留 1.5s**；重新观测时
+   `tracker.cpp:350-360` 一次性 `predict(dt)`（dt 最大接近 1.5s）→ **陈旧状态复活**。
+3. `robot.cpp:542-571`：检测↔模型的关联**只取最小误差、没有阈值门控**，
+   且 `confidence` 完全未被使用 → 一帧误检就能把 EKF 拽到别处，输出的
+   `control_direction` 随之跳到 100° 以外。
+4. 结果：`control_direction` 来自 EKF 状态而非单帧检测框，所以一旦被拽走，
+   会**连续多帧**输出错误方向（实测假目标持续 0.06~0.28s、最长 2.84s）。
+
+### 10.3 本轮修复（已提交）
+
+| 位置 | 改动 | 目的 |
+|---|---|---|
+| `sentry_adapter.cpp` | 新增订阅 `/sentry/referee_id` → `register_output("/referee/id")`，**只在 ID 有效时写入**（避免 ready() 提前为真而挡掉 fallback） | 把裁判系统真实敌我身份喂给自瞄 |
+| `autoaim_bridge.py` | 订阅 `/sentry/referee/status` → 发布 `std_msgs/Int32 /sentry/referee_id` | 打通身份链路 |
+| `sentry_autoaim_cam.yaml` | `dangerous_fallback: "red"` → `""`；`track_ids` 去掉 `OUTPOST`；`delay_ms 0→5.0` | 关掉危险开关；防单板被判成前哨站；补偿数毫秒时差 |
+| `autaim/autoaim_config.yaml`（新，Dockerfile 覆盖上游） | `timeout_seconds 1.5→0.5`、`noise_vx/vy 0.2→0.05`、`noise_rotation_speed 1.0→0.2`、`min_confidence 0.5→0.65`、`score_threshold 0.7→0.85`、`image_margin 50→80` | 缩短陈旧模型窗口、抑制被单帧误检拽走、减少弱检 |
+| `sentry.yaml` | `yaw_angle_kp 15→18`、`kd 0.15→0.18` | 跟随滞后降约 20%（实测误差 ∝ 目标角速度，等效 Kp 仅 5.4） |
+| `autoaim_bridge.py` | 重捕保持期间 **fire 清 0**；`--reacq-*` 参数真正传入 `CommandFilter`（此前只解析未生效） | 安全性 + 参数生效 |
+
+### 10.4 尚未做（下一步）
+
+1. **帧-IMU 真硬件同步**（收益高、需接线）：当前 fallback 用的是"整帧到机时刻"
+   与 IMU 回调到达时刻配对，不是曝光中点；误差量级 =57.3°·ω·δ（δ 数 ms，
+   标称 0.3~1.7°）。要根治需把相机 Line2 接到 C 板 timer capture，
+   把 `gyro_timestamp_quarter_us` 经 imu_ekf/桥透传给 `ImuSnapshot.timestamp`，
+   并改 `use_hardware_sync: true`。
+2. **适配器时间戳基准**：`sentry_adapter.cpp` 用 `steady_clock::now()` 强转
+   `BoardClock`，与曝光信号不同源（现在 fallback 不读它所以没暴露，硬同步前必须修）。
+3. **上游关联门控**（治本）：在 `robot.cpp:542-571` 增加四角重投影/马氏距离门控
+   并启用 `confidence`。属于改上游代码，需在镜像里打补丁。
+4. `motor_publish_rate` 250→500/1000Hz，减小 4ms 量化。
+5. 前馈（`aim_ff_vel_gain`）：建议 0.4~0.8 起测，但**必须**配合
+   `aim_ff_filter_sec≈0.1`（无滤波版本实测会在靶静止时把 24fps 检测抖动
+   放大成云台左右摆动）；gain>1 且存在 0.06~0.12s 延迟时会反向过冲。

@@ -28,6 +28,10 @@ ENV LD_LIBRARY_PATH=/opt/mvs-usb3-core/lib/64
 WORKDIR /ws
 COPY rmcs_ws/src /ws/src
 RUN cp -a /opt/mvs-usb3-core/lib/64/. /ws/src/hikcamera/src/sdk/lib/ && (cp -a /opt/mvs-usb3-core/include/. /ws/src/hikcamera/src/sdk/include/ 2>/dev/null || true)
+# * 我们的自瞄算法调参（检测阈值 + EKF 过程噪声 + 丢靶模型保留时长）。
+#   动机见 docs/AUTO_AIM_INTEGRATION.md 第十节：上游默认 timeout_seconds=1.5
+#   会让陈旧 EKF 状态在重捕时复活，实测产生偏 150 度以上的假目标方向。
+COPY autaim/autoaim_config.yaml /ws/src/rmcs_auto_aim_v2/config/config.yaml
 # 与我们的哨兵栈同款 RMW（CycloneDDS），否则两个容器互相看不见话题
 RUN apt-get update && apt-get install -y --no-install-recommends ros-${ROS_DISTRO}-rmw-cyclonedds-cpp && apt-get clean && rm -rf /var/lib/apt/lists/*
 # 自瞄的额外依赖：boost(loclfree 队列)、gstreamer(视频流)、nlohmann-json

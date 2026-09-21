@@ -237,9 +237,9 @@ gimbal_controller:
     #   同理 chassis_controller.follow_d_cutoff_hz 默认 100.0。
     #
     # YAW 角度环（KP_GIMBAL_YAW_ANGLE / ...）
-    yaw_angle_kp: 15.0
+    yaw_angle_kp: 18.0              # 2026-09-22 实测跟随误差正比于目标角速度(等效Kp仅5.4)，提到18降低约20%跟随滞后；25以上会放大视觉抖动
     yaw_angle_ki: 0.008
-    yaw_angle_kd: 0.15
+    yaw_angle_kd: 0.18              # 与 kp 同步提高，保持阻尼比
     yaw_angle_max_out: 3.0          # 2026-09-22：yaw 几乎无摩擦，8 rad/s(458°/s) 必然超调；
     #   但 2.0 rad/s(115°/s) 在第三轮大幅晃动实测里被追平（实测 |yaw_v| 峰值 1.77 rad/s，
     #   即已顶到 2.0 这个盖，跟不上手速）-> 放到 3.0 rad/s=172°/s 再验。

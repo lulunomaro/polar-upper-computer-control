@@ -50,8 +50,8 @@ import time
 import rclpy
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
-from sentry_msgs.msg import Attitude, GimbalState, SentryCommand
-from std_msgs.msg import Float64MultiArray
+from sentry_msgs.msg import Attitude, GimbalState, RefereeStatus, SentryCommand
+from std_msgs.msg import Float64MultiArray, Int32
 
 TWO_PI = 2.0 * math.pi
 
@@ -179,7 +179,9 @@ class CommandFilter:
                     hold_y = actual_yaw
                     hold_p = actual_pitch if actual_pitch is not None else cmd_pitch
                     if math.isfinite(hold_y):
-                        return float(hold_y), float(hold_p), True, fire, "hold_reacq"
+                        # ⚠️ fire 必须清 0：这一帧我们并没有对准新目标，
+                        #    继续沿用旧 fire 会"没瞄准就扣扳机"。
+                        return float(hold_y), float(hold_p), True, 0, "hold_reacq"
         self.reacq_since = None
         self.reacq_yaw = None
 
@@ -218,7 +220,8 @@ class Bridge(Node):
         self.last_cmd = None
         self.last_cmd_t = 0.0
         self.filt = CommandFilter(args.glitch_jump, args.glitch_hold_sec,
-                                  args.loss_hold_sec)
+                                  args.loss_hold_sec, args.reacq_jump,
+                                  args.reacq_confirm_sec)
         self.n_frames = 0
         self.n_glitch = 0
         self.n_loss_hold = 0
@@ -234,6 +237,14 @@ class Bridge(Node):
                                  QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
         self.imu_pub = self.create_publisher(Float64MultiArray, "/sentry/imu_raw",
                                              QoSProfile(depth=10))
+        # 裁判系统机器人 ID 转发给 RMCS 自瞄（它用 /referee/id 判敌我颜色）。
+        # 没接这个之前我们只能开 dangerous_fallback（RMCS 源码注明"严禁比赛时启用"），
+        # 会把身份强行绑成红方、导致锁到错误目标（2026-09-22 实测假方向偏 150°+）。
+        self.referee_id_pub = self.create_publisher(Int32, "/sentry/referee_id",
+                                                    QoSProfile(depth=10))
+        self.create_subscription(RefereeStatus, "/sentry/referee/status",
+                                 self.on_referee, qos_profile_sensor_data)
+        self.last_ref_id = None
         # best_effort 发布对 RELIABLE/BEST_EFFORT 订阅都兼容
         self.cmd_pub = self.create_publisher(SentryCommand, "/sentry/command",
                                              QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
@@ -247,6 +258,16 @@ class Bridge(Node):
 
     def on_state(self, m):
         self.state = m
+
+    def on_referee(self, m):
+        """只在"裁判系统在线且 ID 有效"时转发；否则不发，让自瞄侧保持未就绪
+        （RMCS 侧就仍会用它的 fallback 逻辑，不会因为我们发了 UNKNOWN 而卡住）。"""
+        rid = int(m.robot_id)
+        if not m.online or rid == 0 or rid == self.last_ref_id:
+            return
+        self.last_ref_id = rid
+        self.referee_id_pub.publish(Int32(data=rid))
+        self.get_logger().info(f"转发裁判系统 robot_id={rid} 给自瞄 (/sentry/referee_id)")
 
     def on_att(self, m):
         self.att = m

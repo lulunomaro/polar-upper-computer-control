@@ -259,3 +259,12 @@ def test_reacq_used_by_node_only_after_loss():
     f = CommandFilter(glitch_jump=1.2, loss_hold_sec=0.1, reacq_jump=0.8)
     f.update(0.0, 0.0, True, 0, now=0.0, actual_yaw=0.0)
     assert f.update(0.4, 0.0, True, 0, now=0.04, actual_yaw=0.4)[4] == "accept"
+
+def test_reacq_hold_does_not_fire():
+    """重捕保持期间并没有对准新目标，fire 必须清 0（避免"没瞄准就开火"）。"""
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.4)
+    f.update(0.0, 0.0, True, 2, now=0.0)
+    f.update(0.0, 0.0, False, 2, now=0.5)
+    f.update(0.0, 0.0, False, 2, now=0.7)
+    y, p, tracking, fire, kind = f.update(2.6, 0.0, True, 2, now=0.8, actual_yaw=0.0)
+    assert kind == "hold_reacq" and tracking is True and fire == 0

@@ -10,7 +10,7 @@ rmcs_executor:
 auto_aim_capturer:
   ros__parameters:
     use_hardware_sync: false
-    delay_ms: 0.0
+    delay_ms: 5.0            # 过渡值：补偿整帧到机与 IMU 回调整理的数毫秒级时差（Agent B 建议 5ms 起步，需实测标定）
     exposure_us: 2000.0
     # ⚠️ 采集速率必须匹配检测器的实际吞吐：2026-09-22 实测（NUC 12 核）
     #   * USB2 链路 -> 24.1 fps（带宽上限，1440x1080x24fps ≈ 37MB/s）
@@ -25,10 +25,13 @@ auto_aim_capturer:
 
 auto_aim_component:
   ros__parameters:
-    dangerous_fallback: "red"
+    # 危险开关：RMCS 源码注释写「严禁比赛时启用」（强制身份=红方，影响敌我识别）。
+    # 我们的适配组件已把裁判系统 robot_id 发到 /referee/id，所以关掉它。
+    dangerous_fallback: ""
     manual_shoot: false
     enable_rune: false
-    track_ids: [SENTRY, HERO, ENGINEER, INFANTRY_3, INFANTRY_4, OUTPOST]
+    # 台架去掉 OUTPOST：单块装甲板有时会被误判成前哨站模型，导致方向乱跳
+    track_ids: [SENTRY, HERO, ENGINEER, INFANTRY_3, INFANTRY_4]
     camera_translation: [0., 0., 0.]
     fire_control:
       bullet_speed: 22.5
