@@ -95,9 +95,7 @@ inline std::vector<MotorSlot> make_default_layout() {
         // 云台用**单圈**编码器角，和 C 的 `ecd*2π/8192 - π` 同口径
         // （C 的角度环是 IMU 增量 + 编码器相对中值融合，见 gimbal_yaw_pitch_direct.c:106-110）
         {"gimbal_yaw", 2, cfg(kM6020, 1, 1.0, false, false)},
-        // 实车/台架标定：pitch 电机原始方向与 IMU 相反；
-        // 在设备层反转，使“正指令 = 物理抬起”，编码器/IMU/PID 同向。
-        {"gimbal_pitch", 2, cfg(kM6020, 2, 1.0, true, false)},
+        {"gimbal_pitch", 2, cfg(kM6020, 2, 1.0, false, false)},
     };
 }
 

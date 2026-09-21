@@ -133,9 +133,9 @@ public:
         armed_ = !require_arm_cycle_;
 
         yaw_mid_ = declare_parameter("yaw_mid", -0.500);
-        pitch_mid_ = declare_parameter("pitch_mid", -2.732);
-        pitch_upper_ = declare_parameter("pitch_upper_limit", 0.66);
-        pitch_lower_ = declare_parameter("pitch_lower_limit", -0.24);
+        pitch_mid_ = declare_parameter("pitch_mid", 2.732);
+        pitch_upper_ = declare_parameter("pitch_upper_limit", 0.24);
+        pitch_lower_ = declare_parameter("pitch_lower_limit", -0.66);
 
         rc_deadband_ = declare_parameter("rc_deadband", 20.0);
         mouse_sensitivity_ = declare_parameter("mouse_sensitivity", 200000.0);
@@ -780,8 +780,8 @@ private:
     // ---- 参数 ----
     int64_t can_bus_ = 2, yaw_id_ = 1, pitch_id_ = 2;
     double control_rate_ = 500.0;
-    double yaw_mid_ = -0.5, pitch_mid_ = -2.732;
-    double pitch_upper_ = 0.66, pitch_lower_ = -0.24;
+    double yaw_mid_ = -0.5, pitch_mid_ = 2.732;
+    double pitch_upper_ = 0.24, pitch_lower_ = -0.66;
     double rc_deadband_ = 20.0, mouse_sensitivity_ = 200000.0, rc_sensitivity_ = 100000.0;
     double search_velocity_ = 0.8, search_range_ = 1.2, search_hold_sec_ = 0.8;
     double max_gimbal_torque_ = 0.2223;
