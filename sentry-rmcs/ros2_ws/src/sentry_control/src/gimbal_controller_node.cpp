@@ -277,6 +277,10 @@ public:
         aim_ff_vel_gain_ = declare_parameter("aim_ff_vel_gain", 0.0);      // yaml: 0.0(关)
         aim_ff_vel_limit_ = declare_parameter("aim_ff_vel_limit", 2.0);    // FF 项幅值上限 [rad/s]
         aim_ff_window_sec_ = declare_parameter("aim_ff_window_sec", 0.02); // 差分窗口 [s]
+        // ⚠️ 必须低通：参考角每 ~41ms（相机 24fps）才跳一次，窗口差分是
+        //    "0 与大值交替"的方波；直接当前馈用会在靶不动时把检测抖动
+        //    放大成云台左右摆动（2026-09-22 台架实测到的现象）。
+        aim_ff_filter_sec_ = declare_parameter("aim_ff_filter_sec", 0.10);  // 一阶低通时间常数 [s]
         gp.max_slew_pitch_rad_s =
             declare_parameter("aim_max_slew_pitch_rad_s", 3.0);                    // yaml: 3.0
         gp.yaw_limit_rad = declare_parameter("aim_yaw_limit_rad", 4.0);
@@ -566,6 +570,12 @@ public:
             if (!std::isfinite(v) || v <= 0.0 || v > 1.0)
                 throw std::invalid_argument("aim_ff_window_sec 必须在 (0, 1] 内");
             aim_ff_window_sec_ = v;
+        });
+        params_.on("aim_ff_filter_sec", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v < 0.0 || v > 2.0)
+                throw std::invalid_argument("aim_ff_filter_sec 必须在 [0, 2] 内");
+            aim_ff_filter_sec_ = v;
         });
 
         cmd_pub_ = create_publisher<sentry_msgs::msg::MotorCommandArray>(
@@ -1223,9 +1233,17 @@ private:
                     ref_yaw_ff_rate_ = 0.0;
                 } else if (t_now - ref_yaw_ff_prev_t_ >= aim_ff_window_sec_) {
                     const double span = t_now - ref_yaw_ff_prev_t_;
-                    ref_yaw_ff_rate_ = wrap_pi(ref_yaw_ - ref_yaw_ff_prev_) / span;
+                    ref_yaw_ff_rate_raw_ = wrap_pi(ref_yaw_ - ref_yaw_ff_prev_) / span;
                     ref_yaw_ff_prev_ = ref_yaw_;
                     ref_yaw_ff_prev_t_ = t_now;
+                }
+                // 每拍一阶低通：把 24fps 的方波速率磨成平滑速率
+                {
+                    const double tau = aim_ff_filter_sec_;
+                    const double alpha = (tau > 0.0 && std::isfinite(tau))
+                                             ? dt / (tau + dt)
+                                             : 1.0;
+                    ref_yaw_ff_rate_ += alpha * (ref_yaw_ff_rate_raw_ - ref_yaw_ff_rate_);
                 }
                 yaw_ff = aim_ff_vel_gain_ * ref_yaw_ff_rate_;
                 if (aim_ff_vel_limit_ > 0.0)
@@ -1473,7 +1491,9 @@ private:
     double aim_ff_window_sec_ = 0.02;
     double ref_yaw_ff_prev_ = 0.0;      // 上一次采样点的参考角
     double ref_yaw_ff_prev_t_ = 0.0;    // 上一次采样点的时间 [s]
-    double ref_yaw_ff_rate_ = 0.0;      // 参考角速度（零阶保持）
+    double ref_yaw_ff_rate_ = 0.0;      // 参考角速度（低通后，真正用的）
+    double ref_yaw_ff_rate_raw_ = 0.0;  // 窗口差分原始值
+    double aim_ff_filter_sec_ = 0.10;
     double search_center_yaw_ = 0.0;
     // search_center_yaw_ 是否已按"当前所在位置"设置过（每次进搜索只居中一次）
     bool search_center_set_ = false;

@@ -117,15 +117,18 @@ class CommandFilter:
     """
 
     def __init__(self, glitch_jump=1.2, glitch_hold_sec=0.25, loss_hold_sec=0.30,
-                 clock=time.monotonic):
+                 reacq_jump=0.8, reacq_confirm_sec=0.40, clock=time.monotonic):
         if not math.isfinite(glitch_jump) or glitch_jump <= 0.0:
             raise ValueError("glitch_jump must be a finite positive number")
-        for name, v in (("glitch_hold_sec", glitch_hold_sec), ("loss_hold_sec", loss_hold_sec)):
+        for name, v in (("glitch_hold_sec", glitch_hold_sec), ("loss_hold_sec", loss_hold_sec),
+                        ("reacq_jump", reacq_jump), ("reacq_confirm_sec", reacq_confirm_sec)):
             if not math.isfinite(v) or v < 0.0:
                 raise ValueError(f"{name} must be a finite non-negative number")
         self.glitch_jump = float(glitch_jump)
         self.glitch_hold_sec = float(glitch_hold_sec)
         self.loss_hold_sec = float(loss_hold_sec)
+        self.reacq_jump = float(reacq_jump)
+        self.reacq_confirm_sec = float(reacq_confirm_sec)
         self.clock = clock
         self.reset()
 
@@ -133,12 +136,17 @@ class CommandFilter:
         self.last_track = None      # (yaw, pitch, fire) —— 最近一帧真正采纳的命令
         self.glitch_since = None
         self.loss_since = None
+        self.reacq_since = None     # 可疑重捕的起始时间
+        self.reacq_yaw = None       # 可疑重捕的方向（用于判断是否"同一个"新目标）
 
-    def update(self, cmd_yaw, cmd_pitch, control, fire, now=None):
+    def update(self, cmd_yaw, cmd_pitch, control, fire, now=None,
+               actual_yaw=None, actual_pitch=None):
         now = self.clock() if now is None else now
 
         if not control:
             self.glitch_since = None
+            self.reacq_since = None
+            self.reacq_yaw = None
             if self.last_track is not None:
                 if self.loss_since is None:
                     self.loss_since = now
@@ -152,6 +160,29 @@ class CommandFilter:
             return cmd_yaw, cmd_pitch, False, 0, "search"
 
         self.loss_since = None
+
+        # ---- 重捕确认（"突然转 90 度"的根治）----
+        # 2026-09-22 实测：丢靶后自瞄会偶尔报一个偏 150°+ 的假方向
+        # （detector 锁到别的红色物体 / 预测器漂移），只持续 0.1~0.2s。
+        # 从"丢靶状态"恢复时，如果新方向离云台**当前实际指向**很远，
+        # 就先原地保持，必须连续 reacq_confirm_sec 秒都指向同一个新方向才跟随。
+        if self.last_track is None and actual_yaw is not None:
+            d = wrap_pi(cmd_yaw - actual_yaw)
+            if math.isfinite(d) and abs(d) > self.reacq_jump:
+                same = (self.reacq_yaw is not None
+                        and abs(wrap_pi(cmd_yaw - self.reacq_yaw)) <= self.reacq_jump)
+                if not same:
+                    self.reacq_since = now
+                    self.reacq_yaw = cmd_yaw
+                if (self.reacq_since is not None
+                        and now - self.reacq_since < self.reacq_confirm_sec):
+                    hold_y = actual_yaw
+                    hold_p = actual_pitch if actual_pitch is not None else cmd_pitch
+                    if math.isfinite(hold_y):
+                        return float(hold_y), float(hold_p), True, fire, "hold_reacq"
+        self.reacq_since = None
+        self.reacq_yaw = None
+
         if self.last_track is not None:
             jump = wrap_pi(cmd_yaw - self.last_track[0])
             if math.isfinite(jump) and abs(jump) > self.glitch_jump:
@@ -194,6 +225,7 @@ class Bridge(Node):
         self.n_clamps = 0
         self.n_bad = 0
         self.n_search = 0
+        self.n_reacq_hold = 0
 
         self.create_subscription(Attitude, "/sentry/attitude", self.on_att, qos_profile_sensor_data)
         self.create_subscription(GimbalState, "/sentry/gimbal/state", self.on_state, qos_profile_sensor_data)
@@ -210,7 +242,8 @@ class Bridge(Node):
             f"pitch_sign={args.pitch_sign} pitch_offset={args.pitch_offset} "
             f"yaw_limit={args.yaw_limit:.3f} pitch_limit={args.pitch_limit:.3f} "
             f"glitch_jump={args.glitch_jump} glitch_hold_sec={args.glitch_hold_sec} "
-            f"loss_hold_sec={args.loss_hold_sec}")
+            f"loss_hold_sec={args.loss_hold_sec} reacq_jump={args.reacq_jump} "
+            f"reacq_confirm_sec={args.reacq_confirm_sec}")
 
     def on_state(self, m):
         self.state = m
@@ -257,13 +290,16 @@ class Bridge(Node):
             cmd_yaw, cmd_pitch = self.clamp(cmd_yaw, cmd_pitch)
 
         yaw, pitch, tracking, fire_out, act = self.filt.update(
-            cmd_yaw, cmd_pitch, tracking_req, fire)
+            cmd_yaw, cmd_pitch, tracking_req, fire,
+            actual_yaw=float(self.state.yaw), actual_pitch=float(self.state.pitch))
         if act == "hold_glitch":
             self.n_glitch += 1
         elif act == "hold_loss":
             self.n_loss_hold += 1
         elif act == "search":
             self.n_search += 1
+        elif act == "hold_reacq":
+            self.n_reacq_hold += 1
 
         self.n_frames += 1
         self.last_cmd = (yaw, pitch, 1 if tracking_req else 0, shoot, dx, dy, dz, act)
@@ -308,6 +344,10 @@ def main():
                     help="脏帧最长保持时间 [s]（按时间不是帧数：上游是 2kHz 心跳）")
     ap.add_argument("--loss-hold-sec", type=float, default=0.30,
                     help="丢帧后维持 tracking=true 的最长时间 [s]，超时才退 SEARCH（防扫掠跑掉）")
+    ap.add_argument("--reacq-jump", type=float, default=0.8,
+                    help="丢靶重捕时，新方向离当前实际指向超过此值就先不跟（rad）")
+    ap.add_argument("--reacq-confirm-sec", type=float, default=0.40,
+                    help="可疑重捕必须连续指向同一方向这么久才承认 [s]")
     args = ap.parse_args()
     rclpy.init()
     n = Bridge(args)
@@ -325,7 +365,8 @@ def main():
                         f" | att yaw={n.att.yaw:+.3f} p={n.att.pitch:+.3f} state yaw={n.state.yaw:+.3f} p={n.state.pitch:+.3f}"
                         f" -> cmd yaw={y:+.3f} p={p:+.3f}"
                         f" | frames={n.n_frames} glitch={n.n_glitch} loss_hold={n.n_loss_hold}"
-                        f" search={n.n_search} clamps={n.n_clamps} bad={n.n_bad}")
+                        f" search={n.n_search} reacq_hold={n.n_reacq_hold}"
+                        f" clamps={n.n_clamps} bad={n.n_bad}")
                 else:
                     n.get_logger().info("[autoaim] 还没收到 /sentry/autoaim_out")
     finally:

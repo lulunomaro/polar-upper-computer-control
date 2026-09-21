@@ -12,7 +12,14 @@ auto_aim_capturer:
     use_hardware_sync: false
     delay_ms: 0.0
     exposure_us: 2000.0
-    framerate: 80.0
+    # ⚠️ 采集速率必须匹配检测器的实际吞吐：2026-09-22 实测（NUC 12 核）
+    #   * USB2 链路 -> 24.1 fps（带宽上限，1440x1080x24fps ≈ 37MB/s）
+    #   * 换到 USB3 后 80 fps 采集，但 auto_aim 组件只跑得动 ~36 fps
+    #     -> 一半以上帧被不规则丢弃，同目标角速度下跟踪误差反而变差
+    #        (1.0~1.5rad/s 档: 0.190 -> 0.252 rad)
+    #   所以取 40 让它"帧帧都被处理"，既比 USB2 快 1.6 倍，又不会乱丢帧。
+    #   若日后检测器提速（换 GPU 推理 / 降分辨率），这里可以跟着往上加。
+    framerate: 40.0
     camera_name: ""
     invert_image: false
 

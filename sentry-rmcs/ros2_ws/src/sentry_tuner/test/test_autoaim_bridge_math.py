@@ -201,3 +201,61 @@ def test_invalid_filter_params_rejected():
                 continue
             raise AssertionError(f"{kw}={bad} 应该被拒绝")
     CommandFilter(glitch_hold_sec=0.0, loss_hold_sec=0.0)   # 必须允许
+
+
+# --------------------------------------------------------------------------
+# 重捕确认 —— "丢靶后突然转 90 度" 的根治
+# 实测：丢靶后自瞄会报一个偏 150°+ 的假方向，只持续 0.1~0.2s
+# --------------------------------------------------------------------------
+def test_reacq_far_jump_is_held_then_confirmed():
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.4)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    f.update(0.0, 0.0, False, 0, now=0.5)          # 进搜索
+    assert f.update(0.0, 0.0, False, 0, now=0.7)[4] == "search"
+    # 假目标：离当前实际角 2.6 rad(150°)
+    y, p, tracking, fire, kind = f.update(2.6, 0.0, True, 0, now=1.0, actual_yaw=0.0)
+    assert kind == "hold_reacq" and tracking is True
+    assert abs(y) < 1e-9, "可疑重捕必须原地保持，不能跟过去"
+    assert f.update(2.6, 0.0, True, 0, now=1.2, actual_yaw=0.0)[4] == "hold_reacq"
+    assert f.update(2.6, 0.0, True, 0, now=1.3, actual_yaw=0.0)[4] == "hold_reacq"
+    # 持续超过 confirm 秒 -> 承认（真目标不能永远追不上）
+    assert f.update(2.6, 0.0, True, 0, now=1.45, actual_yaw=0.0)[4] == "accept"
+
+
+def test_reacq_bogus_brief_target_is_never_chased():
+    """复现实测：假方向只存在 0.12s（36fps ≈ 4 帧），必须一帧都不跟随。"""
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.4)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    f.update(0.0, 0.0, False, 0, now=0.5)
+    f.update(0.0, 0.0, False, 0, now=0.7)
+    kinds = [f.update(2.6, 0.0, True, 0, now=0.7 + i * 0.03, actual_yaw=0.0)[4]
+             for i in range(1, 5)]                      # 0.03~0.12s
+    assert set(kinds) == {"hold_reacq"}, f"假目标期间必须一直保持，实际 {kinds}"
+    assert f.update(0.0, 0.0, False, 0, now=0.9)[4] == "search"
+
+
+def test_reacq_small_jump_accepted_immediately():
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    f.update(0.0, 0.0, False, 0, now=0.5)
+    f.update(0.0, 0.0, False, 0, now=0.7)
+    assert f.update(0.5, 0.0, True, 0, now=0.8, actual_yaw=0.0)[4] == "accept"
+
+
+def test_reacq_timer_restarts_if_direction_changes():
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.4)
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    f.update(0.0, 0.0, False, 0, now=0.5)
+    f.update(0.0, 0.0, False, 0, now=0.7)
+    assert f.update(2.6, 0.0, True, 0, now=0.8, actual_yaw=0.0)[4] == "hold_reacq"
+    # 换了个方向（离上一次 1.5 rad）-> 重新计时
+    assert f.update(-1.5, 0.0, True, 0, now=1.0, actual_yaw=0.0)[4] == "hold_reacq"
+    assert f.update(-1.5, 0.0, True, 0, now=1.3, actual_yaw=0.0)[4] == "hold_reacq"
+    assert f.update(-1.5, 0.0, True, 0, now=1.45, actual_yaw=0.0)[4] == "accept"
+
+
+def test_reacq_used_by_node_only_after_loss():
+    """持续跟踪中的小变化不该被"重捕确认"拦住。"""
+    f = CommandFilter(glitch_jump=1.2, loss_hold_sec=0.1, reacq_jump=0.8)
+    f.update(0.0, 0.0, True, 0, now=0.0, actual_yaw=0.0)
+    assert f.update(0.4, 0.0, True, 0, now=0.04, actual_yaw=0.4)[4] == "accept"
