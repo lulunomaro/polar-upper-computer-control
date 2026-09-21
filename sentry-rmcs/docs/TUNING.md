@@ -356,3 +356,57 @@ sentry 'ros2 topic pub --once /sentry/test/loop_signal sentry_msgs/msg/LoopSigna
 ```
 
 或者直接把遥控器打到底档（所有控制器都会回到安全状态）。
+---
+
+## 附：yaw 轴调试全过程（2026-09-22，实测证据链）
+
+### 1. 先排除硬件/符号（全部实测，不要凭直觉翻符号）
+
+| 环节 | 方法 | 结论 |
+|---|---|---|
+| IMU 位置（yaw 角） | 手转 yaw（`yaw_sign_probe.py`，零输出） | ✅ Δctrl_yaw = Δmotor = −0.4218 rad（1:1 同向） |
+| IMU 速度（陀螺 z） | 同上，比较 d(ctrl_yaw)/dt 与 yaw_velocity | ✅ 同号 2920 / 反号 445 |
+| 力矩方向 | 开环直发 `+0.3 N·m / 0.4s`（`yaw_sign_ol.py`） | ✅ dyaw=+0.2835、dmotor=+0.2984（正向） |
+
+**结论：yaw 的符号链完全自洽 —— 任何"翻符号"的修改都是错的。**
+
+### 2. 真正的两个根因（都是"分轴特性被忽略"）
+
+1. **力矩变化率限制必须分轴**
+   - pitch：被炮管重力压在止点上 → 需要**缓慢起步**（`max_torque_slew_nm_s: 4.0`）防"攒力-挣脱-砸回"
+   - yaw：几乎**无摩擦**（0.2 N·m → 0.03s 就到 3 rad/s）→ 需要**快速刹车**（`yaw_max_torque_slew_nm_s: 20.0`）
+   - 用同一个 4 N·m/s 时：从 +0.5 反到 −1.0 N·m 要 0.375 s，这期间 yaw 已冲出 1.1 rad → **必然超调/发散**
+2. **yaw 静摩擦补偿**：脱开力矩实测 0.27~0.59 N·m（随角度变化，疑似线束拖拽）。
+   靠 PID 攒力到脱开必然过冲 → `yaw_stiction_nm: 0.35`（卡住时补固定方向力矩，`|err|>0.01 且 |v|<0.1`）
+
+### 3. 调参过程（`yaw_step_test.py`，step +0.2 rad）
+
+| vel_kp | vel_kd | angle_kp | reached | max_vel | settle_err | |
+|---|---|---|---|---|---|---|
+| 1.482 | 7.41e-5 | 15 | −0.308 | 3.00 | 0.508 | ❌ |
+| 1.482 | **0.01** | 15 | +0.2024 | 0.408 | **0.0024** | ✅ |
+| 4.0 | 0.01 | 15 | −5.58 | 2.56 | 0.502 | ❌ |
+| 4.0 | 0.01 | 8 | +0.496 | 1.13 | 0.296 | ❌ |
+| 2.5 | 0.02 | 8 | +0.2083 | 0.324 | 0.0083 | ✅ |
+
+**最终采用**：`yaw_velocity_kd: 0.01`（原值 7.41e-5 阻尼不足）+ `yaw_angle_max_out: 2.0`（原 8/13 = 458°/s 对无摩擦轴太激进）+ 分轴 slew + `yaw_stiction_nm: 0.35`。
+
+### 4. 最终验证（全部通过）
+
+| 测试 | 结果 |
+|---|---|
+| `yaw_step_test` 8 次重复（0.2 rad） | **8/8 reached_ok=True**，settle 0.003~0.009 rad（0.2~0.5°） |
+| `yaw_step_test` 慢斜坡（0.8 rad @ 0.05 rad/s） | reached **+0.8011**（精确）、settle **0.0011 rad** |
+| 手动档（假遥控器 `yaw_rc_test.py`） | 方向 ✓、速率 −0.90 vs 理论 −1.00 rad/s ✓、死区 ✓ |
+| 自瞄端到端（`autoaim-test -NoRc`） | yaw err **mean 0.0184 / max 0.0363 rad**（修复前 0.19）、`autoaim_link_ok=True`、丢目标 → aim_mode=SEARCHING ✓ |
+
+### 5. 相关参数速查
+
+| 参数 | 值 | 作用 |
+|---|---|---|
+| `yaw_velocity_kd` | 0.01 | yaw 速度环阻尼（原 7.41e-5 过小） |
+| `yaw_angle_max_out` | 2.0 rad/s | 角度环瞬态速度上限（原 8） |
+| `yaw_max_torque_slew_nm_s` | 20.0 | yaw 力矩变化率（快速刹车） |
+| `max_torque_slew_nm_s` | 4.0 | pitch 力矩变化率（缓起防卡顿） |
+| `yaw_stiction_nm` | 0.35 | yaw 静摩擦补偿（0=关闭） |
+| `yaw_velocity_max_out` | 1.0 N·m | yaw 力矩上限 |
