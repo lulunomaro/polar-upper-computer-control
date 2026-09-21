@@ -223,11 +223,11 @@ gimbal_controller:
     yaw_angle_kp: 15.0
     yaw_angle_ki: 0.008
     yaw_angle_kd: 0.15
-    yaw_angle_max_out: 5.0          # 2026-09-21：原 13 rad/s。大角度回中会冲过头（实测 1.6 rad 移动超调 ~3 rad）-> 降到 5
+    yaw_angle_max_out: 8.0          # 2026-09-21：13 会超调、5 与速度环不匹配，取中间值
     yaw_angle_max_iout: 0.1         # 首轮 anti-windup 上限（代码默认已对齐 0.1）
 
     # YAW 角速度环
-    yaw_velocity_kp: 2.5           # 2026-09-21：原 1.482（=20000 raw）。实测 1 N*m 上限下 1.482 只能纠正 0.67 rad/s 误差，速度环长期饱和导致回中大幅超调 -> 提到 2.5
+    yaw_velocity_kp: 1.48200        # 2026-09-21：先回原值（2.5 在"几乎无摩擦"的 yaw 上疑似失稳）；符号已实测自洽
     yaw_velocity_ki: 1.4820e-4      # 原 KI 2.0
     yaw_velocity_kd: 7.4100e-5      # 原 KD 1.0
     # ⚠️ 速度环 max_out 是**力矩的硬限幅**：它会把速度环输出夹在这个值以内，
