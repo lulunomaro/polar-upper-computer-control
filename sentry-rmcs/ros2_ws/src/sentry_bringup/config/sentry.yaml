@@ -162,7 +162,8 @@ gimbal_controller:
     #   限速率后任何激励都变成平滑上升。0 = 不限速（只用于诊断）。
     #   量纲 N·m/s。4.0 = 0.05 N·m 的满量程在 12.5 ms 内达到，足够平滑；
     #   台架辨识时可临时降到 1.0（见 sentry_tuner/pitch_gravity_id.py --torque-slew）。
-    max_torque_slew_nm_s: 4.0
+    max_torque_slew_nm_s: 4.0       # pitch 用：缓慢起步防"攒力-挣脱-砸回"
+    yaw_max_torque_slew_nm_s: 20.0  # yaw 用：几乎无摩擦，必须能快速刹车（见 docs/TUNING.md）
     # pitch 重力前馈：tau_ff = cos_coef*cos(theta) + sin_coef*sin(theta)
     #   theta = 控制坐标 pitch（rad，0 = 启动锁定的零位）。0 = 关闭。
     #   量纲 N·m。**不要用阶跃辨识**：pitch 被炮管重力压在止点上，力矩阶跃会在
@@ -223,7 +224,7 @@ gimbal_controller:
     yaw_angle_kp: 15.0
     yaw_angle_ki: 0.008
     yaw_angle_kd: 0.15
-    yaw_angle_max_out: 8.0          # 2026-09-21：13 会超调、5 与速度环不匹配，取中间值
+    yaw_angle_max_out: 2.0          # 2026-09-22：yaw 几乎无摩擦，8 rad/s(458°/s) 的瞬态速度参考必然超调；2 rad/s=115°/s 足够跟随自瞄
     yaw_angle_max_iout: 0.1         # 首轮 anti-windup 上限（代码默认已对齐 0.1）
 
     # YAW 角速度环

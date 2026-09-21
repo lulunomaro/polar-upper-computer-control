@@ -177,6 +177,11 @@ public:
         max_abs_feedback_vel_ = declare_parameter("max_abs_feedback_vel", 20.0);
         // 输出力矩变化率限制 [N·m/s]（0 = 不限速，仅调试用）
         max_torque_slew_ = declare_parameter("max_torque_slew_nm_s", 4.0);
+        // ⚠️ 必须分轴：pitch 被炮管重力压在止点上，"缓慢起步"（4 N·m/s 级）才不会
+        //    攒力-挣脱-砸回；而 yaw 几乎没有摩擦（0.2 N·m 就能到 3 rad/s），
+        //    反而需要"快速刹车" —— 实测 4 N·m/s 时从 +0.5 反到 -1.0 要 0.375s，
+        //    这 0.375s 里 yaw 已经冲出去 1.1 rad，必然超调。
+        yaw_max_torque_slew_ = declare_parameter("yaw_max_torque_slew_nm_s", 20.0);
         // pitch 重力前馈：tau_ff = cos_coef*cos(theta) + sin_coef*sin(theta)
         // 系数 0 = 关闭。用慢速开环斜坡辨识（sentry_tuner/pitch_gravity_id.py）。
         pitch_gravity_ff_cos_ = declare_parameter("pitch_gravity_ff_cos", 0.0);
@@ -430,6 +435,12 @@ public:
             if (v == 0.0)
                 RCLCPP_WARN(get_logger(),
                             "max_torque_slew_nm_s=0：力矩变化率限制已关闭（仅限诊断！）");
+        });
+        params_.on("yaw_max_torque_slew_nm_s", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v < 0.0)
+                throw std::invalid_argument("yaw_max_torque_slew_nm_s 必须是有限的非负数");
+            yaw_max_torque_slew_ = v;
         });
         params_.on("pitch_gravity_ff_cos", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
@@ -1181,9 +1192,11 @@ private:
                 // 力矩变化率限制：任何激励（阶跃 / 丢目标 / 符号接反）都不会变成
                 // 一次性大力矩冲击。dt 用实测控制周期，但用 kMaxSlewDt 截断 ——
                 // 一次调度卡顿不能授权"直接跳满转矩"。
-                const double max_d = max_torque_slew_ * std::min(dt, kMaxSlewDt);
-                yaw_current = slew_limited(yaw_current, yaw_out_prev_, max_d);
-                pitch_current = slew_limited(pitch_current, pitch_out_prev_, max_d);
+                const double slew_dt = std::min(dt, kMaxSlewDt);
+                const double max_d_pitch = max_torque_slew_ * slew_dt;
+                const double max_d_yaw = yaw_max_torque_slew_ * slew_dt;
+                yaw_current = slew_limited(yaw_current, yaw_out_prev_, max_d_yaw);
+                pitch_current = slew_limited(pitch_current, pitch_out_prev_, max_d_pitch);
                 yaw_out_prev_ = yaw_current;
                 pitch_out_prev_ = pitch_current;
             }
@@ -1332,7 +1345,8 @@ private:
     bool debug_feedback_ = true;
     double feedback_timeout_sec_ = 0.10;
     double max_abs_feedback_vel_ = 20.0;
-    double max_torque_slew_ = 4.0;          // N·m/s，输出力矩变化率限制
+    double max_torque_slew_ = 4.0;          // N·m/s，pitch 输出力矩变化率限制（缓慢起步防卡顿）
+    double yaw_max_torque_slew_ = 20.0;     // N·m/s，yaw 力矩变化率限制（几乎无摩擦，要快速刹车）
     double pitch_gravity_ff_cos_ = 0.0;     // N·m，乘 cos(控制坐标 pitch)
     double pitch_gravity_ff_sin_ = 0.0;     // N·m，乘 sin(控制坐标 pitch)
     double yaw_out_prev_ = 0.0;             // 上一周期实际下发力矩（控制器坐标）

@@ -109,6 +109,9 @@ def main():
     ap.add_argument("--max-vel", type=float, default=3.0)
     ap.add_argument("--max-current", type=float, default=9000.0)
     ap.add_argument("--hold", type=float, default=3.0)
+    ap.add_argument("--yaw-vel-kp", type=float, default=None, help="覆盖 yaw_velocity_kp（不填=用现值）")
+    ap.add_argument("--yaw-vel-kd", type=float, default=None, help="覆盖 yaw_velocity_kd")
+    ap.add_argument("--yaw-angle-kp", type=float, default=None, help="覆盖 yaw_angle_kp")
     ap.add_argument("--out", default="/tmp/yaw_step_test.csv")
     ap.add_argument("--confirm-bench", action="store_true")
     ap.add_argument("--no-rc", action="store_true")
@@ -130,7 +133,7 @@ def main():
         node.wait(lambda: 1 in node.motors, 10.0, "yaw motor")
         snap = snapshot_params(["max_gimbal_torque", "yaw_velocity_max_out",
                                 "pitch_velocity_max_out", "max_torque_slew_nm_s",
-                                "aim_max_slew_rad_s", "yaw_velocity_kp",
+                                "aim_max_slew_rad_s", "yaw_velocity_kp", "yaw_velocity_kd", "yaw_angle_kp",
                                 "yaw_angle_max_out", "require_arm_cycle"], target=CTRL)
         if args.no_rc:
             print(f">>> 台架旁路：bench_no_rc=true + bench_sw_sc={args.bench_sc}", flush=True)
@@ -144,6 +147,12 @@ def main():
         set_param("yaw_velocity_max_out", args.torque)
         set_param("max_torque_slew_nm_s", args.torque_slew)
         set_param("aim_max_slew_rad_s", args.ramp_rate)
+        if args.yaw_vel_kp is not None:
+            set_param("yaw_velocity_kp", args.yaw_vel_kp)
+        if args.yaw_vel_kd is not None:
+            set_param("yaw_velocity_kd", args.yaw_vel_kd)
+        if args.yaw_angle_kp is not None:
+            set_param("yaw_angle_kp", args.yaw_angle_kp)
         set_param("require_arm_cycle", False)
         set_param("enable_output", True)
         enabled = True
@@ -182,6 +191,10 @@ def main():
             w.writerows(rows)
         fin = rows[-1][1] if rows else float("nan")
         print(f"[result] base={base:+.4f} final={fin:+.4f} reached={fin - base:+.4f} rad", flush=True)
+        mot0 = rows[0][5] if rows else float("nan")
+        mot1 = rows[-1][5] if rows else float("nan")
+        print(f"[result] motor_yaw {mot0:+.4f} -> {mot1:+.4f}  Δmotor={mot1 - mot0:+.4f} rad"
+              f"（Δctrl 与 Δmotor 反号 => 底盘被反作用带着转，不是环路反）", flush=True)
         print(f"[result] max|vel|={safe_max_abs(r[4] for r in rows):.3f} rad/s "
               f"max|I|={safe_max_abs(r[6] for r in rows):.0f} raw "
               f"({safe_max_abs(r[6] for r in rows) * 7.41e-5:.3f} N*m)", flush=True)
