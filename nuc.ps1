@@ -51,13 +51,13 @@ $PSNativeCommandUseErrorActionPreference = $false
 # 这类失败一定发生在建立连接阶段，远端什么都没执行，所以重试是安全的；
 # 已经跑起来的命令不会重放。
 function Invoke-Nuc([string]$bash) {
-    for ($i = 1; $i -le 3; $i++) {
+    for ($i = 1; $i -le 6; $i++) {
         $out = & ssh $HOST_ $bash 2>&1
         $code = $LASTEXITCODE
         if ($code -eq 0) { $out; return }
-        if ($i -lt 3 -and (($out -join ' ') -match 'port 22: Permission denied|Connection closed|Connection timed out|Connection refused|kex_exchange_identification|Connection reset')) {
+        if ($i -lt 6 -and (($out -join ' ') -match 'port 22: Permission denied|Connection closed|Connection timed out|Connection refused|kex_exchange_identification|Connection reset')) {
             Write-Host ('   [ssh 连接失败，重试 {0}/3 ...]' -f $i) -ForegroundColor DarkYellow
-            Start-Sleep -Seconds 2
+            Start-Sleep -Seconds 3
             continue
         }
         # 重试也失败: 必须响亮失败, 绝不带着没生效的命令继续跑。
@@ -68,13 +68,13 @@ function Invoke-Nuc([string]$bash) {
 }
 
 function Invoke-Scp([string[]]$ScpArgs) {
-    for ($i = 1; $i -le 3; $i++) {
+    for ($i = 1; $i -le 6; $i++) {
         $out = & scp @ScpArgs 2>&1
         $code = $LASTEXITCODE
         if ($code -eq 0) { $out; return }
-        if ($i -lt 3 -and (($out -join ' ') -match 'port 22: Permission denied|Connection closed|Connection timed out|Connection refused|Connection reset')) {
+        if ($i -lt 6 -and (($out -join ' ') -match 'port 22: Permission denied|Connection closed|Connection timed out|Connection refused|Connection reset')) {
             Write-Host ('   [scp 连接失败，重试 {0}/3 ...]' -f $i) -ForegroundColor DarkYellow
-            Start-Sleep -Seconds 2
+            Start-Sleep -Seconds 3
             continue
         }
         throw ('scp 失败(退出码 {0}): {1}' -f $code, (($out -join ' ').Trim()))
