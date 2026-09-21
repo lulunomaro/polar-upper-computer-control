@@ -269,6 +269,14 @@ public:
         TargetGateParams gp;
         gp.timeout_sec = command_timeout_sec_;
         gp.max_slew_rad_s = declare_parameter("aim_max_slew_rad_s", 6.0);          // yaml: 6.0
+        // ---- 参考角速度前馈（"锁得死"的关键）----
+        // 纯 P 角度环必须"先有误差才产生速度"，跟匀速目标时稳态滞后 ≈ ω/Kp。
+        // 2026-09-22 R4 实测：|err| ≈ 0.185*|ω_target|，83% 与 ω 同号 -> 正是这种滞后。
+        // 把参考角的实际变化率**直接加到速度环目标**上，误差只负责修残差。
+        // 默认 0 = 完全关闭（行为与改动前一致），交付前由 yaml/台架打开验证。
+        aim_ff_vel_gain_ = declare_parameter("aim_ff_vel_gain", 0.0);      // yaml: 0.0(关)
+        aim_ff_vel_limit_ = declare_parameter("aim_ff_vel_limit", 2.0);    // FF 项幅值上限 [rad/s]
+        aim_ff_window_sec_ = declare_parameter("aim_ff_window_sec", 0.02); // 差分窗口 [s]
         gp.max_slew_pitch_rad_s =
             declare_parameter("aim_max_slew_pitch_rad_s", 3.0);                    // yaml: 3.0
         gp.yaw_limit_rad = declare_parameter("aim_yaw_limit_rad", 4.0);
@@ -535,6 +543,29 @@ public:
             auto gp = gate_.params();
             gp.pitch_limit_rad = v;
             gate_.set_params(gp);
+        });
+
+        // ⚠️ 每个 declare_parameter 都必须配一条 params_.on(...) 才能被
+        //    ros2 param set 热更新 —— 只 declare 不绑回调时，set 只改 ROS 参数，
+        //    成员变量还是初值（2026-09-22 前馈第一次台架验证就踩了这个坑：
+        //    set 成 1.0 但实际仍按 0.0 跑，数据上与关闭时完全一致）。
+        params_.on("aim_ff_vel_gain", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v < 0.0 || v > 2.0)
+                throw std::invalid_argument("aim_ff_vel_gain 必须在 [0, 2] 内");
+            aim_ff_vel_gain_ = v;
+        });
+        params_.on("aim_ff_vel_limit", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v < 0.0 || v > 20.0)
+                throw std::invalid_argument("aim_ff_vel_limit 必须在 [0, 20] 内（0=不限幅）");
+            aim_ff_vel_limit_ = v;
+        });
+        params_.on("aim_ff_window_sec", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0 || v > 1.0)
+                throw std::invalid_argument("aim_ff_window_sec 必须在 (0, 1] 内");
+            aim_ff_window_sec_ = v;
         });
 
         cmd_pub_ = create_publisher<sentry_msgs::msg::MotorCommandArray>(
@@ -1180,7 +1211,35 @@ private:
             const double yaw_err = wrap_pi(ref_yaw_ - current_yaw());
             const double pitch_err = ref_pitch_ - current_pitch();
 
-            double yaw_vel_ref = yaw_angle_pid_.calc_error(yaw_err, dt);
+            // 参考角速度前馈：见 aim_ff_vel_gain 的说明。
+            // 用"窗口一阶差分"而不是逐拍差分 —— /sentry/command 每 ~41ms 才更新一次
+            // （相机 24fps），逐拍差分是"0 与巨大尖峰"交替，没法当前馈用。
+            double yaw_ff = 0.0;
+            if (aim_ff_vel_gain_ != 0.0) {
+                const double t_now = now().seconds();
+                if (!(ref_yaw_ff_prev_t_ > 0.0) || !std::isfinite(ref_yaw_ff_prev_t_)) {
+                    ref_yaw_ff_prev_ = ref_yaw_;
+                    ref_yaw_ff_prev_t_ = t_now;
+                    ref_yaw_ff_rate_ = 0.0;
+                } else if (t_now - ref_yaw_ff_prev_t_ >= aim_ff_window_sec_) {
+                    const double span = t_now - ref_yaw_ff_prev_t_;
+                    ref_yaw_ff_rate_ = wrap_pi(ref_yaw_ - ref_yaw_ff_prev_) / span;
+                    ref_yaw_ff_prev_ = ref_yaw_;
+                    ref_yaw_ff_prev_t_ = t_now;
+                }
+                yaw_ff = aim_ff_vel_gain_ * ref_yaw_ff_rate_;
+                if (aim_ff_vel_limit_ > 0.0)
+                    yaw_ff = std::clamp(yaw_ff, -aim_ff_vel_limit_, aim_ff_vel_limit_);
+                if (!std::isfinite(yaw_ff))
+                    yaw_ff = 0.0;
+            }
+
+            // ⚠️ 前馈是**叠加**在角度环输出上的：不夹的话总速度指令会变成
+            //    max_out + FF，等于把 yaw_angle_max_out 这道速度刀偷偷抬高。
+            //    这里把"角度环输出 + 前馈"的整体再夹回 max_out。
+            const double yaw_vel_cap = g_["yaw_angle"].max_out;
+            double yaw_vel_ref = std::clamp(
+                yaw_angle_pid_.calc_error(yaw_err, dt) + yaw_ff, -yaw_vel_cap, yaw_vel_cap);
             double pitch_vel_ref = pitch_angle_pid_.calc_error(pitch_err, dt);
             tuner_.publish("gimbal_yaw_angle", ref_yaw_, current_yaw(), yaw_vel_ref);
             tuner_.publish("gimbal_pitch_angle", ref_pitch_, current_pitch(), pitch_vel_ref);
@@ -1409,6 +1468,12 @@ private:
     double target_yaw_ = 0.0, target_pitch_ = 0.0;
     double search_phase_ = 0.0;
     double search_hold_elapsed_ = 0.0;
+    double aim_ff_vel_gain_ = 0.0;
+    double aim_ff_vel_limit_ = 2.0;
+    double aim_ff_window_sec_ = 0.02;
+    double ref_yaw_ff_prev_ = 0.0;      // 上一次采样点的参考角
+    double ref_yaw_ff_prev_t_ = 0.0;    // 上一次采样点的时间 [s]
+    double ref_yaw_ff_rate_ = 0.0;      // 参考角速度（零阶保持）
     double search_center_yaw_ = 0.0;
     // search_center_yaw_ 是否已按"当前所在位置"设置过（每次进搜索只居中一次）
     bool search_center_set_ = false;
