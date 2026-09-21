@@ -164,6 +164,9 @@ gimbal_controller:
     #   台架辨识时可临时降到 1.0（见 sentry_tuner/pitch_gravity_id.py --torque-slew）。
     max_torque_slew_nm_s: 4.0       # pitch 用：缓慢起步防"攒力-挣脱-砸回"
     yaw_max_torque_slew_nm_s: 20.0  # yaw 用：几乎无摩擦，必须能快速刹车（见 docs/TUNING.md）
+    # yaw 静摩擦补偿：实测脱开力矩 0.27~0.59 N*m（随角度变化，疑似线束拖拽）。
+    # 0.35 = 低于最小脱开值、又不至于让已脱开的轴冲过头。
+    yaw_stiction_nm: 0.35
     # pitch 重力前馈：tau_ff = cos_coef*cos(theta) + sin_coef*sin(theta)
     #   theta = 控制坐标 pitch（rad，0 = 启动锁定的零位）。0 = 关闭。
     #   量纲 N·m。**不要用阶跃辨识**：pitch 被炮管重力压在止点上，力矩阶跃会在
