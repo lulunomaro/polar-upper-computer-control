@@ -112,6 +112,7 @@ def main():
     ap.add_argument('--out', default='/tmp/pitch_step_test.csv')
     ap.add_argument('--confirm-bench', action='store_true')
     ap.add_argument('--no-rc', action='store_true')
+    ap.add_argument('--pitch-kp', type=float, default=0.237120)
     args = ap.parse_args()
     if not args.confirm_bench:
         raise SystemExit('refusing to move motors without --confirm-bench')
@@ -144,6 +145,7 @@ def main():
         set_param('max_gimbal_torque', args.torque)
         set_param('yaw_velocity_max_out', args.torque)
         set_param('pitch_velocity_max_out', args.torque)
+        set_param('pitch_velocity_kp', args.pitch_kp)
         set_param('yaw_velocity_max_iout', 0.0)
         set_param('pitch_velocity_max_iout', 0.02)
         set_param('yaw_angle_max_out', 13.0)
