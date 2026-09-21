@@ -232,7 +232,10 @@ gimbal_controller:
     yaw_angle_kp: 15.0
     yaw_angle_ki: 0.008
     yaw_angle_kd: 0.15
-    yaw_angle_max_out: 2.0          # 2026-09-22：yaw 几乎无摩擦，8 rad/s(458°/s) 的瞬态速度参考必然超调；2 rad/s=115°/s 足够跟随自瞄
+    yaw_angle_max_out: 3.0          # 2026-09-22：yaw 几乎无摩擦，8 rad/s(458°/s) 必然超调；
+    #   但 2.0 rad/s(115°/s) 在第三轮大幅晃动实测里被追平（实测 |yaw_v| 峰值 1.77 rad/s，
+    #   即已顶到 2.0 这个盖，跟不上手速）-> 放到 3.0 rad/s=172°/s 再验。
+    #   注意：真正的“速度刀”是这一条；yaw_velocity_max_out 是速度环输出=力矩(N·m)。
     yaw_angle_max_iout: 0.1         # 首轮 anti-windup 上限（代码默认已对齐 0.1）
 
     # YAW 角速度环

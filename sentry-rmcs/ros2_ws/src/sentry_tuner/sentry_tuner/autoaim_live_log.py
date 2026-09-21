@@ -112,7 +112,8 @@ def main():
     ap.add_argument("--duration", type=float, default=25.0, help="arm 后录制时长 [s]")
     # 默认就是 sentry.yaml 的交付值（这样台架测出来的就是上车后的真实表现）
     ap.add_argument("--max-torque", type=float, default=1.0)
-    ap.add_argument("--yaw-vel-max", type=float, default=1.0, help="yaw 速度环输出上限 [rad/s]")
+    ap.add_argument("--yaw-vel-max", type=float, default=1.0, help="yaw 速度环输出上限 [N·m]（力矩！不是速度）")
+    ap.add_argument("--yaw-angle-max", type=float, default=3.0, help="yaw 角度环输出上限 [rad/s]（这才是速度刀）")
     ap.add_argument("--pitch-vel-max", type=float, default=0.6, help="pitch 速度环输出上限 [rad/s]")
     ap.add_argument("--torque-slew", type=float, default=4.0, help="力矩变化率限制 [N·m/s]")
     ap.add_argument("--yaw-slew", type=float, default=6.0, help="参考 yaw 限速率 [rad/s]（yaml 交付值）")
@@ -120,6 +121,8 @@ def main():
     ap.add_argument("--rate", type=float, default=100.0, help="CSV 采样率 [Hz]")
     ap.add_argument("--lock-timeout", type=float, default=180.0, help="等首次锁定 [s]")
     ap.add_argument("--no-arm", action="store_true", help="INIT 后只观察，不重新 arm")
+    ap.add_argument("--arm-now", action="store_true",
+                    help="INIT 后直接 arm（云台先抬平），不等锁定；用于连续复测")
     ap.add_argument("--confirm-bench", action="store_true")
     ap.add_argument("--csv", default="/tmp/autoaim_live.csv")
     ap.add_argument("--txt", default="/tmp/autoaim_live.txt")
@@ -142,12 +145,13 @@ def main():
 
         # 安全力矩上限（INIT 也会用这一套）
         set_param("max_gimbal_torque", args.max_torque)
+        set_param("yaw_angle_max_out", args.yaw_angle_max)
         set_param("yaw_velocity_max_out", args.yaw_vel_max)
         set_param("pitch_velocity_max_out", args.pitch_vel_max)
         set_param("max_torque_slew_nm_s", args.torque_slew)
         set_param("aim_max_slew_rad_s", args.yaw_slew)
         set_param("aim_max_slew_pitch_rad_s", args.pitch_slew)
-        log(f">>> 限幅: torque={args.max_torque}N·m yaw_v_max={args.yaw_vel_max} "
+        log(f">>> 限幅: torque={args.max_torque}N·m yaw_angle_max={args.yaw_angle_max}rad/s yaw_v_max={args.yaw_vel_max}N·m "
             f"pitch_v_max={args.pitch_vel_max} slew_xy={args.torque_slew}/{args.yaw_slew}")
         # 台架旁路：遥控器没电，模拟 SC 上档
         set_param("bench_no_rc", True)
@@ -160,10 +164,13 @@ def main():
         n.wait_for(lambda: int(n.state.mode) == AUTO_AIM, 60.0, "INIT -> MODE_AUTO_AIM")
         log(f">>> INIT 完成，已进入 MODE_AUTO_AIM（aim_mode={int(n.state.aim_mode)}）")
 
-        set_param("enable_output", False)
-        armed = False
-        n.spin(0.3)
-        log(">>> 已落闸：现在云台不出力。可以放心把装甲板举到相机前")
+        if args.arm_now:
+            log(">>> --arm-now：保持 arm（云台已抬平，等你把靶举进画面）")
+        else:
+            set_param("enable_output", False)
+            armed = False
+            n.spin(0.3)
+            log(">>> 已落闸：现在云台不出力。可以放心把装甲板举到相机前")
 
         n.phase = "wait"
         n.wait_for(lambda: n.locked(), args.lock_timeout, "首次锁定")
