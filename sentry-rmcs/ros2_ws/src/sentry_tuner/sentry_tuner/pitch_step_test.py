@@ -188,8 +188,11 @@ def main():
     ap.add_argument("--pitch-kp", type=float, default=0.237120)
     ap.add_argument("--ramp-rate", type=float, default=0.2, help="reference ramp [rad/s]")
     ap.add_argument("--torque-slew", type=float, default=1.0, help="torque slew limit [N*m/s]")
-    ap.add_argument("--ff-cos", type=float, default=0.0, help="pitch gravity feedforward to restore after test")
-    ap.add_argument("--ff-sin", type=float, default=0.0, help="pitch gravity feedforward to restore after test")
+    # 默认 None = 不改动节点的重力前馈（保留 yaml / 辨识填进去的值）。
+    # 之前默认 0.0 会把前馈清零：pitch 要自己攒 0.19 N*m 顶重力 + 0.36 N*m
+    # 破静摩擦，阶跃几乎走不动（2026-09-21 实测只走了 0.011/0.10 rad）。
+    ap.add_argument("--ff-cos", type=float, default=None, help="pitch 重力前馈 cos 系数（不填=保持现状）")
+    ap.add_argument("--ff-sin", type=float, default=None, help="pitch 重力前馈 sin 系数（不填=保持现状）")
     ap.add_argument("--out", default="/tmp/pitch_step_test.csv")
     ap.add_argument("--confirm-bench", action="store_true")
     ap.add_argument("--no-rc", action="store_true")
@@ -202,8 +205,10 @@ def main():
     require_finite("--ramp-rate", args.ramp_rate, lo=0.001, hi=5.0)
     require_finite("--torque-slew", args.torque_slew, lo=0.01, hi=20.0)
     require_finite("--pitch-kp", args.pitch_kp, lo=0.0)
-    require_finite("--ff-cos", args.ff_cos)
-    require_finite("--ff-sin", args.ff_sin)
+    if args.ff_cos is not None:
+        require_finite("--ff-cos", args.ff_cos)
+    if args.ff_sin is not None:
+        require_finite("--ff-sin", args.ff_sin)
     if not (0.02 <= abs(args.step) <= 0.2):
         raise SystemExit("|--step| must be in [0.02, 0.2] rad")
 
@@ -251,8 +256,10 @@ def main():
         set_param("require_arm_cycle", False)
         set_param("max_torque_slew_nm_s", args.torque_slew)
         set_param("aim_max_slew_pitch_rad_s", args.ramp_rate)
-        set_param("pitch_gravity_ff_cos", args.ff_cos)
-        set_param("pitch_gravity_ff_sin", args.ff_sin)
+        if args.ff_cos is not None:
+            set_param("pitch_gravity_ff_cos", args.ff_cos)
+        if args.ff_sin is not None:
+            set_param("pitch_gravity_ff_sin", args.ff_sin)
         print(">>> 3 s before output enable", flush=True)
         node.spin(3.0)
         set_param("enable_output", True)
