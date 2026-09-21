@@ -43,7 +43,39 @@ $WS    = 'source /opt/sentry_ws/install/setup.bash'
 $ROOT  = $PSScriptRoot
 $RC_ARG = if ($NoRc) { ' --no-rc' } else { '' }
 
-function Invoke-Nuc([string]$bash) { ssh $HOST_ $bash }
+# 原生命令的 stderr 不要变成 terminating error（否则 docker 一句 warning 就中断流程）
+$PSNativeCommandUseErrorActionPreference = $false
+
+# NUC 的 ssh 偶发瞬时报连接阶段的 Permission denied（本地网络栈/限流，不是认证失败）。
+# 这类失败一定发生在建立连接阶段，远端什么都没执行，所以重试是安全的；
+# 已经跑起来的命令不会重放。
+function Invoke-Nuc([string]$bash) {
+    for ($i = 1; $i -le 3; $i++) {
+        $out = & ssh $HOST_ $bash 2>&1
+        $code = $LASTEXITCODE
+        if ($code -eq 0) { $out; return }
+        if ($i -lt 3 -and (($out -join ' ') -match 'port 22: Permission denied|Connection closed|Connection timed out|Connection refused|kex_exchange_identification|Connection reset')) {
+            Write-Host ('   [ssh 连接失败，重试 {0}/3 ...]' -f $i) -ForegroundColor DarkYellow
+            Start-Sleep -Seconds 2
+            continue
+        }
+        $out; return
+    }
+}
+
+function Invoke-Scp([string[]]$ScpArgs) {
+    for ($i = 1; $i -le 3; $i++) {
+        $out = & scp @ScpArgs 2>&1
+        $code = $LASTEXITCODE
+        if ($code -eq 0) { $out; return }
+        if ($i -lt 3 -and (($out -join ' ') -match 'port 22: Permission denied|Connection closed|Connection timed out|Connection refused|Connection reset')) {
+            Write-Host ('   [scp 连接失败，重试 {0}/3 ...]' -f $i) -ForegroundColor DarkYellow
+            Start-Sleep -Seconds 2
+            continue
+        }
+        $out; return
+    }
+}
 
 switch ($Cmd.ToLower()) {
     'ssh'      { ssh $HOST_ }
@@ -77,11 +109,11 @@ switch ($Cmd.ToLower()) {
         Write-Host ">> 先安全落闸（如 NUC 上已有旧容器，先停掉）" -ForegroundColor Yellow
         Invoke-Nuc "test -f ~/sentry-rmcs-deploy/sentry-safe-off.sh && bash ~/sentry-rmcs-deploy/sentry-safe-off.sh || true" | Out-Null
         Write-Host ">> 推送源码到 NUC（约 0.5 MB）" -ForegroundColor Cyan
-        scp -r "$src\*" "${HOST_}:~/sentry-rmcs-deploy/src/" | Out-Null
+        Invoke-Scp @("-r", "$src\*", "${HOST_}:~/sentry-rmcs-deploy/src/") | Out-Null
         Write-Host ">> 同步安全配置（compose/.env/rebuild/safe-off）" -ForegroundColor Cyan
-        scp "$docker\docker-compose.yml" "$docker\.env" "${HOST_}:~/sentry-rmcs-deploy/docker/" | Out-Null
-        scp "$docker\rebuild.sh" "${HOST_}:~/sentry-rmcs-deploy/rebuild.sh" | Out-Null
-        scp $safe "${HOST_}:~/sentry-rmcs-deploy/sentry-safe-off.sh" | Out-Null
+        Invoke-Scp @("$docker\docker-compose.yml", "$docker\.env", "${HOST_}:~/sentry-rmcs-deploy/docker/") | Out-Null
+        Invoke-Scp @("$docker\rebuild.sh", "${HOST_}:~/sentry-rmcs-deploy/rebuild.sh") | Out-Null
+        Invoke-Scp @("$safe", "${HOST_}:~/sentry-rmcs-deploy/sentry-safe-off.sh") | Out-Null
         Invoke-Nuc "chmod +x ~/sentry-rmcs-deploy/rebuild.sh ~/sentry-rmcs-deploy/sentry-safe-off.sh" | Out-Null
         $rebuildArgs = @()
         if ($Rest -contains 'clean') { $rebuildArgs += '--clean' }
@@ -101,7 +133,7 @@ switch ($Cmd.ToLower()) {
             Write-Host ">> 启动 yaw-only 测试容器" -ForegroundColor Cyan
             Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
             Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
-            scp $test "${HOST_}:~/sentry-rmcs-deploy/yaw_return_test.py" | Out-Null
+            Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/yaw_return_test.py") | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/yaw_return_test.py ${CT}:/tmp/yaw_return_test.py"
             Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/yaw_return_test.py --target-yaw-mid $target --duration 5 --max-torque $torque --confirm-bench$RC_ARG'"
         }
@@ -110,7 +142,7 @@ switch ($Cmd.ToLower()) {
                 Invoke-Nuc "mkdir -p ~/sentry-rmcs-deploy/data && docker cp ${CT}:/tmp/yaw_return_test.csv ~/sentry-rmcs-deploy/data/yaw_return_test.csv" | Out-Null
                 $localData = Join-Path $ROOT 'build_artifacts\yaw_return_test.csv'
                 New-Item -ItemType Directory -Force -Path (Split-Path $localData) | Out-Null
-                scp "${HOST_}:~/sentry-rmcs-deploy/data/yaw_return_test.csv" $localData | Out-Null
+                Invoke-Scp @("${HOST_}:~/sentry-rmcs-deploy/data/yaw_return_test.csv", "$localData") | Out-Null
                 Write-Host ">> 测试 CSV: $localData" -ForegroundColor Cyan
             } catch {
                 Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
@@ -129,7 +161,7 @@ switch ($Cmd.ToLower()) {
             Write-Host ">> 启动 pitch-only 测试容器" -ForegroundColor Cyan
             Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
             Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
-            scp $test "${HOST_}:~/sentry-rmcs-deploy/pitch_hold_test.py" | Out-Null
+            Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/pitch_hold_test.py") | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_hold_test.py ${CT}:/tmp/pitch_hold_test.py"
             Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_hold_test.py --duration 5 --max-torque 0.5 --confirm-bench$RC_ARG'"
         }
@@ -138,7 +170,7 @@ switch ($Cmd.ToLower()) {
                 Invoke-Nuc "mkdir -p ~/sentry-rmcs-deploy/data && docker cp ${CT}:/tmp/pitch_hold_test.csv ~/sentry-rmcs-deploy/data/pitch_hold_test.csv" | Out-Null
                 $localData = Join-Path $ROOT 'build_artifacts\pitch_hold_test.csv'
                 New-Item -ItemType Directory -Force -Path (Split-Path $localData) | Out-Null
-                scp "${HOST_}:~/sentry-rmcs-deploy/data/pitch_hold_test.csv" $localData | Out-Null
+                Invoke-Scp @("${HOST_}:~/sentry-rmcs-deploy/data/pitch_hold_test.csv", "$localData") | Out-Null
                 Write-Host ">> 测试 CSV: $localData" -ForegroundColor Cyan
             } catch {
                 Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
@@ -151,6 +183,9 @@ switch ($Cmd.ToLower()) {
     'pitch-step' {
         $step = if ($Rest.Count -ge 1) { $Rest[0] } else { '0.1' }
         $torque = if ($Rest.Count -ge 2) { $Rest[1] } else { '0.5' }
+        # 可选第 3 个参数：pitch 角速度环 Kp 覆盖（默认 0.23712，原车标定值）
+        #   .\nuc.ps1 pitch-step -0.15 1.2 -NoRc 0.5
+        $kp = if ($Rest.Count -ge 3) { ' --pitch-kp ' + $Rest[2] } else { '' }
         Write-Host ">> 先同步并编译最新代码" -ForegroundColor Cyan
         & $PSCommandPath push
         $test = Join-Path $ROOT 'sentry-rmcs\ros2_ws\src\sentry_tuner\sentry_tuner\pitch_step_test.py'
@@ -159,16 +194,16 @@ switch ($Cmd.ToLower()) {
             Write-Host ">> 启动 pitch-step 测试容器" -ForegroundColor Cyan
             Invoke-Nuc "sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' ~/sentry-rmcs-deploy/docker/.env"
             Invoke-Nuc "cd ~/sentry-rmcs-deploy/docker && docker compose up -d --force-recreate"
-            scp $test "${HOST_}:~/sentry-rmcs-deploy/pitch_step_test.py" | Out-Null
+            Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/pitch_step_test.py") | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/pitch_step_test.py ${CT}:/tmp/pitch_step_test.py"
-            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_step_test.py --step $step --torque $torque --confirm-bench$RC_ARG'"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/pitch_step_test.py --step $step --torque $torque --confirm-bench$RC_ARG$kp'"
         }
         finally {
             try {
                 Invoke-Nuc "mkdir -p ~/sentry-rmcs-deploy/data && docker cp ${CT}:/tmp/pitch_step_test.csv ~/sentry-rmcs-deploy/data/pitch_step_test.csv" | Out-Null
                 $localData = Join-Path $ROOT 'build_artifacts\pitch_step_test.csv'
                 New-Item -ItemType Directory -Force -Path (Split-Path $localData) | Out-Null
-                scp "${HOST_}:~/sentry-rmcs-deploy/data/pitch_step_test.csv" $localData | Out-Null
+                Invoke-Scp @("${HOST_}:~/sentry-rmcs-deploy/data/pitch_step_test.csv", "$localData") | Out-Null
                 Write-Host ">> 测试 CSV: $localData" -ForegroundColor Cyan
             } catch {
                 Write-Host ">> 未能复制测试 CSV: $($_.Exception.Message)" -ForegroundColor Yellow
@@ -184,7 +219,7 @@ switch ($Cmd.ToLower()) {
         if (-not (Test-Path $f)) { throw "找不到固件: $f" }
         $name = [IO.Path]::GetFileName($f)
         Write-Host ">> 传固件 $name" -ForegroundColor Cyan
-        scp $f "${HOST_}:~/sentry-rmcs-deploy/firmware/$name" | Out-Null
+        Invoke-Scp @("$f", "${HOST_}:~/sentry-rmcs-deploy/firmware/$name") | Out-Null
         Write-Host ">> dfu-util 刷写" -ForegroundColor Cyan
         Invoke-Nuc "cd ~/sentry-rmcs-deploy && echo spark | sudo -S dfu-util -d a11c:d401 -a 0 -D firmware/$name"
     }
