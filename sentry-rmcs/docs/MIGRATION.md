@@ -23,7 +23,7 @@
 | `application/robot_cmd/CAN_*.c` | ~1500 | **废弃** | 由 librmcs + `sentry_bridge/dji_motor.hpp` 取代 |
 | `application/assist/data_exchange.c` | ~100 | **废弃** | 改用 ROS2 话题 |
 | `Src/freertos.c` | — | **废弃** | C 板不再跑 RTOS |
-| `application/robot_param_sentineil.h` | 245 | `sentry_bringup/config/sentry.yaml` | 拆成"几何"和"控制参数"两部分 |
+| `application/robot_param_sentineil.h` | 249 | `sentry_bringup/config/sentry.yaml` | 拆成"几何"和"控制参数"两部分 |
 
 ---
 
@@ -46,7 +46,8 @@
 | `GIMBAL_DIRECT_PITCH_MID` | `gimbal_controller.pitch_mid` | 2.732 |
 | `GIMBAL_UPPER/LOWER_LIMIT_PITCH` | `gimbal_controller.pitch_upper/lower_limit` | 0.24 / -0.66 |
 | `KP_GIMBAL_YAW_ANGLE` 等 4 组 PID | `gimbal_controller.{yaw,pitch}_{angle,velocity}_*` | 见 yaml |
-| `SEARCHING_RATE` | `gimbal_controller.search_rate` | 0.015 |
+| `SEARCHING_RATE` | `gimbal_controller.search_velocity` / `search_range` / `search_hold_sec` | 0.5 rad/s / 0.9 rad / 1.0 s |
+| `SEARCHING_HOLD_TIME` | 同上（`search_hold_sec`） | 1.0 |
 | `FRIC_*_SPEED` | `shoot_controller.friction_{l,r}_speed` | ∓655 |
 | `TRIGGER_SPEED` | `shoot_controller.trigger_speed` | 690 |
 | `BLOCK_TIME` / `REVERSE_TIME` / `REVERSE_SPEED` | `shoot_controller.block_time_ms` / `reverse_time_ms` / `trigger_speed_reverse` | 170 / 110 / -280 |
@@ -56,6 +57,12 @@
 | `__GYRO_BIAS_YAW` | `imu_ekf.gyro_bias_yaw` | -0.000586855 |
 
 **一个关键差别**：原来改参数要重新编译 + 烧录；现在改 `sentry.yaml` 重启节点即可。
+
+> ⚠️ 但「改 yaml 生效」有个前提：**参数名 / 节点名必须逐字对得上**，
+> 否则节点会用代码里的 `declare_parameter` 默认值继续跑，**不报任何错**。
+> 几处"代码默认比 yaml 宽松"的参数（`max_gimbal_torque`、`yaw/pitch_velocity_max_out`）
+> 详见 `config/sentry.yaml` 的注释和 `SAFETY_BRINGUP.md` 第 0 节。
+> pitch 的符号与限位实测记录见 `PITCH_SIGN_CALIBRATION.md`。
 
 ---
 
@@ -98,13 +105,21 @@ shoot_controller   ──> /sentry/shoot/motor_commands   ──┘
 
 ## 4. 特意保留的设计
 
-### 4.1 PID 用"原始电流"口径
+### 4.1 PID 的输出口径是转矩（N·m）
 
-`MotorCommand.raw_current` 是 **CAN 原始电流值**（M3508 ±16384），
-不是转矩。原因：这样原车调好的增益可以 **1:1 照抄**，不用做转矩常数换算。
+`MotorCommand.control_torque` 是 **输出端转矩（N·m，float64）**，不是 CAN 原始电流。
+raw ↔ SI 的换算（转矩常数、减速比、编码器零点）全部封在
+`sentry_bridge/include/sentry_bridge/dji_motor.hpp` 里，控制器不碰 CAN 语义。
+消息定义 `sentry_msgs/msg/MotorCommand.msg` 里也写明了这一点。
 
-代价是失去了"电机无关"的抽象。如果以后想换电机，改
-`sentry_bridge/src/dji_motor.hpp` 里的 `kRawCurrentMax` / `kTorqueConstant`。
+好处是"反馈输出侧 / 设定转子侧"这种口径错配**从结构上不可能再发生** ——
+迁移初期正是因为这个差 14 倍（`VERIFICATION.md` 的 P0-2）。
+
+代价：原车按"原始电流"调出来的增益**不能 1:1 照抄**，要按
+`Kp_torque = Kp_raw * ratio * torque_per_raw` 换算。换算表和逐项数值见
+`RMCS_ALIGNMENT.md` 第三节，`config/sentry.yaml` 顶部也有完整对照。
+以后再换电机（达妙 / CyberGear）只需要改 `dji_motor.hpp` 的
+`kRawCurrentMax` / `kTorqueConstant` 和 `make_default_layout()`。
 
 ### 4.2 逆运动学逐字照抄
 
@@ -144,7 +159,9 @@ fork 里改成了这组），说明是踩坑换来的。
 
 ### 失联保护链路
 
-1. **遥控器掉线** → 三个控制器各自检测 `rc_online()` → 输出 0
+1. **遥控器掉线** → 三个控制器各自检测 `rc_online()` → 输出 0。
+   实现细节：控制器订阅到 `online=false` 的单帧**不会立刻**清 arm，
+   只在连续 0.3 s 收不到**有效帧**时才判定掉线（避免遥控器偶发丢包直接把云台打进安全态）。
 2. **NUC 崩溃/容器挂掉** → C 板收不到下行帧 → **librmcs 固件的看门狗**会处理
 3. **USB 掉线** → `sentry_bridge` 的 `/sentry/board_status.connected = false`
 

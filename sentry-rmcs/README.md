@@ -219,7 +219,7 @@ GPL-3.0**。如果将来需要闭源部分代码，必须把 librmcs 换成自�
 ### 上车前必做
 
 1. 验证 **USB 拔掉后电机是否失能**（librmcs 看门狗行为）—— 最重要的安全项
-2. 校对 `gimbal_controller.yaw_mid` / `pitch_mid`（不同车机械零位不同）
+2. 校对 `gimbal_controller.yaw_mid` / `pitch_mid`（不同车机械零位不同）；pitch 方向/零位/限位已实测标定，见 [docs/PITCH_SIGN_CALIBRATION.md](docs/PITCH_SIGN_CALIBRATION.md)（水平位电机关 ≈2.633，配置 `pitch_mid=2.732`、限位 [-0.66,+0.24] 均在机械行程内）
 3. 先用 `enabled:=bridge,imu` 只启这两个节点，确认数据正常再加控制器
 4. 遥控器握在手里，第一次上电用最低速度试
 
@@ -297,9 +297,9 @@ Windows 用 `remote-flash.ps1`。完整说明见 **[`docs/REMOTE_FLASH.md`](docs
 | 措施 | 说明 |
 |---|---|
 | `sentry_control/target_gate.hpp` | 新鲜度 / tracking / gimbal_valid / NaN / Inf / 越界 全部过一遍，不过就退回 SEARCHING |
-| **参考角速率限制** | 参考角按 `aim_max_slew_rad_s`（默认 10 rad/s）爬过去，绝不把阶跃喂给角度环 —— 这是"不甩"的关键 |
+| **参考角速率限制 + 力矩变化率限制** | 参考角按 `aim_max_slew_rad_s`（yaw 6.0 / pitch 3.0）爬过去，输出力矩按 `max_torque_slew_nm_s`（默认 4 N·m/s）限速率。阶跃激励在重力/静摩擦大的 pitch 轴上会造成"攒力-挣脱-砸回"卡顿，两条限速都必须生效 |
 | NaN 不再被"修"成 0 | 0 rad 是合法角度，把 NaN 改成 0 等于命令云台转向正前方；现在整帧判无效 |
-| 搜索扫描修好 | 旧版把 `search_rate` 当相位速率用，峰值只有 0.018 rad/s（≈1°/s，等于不扫） |
+| 搜索扫描修好 | 旧版把 `search_rate` 当相位速率用，峰值只有 0.018 rad/s（≈1°/s，等于不扫）；现参数为 `search_velocity`（峰值角速度 rad/s）/ `search_range`（半幅 rad）/ `search_hold_sec` |
 | 射击加锁定门 | `require_tracking_to_fire`（默认 true），没锁定不打弹 |
 
 完整分析、证据链、参数标定建议、以及**给自瞄侧的对接要求**见
@@ -321,16 +321,15 @@ Windows 用 `remote-flash.ps1`。完整说明见 **[`docs/REMOTE_FLASH.md`](docs
 **DBUS 失效保护**（发射机断电走安全档而不是中档）。
 
 ```
-$ /opt/sentry_ws/install/lib/sentry_bridge/test_dji_motor      # 13 tests
+$ /opt/sentry_ws/install/lib/sentry_bridge/test_dji_motor      # 14 tests
 $ /opt/sentry_ws/install/lib/sentry_control/test_unit_chain    # 11 tests
-[==========] 24 tests from 6 test suites ran.
-[  PASSED  ] 24 tests.
+# 合计 25 个 gtest 用例（本地容器实测 14 + 11，全过）
 ```
 
 ### ⚠️ 上车前必做
 
-1. **云台反馈源需要重标**：原车云台双环用 IMU 角速度，当前用电机转速，增益会失配
-2. **`yaw_mid` / `pitch_mid` / pitch 限位**：坐标系变了，必须整车重新标定
+1. **云台反馈源**：已按原车对齐（`angle_feedback_source`/`velocity_feedback_source` 都是 `imu`，位置环用锁零位后的 IMU 角 + 启动锁存零位），但**增益仍需实车分级复标**；pitch 从最大俯角抬不起来是重力负载问题，先做 `pitch-id` 重力前馈辨识再放大 `max_gimbal_torque`
+2. **`yaw_mid` / `pitch_mid` / pitch 限位**：~~坐标系变了，必须整车重新标定~~ → 已实测（2026-09-21）：坐标系与原车逐项一致，**pitch 正数 = 低头**，行程 1.28 rad，现有 `pitch_mid=2.732` 与限位 `[-0.66,+0.24]` 都在机械行程内、**不需要改**，详见 [docs/PITCH_SIGN_CALIBRATION.md](docs/PITCH_SIGN_CALIBRATION.md)
 3. **USB 拔掉后电机是否失能**：librmcs 的 IWDG 是 MCU 看门狗，不是"NUC 失联断电机"，
    真正的兜底是电调自身 CAN 超时（约 1s）—— 必须实测
 

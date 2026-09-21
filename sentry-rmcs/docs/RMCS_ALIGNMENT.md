@@ -61,7 +61,9 @@ if (fresh) {
 }
 ```
 
-**收益**：控制器再也看不到 CAN、ID、电流量程、减速比、转矩常数。
+**收益**：控制器再也不用碰 CAN 帧格式、电流量程、减速比、转矩常数。
+（控制器仍要指定 `motor_type` + `motor_id` —— 因为 CAN2 上 GM6020 id1/2 与
+M3508 id1/2 的 ID 完全相同，必须靠类型区分，见 `MotorCommand.msg` 的注释。）
 "反馈输出侧 / 设定转子侧"这种不一致**从结构上不可能发生**。
 
 ### 2. 运动学回到输出端口径
@@ -151,7 +153,7 @@ max_out   = max_out_raw * torque_per_raw
 | M3508 @14:1 | **2.6699e-4** N·m/raw | 0.0156228 | 16384 ↔ 20 A |
 | M3508 @1:1 | 1.9070e-5 | 0.0156228 | 16384 ↔ 20 A |
 | M2006 @1:1 | 5.0000e-6 | 0.005 | 10000 ↔ 10 A |
-| GM6020 @1:1 | 8.8920e-5 | 0.741 | 25000 ↔ 3 A |
+| GM6020 @1:1 | **7.4100e-5** | 0.741 | 30000 ↔ 3 A（电压帧 `0x1FF`；30000 = `DJI_GM6020_MAX_VOLTAGE`，属等效量纲） |
 
 输出端最大转矩：
 
@@ -171,17 +173,22 @@ max_out   = max_out_raw * torque_per_raw
 | `wheel_vel_kd` | 0.1 | 3.7378e-4 |
 | `wheel_vel_max_out` | 16000 | 4.2718 |
 | `wheel_vel_max_iout` | 1000 | 0.26699 |
-| `yaw_velocity_kp` | 20000 | **1.77840** |
-| `yaw_velocity_ki` | 2.0 | 1.7784e-4 |
-| `yaw_velocity_kd` | 1.0 | 8.8920e-5 |
-| `yaw_velocity_max_out` | 30000 | 2.6676 |
-| `pitch_velocity_kp` | 3200 | **0.284540** |
-| `pitch_velocity_ki` | 20.0 | 1.77840e-3 |
-| `pitch_velocity_kd` | 37.0 | 3.29000e-3 |
+| `yaw_velocity_kp` | 20000 | **1.48200** |
+| `yaw_velocity_ki` | 2.0 | 1.4820e-4 |
+| `yaw_velocity_kd` | 1.0 | 7.4100e-5 |
+| `yaw_velocity_max_out` | 30000 | 2.2230（= 满量程；**yaml 里刻意压到 0.05**） |
+| `pitch_velocity_kp` | 3200 | **0.237120** |
+| `pitch_velocity_ki` | 20.0 | 1.48200e-3 |
+| `pitch_velocity_kd` | 37.0 | 2.74170e-3 |
+| `pitch_velocity_max_out` | 30000 | 2.2230（同上，yaml 压到 0.05） |
 | `friction_kp` | 630 | **0.012014** |
 | `friction_max_out` | 16000 | 0.305126 |
 | `trigger_kp` | 320 | **1.6e-3** |
 | `trigger_max_out` | 10000 | 0.05 |
+
+> 云台速度环这几个系数是按 GM6020 `kRawCurrentMax = 30000` 算的（早期版本用过
+> 25000，那张表已经作废）。"现（N·m）"列是**换算值**；yaml 里 `max_out` 用的是
+> 更保守的首轮值 `0.05`，别把这一列当成实际生效值。
 
 **角度环不需要换算**（输入 rad、输出 rad/s，与电流无关）：
 `yaw_angle_*` / `pitch_angle_*` 保持原值。
@@ -192,20 +199,23 @@ max_out   = max_out_raw * torque_per_raw
 
 ## 四、验证
 
-### 单元测试（13 个）
+### 单元测试（25 个）
 
-新增 4 个转矩相关用例：
-
+```text
+sentry_bridge  test_dji_motor     14 tests  PASSED
+sentry_control test_unit_chain    11 tests  PASSED
+                                 -----------
+                                 25 tests  PASSED  （0 failures）
 ```
-[  PASSED  ] 13 tests.
-```
 
-覆盖：
+其中 4 个是本轮"转矩口径"新增的用例：
 - `MaxTorqueMatchesMotorSpec` —— 四种电机的输出端最大转矩
   （M3508@14 = 4.374、M3508@1 = 0.31245、M2006 = 0.05、GM6020 = 2.223）
 - `FullTorqueMapsToFullRawCurrent` —— 满转矩 → 满 raw，超量程限幅
 - `HalfTorqueIsAboutHalfCurrent` —— 线性度
 - `ReversedFlipsBothFeedbackAndCommand` —— 反向电机的符号一致性
+
+> 测试数的权威口径见 `VERIFICATION.md` 第 7.7 节。
 
 ### 全栈
 

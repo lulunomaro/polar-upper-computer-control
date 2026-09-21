@@ -45,7 +45,7 @@ case DJI_M6020:                 get(id + 3);   // = 0x204 + id
 
 **问题**：
 - C 反馈：`fdb.vel = speed_rpm * 2π/60` —— **转子侧**，不除减速比（`CAN_receive.c:379`）
-- C 设定：`set = (...)/R * reduction_ratio` —— 也是**转子侧**（`chassis_omni.c:392`）
+- C 设定：`set = (...)/R * reduction_ratio` —— 也是**转子侧**（`chassis_omni.c:278-281`）
 - 我的反馈：`sign / ratio / 60 * 2π * rpm` —— **输出侧**（÷14）
 - 我的设定：`(...) * (ratio / R)` —— 转子侧（×14）
 
@@ -66,7 +66,7 @@ case DJI_M6020:                 get(id + 3);   // = 0x204 + id
 但 `direction` **只在 `chassis_mecanum.c` 用**，`chassis_omni.c` 的逆运动学里根本没有它：
 
 ```c
-// chassis_omni.c:392 —— 没有 * direction
+// chassis_omni.c:278-281 —— 没有 * direction
 chassis.set[0] = (( -vx + vy )/√2 - L*wz) / R * chassis.wheel[0].reduction_ratio;
 ```
 
@@ -79,7 +79,7 @@ chassis.set[0] = (( -vx + vy )/√2 - L*wz) / R * chassis.wheel[0].reduction_rat
 
 ### P0-4　云台反馈源用错（电机转速 vs IMU 角速度）✅ 已记录，需实车标定
 
-**问题**：C 的云台双环用的是 **IMU**（`gimbal_yaw_pitch_direct.c:241-245`）：
+**问题**：C 的云台双环用的是 **IMU**（`gimbal_yaw_pitch_direct.c:281-285`）：
 ```c
 feedback_pos.pitch = GetImuAngle(AX_PITCH);     // IMU 角度
 feedback_vel.pitch = GetImuVelocity(AX_PITCH);  // IMU 角速度
@@ -126,24 +126,22 @@ feedback_vel.pitch = GetImuVelocity(AX_PITCH);  // IMU 角速度
 | `game_progress` 取错半字节 | `d[0]` → `d[0] >> 4` |
 | `chassis_power_limit` 从未解析（P2-16） | 从 0x0201 offset 10 解析 |
 | 缺电机在线标志，控制器在假反馈上闭环 | `DjiMotorState` 加 `online`，三个控制器都检查 |
-| 仓库无任何单元测试 | 新增 `test_dji_motor.cpp`，9 个用例 |
+| 仓库无任何单元测试 | 新增 `test_dji_motor.cpp`，14 个用例 |
 
 ---
 
 ## 四、验证方式
 
-### 4.1 单元测试（新增）
+### 4.1 单元测试
 
-```
-$ /opt/sentry_ws/install/lib/sentry_bridge/test_dji_motor
-[==========] Running 9 tests from 3 test suites.
-[  PASSED  ] 9 tests.
-```
+两个测试可执行文件，共 **25 个用例**（跑法见第 7.7 节）：
 
-覆盖：
-- 反馈 CAN ID 映射（含 GM6020/M3508 碰撞场景）3 个
-- 控制帧 ID / 槽位（含 id5-8）4 个
-- 反馈解析口径（不除减速比）+ 限幅 2 个
+| 可执行文件 | 用例数 | 覆盖 |
+|---|---|---|
+| `test_dji_motor`（sentry_bridge） | 14 | 反馈 CAN ID 映射（含 GM6020/M3508 ID 碰撞）、控制帧 ID/槽位（含 id5-8）、反馈解析口径 + 限幅、大端字节序、转矩换算 |
+| `test_unit_chain`（sentry_control） | 11 | 底盘运动学与反馈的单位链、NaN 不穿过限幅、`TargetGate` 的 6 个自瞄安全用例（见第 7.5 节） |
+
+> 用例总数会随改动变化，**以实际跑一遍的结果为准**。
 
 ### 4.2 全栈冒烟
 
@@ -177,7 +175,13 @@ $ ros2 param set /chassis_controller wheel_vel_kp 275.5
 ## 五、还没解决的（必须实车做）
 
 1. **云台反馈源（P0-4）** —— 需要实车重新标定增益，或复刻 C 的 IMU+编码器融合
-2. **`yaw_mid` / `pitch_mid` / pitch 限位** —— 坐标系变了，必须整车重新标定
+2. ~~**`yaw_mid` / `pitch_mid` / pitch 限位** —— 坐标系变了，必须整车重新标定~~
+   → **已实测澄清（2026-09-21）**：坐标系**没有变**。`imu.pitch` 与 `motor.angle`
+   同号、幅值差 0.4%，与原车 `BMI088_BOARD_INSTALL_SPIN_MATRIX` +
+   `GIMBAL_DIRECT_PITCH_DIRECTION = 1` 逐项一致；`pitch_mid = 2.732` 与限位
+   `[-0.66, +0.24]` 都落在机械行程内（抬头余量 4.4°、低头余量 17.6°），
+   **不需要改**。完整推导见 `docs/PITCH_SIGN_CALIBRATION.md`。
+   （保留待办：`yaw_mid` 的机械零位仍建议按实车核对一次。）
 3. **全部 PID 增益** —— 口径虽然对齐了，但 P0-4 之后云台增益仍要重标
 4. **USB 拔掉后电机是否失能** —— librmcs 固件的 IWDG 是 MCU 看门狗，不是"NUC 失联断电机"，
    真正的兜底是电调自身的 CAN 超时（约 1s）。**上车前必须实测**
@@ -220,14 +224,18 @@ $ ros2 param set /chassis_controller wheel_vel_kp 275.5
 实车那份 fork（`rmul26_sentineil`）把上位机报文的 `tracking` 标志位的
 **消费逻辑整条删掉了**：
 
-```
-usb_typdef.h:625         struct { bool tracking; } tracking;   ← 报文里有
-usb_task.c:1220          ROBOT_CMD_DATA.tracking.tracking = ...; ← 拷贝了
-usb_task.c:1343          GetSCcmdtracking() { ... }             ← getter 写了
-supervisory_computer_cmd.h                                      ← 但没声明
-全工程 grep GetSCcmdtracking                                    ← 零调用
-gimbal_yaw_pitch_direct.c:380   reference.yaw = loop_fp32_constrain(
-                                    GetScCmdGimbalAngle(AX_YAW), -PI, PI);  ← 无条件跟随
+```text
+# 上面的行号描述的是"交付时未打补丁"的那份 rmul26_sentineil fork。
+# 仓库里的 StandardRobotpp-sentry/ 工作副本已经打了
+# firmware/legacy-cboard-fix/ 的补丁 —— 在它里面 grep 会看到修复后的状态，
+# 行号也不同（例：GetSCcmdtracking 在 usb_task.c:1399）。
+usb_typdef.h:625                 struct { bool tracking; } tracking;   ← 报文里有
+usb_task.c:1262                  ROBOT_CMD_DATA.tracking.tracking = ...; ← 拷贝了
+usb_task.c:1399                  GetSCcmdtracking() { ... }             ← getter 写了
+supervisory_computer_cmd.h       ← 未打补丁的 fork 里没声明（打补丁后在 :37）
+全工程 grep GetSCcmdtracking     ← 未打补丁的 fork 里零调用
+gimbal_yaw_pitch_direct.c:434    reference.yaw = loop_fp32_constrain(
+                                     GetScCmdGimbalAngle(AX_YAW), -PI, PI);  ← 无条件跟随
 ```
 
 对比官方 `SRpp_RMUL2026`（这条线是有的）：
@@ -238,6 +246,10 @@ gimbal_yaw_pitch_direct.c:292   if (GetSCcmdtracking() == true) aim_mode=TRACKIN
 shoot_fric_trigger.c:105        if ( GetSCcmdtracking() ) SHOOT.mode = LOAD_BURSTFIRE;
 supervisory_computer_cmd.h:35   extern inline bool GetSCcmdtracking(void);
 ```
+
+> 注：上面"官方"这一列的行号取自 `SRpp_RMUL2026` 分支；本地工作区里的
+> `StandardRobotpp/` 副本不是这个分支（它没有 SEARCHING/TRACKING 状态机），
+> 因此这些行号**无法就地核对**，仅作对照。
 
 而实车 fork 的 `aim_mode` 只在"上电穿越"（`trans`）里被写过，
 稳态**永远是 TRACKING**；它的 `DEAD` 分支也不是"丢目标"，是 `hp <= 0`（被打死）。
@@ -259,8 +271,8 @@ KI_GIMBAL_YAW_VELOCITY = 2.0,    MAX_IOUT = 12000 (满量程的 40%，大积分�
 | 问题 | 位置 | 后果 |
 |---|---|---|
 | `loop_fp32_constrain` 是 while 循环 | `components/algorithm/user_lib.c` | 输入 `+Inf` → `Inf - 2π == Inf` → **死循环，云台任务挂死** |
-| `USB_OFFLINE` 只 Publish 无订阅者 | `usb_task.c:271` | 上位机崩溃/USB 掉线 → 云台**保持最后角度死顶** |
-| 报文长度不校验就 memcpy 49 字节 | `usb_task.c:686` | 结构体错位 → `gimbal.yaw` 读到随机巨值 |
+| `USB_OFFLINE` 只 Publish 无订阅者 | `usb_task.c:291`（`Publish(&USB_OFFLINE, USB_OFFLINE_NAME)`） | 上位机崩溃/USB 掉线 → 云台**保持最后角度死顶** |
+| 报文长度不校验就 memcpy 49 字节 | `usb_task.c:710-718`（`ROBOT_CMD_DATA_RECEIVE_ID` 分支） | 结构体错位 → `gimbal.yaw` 读到随机巨值 |
 
 ### 7.4 修复（本仓库 NUC 侧）
 
@@ -302,12 +314,24 @@ yaml 里的 PID 增益是从 C 的原始电流域**换算**过来的
 
 ### 7.7 当前测试总数
 
-```
-sentry_bridge  test_dji_motor     13 tests  PASSED
+```text
+sentry_bridge  test_dji_motor     14 tests  PASSED
 sentry_control test_unit_chain    11 tests  PASSED
                                  -----------
-                                 24 tests  PASSED  （0 failures）
+                                 25 tests  PASSED  （0 failures）
 ```
+
+跑法（容器内）：
+
+```bash
+source /opt/ros/jazzy/setup.bash
+/opt/sentry_ws/install/lib/sentry_bridge/test_dji_motor
+/opt/sentry_ws/install/lib/sentry_control/test_unit_chain
+```
+
+> ⚠️ NUC 上 push 走的 `docker/rebuild.sh` 带 `-DBUILD_TESTING=OFF`，
+> 所以 `ws_install` 里**没有**这两个测试可执行文件。要跑测试要单独
+> `colcon build`（`BUILD_TESTING=ON`），或直接用镜像做一次完整 build。
 
 编译：`docker build` 全程 **零编译警告**（`-Wall -Wextra -Wpedantic`）。
 ---
@@ -431,7 +455,11 @@ out.temperature = static_cast<float>(t) * 0.125f + 23.0f;
 **C 板在车上不是水平安装的**。原车靠 `GIMBAL_INIT` 上电校准 +
 `angle_zero_for_imu` 把这个偏置吃掉，移植时还没做这一步。
 
-→ **调云台之前必须补一次安装角标定**（见 `TUNING.md`）。
+> → **待办：安装角标定还没做。** 现在 INIT 会在机械中值处锁一次 IMU 零位
+> （`sentry_control/src/gimbal_controller_node.cpp` 的 `latch_imu_zero()`），
+> 把 pitch / yaw 的**常值偏置**吃掉；但 28° 的 roll 倾角意味着 pitch/yaw 轴
+> 与重力轴不重合，大角度时会有轴间耦合误差，真机大俯仰角标定时要留意。
+> （pitch 符号与限位的实测见 `docs/PITCH_SIGN_CALIBRATION.md`。）
 
 ### 8.4 电调电流反馈噪声大（**待观察**）
 

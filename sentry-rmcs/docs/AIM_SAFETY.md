@@ -43,13 +43,17 @@
 ### 2.1 `tracking` 字段存在，但三个零件少接一根线
 
 ```c
-// application/typedef/usb_typdef.h:623-626   报文里真的有这个字段
+// ⚠️ 本节的引用描述的是"交付时未打补丁"的那份 rmul26_sentineil fork。
+//    工作区里的 StandardRobotpp-sentry/ 已经打过 firmware/legacy-cboard-fix
+//    的补丁，在里面 grep 会看到修复后的状态、行号也不同。
+
+// application/typedef/usb_typdef.h:625-626   报文里真的有这个字段
 struct { bool tracking; } __packed__ tracking;
 
-// application/communication/usb_task.c:1220  GetCmdData 也在拷贝
+// application/communication/usb_task.c:1262  GetCmdData 也在拷贝
 ROBOT_CMD_DATA.tracking.tracking = RECEIVE_ROBOT_CMD_DATA.data.tracking.tracking;
 
-// application/communication/usb_task.c:1343  getter 也写了
+// application/communication/usb_task.c:1399  getter 也写了（打补丁后；未打补丁时约 :1343）
 inline bool GetSCcmdtracking(void) { return ROBOT_CMD_DATA.tracking.tracking; }
 ```
 
@@ -59,6 +63,11 @@ inline bool GetSCcmdtracking(void) { return ROBOT_CMD_DATA.tracking.tracking; }
 |---|---|
 | `supervisory_computer_cmd.h` 里的声明 | **没有**（别的 .c 文件连调用都编译不过） |
 | 全工程 grep `GetSCcmdtracking` | **只有定义处 1 个匹配，零调用** |
+
+> ⚠️ 上面两行说的是**未打补丁**的 fork。工作副本 `StandardRobotpp-sentry/`
+> 已打 `firmware/legacy-cboard-fix` 补丁，因此会有 5 处匹配
+> （`supervisory_computer_cmd.h:37` 声明 + `usb_task.c:1399` 定义 + gimbal/shoot 两处调用）。
+> 换句话说：**仓库里那份已经是修好的 C 板代码**，本节保留的是事故当时的证据链。
 
 ### 2.2 官方新版有这条线，实车分支被删了
 
@@ -72,13 +81,16 @@ inline bool GetSCcmdtracking(void) { return ROBOT_CMD_DATA.tracking.tracking; }
 | 开火门 | `if (GetSCcmdtracking())`（shoot_fric_trigger.c:105） | `if (GetScCmdFire())`（:132），无门 |
 | `GetSCcmdtracking` 调用点 | gimbal + shoot 共 2 处 | **0 处** |
 
-> 旁证：实车 fork 的 `robot_param_sentineil.h:161` **还留着** `SEARCHING_RATE`，
+> 旁证：实车 fork 的 `robot_param_sentineil.h:163` **还留着** `SEARCHING_RATE`
+> （值 `0.8f`，语义是"目标角速度 rad/s"，见该文件 160-165 行的注释），
 > `gimbal_yaw_pitch_direct.h:104` **还留着** `search_base_time, search_time` 字段，
 > 但 .c 实现已经换回旧逻辑 —— 是"回退"，不是"从来没写过"。
 
 ### 2.3 `aim_mode` 稳态永远是 TRACKING
 
-实车 fork 里 `aim_mode` 只在两处被写（`gimbal_yaw_pitch_direct.c:326` / `:330`），
+实车 fork 里 `aim_mode` 只在"上电穿越"分支里被写过
+（未打补丁时在 `gimbal_yaw_pitch_direct.c:326` / `:330`；打了补丁后这段在
+`:349` / `:353`，且多出了 `GetSCcmdtracking()` 判定），
 而这两处都在 `if (gimbal_direct.trans == true)` 里面。
 `trans` 是**上电穿越**标志（pitch 低于 `PITCH_OUT = -0.69` 时先抬起来），
 稳定运行后恒为 false，所以：
@@ -103,16 +115,17 @@ if (Input > maxValue) { while (Input > maxValue) Input -= len; }
 **(b) USB 掉线保护是摆设**
 
 ```
-usb_task.c:271   Publish(&USB_OFFLINE, USB_OFFLINE_NAME);   ← 广播出去了
+usb_task.c:291   Publish(&USB_OFFLINE, USB_OFFLINE_NAME);   ← 广播出去了
 ```
 全工程 `USB_OFFLINE` 的订阅者数量 = **0**。
 `GetUsbStatus()` 只在 `supervisory_computer_cmd.h:26` 声明，**没有定义**。
-`GetCmdData()`（usb_task.c:1203）无条件拷贝。
+`GetCmdData()`（`usb_task.c:1245`）无条件拷贝（未打补丁的 fork 里没有 `USB_OFFLINE` 判定）。
 → NUC 崩了 / USB 拔了，云台**保持最后角度死顶着不动**。
 
 **(c) 报文长度不校验**
 
-`usb_task.c:686-688`：
+`usb_task.c:700-718`（**未打补丁**的 fork；打过 `firmware/legacy-cboard-fix`
+补丁的 `StandardRobotpp-sentry/` 在 `:710-718` 已经加了长度校验）：
 
 ```c
 uint8_t data_len = sof_address[1];   // 读出来了
@@ -188,7 +201,7 @@ if (!std::isfinite(command_.gimbal_yaw) ||
 => 10 秒才动 10 度，等于不扫描
 ```
 
-现在 `search_velocity` 直接就是**峰值角速度**（rad/s），默认 0.8：
+现在 `search_velocity` 直接就是**峰值角速度**（rad/s）（代码默认 0.8，yaml 现值 0.5）：
 
 ```
 d(phase)/dt = search_velocity / search_range
@@ -222,16 +235,21 @@ if (!std::isfinite(command_.vx) || ...) { ...; command_.take_over = false; }
 
 ## 4. 新参数速查
 
-| 参数 | 默认 | 说明 |
-|---|---|---|
-| `aim_max_slew_rad_s` | 10.0 | 参考 yaw 最大变化率。**必须 > 底盘 `spin_velocity`（默认 6 rad/s）**，否则小陀螺转起来自瞄跟不上；但也不能设成无限制 |
-| `aim_max_slew_pitch_rad_s` | 6.0 | 参考 pitch 最大变化率 |
-| `aim_yaw_limit_rad` | 4.0 | `|上游 yaw|` 超此值判脏帧（丢帧而非跟随） |
-| `aim_pitch_limit_rad` | 1.40 | `|上游 pitch|` 超此值判脏帧 |
-| `command_timeout_sec` | 0.3 | 上游报文最大年龄 |
-| `search_velocity` | 0.8 | 搜索扫描峰值角速度 (rad/s) |
-| `search_range` | 1.2 | 搜索扫描半幅 (rad) |
-| `require_tracking_to_fire` | true | 上游开火是否必须已锁定 |
+| 参数 | 代码默认 | yaml 实际值 | 说明 |
+|---|---|---|---|
+| `aim_max_slew_rad_s` | 10.0 | **6.0** | 参考 yaw 最大变化率。**必须 > 底盘 `spin_velocity`（默认 6 rad/s）**，否则小陀螺转起来自瞄跟不上；但也不能设成无限制 |
+| `aim_max_slew_pitch_rad_s` | 6.0 | **3.0** | 参考 pitch 最大变化率 |
+| `aim_yaw_limit_rad` | 4.0 | 4.0 | `abs(上游 yaw)` 超此值判脏帧（丢帧而非跟随） |
+| `aim_pitch_limit_rad` | 1.40 | 1.40 | `abs(上游 pitch)` 超此值判脏帧 |
+| `command_timeout_sec` | 0.3 | 0.3 | 上游报文最大年龄 |
+| `search_velocity` | 0.8 | **0.5** | 搜索扫描峰值角速度 (rad/s) |
+| `search_range` | 1.2 | **0.9** | 搜索扫描半幅 (rad) |
+| `search_hold_sec` | 0.8 | **1.0** | 丢目标后先原地保持多久再开始扫掠 |
+| `require_tracking_to_fire` | true | true | 上游开火是否必须已锁定 |
+
+> ⚠️ **实际生效值以 yaml 为准**（yaml 覆盖代码默认值）。上表加粗的是与代码默认
+> 不同的项 —— 只改了代码默认、忘了 yaml 时，就变成"你以为设成 10.0，实际是 6.0"。
+> 复核方法见 `SAFETY_BRINGUP.md` 第 0 节。
 
 热更新示例：
 
@@ -263,6 +281,11 @@ source /opt/ros/jazzy/setup.bash
 /opt/sentry_ws/install/lib/sentry_control/test_unit_chain
 ```
 
+> ⚠️ NUC 上 push 走的 `docker/rebuild.sh` 带 `-DBUILD_TESTING=OFF`，
+> 所以 `ws_install` 里**没有**测试可执行文件。要跑这些回归用例，得单独
+> `colcon build`（`BUILD_TESTING=ON`），或直接用镜像做一次完整 build。
+> 两个测试文件的用例总数见 `VERIFICATION.md` 第 7.7 节。
+
 ---
 
 ## 6. 给 NUC 侧（自瞄/视觉）的对接要求
@@ -284,7 +307,7 @@ C 板/NUC 控制器这边只是"跟随者"，**丢目标时到底发什么由上
 ## 7. 实车 C 板代码的修复（备用方案）
 
 如果还需要继续用旧的"全部在 C 板上跑"的固件跑测试，
-`legacy-cboard-fix/` 目录下有一份针对 `rmul26_sentineil` 的补丁，
+`firmware/legacy-cboard-fix/` 目录下有一份针对 `rmul26_sentineil` 的补丁，
 把官方新版的 `tracking -> SEARCHING` 状态机补回去，并修掉
 `Inf` 死循环 / USB 掉线冻结 / 报文长度校验。
 
@@ -306,5 +329,8 @@ C 板/NUC 控制器这边只是"跟随者"，**丢目标时到底发什么由上
       再逐步加到刚好跟得上小陀螺为止。
 ```
 
-`aim_max_slew_pitch_rad_s` 一般 4~8。俯仰行程只有约 0.9 rad，
-限速过低会显得"抬头慢"，过高则在扫掠切换时会点头。
+`aim_max_slew_pitch_rad_s` 一般 4~8（**yaml 里现用 3.0**，首轮更保守）。
+注意两个"行程"不要混：**机械实际行程 ≈ 1.28 rad（73.5°）**，而配置的
+**限位跨度只有 0.90 rad**（`pitch_lower -0.66` → `pitch_upper +0.24`，两端都
+离机械止点有余量：抬头 4.4°、低头 17.6°）。限速过低会显得"抬头慢"，
+过高则在扫掠切换时会点头。实测依据见 `PITCH_SIGN_CALIBRATION.md` 第四节。

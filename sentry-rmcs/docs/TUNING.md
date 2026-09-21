@@ -121,6 +121,14 @@ output: 0.0
 | `shoot_friction_*` | `/shoot_controller` | `friction` |
 | `shoot_trigger` | `/shoot_controller` | `trigger` |
 
+> ⚠️ **QoS 契约：`/sentry/test/loop_response` 是 `best_effort` 发布**
+> （发布端 `tunable.hpp` 用 `rclcpp::QoS(200).best_effort()`）。
+> 订阅端**必须也用 `ReliabilityPolicy.BEST_EFFORT`**：
+> RELIABLE 订阅者 + BEST_EFFORT 发布者在 DDS 里**不兼容，一条都收不到**，
+> 表现是 `sentry-tune` 一直等不到 `loop_response`（但话题名、节点名全对）。
+> 这也是"等不到 loop_response"最常见的第二种原因（第一种是控制器没在发，见第 9 节）。
+> rclpy 写法：`QoSProfile(depth=200, reliability=ReliabilityPolicy.BEST_EFFORT)`。
+
 ---
 
 ## 4. 手动调参（想自己看着调的时候）
@@ -140,6 +148,11 @@ sentry 'docker logs -f sentry-rmcs'   # 或者 docker compose logs -f
 
 **注意**：改的只是在内存里。重启节点会回到 `sentry.yaml` 的值。
 调好之后要把最终值写进 yaml（见第 7 节）。
+
+> ⚠️ **不是所有参数都能热更新**。只有注册了 `params_.on(...)` 的参数，
+> `param set` 才会真正改变控制逻辑；**没注册的参数 `param set` 会返回成功、
+> 值也变了、但节点内部用的还是旧值**（静默失效）。
+> 清单见 `SAFETY_BRINGUP.md` 第 9 节 —— 那几个只能改 yaml + 重启容器。
 
 ---
 
@@ -226,37 +239,112 @@ sentry 'sentry-tune autotune \
 
 ## 7. 调完之后：持久化
 
+### 7.1 只改参数：改 yaml → 同步 → 重启容器
+
 参数改在内存里，重启就没了。要固化：
 
 ```bash
 # 1. 在开发机改 yaml
 notepad sentry-rmcs\ros2_ws\src\sentry_bringup\config\sentry.yaml
 
-# 2. 重新构建镜像
-cd sentry-rmcs\docker
-./scripts/build.sh
-./scripts/export-image.sh
+# 2. 同步源码并在 NUC 上 colcon build（不重建镜像、不传镜像）
+.\nuc.ps1 push
 
-# 3. 传到 NUC，重载
-scp dist/sentry-rmcs-*.tar.gz <user>@<nuc-ip>:~/
-ssh <user>@<nuc-ip> 'cd ~/sentry-rmcs-docker && ./scripts/load-and-run.sh ~/sentry-rmcs-*.tar.gz'
+# 3. 启动 / 重启容器让参数生效（push 默认只编译、不启动容器）
+.\nuc.ps1 start
+
+# 4. 复核：确认生效的是你写的那个值，而不是代码里的默认值
+.\nuc.ps1 params gimbal_controller
 ```
 
-> 如果只想临时验证、不想重建镜像，也可以把 yaml 挂进容器：
+### 7.2 只有改 Dockerfile / 依赖才需要重建镜像
+
+| 改动类型 | 需要重建镜像？ | 传输量 | 耗时 |
+|---|---|---|---|
+| 调 PID / 改 yaml 参数 | ❌ | ~0（改完 `.\nuc.ps1 start` 重启容器） | 立即 |
+| 改 ROS2 C++/Python 代码 | ❌ | 0.5 MB | ~40 秒（`.\nuc.ps1 push`） |
+| 改 C 板固件 | ❌ | 120 KB | ~10 秒（走 dfu-util） |
+| 改 Dockerfile / 系统依赖 | ✅ | 305 MB | ~10 分钟 |
+
+原因：运行时镜像里本来就有 `g++` / `cmake` / `colcon` / `librmcs`，
+`docker-compose.yml` 把 `../ws_install` 挂到 `/opt/sentry_ws/install`，
+所以直接把镜像当编译器用就够了（详见 `VERIFICATION.md` 第 8.6 节）。
+
+```bash
+# 只有这一种情况才重建镜像（在开发机上）：
+cd sentry-rmcs/docker
+./scripts/build.sh && ./scripts/export-image.sh
+
+# 传到 NUC 后 load + up
+scp dist/sentry-rmcs-*.tar.gz <user>@<nuc-ip>:~/
+ssh <user>@<nuc-ip> 'docker load -i ~/sentry-rmcs-*.tar.gz && cd ~/sentry-rmcs-deploy/docker && docker compose up -d'
+```
+
+> 注：`docker/scripts/load-and-run.sh` 做的是同样的事，但它必须按仓库布局运行
+> （脚本内部 `cd "$(dirname "$0")/.."`）。NUC 的 `~/sentry-rmcs-deploy/` 里只有
+> `docker/`、`rebuild.sh`、`sentry-safe-off.sh` 和 `src/`（`.\nuc.ps1 push` 只推这些），
+> **没有 `scripts/`** —— 所以在 NUC 上用上面那两行更省事。
+
+> ⚠️ 第 1 步里"复核生效值"那一条**不能省**。yaml 里写了但参数名拼错 /
+> 节点名对不上 / 参数文件没加载时，节点会安静地继续用 `declare_parameter`
+> 的默认值。`ros2 param set` 写错名字会直接报错，但 **yaml 里写错名字完全不报错**。
+> 代码默认值比 yaml 宽松的参数（= 静默失效就等于安全余量消失）：
+> `max_gimbal_torque`（0.2223 vs 0.05）、`yaw_velocity_max_out` /
+> `pitch_velocity_max_out`（2.2230 vs 0.05）、`aim_max_slew_rad_s`（10.0 vs 6.0）。
+
+> 临时验证也可以把 yaml 挂进容器（不想跑 push 时）：
 > 在 `docker-compose.yml` 加一行
 > `- ./sentry.yaml:/opt/sentry_ws/install/share/sentry_bringup/config/sentry.yaml`
 > 然后 `docker compose restart sentry`。
 
 ---
 
-## 8. 常见问题
+## 8. pitch 重力前馈辨识（`pitch-id`）
+
+pitch 上挂着炮管，**重力矩随姿态变化**。只用 P 去顶，越接近止点越容易
+「攒力 → 挣脱 → 砸回」。解决办法是辨识出重力矩前馈：
+
+```text
+tau_ff(theta) = pitch_gravity_ff_cos * cos(theta) + pitch_gravity_ff_sin * sin(theta)
+```
+
+`theta` 是**控制坐标**的 pitch（`GimbalState.pitch` = `attitude.pitch - INIT 零位`）。
+
+```powershell
+# 默认：1.0 N·m 上限 / 0.02 rad/s 斜坡 / 向上走 0.40 rad
+.\nuc.ps1 pitch-id
+
+# 自定义：torque / rate / span（span 负 = 向上，正 = 向下）
+.\nuc.ps1 pitch-id 1.0 0.02 -0.40 -NoRc
+```
+
+**为什么不用阶跃**：力矩阶跃在止点/静摩擦处会变成连续卡顿，测出来的是
+静摩擦而不是重力矩。0.02 rad/s（≈1.1 °/s）的慢斜坡让每个角度点近似静态，
+这时记录的稳态力矩才是重力矩。保护阈值（`--abort-vel` 0.30 rad/s、
+`--stall-sec` 4.0 s、`--max-tracking-error` 0.30 rad、`--max-current` 28000 raw）
+和要盯的输出格式见 `SAFETY_BRINGUP.md` 第 7.2 节。
+
+辨识完把打印出来的两个系数填回 `config/sentry.yaml`：
+
+```yaml
+pitch_gravity_ff_cos: -0.0812    # N·m
+pitch_gravity_ff_sin:  0.0130    # N·m
+```
+
+然后用 `.\nuc.ps1 pitch-test` 复测：`max_current` 应明显下降、`drift` 仍小。
+`theta` 的方向（正 = 低头）见 `PITCH_SIGN_CALIBRATION.md`。
+
+---
+
+## 9. 常见问题
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | `找不到服务 .../set_parameters` | 节点名写错，或节点没起 | `ros2 node list` 确认名字 |
-| 等不到 loop_response | 控制器没收到电机数据 | 先 `ros2 topic echo /sentry/motors` |
+| 等不到 loop_response | ① 控制器没收到电机数据；② 订阅端 QoS 不是 `BEST_EFFORT`（发布端是 best_effort，RELIABLE 订阅者一条都收不到） | ① 先 `ros2 topic echo /sentry/motors`；② 见第 3 节的 QoS 契约 |
 | `param set` 成功但电机没反应 | 遥控器不在对应档位 | 云台要中/上档，射击要中/上档 |
 | 调完重启就回旧值 | 只改了内存 | 见第 7 节 |
+| yaml 里改了但完全没效果 | 参数名拼错 / 节点名对不上 / 参数文件没加载（**不报错**） | `.\nuc.ps1 params <节点>` 复核生效值；对着 `declare_parameter` 的名字逐字比 |
 | 注入信号关不掉 | 看门狗 1 秒后会兜底 | 等 1 秒；或 `ros2 topic pub --once /sentry/test/loop_signal ...` 发一条 enable=false |
 | 电机抖 | kp 太大或 kd 太大 | 先降 kp，再看 |
 

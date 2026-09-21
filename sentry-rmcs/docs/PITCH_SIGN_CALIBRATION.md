@@ -103,6 +103,10 @@ ssh nuc "docker exec sentry-rmcs bash -lc 'source /opt/sentry_ws/install/setup.b
 
 先手推到最高点读一次，再手推到最低点读一次，比较 `pitch` 与 `motor.angle` 的符号即可。
 
+> 复现前提：容器**只跑 `bridge + imu`**（没有 gimbal 控制节点），
+> 即 `SENTRY_ENABLED=bridge,imu`。这样电机不可能出力，可以放心手推。
+> 也可直接用 `.\nuc.ps1 imu`（看 `/sentry/attitude`）和 `.\nuc.ps1 state /sentry/motors` 读两组数。
+
 ---
 
 ## 七、相关文件
@@ -115,6 +119,24 @@ StandardRobotpp-sentry/application/robot_param_sentineil.h:114/125/126/130/133
 sentry-rmcs/ros2_ws/src/sentry_bridge/src/board_bridge_node.cpp:98
 sentry-rmcs/ros2_ws/src/sentry_bridge/include/sentry_bridge/dji_motor.hpp:133
 sentry-rmcs/ros2_ws/src/sentry_control/src/imu_ekf_node.cpp:119/139/405
-sentry-rmcs/ros2_ws/src/sentry_control/src/gimbal_controller_node.cpp:763-769
-sentry-rmcs/ros2_ws/src/sentry_bringup/config/sentry.yaml:134-207
+sentry-rmcs/ros2_ws/src/sentry_control/src/gimbal_controller_node.cpp:732-733   pitch_output_sign_ 施加处
+sentry-rmcs/ros2_ws/src/sentry_control/src/gimbal_controller_node.cpp:807-812   current_pitch()（IMU 零位 / 单圈角 ±π wrap）
+sentry-rmcs/ros2_ws/src/sentry_control/src/gimbal_controller_node.cpp:422-438   latch_imu_zero()（INIT 后锁 IMU 零位）
+sentry-rmcs/ros2_ws/src/sentry_bringup/config/sentry.yaml   gimbal_controller 段的 pitch 注释（不写行号，避免漂移）
 ```
+
+---
+
+## 八、相关文档
+
+| 文档 | 这里要看什么 |
+|---|---|
+| `SAFETY_BRINGUP.md` 第 8 节 | 术语与坐标系速查（SC / SB、`pitch > 0` 的含义） |
+| `AIM_SAFETY.md` 第 8 节 | `aim_max_slew_pitch_rad_s` 的取值，以及"两个行程"的区别 |
+| `VERIFICATION.md` 第五节第 2 条 | "坐标系变了必须重标"这条旧结论已被本文实测推翻 |
+| `MIGRATION.md` 第 2 节 | 原宏 → yaml 参数对照（含 `pitch_mid` / 限位） |
+| `TUNING.md` 第 8 节 | `pitch-id` 慢斜坡辨识重力前馈（**不是阶跃**） |
+
+> 结论一句话：**pitch 正 = 低头（向下）**；IMU 与电机同号；
+> `pitch_mid = 2.732`、限位 `[-0.66, +0.24]` 都在机械行程内，
+> 控制器与桥都不需要翻转。自瞄若用"正 = 抬头"的约定，只能在自瞄侧乘 −1。

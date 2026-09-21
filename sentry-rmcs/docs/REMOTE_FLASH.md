@@ -171,7 +171,9 @@ $ ls /dev/bus/usb/*/*
 # 看板子有没有枚举
 docker exec sentry-rmcs lsusb -d a11c: -v | grep -E 'idProduct|iProduct|iSerial'
 
-# 看板子的序列号（多板时用它区分，填进 sentry.yaml 的 board_serial）
+# 看板子的序列号（多板时用它区分）
+#   ⚠️ 填 docker/.env 的 SENTRY_BOARD_SERIAL（launch 会在它非空时覆盖
+#      sentry.yaml 的 board_serial；只有 env 为空时才以 yaml 为准）
 docker exec sentry-rmcs lsusb -d a11c: -v | grep iSerial
 
 # 看固件版本

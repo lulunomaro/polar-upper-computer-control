@@ -50,7 +50,9 @@ RMCS 的路线反过来：**把业务逻辑放到 NUC 的 Linux 上**，C 板只
 **硬件层向上只暴露两件事：**
 
 1. `/sentry/motors` —— 每个电机的 `angle[rad] / velocity[rad/s] / torque[N·m] / temperature`
-2. `/sentry/motor_commands` —— 每个电机的目标 `torque[N·m]`
+2. `/sentry/chassis/motor_commands`、`/sentry/gimbal/motor_commands`、
+   `/sentry/shoot/motor_commands` —— 每个电机的目标 `torque[N·m]`
+   （三个控制器各发一路，bridge 同时订阅三路；**没有**单独的 `/sentry/motor_commands`）
 
 **转矩常数、减速比、编码器零点全部封在 `sentry_bridge` 内部。**
 控制层永远不碰 CAN 原始电流值。这样换电机（M3508 → M2006 → 达妙）
@@ -106,14 +108,14 @@ C 板是 USB 2.0 **Full Speed**（12 Mbps，实际 Bulk 吞吐约 1 MB/s）。
 
 | 原 C 板文件 | 行数 | 迁移到 | 说明 |
 |---|---|---|---|
-| `application/chassis/chassis_omni.c` | ~600 | `sentry_control/chassis` | 全向轮解算 + 速度环 + 小陀螺 |
-| `application/chassis/chassis_power_control.c` | ~200 | `sentry_control/power` | 功率限制（超电/缓冲能量） |
-| `application/gimbal/gimbal_yaw_pitch_direct.c` | ~800 | `sentry_control/gimbal` | yaw/pitch 角度环 + 角速度环 + 搜索/跟踪 |
-| `application/shoot/shoot_fric_trigger.c` | ~500 | `sentry_control/shoot` | 摩擦轮 + 拨弹 + 防堵转（含反转脱困） |
-| `application/IMU/IMU_solve.c` | ~500 | `sentry_control/imu_ekf` | 四元数 EKF + 零飘补偿 |
-| `application/referee/referee.c` | ~350 | `sentry_control/referee` | 裁判系统解析 |
-| `Src/RM_Cilent_UI.c` | 669 | `sentry_control/ui` | 选手端 UI 绘制（发到裁判串口） |
-| `Src/user_task.c` | 180 | `sentry_control/ui` | UI 任务（准心/刻度/状态指示） |
+| `application/chassis/chassis_omni.c` | ~600 | `sentry_control/src/chassis_controller_node.cpp` | 全向轮解算 + 速度环 + 小陀螺 |
+| `application/chassis/chassis_power_control.c` | ~200 | 同上（`estimate_power()`） | 功率限制（简化版，超电未接） |
+| `application/gimbal/gimbal_yaw_pitch_direct.c` | ~800 | `sentry_control/src/gimbal_controller_node.cpp` | yaw/pitch 角度环 + 角速度环 + 搜索/跟踪 |
+| `application/shoot/shoot_fric_trigger.c` | ~500 | `sentry_control/src/shoot_controller_node.cpp` | 摩擦轮 + 拨弹 + 防堵转（含反转脱困） |
+| `application/IMU/IMU_solve.c` | ~500 | `sentry_control/src/imu_ekf_node.cpp` | 四元数 EKF + 零飘补偿 |
+| `application/referee/referee.c` | ~350 | `sentry_referee/src/referee_node.cpp` | 裁判系统解析 |
+| `Src/RM_Cilent_UI.c` | 669 | `sentry_referee/src/sentry_ui_node.cpp` | 选手端 UI 绘制（发到裁判串口） |
+| `Src/user_task.c` | 180 | 同上（`draw_static()` / `update_indicators()`） | UI 任务（准心/刻度/状态指示） |
 | `application/communication/usb_task.c` | ~1200 | **废弃** | 由 librmcs 取代 |
 | `application/robot_cmd/CAN_*.c` | ~1500 | **废弃** | 由 librmcs + `dji_motor.hpp` 取代 |
 | `application/assist/data_exchange.c` | 100 | **废弃** | 改用 ROS2 话题 |
