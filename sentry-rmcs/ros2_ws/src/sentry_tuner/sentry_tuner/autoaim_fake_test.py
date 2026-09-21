@@ -63,6 +63,8 @@ def main():
     ap.add_argument("--period", type=float, default=8.0, help="扫掠周期 [s]")
     ap.add_argument("--max-torque", type=float, default=1.0)
     ap.add_argument("--confirm-bench", action="store_true")
+    ap.add_argument("--no-rc", action="store_true", help="台架：模拟 SC 上档（遥控器没电时用）")
+    ap.add_argument("--bench-sc", type=int, default=1, help="模拟的 SC 档位（1=上档=自瞄）")
     args = ap.parse_args()
     if not args.confirm_bench:
         raise SystemExit("refusing to command motors without --confirm-bench")
@@ -140,7 +142,7 @@ def main():
                 set_param("enable_output", False)
             except Exception as e:
                 print(f"[warn] disable output failed: {e}", flush=True)
-        for k, v in (("bench_no_rc", False), ("require_arm_cycle", True)):
+        for k, v in (("bench_sw_sc", -1), ("bench_no_rc", False), ("require_arm_cycle", True)):
             try:
                 set_param(k, v)
             except Exception:

@@ -170,6 +170,9 @@ public:
         require_arm_cycle_ = declare_parameter("require_arm_cycle", true);
         // 仅台架：跳过遥控器在线/中档检查。默认 false，交付包绝不开启。
         bench_no_rc_ = declare_parameter("bench_no_rc", false);
+        // 台架模拟 SC 档位：仅 bench_no_rc=true 时生效；-1=不用（正常/交付必须 -1），
+        // 0/1/2/3 分别模拟 SC 上/中/下档。用于**遥控器没电**时验证"上档=自瞄"链路。
+        bench_sw_sc_ = declare_parameter("bench_sw_sc", -1);
         feedback_timeout_sec_ = declare_parameter("feedback_timeout_sec", 0.10);
         max_abs_feedback_vel_ = declare_parameter("max_abs_feedback_vel", 20.0);
         // 输出力矩变化率限制 [N·m/s]（0 = 不限速，仅调试用）
@@ -343,8 +346,11 @@ public:
             require_arm_cycle_ = p.as_bool();
             armed_ = enable_output_ && !require_arm_cycle_;
         });
+        params_.on("bench_sw_sc", [this](const rclcpp::Parameter& p) { bench_sw_sc_ = p.as_int(); });
         params_.on("bench_no_rc", [this](const rclcpp::Parameter& p) {
             bench_no_rc_ = p.as_bool();
+            if (!bench_no_rc_)
+                bench_sw_sc_ = -1;
             if (!bench_no_rc_)
                 armed_ = false;
             RCLCPP_WARN(get_logger(), "bench_no_rc=%s（仅限台架）",
@@ -806,7 +812,9 @@ private:
         //       SC 下=安全，中=IMU，上=自瞄。不要拿 SB 当云台安全开关。
         uint8_t mode = sentry_msgs::msg::GimbalState::MODE_ZERO_FORCE;
         const bool rc_ok = rc_online() || bench_no_rc_;
-        const int sw = bench_no_rc_ ? 3 : (rc_ok ? rc_.s[0] : -1);
+        const int sw = (bench_no_rc_ && bench_sw_sc_ >= 0)
+                           ? bench_sw_sc_
+                           : (bench_no_rc_ ? 3 : (rc_ok ? rc_.s[0] : -1));
         if (!rc_ok) {
             mode = sentry_msgs::msg::GimbalState::MODE_RC_ERR;
             // 遥控器掉线后重新要求一次完整的下档保持 + 离开下档。
@@ -1318,6 +1326,7 @@ private:
     bool enable_output_ = false;
     bool require_arm_cycle_ = true;
     bool bench_no_rc_ = false;
+    int64_t bench_sw_sc_ = -1;   // 台架模拟 SC 档位（-1=不用；仅 bench_no_rc 时生效）
     bool armed_ = false;
     bool fault_latched_ = false;
     bool debug_feedback_ = true;

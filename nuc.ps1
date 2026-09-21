@@ -270,7 +270,7 @@ switch ($Cmd.ToLower()) {
             Invoke-Scp @("$test", "${HOST_}:~/sentry-rmcs-deploy/autoaim_fake_test.py") | Out-Null
             Invoke-Nuc "docker cp ~/sentry-rmcs-deploy/autoaim_fake_test.py ${CT}:/tmp/autoaim_fake_test.py"
             Write-Host ">> 请确保：遥控器已开、SC 已拨到【上档】" -ForegroundColor Yellow
-            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/autoaim_fake_test.py --duration $dur --max-torque $torque --confirm-bench'"
+            Invoke-Nuc "docker exec $CT bash -lc '$WS && python3 /tmp/autoaim_fake_test.py --duration $dur --max-torque $torque --confirm-bench$RC_ARG'"
         }
         finally {
             Write-Host ">> 测试结束，安全落闸" -ForegroundColor Yellow
