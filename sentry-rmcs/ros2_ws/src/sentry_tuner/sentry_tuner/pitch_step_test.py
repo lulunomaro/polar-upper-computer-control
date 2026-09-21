@@ -63,15 +63,29 @@ class PitchStep(Node):
         raise RuntimeError(f'timeout waiting for {label}')
 
     def current_row(self):
-        if self.attitude is None or 1 not in self.motors or 2 not in self.motors:
+        # 第 1 列必须是控制环坐标的 pitch：state.pitch = attitude.pitch - 启动时锁定的零位，
+        # 而 LoopSignal 覆盖的 ref_pitch_ 也在同一坐标。
+        # 早先这里记的是原始 attitude.pitch，基准与注入值差了一个启动零位
+        # （2026-09-21 台架实测差 0.635 rad）：想发向上 0.05，实际发成了
+        # 向下 0.58，云台直接顶死在最大俯角止点上。
+        if self.attitude is None or self.state is None or 1 not in self.motors or 2 not in self.motors:
             return None
         a = self.attitude
         p = self.motors[2]
-        return [time.monotonic(), a.pitch, a.pitch_vel, p.angle, p.raw_current,
-                self.state.output_active if self.state else False]
+        return [time.monotonic(), self.state.pitch, a.pitch_vel, p.angle, p.raw_current,
+                self.state.output_active, a.pitch]
 
-    def run_signal(self, value, seconds, rate=50.0):
+    def run_signal(self, value, seconds, rate=50.0, guard_center=None, guard_tol=None):
+        # 双重保护（坐标系/符号写错时不会把云台顶到机械止点）：
+        #   1) 注入的 ref 限幅在 center 加减 guard_tol；
+        #   2) 实测控制坐标 pitch 一旦偏离 center 超过 guard_tol 立刻停输出。
         rows = []
+        send = float(value)
+        if guard_center is not None and guard_tol is not None:
+            clamped = max(min(send, guard_center + guard_tol), guard_center - guard_tol)
+            if abs(clamped - send) > 1e-9:
+                print(f'[warn] 注入值被限幅: {send:+.4f} -> {clamped:+.4f}', flush=True)
+            send = clamped
         end = time.monotonic() + seconds
         period = 1.0 / rate
         next_pub = time.monotonic()
@@ -82,13 +96,19 @@ class PitchStep(Node):
                 m = LoopSignal()
                 m.header.stamp = self.get_clock().now().to_msg()
                 m.loop = LOOP
-                m.signal = float(value)
+                m.signal = float(send)
                 m.enable = True
                 self.sig.publish(m)
                 next_pub = now + period
             row = self.current_row()
             if row is not None:
                 rows.append(row)
+                if guard_center is not None and guard_tol is not None:
+                    if abs(row[1] - guard_center) > guard_tol:
+                        print(f'[abort] 保护触发: ctrl_pitch={row[1]:+.4f} 偏离中心 '
+                              f'{guard_center:+.4f} 超过 {guard_tol:.3f} rad，立即停输出', flush=True)
+                        self.stop_signal()
+                        break
         return rows
 
     def stop_signal(self):
@@ -166,16 +186,20 @@ def main():
         baseline = node.run_signal(initial_ref, 1.0)
         baseline_actual = statistics.fmean(r[1] for r in baseline) if baseline else initial_ref
         print(f'>>> 实际保持基线={baseline_actual:+.4f} rad；开始 +{args.step:.3f} rad 阶跃。', flush=True)
-        step_rows = node.run_signal(baseline_actual + args.step, 3.0)
-        return_rows = node.run_signal(baseline_actual, 3.0)
+        guard_tol = abs(args.step) * 1.5 + 0.05
+        print(f'>>> 保护阈值 guard_tol={guard_tol:.3f} rad（超出立即停输出）', flush=True)
+        step_rows = node.run_signal(baseline_actual + args.step, 3.0,
+                                    guard_center=baseline_actual, guard_tol=guard_tol)
+        return_rows = node.run_signal(baseline_actual, 3.0,
+                                      guard_center=baseline_actual, guard_tol=guard_tol)
         node.stop_signal()
         node.spin(0.3)
 
         all_rows = baseline + step_rows + return_rows
         with open(args.out, 'w', newline='', encoding='utf-8') as f:
             w = csv.writer(f)
-            w.writerow(['t_mono', 'imu_pitch', 'imu_pitch_vel', 'motor_pitch',
-                        'motor_pitch_current', 'active'])
+            w.writerow(['t_mono', 'ctrl_pitch', 'imu_pitch_vel', 'motor_pitch',
+                        'motor_pitch_current', 'active', 'imu_pitch_raw'])
             w.writerows(all_rows)
 
         base = mean_last(baseline, 1)
