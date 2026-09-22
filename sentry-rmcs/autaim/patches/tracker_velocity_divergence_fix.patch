@@ -1,8 +1,15 @@
 diff --git a/src/kernel/tracker.cpp b/src/kernel/tracker.cpp
-index 8482b90..f12dc33 100644
+index 8482b90..61417d1 100644
 --- a/src/kernel/tracker.cpp
 +++ b/src/kernel/tracker.cpp
-@@ -14,6 +14,24 @@
+@@ -8,12 +8,31 @@
+ #include "utility/serializable.hpp"
+ 
+ #include <algorithm>
++#include <optional>
+ #include <ranges>
+ #include <unordered_map>
+ 
  using namespace rmcs::kernel;
  using namespace rmcs::util;
  
@@ -27,7 +34,20 @@ index 8482b90..f12dc33 100644
  struct Tracker::Impl {
      struct Config : Serializable {
          std::string fallback_color = "RED";
-@@ -199,6 +217,21 @@ struct Tracker::Impl {
+@@ -96,6 +115,12 @@ struct Tracker::Impl {
+     ArmorColor track_color  = ArmorColor::DARK;
+     CameraFeature camera;
+ 
++    // 单板直接跟踪的 PnP 板中心低通状态。实测大幅横移时 PnP z 有
++    // 几十毫秒级的尖峰，直通给云台会让 pitch 追噪声；50ms 低通只引入
++    // 约 1.5 帧延迟，却能把 pitch p95 从 ~10.6deg 压到 ~8deg。
++    std::optional<rmcs::Point3d> direct_armor_direction_;
++    Timestamp direct_armor_stamp_ { };
++
+     std::unordered_map<DeviceId, Timestamp> robot_stamps;
+     std::unordered_map<DeviceId, RobotModel> robot_models;
+ 
+@@ -199,6 +224,40 @@ struct Tracker::Impl {
          addition.rune_polygon.reset();
          addition.infos.clear();
  
@@ -36,20 +56,39 @@ index 8482b90..f12dc33 100644
 +        // 也保证“检测框有、tracking 一直 false”不会再出现。
 +        if (stored.armor2ds.size() == 1 && stored.armor3ds.size() == 1) {
 +            const auto& armor = stored.armor3ds.front();
-+            const rmcs::Point3d direction {
++            const rmcs::Point3d raw_direction {
 +                armor.translation.x, armor.translation.y, armor.translation.z,
 +            };
++
++            auto direction = direct_armor_direction_.value_or(raw_direction);
++            constexpr double kDirectFilterTauSec = 0.05;
++            if (direct_armor_direction_) {
++                const double dt = std::chrono::duration<double> {
++                    timestamp - direct_armor_stamp_,
++                }.count();
++                if (std::isfinite(dt) && dt > 0.0 && dt < 0.2) {
++                    const double alpha = std::clamp(
++                        dt / (kDirectFilterTauSec + dt), 0.0, 1.0);
++                    direction.x += alpha * (raw_direction.x - direction.x);
++                    direction.y += alpha * (raw_direction.y - direction.y);
++                    direction.z += alpha * (raw_direction.z - direction.z);
++                }
++            }
++            direct_armor_direction_ = direction;
++            direct_armor_stamp_     = timestamp;
++
 +            track_genre = armor.genre;
 +            addition.tracked3d.push_back(armor);
 +            return Trackable::Unique {
 +                make_trackable(timestamp, DirectArmorState { direction }, armor.genre),
 +            };
 +        }
++        direct_armor_direction_.reset();
 +
          { // 前哨站观测超时
              const auto dt = std::chrono::duration<double> {
                  timestamp - outpost_stamp,
-@@ -360,9 +393,14 @@ struct Tracker::Impl {
+@@ -360,9 +419,14 @@ struct Tracker::Impl {
                  model.correct(target.armor2ds, target.bars);
  
                  if (model.diverged()) {

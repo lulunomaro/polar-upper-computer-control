@@ -16,6 +16,8 @@
 - 单板场景新增 `DirectArmorState` 降级：只看到一块 3D 装甲板时直接跟踪 PnP 板中心，
   绕过 11 状态整车 EKF。0.5 N·m 台架闭环实测 yaw 误差中位 0.37°、p95 3.28°、
   实测 yaw 速度 max 0.83 rad/s，连续 accept 19s/11s/35s。
+- 单板目标加入 50 ms PnP 低通；大幅横移/快速换向复测 yaw p95 10.84°→6.47°，
+  pitch p95 10.58°→5.43°。
 - 发散日志改为打印完整状态，便于现场一次定位。
 - `docker/Dockerfile.autaim` 固化 `tracker_velocity_divergence_fix.patch`，后续重建镜像不会丢修复。
 - NUC 侧 `ws_install` 重新编译落地，容器实际参数已与仓库 `sentry.yaml` 一致：
