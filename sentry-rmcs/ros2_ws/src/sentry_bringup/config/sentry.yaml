@@ -218,6 +218,9 @@ gimbal_controller:
     #    ~3.5rad/s 的瞬时值（等于给环里注入冲击）。**默认关闭**，要再试需先把
     #    回归窗口/低通调大并单独验证。上游 ff_v 对装甲板恒为 0（只在大符计算），
     #    所以"用上游低噪前馈"这条路在装甲板场景不可用。
+    # 新捕获后的"慢速逼近"参考限速 [rad/s]：确认通过后不直接把 ref 跳到目标，
+    # 而是用这个速度爬过去（实测不限制时 ref 能领先 yaw 77°、甩头明显）。
+    aim_reacq_slew_rad_s: 1.0
     aim_ff_vel_gain: 0.0
     aim_ff_timeout_sec: 0.20    # /sentry/aim_ff 超过这么久没更新就当 0（防残留前馈）
     aim_ff_vel_limit: 2.0       # FF 项幅值上限 [rad/s]，防重捕跳变时尖峰

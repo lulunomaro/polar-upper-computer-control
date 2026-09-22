@@ -278,6 +278,11 @@ public:
         // 2026-09-22 R4 实测：|err| ≈ 0.185*|ω_target|，83% 与 ω 同号 -> 正是这种滞后。
         // 把参考角的实际变化率**直接加到速度环目标**上，误差只负责修残差。
         // 默认 0 = 完全关闭（行为与改动前一致），交付前由 yaml/台架打开验证。
+        // 新捕获后的"慢速逼近"参考限速 [rad/s]。
+        // 2026-09-22 实测：确认通过后参考角直接跳到目标，实际角以
+        // yaw_angle_max_out(3rad/s) 全速追，ref 能领先 yaw 77° -> 用户看到的"甩头"。
+        // 限制的是**参考角速度**（不是误差），所以云台会平滑地转过去。
+        aim_reacq_slew_rad_s_ = declare_parameter("aim_reacq_slew_rad_s", 1.0);
         aim_ff_vel_gain_ = declare_parameter("aim_ff_vel_gain", 0.0);      // 上游 ff_v 前馈增益(0=关)
         aim_ff_deriv_gain_ = declare_parameter("aim_ff_deriv_gain", 0.0);  // 本地数值微分前馈(默认关)
         aim_ff_timeout_sec_ = declare_parameter("aim_ff_timeout_sec", 0.20);
@@ -570,6 +575,12 @@ public:
             if (!std::isfinite(v) || v < 0.0 || v > 2.0)
                 throw std::invalid_argument("aim_ff_vel_gain 必须在 [0, 2] 内");
             aim_ff_vel_gain_ = v;
+        });
+        params_.on("aim_reacq_slew_rad_s", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0 || v > 100.0)
+                throw std::invalid_argument("aim_reacq_slew_rad_s 必须在 (0, 100] 内");
+            aim_reacq_slew_rad_s_ = v;
         });
         params_.on("aim_ff_deriv_gain", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
@@ -1097,8 +1108,12 @@ private:
 
             if (verdict == TargetVerdict::kOk) {
                 // 从搜索/丢目标重回跟踪：丢掉旧积分，避免重捕获瞬间被旧 P 项推飞。
-                if (last_verdict_ != TargetVerdict::kOk)
+                if (last_verdict_ != TargetVerdict::kOk) {
                     reset_pids();
+                    // 新捕获：先按 aim_reacq_slew_rad_s 慢速逼近，别全速甩过去
+                    reacq_approach_ = true;
+                    reacq_approach_elapsed_ = 0.0;
+                }
                 // ⚠️ 关键修复：**不能**把 ref_yaw_ 直接赋成目标角。
                 //    赋值等于给角度环一个阶跃 -> 角度环输出瞬间顶到
                 //    max_out(13 rad/s) -> 角速度环随即满电流 30000。
@@ -1113,8 +1128,18 @@ private:
                     std::clamp(static_cast<double>(command_.gimbal_pitch),
                                std::min(pitch_lower_, imu_pitch_now),
                                std::max(pitch_upper_, imu_pitch_now));
-                ref_yaw_ = gate_.slew_toward(ref_yaw_, target_yaw_, dt);
+                // 慢速逼近：参考角用更小的限速爬向目标（到位/超时后恢复 aim_max_slew）
+                const double slew =
+                    reacq_approach_ ? aim_reacq_slew_rad_s_
+                                   : gate_.params().max_slew_rad_s;
+                ref_yaw_ = gate_.slew_toward_rate(ref_yaw_, target_yaw_, dt, slew);
                 ref_pitch_ = gate_.slew_pitch_toward(ref_pitch_, target_pitch_, dt);
+                if (reacq_approach_) {
+                    reacq_approach_elapsed_ += dt;
+                    const double gap = std::abs(wrap_pi(target_yaw_ - ref_yaw_));
+                    if (gap < 0.15 || reacq_approach_elapsed_ > 2.0)
+                        reacq_approach_ = false;
+                }
                 aim_mode_ = sentry_msgs::msg::GimbalState::AIM_TRACKING;
                 // 下次丢目标要重新以"丢的那一刻所在位置"为中心
                 search_center_set_ = false;
@@ -1538,6 +1563,9 @@ private:
     double target_yaw_ = 0.0, target_pitch_ = 0.0;
     double search_phase_ = 0.0;
     double search_hold_elapsed_ = 0.0;
+    double aim_reacq_slew_rad_s_ = 1.0;
+    bool reacq_approach_ = false;
+    double reacq_approach_elapsed_ = 0.0;
     double aim_ff_vel_gain_ = 0.0;
     double aim_ff_deriv_gain_ = 0.0;
     double aim_ff_timeout_sec_ = 0.20;
