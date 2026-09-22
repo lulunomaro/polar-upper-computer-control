@@ -39,8 +39,10 @@ auto_aim_component:
     dangerous_fallback: "red"
     manual_shoot: false
     enable_rune: false
-    # 台架去掉 OUTPOST：单块装甲板有时会被误判成前哨站模型，导致方向乱跳
-    track_ids: [SENTRY, HERO, ENGINEER, INFANTRY_3, INFANTRY_4]
+    # ⚠️ 2026-09-22：OUTPOST 必须保留。曾经按"单板会被误判成前哨站"把它删掉，
+    #    结果台架板子若真被判成 OUTPOST，检测框照画（检测器不过滤兵种）但
+    #    跟踪器按 track_ids 白名单直接滤掉 -> **框有、就是不锁**。
+    track_ids: [SENTRY, HERO, ENGINEER, INFANTRY_3, INFANTRY_4, OUTPOST]
     camera_translation: [0., 0., 0.]
     fire_control:
       bullet_speed: 22.5

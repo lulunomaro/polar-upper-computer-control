@@ -177,7 +177,12 @@ class CommandFilter:
         # 就先原地保持，必须连续 reacq_confirm_sec 秒都指向同一个新方向才跟随。
         if self.last_track is None and actual_yaw is not None:
             d = wrap_pi(cmd_yaw - actual_yaw)
-            if math.isfinite(d) and abs(d) > self.reacq_jump:
+            # ⚠️ 2026-09-22 关键修复：**任何**"从丢靶状态恢复"的目标都要先确认，
+            #    不只是远处的。原因（用户实测序列：自转 -> 甩头 -> 停顿 -> 继续自转）：
+            #    360° 自转途中只要"瞟到"一两帧目标，旧逻辑就立刻全速追过去
+            #    （aim_max_slew 6rad/s 的参考 + 3rad/s 的实际转速）= 甩头，
+            #    而那一两帧往往目标已经不在/本来就是误检 -> 目标被甩掉。
+            if math.isfinite(d):
                 same = (self.reacq_yaw is not None
                         and abs(wrap_pi(cmd_yaw - self.reacq_yaw)) <= self.reacq_jump)
                 if not same:
@@ -187,18 +192,15 @@ class CommandFilter:
                     self.reacq_hard_since = now
                 held_hard = now - self.reacq_hard_since
                 held_same = 0.0 if self.reacq_since is None else now - self.reacq_since
-                # 放行条件（两者之一）：
-                #   (a) 这个"远处目标"已经**持续存在** reacq_max_hold_sec -> 认为是真目标；
-                #   (b) 不需要额外条件：方向回到近处时本分支根本不会进入（会直接 accept）。
-                # ⚠️ held_hard 不随方向变化重置 —— 否则"假目标自己缓慢移动"会无限期
-                #    重置计时，云台永远不动（仿真 s4 证实的无界风险）。
-                if held_hard < self.reacq_max_hold_sec:
+                # 保持条件：方向还没连续稳定 reacq_confirm_sec（且没超过硬上界）。
+                #   * 一两帧的假目标/瞟一眼 -> 一直保持，云台不动（不甩头）
+                #   * 真目标 -> 连续稳定 confirm_sec(0.25s) 后放行
+                #   * 方向一直乱变 -> 硬上界 reacq_max_hold_sec(1.0s) 后强制放行（防卡死）
+                if held_same < self.reacq_confirm_sec and held_hard < self.reacq_max_hold_sec:
                     hold_y = actual_yaw
                     hold_p = actual_pitch if actual_pitch is not None else cmd_pitch
                     if math.isfinite(hold_y):
-                        # ⚠️ fire 清 0：这一帧并没有对准新目标。
-                        # reacq_confirm_sec 只作为最短保持时间（保证过滤短假目标）。
-                        _ = held_same
+                        # fire 清 0：这一帧并没有对准新目标
                         return float(hold_y), float(hold_p), True, 0, "hold_reacq"
         self.reacq_since = None
         self.reacq_yaw = None

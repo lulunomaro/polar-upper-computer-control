@@ -195,7 +195,7 @@ gimbal_controller:
     search_velocity: 0.3     # rad/s 自转角速度（21s/圈）
     search_spin_sign: 1.0    # 自转方向（+1 逆时针 / -1 顺时针）
     search_range: 0.45       # ⚠️ 已不再用于搜索（保留仅为兼容旧参数/回退）
-    search_hold_sec: 3.0     # 丢目标后先原地保持这么久再扫掠（实测上游丢靶中位 0.69s、最长 5.98s）
+    search_hold_sec: 1.5     # 丢目标后先原地保持再自转；3.0s 时用户明显感觉"甩头后要愣几秒才继续转"，缩到 1.5s
     #  ↑ 2026-09-22 实机 25s 闭环录制（build_artifacts/autoaim_live_20260922.csv）：
     #    原 hold=1.0 / range=0.9 / velocity=0.5 时，一次丢靶后 ref_yaw 在 2.9s 内
     #    跑出 0.92 rad（52°），相机直接离开目标视野 —— 这就是"丢靶后大幅转动

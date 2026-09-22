@@ -56,8 +56,13 @@ tracker:
     noise_vx: 2e-1
     noise_vy: 2e-1
     noise_vz: 1e-8
-    noise_rotation_angle: 1e-3
-    noise_rotation_speed: 1e-0
+    # ⚠️ 2026-09-22：默认 1e-3/1e-0 对"车在自转"的估计过于敏感。
+    #   装甲板一被掰斜，PnP 解出的板姿态变化就被当成车在自转 ->
+    #   rotation_angle 被推着走 -> control_direction 绕着车转 -> 云台左右摆
+    #   -> 相机看到的板角又变 -> 闭环自激（实测摆动 24~46° 峰峰、0.76~1.54Hz）。
+    #   调钝自转估计：过程噪声降 10~20 倍，抵抗单帧姿态噪声的激励。
+    noise_rotation_angle: 1e-4
+    noise_rotation_speed: 2e-1
     noise_observation: 40.0
 
   outpost:

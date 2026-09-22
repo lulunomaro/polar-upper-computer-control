@@ -234,8 +234,8 @@ def test_invalid_filter_params_rejected():
 # 重捕确认 —— "丢靶后突然转 90 度" 的根治
 # 实测：丢靶后自瞄会报一个偏 150°+ 的假方向，只持续 0.1~0.2s
 # --------------------------------------------------------------------------
-def test_reacq_far_jump_is_held_until_max_hold():
-    """远处目标：先原地保持（过滤短假目标），持续到 max_hold 才承认（真目标不能永远追不上）。"""
+def test_reacq_far_jump_confirmed_after_confirm_sec():
+    """远处目标也必须先确认（不是只有远的要确认）——连续稳定 confirm_sec 后放行。"""
     f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.25,
                       reacq_max_hold_sec=1.0)
     f.update(0.0, 0.0, True, 0, now=0.0)
@@ -243,10 +243,10 @@ def test_reacq_far_jump_is_held_until_max_hold():
     assert f.update(0.0, 0.0, False, 0, now=0.7)[4] == "search"
     y, p, tracking, fire, kind = f.update(2.6, 0.0, True, 0, now=1.0, actual_yaw=0.0)
     assert kind == "hold_reacq" and tracking is True
-    assert abs(y) < 1e-9, "可疑重捕必须原地保持，不能跟过去"
-    assert f.update(2.6, 0.0, True, 0, now=1.5, actual_yaw=0.0)[4] == "hold_reacq"
-    # 到达 max_hold（1.0s）后放行
-    assert f.update(2.6, 0.0, True, 0, now=2.01, actual_yaw=0.0)[4] == "accept"
+    assert abs(y) < 1e-9, "重捕必须先原地保持，不能跟过去"
+    assert f.update(2.6, 0.0, True, 0, now=1.20, actual_yaw=0.0)[4] == "hold_reacq"
+    # 同一方向连续稳定超过 confirm_sec(0.25s) -> 放行
+    assert f.update(2.6, 0.0, True, 0, now=1.26, actual_yaw=0.0)[4] == "accept"
 
 
 def test_reacq_bogus_brief_target_is_never_chased():
@@ -261,12 +261,15 @@ def test_reacq_bogus_brief_target_is_never_chased():
     assert f.update(0.0, 0.0, False, 0, now=0.9)[4] == "search"
 
 
-def test_reacq_small_jump_accepted_immediately():
-    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8)
+def test_reacq_small_jump_also_needs_confirmation():
+    """近处重捕同样要确认：自转途中"瞟到一两帧"不能立刻追（否则就是甩头）。"""
+    f = CommandFilter(loss_hold_sec=0.1, reacq_jump=0.8, reacq_confirm_sec=0.25)
     f.update(0.0, 0.0, True, 0, now=0.0)
     f.update(0.0, 0.0, False, 0, now=0.5)
     f.update(0.0, 0.0, False, 0, now=0.7)
-    assert f.update(0.5, 0.0, True, 0, now=0.8, actual_yaw=0.0)[4] == "accept"
+    assert f.update(0.5, 0.0, True, 0, now=0.8, actual_yaw=0.0)[4] == "hold_reacq"
+    assert f.update(0.5, 0.0, True, 0, now=0.9, actual_yaw=0.0)[4] == "hold_reacq"
+    assert f.update(0.5, 0.0, True, 0, now=1.06, actual_yaw=0.0)[4] == "accept"
 
 
 def test_reacq_direction_change_does_not_extend_hold_forever():
@@ -285,10 +288,12 @@ def test_reacq_direction_change_does_not_extend_hold_forever():
 
 
 def test_reacq_used_by_node_only_after_loss():
-    """持续跟踪中的小变化不该被"重捕确认"拦住。"""
+    """持续跟踪中的小变化不该被"重捕确认"拦住（只有丢靶后的第一帧才要确认）。"""
     f = CommandFilter(glitch_jump=1.2, loss_hold_sec=0.1, reacq_jump=0.8)
-    f.update(0.0, 0.0, True, 0, now=0.0, actual_yaw=0.0)
-    assert f.update(0.4, 0.0, True, 0, now=0.04, actual_yaw=0.4)[4] == "accept"
+    f.update(0.0, 0.0, True, 0, now=0.0)
+    # 第一帧建立 last_track（此时还没丢过，不进重捕分支）
+    assert f.update(0.05, 0.0, True, 0, now=0.04, actual_yaw=0.05)[4] == "accept"
+    assert f.update(0.4, 0.0, True, 0, now=0.08, actual_yaw=0.4)[4] == "accept"
 
 def test_reacq_hold_does_not_fire():
     """重捕保持期间并没有对准新目标，fire 必须清 0（避免"没瞄准就开火"）。"""
