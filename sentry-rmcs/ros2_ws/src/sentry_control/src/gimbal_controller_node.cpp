@@ -90,6 +90,7 @@
 #include <sentry_msgs/msg/attitude.hpp>
 #include <sentry_msgs/msg/dji_motor_state_array.hpp>
 #include <sentry_msgs/msg/gimbal_state.hpp>
+#include <std_msgs/msg/float64_multi_array.hpp>
 #include <sentry_msgs/msg/motor_command_array.hpp>
 #include <sentry_msgs/msg/remote_control.hpp>
 #include <sentry_msgs/msg/sentry_command.hpp>
@@ -274,7 +275,9 @@ public:
         // 2026-09-22 R4 实测：|err| ≈ 0.185*|ω_target|，83% 与 ω 同号 -> 正是这种滞后。
         // 把参考角的实际变化率**直接加到速度环目标**上，误差只负责修残差。
         // 默认 0 = 完全关闭（行为与改动前一致），交付前由 yaml/台架打开验证。
-        aim_ff_vel_gain_ = declare_parameter("aim_ff_vel_gain", 0.0);      // yaml: 0.0(关)
+        aim_ff_vel_gain_ = declare_parameter("aim_ff_vel_gain", 0.0);      // 上游 ff_v 前馈增益(0=关)
+        aim_ff_deriv_gain_ = declare_parameter("aim_ff_deriv_gain", 0.0);  // 本地数值微分前馈(默认关)
+        aim_ff_timeout_sec_ = declare_parameter("aim_ff_timeout_sec", 0.20);
         aim_ff_vel_limit_ = declare_parameter("aim_ff_vel_limit", 2.0);    // FF 项幅值上限 [rad/s]
         aim_ff_window_sec_ = declare_parameter("aim_ff_window_sec", 0.02); // 差分窗口 [s]
         // ⚠️ 必须低通：参考角每 ~41ms（相机 24fps）才跳一次，窗口差分是
@@ -559,6 +562,18 @@ public:
                 throw std::invalid_argument("aim_ff_vel_gain 必须在 [0, 2] 内");
             aim_ff_vel_gain_ = v;
         });
+        params_.on("aim_ff_deriv_gain", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v < 0.0 || v > 2.0)
+                throw std::invalid_argument("aim_ff_deriv_gain 必须在 [0, 2] 内");
+            aim_ff_deriv_gain_ = v;
+        });
+        params_.on("aim_ff_timeout_sec", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0 || v > 2.0)
+                throw std::invalid_argument("aim_ff_timeout_sec 必须在 (0, 2] 内");
+            aim_ff_timeout_sec_ = v;
+        });
         params_.on("aim_ff_vel_limit", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
             if (!std::isfinite(v) || v < 0.0 || v > 20.0)
@@ -577,6 +592,20 @@ public:
                 throw std::invalid_argument("aim_ff_filter_sec 必须在 [0, 2] 内");
             aim_ff_filter_sec_ = v;
         });
+
+        // 上游视线角速度前馈（由桥把 /auto_aim/ff_v 换算到控制坐标系）
+        ff_sub_ = create_subscription<std_msgs::msg::Float64MultiArray>(
+            "/sentry/aim_ff", rclcpp::QoS(10).best_effort(),
+            [this](const std_msgs::msg::Float64MultiArray& m) {
+                if (m.data.size() < 2)
+                    return;
+                if (!std::isfinite(m.data[0]) || !std::isfinite(m.data[1]))
+                    return;
+                ff_yaw_vel_ = static_cast<double>(m.data[0]);
+                ff_pitch_vel_ = static_cast<double>(m.data[1]);
+                ff_stamp_ = now();
+                ff_valid_ = true;
+            });
 
         cmd_pub_ = create_publisher<sentry_msgs::msg::MotorCommandArray>(
             "/sentry/gimbal/motor_commands", rclcpp::QoS(10));
@@ -1225,7 +1254,7 @@ private:
             // 用"窗口一阶差分"而不是逐拍差分 —— /sentry/command 每 ~41ms 才更新一次
             // （相机 24fps），逐拍差分是"0 与巨大尖峰"交替，没法当前馈用。
             double yaw_ff = 0.0;
-            if (aim_ff_vel_gain_ != 0.0) {
+            if (aim_ff_deriv_gain_ != 0.0) {
                 const double t_now = now().seconds();
                 if (!(ref_yaw_ff_prev_t_ > 0.0) || !std::isfinite(ref_yaw_ff_prev_t_)) {
                     ref_yaw_ff_prev_ = ref_yaw_;
@@ -1245,7 +1274,7 @@ private:
                                              : 1.0;
                     ref_yaw_ff_rate_ += alpha * (ref_yaw_ff_rate_raw_ - ref_yaw_ff_rate_);
                 }
-                yaw_ff = aim_ff_vel_gain_ * ref_yaw_ff_rate_;
+                yaw_ff = aim_ff_deriv_gain_ * ref_yaw_ff_rate_;
                 if (aim_ff_vel_limit_ > 0.0)
                     yaw_ff = std::clamp(yaw_ff, -aim_ff_vel_limit_, aim_ff_vel_limit_);
                 if (!std::isfinite(yaw_ff))
@@ -1255,10 +1284,29 @@ private:
             // ⚠️ 前馈是**叠加**在角度环输出上的：不夹的话总速度指令会变成
             //    max_out + FF，等于把 yaw_angle_max_out 这道速度刀偷偷抬高。
             //    这里把"角度环输出 + 前馈"的整体再夹回 max_out。
+            // ---- 上游 ff_v 前馈（"锁得死"的正解）----
+            // /sentry/aim_ff 给的是云台控制坐标系下的目标角速度 [rad/s]，
+            // 直接加到速度环目标上：误差项就只负责修残差，不再需要"先落后一点"。
+            // 上游 ff_v 本身来自 EKF（低噪），所以不像本地数值微分那样放大视觉抖动。
+            double ff_yaw_up = 0.0, ff_pitch_up = 0.0;
+            if (aim_ff_vel_gain_ != 0.0 && ff_valid_
+                && (now() - ff_stamp_).seconds() <= aim_ff_timeout_sec_) {
+                ff_yaw_up = aim_ff_vel_gain_ * ff_yaw_vel_;
+                ff_pitch_up = aim_ff_vel_gain_ * ff_pitch_vel_;
+                const double lim = aim_ff_vel_limit_;
+                if (lim > 0.0) {
+                    ff_yaw_up = std::clamp(ff_yaw_up, -lim, lim);
+                    ff_pitch_up = std::clamp(ff_pitch_up, -lim, lim);
+                }
+                if (!std::isfinite(ff_yaw_up)) ff_yaw_up = 0.0;
+                if (!std::isfinite(ff_pitch_up)) ff_pitch_up = 0.0;
+            }
+
             const double yaw_vel_cap = g_["yaw_angle"].max_out;
             double yaw_vel_ref = std::clamp(
-                yaw_angle_pid_.calc_error(yaw_err, dt) + yaw_ff, -yaw_vel_cap, yaw_vel_cap);
-            double pitch_vel_ref = pitch_angle_pid_.calc_error(pitch_err, dt);
+                yaw_angle_pid_.calc_error(yaw_err, dt) + yaw_ff + ff_yaw_up,
+                -yaw_vel_cap, yaw_vel_cap);
+            double pitch_vel_ref = pitch_angle_pid_.calc_error(pitch_err, dt) + ff_pitch_up;
             tuner_.publish("gimbal_yaw_angle", ref_yaw_, current_yaw(), yaw_vel_ref);
             tuner_.publish("gimbal_pitch_angle", ref_pitch_, current_pitch(), pitch_vel_ref);
 
@@ -1487,6 +1535,12 @@ private:
     double search_phase_ = 0.0;
     double search_hold_elapsed_ = 0.0;
     double aim_ff_vel_gain_ = 0.0;
+    double aim_ff_deriv_gain_ = 0.0;
+    double aim_ff_timeout_sec_ = 0.20;
+    double ff_yaw_vel_ = 0.0;       // /sentry/aim_ff[0]  [rad/s]
+    double ff_pitch_vel_ = 0.0;     // /sentry/aim_ff[1]  [rad/s]
+    rclcpp::Time ff_stamp_{0, 0, RCL_ROS_TIME};
+    bool ff_valid_ = false;
     double aim_ff_vel_limit_ = 2.0;
     double aim_ff_window_sec_ = 0.02;
     double ref_yaw_ff_prev_ = 0.0;      // 上一次采样点的参考角
@@ -1518,6 +1572,7 @@ private:
     std::chrono::steady_clock::time_point last_time_;
 
     rclcpp::Publisher<sentry_msgs::msg::MotorCommandArray>::SharedPtr cmd_pub_;
+    rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr ff_sub_;
     rclcpp::Publisher<sentry_msgs::msg::GimbalState>::SharedPtr state_pub_;
     rclcpp::Subscription<sentry_msgs::msg::DjiMotorStateArray>::SharedPtr motor_sub_;
     rclcpp::Subscription<sentry_msgs::msg::Attitude>::SharedPtr attitude_sub_;

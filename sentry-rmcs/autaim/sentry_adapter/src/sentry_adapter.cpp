@@ -32,9 +32,16 @@ public:
         // 2026-09-22：不接这个之前只能开 dangerous_fallback（RMCS 注明"严禁比赛时启用"），
         // 会把身份强绑红方 -> 实测出现偏 150°+ 的假目标方向。
         register_output("/referee/id", robot_id_);
+        // 上游前馈：/auto_aim/ff_v 是"视线角速度向量"(世界系, rad/s, 见 rune.cpp:102
+        // ff_v = world.cross(world_v)/distance^2)。引出给桥转成云台坐标系的
+        // yaw/pitch 角速度前馈 —— 这是"锁得死"的关键（仿真 s1：kp 单改不够，
+        // 前馈才能把 2rad/s 目标下的跟随误差从 0.092 降到 ~0.045 rad）。
+        register_input("/auto_aim/ff_v", ff_v_, false);
 
         pub_ = node_->create_publisher<std_msgs::msg::Float64MultiArray>(
             "/sentry/autoaim_out", rclcpp::QoS(10).best_effort());
+        pub_ff_ = node_->create_publisher<std_msgs::msg::Float64MultiArray>(
+            "/sentry/autoaim_ff_v", rclcpp::QoS(10).best_effort());
         sub_ = node_->create_subscription<std_msgs::msg::Float64MultiArray>(
             "/sentry/imu_raw", rclcpp::QoS(10).best_effort(),
             [this](std_msgs::msg::Float64MultiArray::SharedPtr msg) { on_imu(*msg); });
@@ -57,6 +64,12 @@ public:
         }
         if (!direction_.ready())
             return;
+        if (ff_v_.ready()) {
+            const auto ff = *ff_v_;
+            std_msgs::msg::Float64MultiArray ffo;
+            ffo.data = {ff.x(), ff.y(), ff.z()};
+            pub_ff_->publish(ffo);
+        }
         const auto d = *direction_;
         std_msgs::msg::Float64MultiArray out;
         out.data = {d.x(), d.y(), d.z(),
@@ -99,12 +112,14 @@ private:
     InputInterface<bool> should_control_;
     InputInterface<bool> should_shoot_;
     InputInterface<Eigen::Vector3d> direction_;
+    InputInterface<Eigen::Vector3d> ff_v_;
     EventOutputInterface<rmcs_msgs::ImuSnapshot> imu_snapshot_;
     OutputInterface<rmcs_msgs::RobotId> robot_id_;
     int pending_id_ = 0;
     bool pending_id_valid_ = false;
     bool id_published_ = false;
     rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr pub_;
+    rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr pub_ff_;
     rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr sub_;
     rclcpp::Subscription<std_msgs::msg::Int32>::SharedPtr sub_id_;
 };

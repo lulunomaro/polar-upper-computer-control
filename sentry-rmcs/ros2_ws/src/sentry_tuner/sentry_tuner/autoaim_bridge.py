@@ -46,6 +46,7 @@
 import argparse
 import math
 import time
+from collections import deque
 
 import rclpy
 from rclpy.node import Node
@@ -246,6 +247,18 @@ class Bridge(Node):
         self.n_clamps = 0
         self.n_bad = 0
         self.n_search = 0
+        # ---- 前馈（reference 速度）----
+        # 上游 /auto_aim/ff_v 只在大符路径计算（rune.cpp:102），装甲板路径恒为 0，
+        # 所以前馈只能自己算：对参考角做**窗口线性回归**（不是相邻帧差分 ——
+        # 相机 40fps 下相邻差分会变成"0 与大值交替"的方波，实测会把检测抖动
+        # 放大成云台摆动），斜率再经一阶低通。
+        self.ff_v = None
+        self.ff_active = False
+        self.ff_dir = None
+        self.ff_hist = deque(maxlen=128)   # (t, cmd_yaw, cmd_pitch)
+        self.ff_lp_yaw = 0.0
+        self.ff_lp_pitch = 0.0
+        self.ff_lp_t = 0.0
         self.n_reacq_hold = 0
 
         self.create_subscription(Attitude, "/sentry/attitude", self.on_att, qos_profile_sensor_data)
@@ -255,6 +268,11 @@ class Bridge(Node):
                                  QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
         self.imu_pub = self.create_publisher(Float64MultiArray, "/sentry/imu_raw",
                                              QoSProfile(depth=10))
+        self.ff_pub = self.create_publisher(Float64MultiArray, "/sentry/aim_ff",
+                                            QoSProfile(depth=10))
+        self.create_subscription(Float64MultiArray, "/sentry/autoaim_ff_v", self.on_ff,
+                                 QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
+        self.create_timer(0.01, self.publish_ff)      # 100Hz：上游 ff_v / 回归估计都是慢变量
         # 裁判系统机器人 ID 转发给 RMCS 自瞄（它用 /referee/id 判敌我颜色）。
         # 没接这个之前我们只能开 dangerous_fallback（RMCS 源码注明"严禁比赛时启用"），
         # 会把身份强行绑成红方、导致锁到错误目标（2026-09-22 实测假方向偏 150°+）。
@@ -276,6 +294,85 @@ class Bridge(Node):
 
     def on_state(self, m):
         self.state = m
+
+    def on_ff(self, m):
+        """上游视线角速度（当前只对大符非零）。"""
+        if len(m.data) >= 3:
+            self.ff_v = (float(m.data[0]), float(m.data[1]), float(m.data[2]))
+
+    @staticmethod
+    def _slope(hist, idx):
+        """hist=[(t,yaw,pitch)]，对第 idx 列做最小二乘斜率 [rad/s]（yaw 先解包）。"""
+        n = len(hist)
+        if n < 3:
+            return 0.0
+        tbar = sum(h[0] for h in hist) / n
+        if idx == 1:
+            vals, acc, prev = [], None, None
+            for h in hist:
+                v = h[1]
+                acc = v if acc is None else acc + wrap_pi(v - prev)
+                prev = v
+                vals.append(acc)
+        else:
+            vals = [h[2] for h in hist]
+        vbar = sum(vals) / n
+        num = sum((h[0] - tbar) * (v - vbar) for h, v in zip(hist, vals))
+        den = sum((h[0] - tbar) ** 2 for h in hist)
+        return num / den if den > 1e-9 else 0.0
+
+    def publish_ff(self):
+        """把前馈角速度发给控制器（不跟踪时发 0，避免残留前馈）。
+
+        优先用上游 ff_v（世界系视线角速度 ω=d×ḋ，见 rune.cpp:102）：
+          ẏaw = ω_z / cos²(elev)；ėlev = ω_x·sin(yaw) − ω_y·cos(yaw)；pitch 取负（我们正=低头）
+        上游为 0 时（装甲板永远如此）退回桥侧回归估计。
+        """
+        out = Float64MultiArray()
+        vals = (0.0, 0.0)
+        upstream_used = False
+
+        if self.ff_active and self.ff_v is not None and self.ff_dir is not None \
+                and any(abs(v) > 1e-6 for v in self.ff_v):
+            fx, fy, fz = self.ff_v
+            dx, dy, dz = self.ff_dir
+            if all(math.isfinite(v) for v in (fx, fy, fz, dx, dy, dz)):
+                horiz = math.hypot(dx, dy)
+                if horiz > MIN_HORIZ:
+                    yaw_w = math.atan2(dy, dx)
+                    elev = math.atan2(dz, horiz)
+                    ce = max(math.cos(elev), 0.45)
+                    ff_yaw = fz / (ce * ce)
+                    ff_pitch = -(fx * math.sin(yaw_w) - fy * math.cos(yaw_w))
+                    if math.isfinite(ff_yaw) and math.isfinite(ff_pitch):
+                        vals = (ff_yaw, ff_pitch)
+                        upstream_used = True
+
+        if not upstream_used:
+            if self.ff_active and len(self.ff_hist) >= 6:
+                now = time.monotonic()
+                win = self.a.ff_window_sec
+                hist = [h for h in self.ff_hist if now - h[0] <= win]
+                if len(hist) >= 6:
+                    sy = self._slope(hist, 1)
+                    sp = self._slope(hist, 2)
+                    tau = self.a.ff_filter_sec
+                    if self.ff_lp_t > 0.0:
+                        dt = now - self.ff_lp_t
+                        alpha = 1.0 if tau <= 0.0 else min(1.0, dt / (tau + dt))
+                        self.ff_lp_yaw += alpha * (sy - self.ff_lp_yaw)
+                        self.ff_lp_pitch += alpha * (sp - self.ff_lp_pitch)
+                    else:
+                        self.ff_lp_yaw, self.ff_lp_pitch = sy, sp
+                    self.ff_lp_t = now
+                    vals = (self.ff_lp_yaw, self.ff_lp_pitch)
+            else:
+                self.ff_hist.clear()
+                self.ff_lp_yaw = self.ff_lp_pitch = 0.0
+                self.ff_lp_t = 0.0
+
+        out.data = [vals[0], vals[1]]
+        self.ff_pub.publish(out)
 
     def on_referee(self, m):
         """只在"裁判系统在线且 ID 有效"时转发；否则不发，让自瞄侧保持未就绪
@@ -331,6 +428,13 @@ class Bridge(Node):
         yaw, pitch, tracking, fire_out, act = self.filt.update(
             cmd_yaw, cmd_pitch, tracking_req, fire,
             actual_yaw=float(self.state.yaw), actual_pitch=float(self.state.pitch))
+        # 前馈状态：只有真正在跟踪（accept/hold_*）时才发前馈，搜索时发 0
+        self.ff_active = bool(tracking) and act in ("accept", "hold_loss", "hold_glitch")
+        if all(math.isfinite(v) for v in (dx, dy, dz)) and math.hypot(dx, dy) >= MIN_HORIZ:
+            self.ff_dir = (dx, dy, dz)
+        if tracking_req and math.isfinite(cmd_yaw) and math.isfinite(cmd_pitch):
+            self.ff_hist.append((time.monotonic(), cmd_yaw, cmd_pitch))
+
         if act == "hold_glitch":
             self.n_glitch += 1
         elif act == "hold_loss":
@@ -388,6 +492,10 @@ def main():
                          "仿真 s4：与 confirm 的比值决定「能不能跟上」，1.2/0.25 -> 临界 4.8rad/s")
     ap.add_argument("--reacq-confirm-sec", type=float, default=0.25,
                     help="可疑重捕必须连续指向同一方向这么久才承认 [s]（假目标实测只有 0.13~0.44s）")
+    ap.add_argument("--ff-window-sec", type=float, default=0.12,
+                    help="桥侧参考角速度估计的回归窗口 [s]（越长越平滑、延迟越大）")
+    ap.add_argument("--ff-filter-sec", type=float, default=0.08,
+                    help="前馈一阶低通时间常数 [s]（0=不滤波；太小会放大检测抖动）")
     ap.add_argument("--reacq-max-hold-sec", type=float, default=1.0,
                     help="重捕保持的上界 [s]；超时按「持续存在的真目标」放行（防无界卡死）")
     args = ap.parse_args()
