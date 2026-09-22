@@ -52,3 +52,8 @@ uc.ps1 yaw-test` 一键 yaw-only 0.25 N·m 回中测试：自动编译、启动�
 - 容器内补 `intel-opencl-icd`，OpenVINO 可用设备变为 `['CPU','GPU']`；
   `infer_device` 切到 GPU 后检测器实测 60 FPS。
 - 镜像升级 `polarbear/rmcs-autaim:1.6`，相机配置保持 80 fps。
+
+### 80fps/GPU 闭环复测
+- 30 秒大幅横移：检测器 60 fps；Yaw 中位/p95 2.30°/7.64°，Pitch 中位/p95 1.38°/5.53°，
+  最长连续跟踪 16.34 s。
+- 结论：吞吐提升明显，但“中心感”剩余误差主要来自云台参考/控制延迟，不是相机采集瓶颈。
