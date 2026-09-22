@@ -106,7 +106,13 @@ class RotatingTarget:
 
     def resize(self) -> None:
         cfg = self.config
-        self.distance = float(self.rng.uniform(cfg.target_distance_min_m, cfg.target_distance_max_m))
+        # Log-uniform, to match VecAutoAimCore (autoaim_vec.py): 0.4-7.7 m spans more than four
+        # octaves, so a linear draw would starve the point-blank regime the policy must handle.
+        # A pinned range (min == max) still returns exactly that value, which the unit tests rely on.
+        lo, hi = cfg.target_distance_min_m, cfg.target_distance_max_m
+        self.distance = float(
+            lo if hi <= lo else math.exp(self.rng.uniform(math.log(lo), math.log(hi)))
+        )
         self.origin = np.array((self.distance, 0.0, 0.0), dtype=np.float64)
         self.base_speed = float(self.rng.uniform(cfg.spin_speed_min_rad_s, cfg.spin_speed_max_rad_s))
         self.direction = 1.0 if self.rng.random() < 0.75 else -1.0

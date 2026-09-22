@@ -1,23 +1,28 @@
 # RM 自瞄 RL：交付与部署总文档
 
-> 结论先行：本机 Isaac Lab 里训出的自瞄策略，**在 4096 环境 × 6 s 回合的确定性评测里命中率 42.0%
-> / 每回合 14.1 次命中 / 平均角误差 1.53°**，同时**超过解析火控老师**（39.9% / 14.5 次 / 1.67°）。
-> 交付件 `deploy/autoaim_actor_isaac_rl_v10.onnx` 已用 onnxruntime **真图推理**端到端复验（42.60%）。
+> 结论先行：本机 Isaac Lab 里训出的自瞄策略（**v13**），在 4096 环境 × 6 s 回合的确定性评测里
+> **命中率 43.0% / 每回合 14.8 次命中**；ONNX **真图端到端**复验（`eval_onnx_policy.py`，
+> 512 环境 × 400 步）为 **41.77% / 每回合 13.43 次命中**。训练分布已覆盖 **0.4 m 贴脸**
+> （对数均匀采样，语义 = 到最近装甲板的距离）与**工业相机 DR**（视场 30–70°、分辨率 640–1920 px）。
+> 在同网格对照里，**每回合命中数维度赢过解析火控老师 12/13 行、打平 1 行、输 0 行**。
 > 但**在真机标定完成之前不要按仿真成绩放行**——弹速、云台延迟、装甲板几何三项必须先实测（见 §4）。
 
 ## 1. 交付件清单
 
 | 文件 | 用途 | 命中率（ONNX 真图） |
 |---|---|---|
-| **`deploy/autoaim_actor_isaac_rl_v10.onnx`** | **主交付**：Isaac Lab 训练的残差策略（3 种子里按验证集选优） | **42.60%** |
+| **`deploy/autoaim_actor_isaac_rl_v13.onnx`** | **主交付**：Isaac Lab 训练的残差策略 + 0.4 m 贴脸分布 + 工业相机 DR + 开火探索修复 | **41.77%**（真图，512×400） |
+| `deploy/autoaim_actor_isaac_rl_v12.onnx` | 上一版（开火通道探索未修：命中率同档，但每回合命中数只有 v13 的一半） | 43.32%（真图，512×400） |
+| `deploy/autoaim_actor_isaac_rl_v10.onnx` | 更早的残差策略（训练距离下限 3 m，近距 OOD 差） | 42.60% |
 | `deploy/autoaim_actor_isaac_rl_v8.onnx` | 上一版残差（Isaac-free 孪生环境训练），实测略高 | 43.01% |
 | `deploy/autoaim_actor_bc_v6.onnx` | 纯前馈精度型（结构最简单，无基准律） | 40.0% |
-| `deploy/autoaim_actor_isaac_rl_v7.onnx` | 上一代（帧堆叠 MLP，无残差） | 38.9% |
 | `deploy/autoaim_actor_ensemble_v11.onnx` | 3 种子集成（**无收益**，仅作对照，别用于部署） | 41.7% |
 | `deploy/*.json` | 每份 ONNX 的 sidecar：观测布局、动作含义、检查点哈希 | — |
 
 训练日志与检查点：`logs/isaac_autoaim/<时间戳>_<run_name>/`（含 TensorBoard `events.out.tfevents.*`）。
-主交付来自 `2026-09-22_*_autoaim_res_v10_s11/model_50.pt`。
+主交付来自 `logs/isaac_autoaim/2026-09-22_23-05-26_autoaim_res_v13_s7/model_149.pt`
+（3 个种子 × 3 个检查点共 9 组终评里，每步奖励与每回合命中数最高的一组；明细见
+`docs/autoaim_reports/v13_s*.json` 与 `AUTOAIM_ACCEPTANCE_20260922.md` §3.4）。
 
 ## 2. 模型卡与 I/O 契约
 
@@ -37,7 +42,7 @@
 
 * **输出**：`[a0, a1, a2]`。`a0/a1` 是**"轴最大速率的比例"**，`yaw_rate_cmd = a0 × 该轴实测最大速率`
   （训练时该上限随机化在 1.6–3.0 rad/s），`pitch_rate_cmd = a1 × (1.0–2.5 rad/s)`。`a2 > 0` = 开火。
-* **基准律已折进图里**：v8/v9/v10 的 ONNX 内部已经包含"取最新帧 lead 特征 → 选可见板 → 比例控制"这层
+* **基准律已折进图里**：v8–v13 的 ONNX 内部已经包含"取最新帧 lead 特征 → 选可见板 → 比例控制"这层
   解析火控，**板端不要再额外叠加**，直接把图输出当指令用。
 
 ## 3. 部署集成（每 10 ms 一次）
@@ -51,7 +56,7 @@
 ```python
 from autoaim_pipeline import AutoAimPipeline
 pipe = AutoAimPipeline("refs/rmcs_auto_aim_v2/models/shenzhen-0708.onnx",
-                       "deploy/autoaim_actor_isaac_rl_v10.onnx")
+                       "deploy/autoaim_actor_isaac_rl_v13.onnx")
 cmd = pipe.update(image_bgr, t=time.monotonic(), yaw=..., pitch=..., yaw_rate=..., pitch_rate=...)
 # cmd.yaw_rate / cmd.pitch_rate (rad/s)  cmd.fire (bool)  cmd.tracking
 ```
@@ -101,7 +106,7 @@ PnP 往返误差 <1 cm；观测布局与训练语义一致（方位角/距离/�
 cd D:\claude2\fangzhen
 .venv-isaaclab\Scripts\python.exe -m unittest discover -s isaac\autoaim\tests      # 25 项全绿
 .venv-isaaclab\Scripts\python.exe isaac\autoaim\eval_onnx_policy.py ^
-    --onnx deploy\autoaim_actor_isaac_rl_v10.onnx --obs_history 5 --num_envs 1024 --steps 600
+--onnx deploy\autoaim_actor_isaac_rl_v13.onnx --obs_history 5 --num_envs 1024 --steps 600
 .venv-isaaclab\Scripts\python.exe isaac\autoaim\bench_autoaim_ood.py --obs_history 5 --residual_aim ^
     --checkpoint logs\isaac_autoaim\<run>\model_50.pt
 .venv-isaaclab\Scripts\python.exe isaac\autoaim\bench_autoaim_envelope.py --obs_history 5 ^
