@@ -84,6 +84,11 @@ def parse_args() -> argparse.Namespace:
                    help="after a BC warm start, shrink the exploration std: with the teacher's "
                         "gain already in place, 0.15 of rate noise measures worse than a lower-gain "
                         "controller, so PPO happily trades the gain away (14.6%% -> 7.4%% hits)")
+    p.add_argument("--fire_std", type=float, default=None,
+                   help="exploration std for the *trigger* channel only.  A warm-started "
+                        "trigger is conservative; with point-blank windows of ~50 ms and std 0.02 "
+                        "PPO never explores 'fire much more', and the policy then engages only half "
+                        "as often as the analytic baseline")
     p.add_argument("--freeze_actor_iters", type=int, default=0,
                    help="keep the (warm-started) actor frozen for this many iterations while the "
                         "critic catches up; a random critic's first advantages pushed the BC "
@@ -211,6 +216,13 @@ def main() -> None:
         elif hasattr(dist, "log_std_param"):
             dist.log_std_param.data.fill_(torch.log(torch.tensor(std)))
         print(f"[fast] exploration std forced to {std}", flush=True)
+    if args.fire_std is not None:
+        dist = runner.alg.actor.distribution
+        if hasattr(dist, "std_param"):
+            dist.std_param.data[2] = float(args.fire_std)
+        elif hasattr(dist, "log_std_param"):
+            dist.log_std_param.data[2] = float(torch.log(torch.tensor(args.fire_std)))
+        print(f"[fast] trigger exploration std forced to {args.fire_std}", flush=True)
     print(f"[fast] envs={env.num_envs} obs={env.core.obs_dim} dr={dr.enabled} log_dir={log_dir}",
           flush=True)
     t0 = time.perf_counter()

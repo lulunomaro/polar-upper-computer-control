@@ -88,8 +88,14 @@ def main() -> None:
             torque_slew_yaw=(3.0, 3.0), torque_slew_pitch=(2.0, 2.0),
             stiction_yaw=(0.12, 0.12), friction_yaw=(0.06, 0.06),
             bullet_speed_spread=(0.20, 0.20)), 1.3, {}),
-        ("very close range 1.5-2.5 m (OOD)", base, 1.0,
-         {"target_distance_min_m": 1.5, "target_distance_max_m": 2.5}),
+        ("camera: narrow 30 deg / 1920 px", dataclasses.replace(
+            base, fov_h_deg=(30.0, 30.0), image_px=(1920.0, 1920.0)), 1.0, {}),
+        ("camera: wide 70 deg / 640 px", dataclasses.replace(
+            base, fov_h_deg=(70.0, 70.0), image_px=(640.0, 640.0)), 1.0, {}),
+        ("OOD point-blank 0.25-0.35 m", base, 1.0,
+         {"target_distance_min_m": 0.25, "target_distance_max_m": 0.35}),
+        ("OOD far 8-12 m", base, 1.0,
+         {"target_distance_min_m": 8.0, "target_distance_max_m": 12.0}),
         ("extreme spin x2 (up to 28 rad/s)", base, 2.0, {}),
         ("+ 2.5 s sensor outage + 10 Hz camera", dataclasses.replace(
             base, update_hz=(10.0, 10.0), loss_dur_s=(1.5, 2.5), hold_last_s=(0.3, 0.6)), 1.0, {}),

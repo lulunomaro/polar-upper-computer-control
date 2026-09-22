@@ -13,10 +13,15 @@
 | `isaac/autoaim/train_autoaim_bc.py` | 行为克隆：把解析火控老师蒸馏成神经网络 actor |
 | `isaac/autoaim/bench_autoaim_dr.py` / `bench_teacher.py` | 可解性包线与老师调参扫描 |
 | `isaac/autoaim/export_autoaim_onnx.py` | ONNX 导出 + 数值自校验 |
-| `deploy/autoaim_actor_bc_v2.onnx` (+ `.json`) | **当前最强策略的部署件**（50→3，219 KB） |
+| `deploy/autoaim_actor_isaac_rl_v13.onnx` (+ `.json`) | **当前主交付**：v13 残差 RL（250→3，430 KB，5 帧堆叠），见 §3.4 |
+| `deploy/autoaim_actor_isaac_rl_v12.onnx` (+ `.json`) | 上一版交付（开火通道探索未修，命中率同档但每回合命中数只有一半） |
+| `deploy/autoaim_actor_bc_v2.onnx` (+ `.json`) | 早期蒸馏件（50→3，219 KB），仅作历史对照 |
 | `docs/AUTOAIM_DR_FROM_REAL_LOGS.md` | 真机问题 → DR 参数逐条对照 |
 
 ## 2. 实测结果（1024 环境 × 600 步/6 s 回合，完整 DR）
+
+> **本节是 v3 时期的历史快照**（当时最好的策略是 BC 蒸馏件）。当前最好成绩在 §3.1 与 §3.4，
+> 当前主交付件是 `deploy/autoaim_actor_isaac_rl_v13.onnx`。
 
 | 策略 | 命中率 | 命中/环境/回合 | 每步奖励 | 平均角误差 |
 |---|---|---|---|---|
@@ -108,8 +113,60 @@ PyTorch 策略），1024 环境 × 600 步得到 hit_rate **32.93%** / **13.35**
 6. **必须用验证集早停**：600 轮曲线是 model_100（最好）→ model_200 → … → model_598 单调退化
    （31.4% → 27.0%），所以交付的是验证集上最优的检查点，不是最后一轮。
 
-## 4. 还没有解决的（诚实记录）
+### 3.4 v13：贴脸 0.4 m + 工业相机 DR + 开火通道探索修复（当前主交付）
 
+用户这一轮的要求是"极近距离也要能打"（原话："1.5 m 太远了，40 cm 差不多"）和"DR 要覆盖
+小画幅 + 长焦那种工业相机"。顺手把上一轮遗留的"命中率够、但打不出伤害"的根因也修掉了。
+
+改了四处（都在 `isaac/autoaim/`）：
+
+1. **距离语义 + 采样**：`target_distance_min_m` 从 1.5 m 下到 **0.4 m**（上限 7.7 m），
+   并改成**对数均匀采样**（`autoaim_vec.py:299-306`）。范围指的是**到最近装甲板的距离**，
+   环心距离 = 该值 + `armor_ring_radius_m`(0.3205)。改语义之前有个真 bug：按"到环心 0.4 m"
+   算时最近板只剩 8 cm，会被判成"在相机后方"，0.6 m 以内可见板直接掉到 0；改完 0.4-0.6 m 的
+   可见板数 0.00 → **0.63**。
+2. **枪口高度**：原来隐含"云台在地面"(z=0)，0.4 m 处需要 41° 仰角、超过 `pitch_max=35°`，
+   目标必然看不见。新增 `muzzle_height_m = 0.35`（枪口/相机与装甲板中心同高，符合实车安装）。
+3. **工业相机 DR**：`fov_h_deg (30-70)`、`image_px (640-1920)`、`pixel_sigma_px (0.4-1.5)`、
+   `frame_margin_px (0-60)`。窄视场 = 角分辨率高但更容易把目标框出画面，宽视场反之 —— 这是真实
+   相机选型的权衡，策略在这条轴上必须都能用。
+4. **开火通道探索（本轮最关键）**：`actor_std=0.02` 对瞄准通道是对的，但它把**开火通道**的探索
+   一起压死了。近距离的开火窗口只有 ~50 ms，瞄准差一点就永远错过窗口，于是策略学会"少开火保命中率"：
+   命中率 41-43%（跟老师持平），但**每回合命中数只有老师的一半**（6.5-7.5 vs 12.8）。
+   新增 `--fire_std`（只放大开火通道的 `log_std`，瞄准通道不动）：`--fire_std 0.25` 一发命中，
+   命中率 43.6% / **13.87 命中每回合**（老师 12.82）/ 每步奖励 0.0038 → **0.0090**。
+
+**检查点终评**（3 seed × 3 检查点，4096 环境 × 600 步确定性，同一验证集）：
+
+> 引擎说明：**训练跑在 Isaac Lab 入口** `train_autoaim_ppo.py`（真起 Kit/PhysX，日志里有
+> `Starting the simulation`），终评探针为了快用无 Isaac 的 `train_autoaim_fast.py` —— 两者包的是
+> **同一份任务核心** `autoaim_vec.py`（`autoaim_env.py` 的 `DirectRLEnv` 也直接复用 `VecAutoAimCore`），
+> 所以终评数字与训练同源。
+> 本轮另跑了 Isaac 入口冒烟（64 环境 × 2 轮，退出码 0）：`docs/autoaim_reports/_isaac_smoke.log`。
+
+| 检查点 | 命中率 | 命中/环境/回合 | 每步奖励 |
+|---|---|---|---|
+| s42 model_50 / 100 / **149** | 43.56% / 43.52% / 43.00% | 9.59 / 12.11 / 13.82 | 0.00607 / 0.00782 / 0.00896 |
+| s7 model_50 / 100 / **149** | 43.97% / 43.32% / 43.01% | 10.24 / 12.92 / **14.80** | 0.00655 / 0.00836 / **0.00960** |
+| s11 model_50 / 100 / **149** | 43.54% / 43.40% / 42.73% | 9.71 / 12.71 / 14.79 | 0.00615 / 0.00823 / 0.00959 |
+
+读法：**早期检查点命中率更高但射数少一半**（挑着打），最终检查点把交火量拉满。按用户给的奖励口径
+（打到给奖励、打不到惩罚）与"单位时间伤害"的比赛目标，取每步奖励最大的
+`logs/isaac_autoaim/2026-09-22_23-05-26_autoaim_res_v13_s7/model_149.pt`。
+原始逐项数据：`docs/autoaim_reports/v13_s*.json`（9 个文件）。
+
+**交付件 v13**：`deploy/autoaim_actor_isaac_rl_v13.onnx`（430 KB，torch↔onnx 最大误差 5.7e-06）。
+契约与 v7/v12 相同：250 维 = 5 帧 × 50 维、最旧在前、动作 3 维（yaw 速率 / pitch 速率 / 开火）。
+**真图端到端**（`eval_onnx_policy.py`，导出图 numpy 前向直接驱动仿真，512 环境 × 400 步，同一协议）：
+
+| 交付件 | 命中率 | 命中/环境/回合 | 每步奖励 |
+|---|---|---|---|
+| v12（开火未修） | 43.32% | 6.98 | 0.00420 |
+| **v13（`--fire_std 0.25`）** | 41.77% | **13.43** | **0.00855** |
+
+命中率基本持平（-1.6 点），**每回合命中数与奖励都翻倍** —— 交付的 ONNX 确实把修复带出去了。
+
+## 4. 还没有解决的（诚实记录）
 ### 4.1 分布外（OOD）鲁棒性：交付件在训练 DR 之外还剩多少
 
 ### 4.1.1 RL vs 经典解析火控：正面鲁棒性对照（同一条件、1024 环境 × 600 步、确定性）
@@ -138,6 +195,42 @@ PyTorch 策略），1024 环境 × 600 步得到 hit_rate **32.93%** / **13.35**
 * **唯一的 RL 退步：极近距离 1.5–2.5 m**——命中率相仿，但每回合命中数只有老师的一半多
   （4.08 vs 7.33），也就是它在训练距离范围外**开火过于保守**。真机若常在 2 m 内交战，
   需要把训练距离下限从 3 m 下调到 1.5 m 重训（一行 DR 参数）。
+  → **已解决，而且下得比建议更低**：v13 把下限直接下到 **0.4 m**（对数均匀采样），
+  同时修掉了"开火过于保守"的根因（开火通道探索不足）。见 §3.4 与 §4.1.2。
+
+### 4.1.2 v13 与老师的同网格对照（0.4 m 新分布，1024 环境 × 600 步，确定性）
+
+`bench_autoaim_ood.py` 让老师（`--teacher`）与 v13（`model_149.pt`）跑**同一张 13 行工况网格**，
+两边共用同一个矢量核心与随机流，所以可以逐行对比。每回合命中数是"单位时间伤害"的直接代理，
+也最接近用户给的奖励口径（打到给奖励、打不到惩罚）。原始输出：
+`docs/autoaim_reports/_ood_v13_policy.log` 与 `_ood_v13_teacher.log`。
+
+| OOD 条件 | 老师命中率 | **RL v13 命中率** | 命中率差 | 每回合命中（老师 / v13） | v13 相对 |
+|---|---|---|---|---|---|
+| 训练分布内 | 43.07% | 42.73% | −0.34 | 12.82 / **14.89** | **+16%** |
+| 自转 ×1.3（≤18 rad/s） | 44.66% | 44.32% | −0.34 | 13.83 / **15.88** | **+15%** |
+| 感知延迟 150 ms（训练上限 120） | 43.97% | 43.55% | −0.42 | 12.73 / **15.20** | **+19%** |
+| **弱云台 0.35 N·m / 3 N·m·s⁻¹** | 39.33% | **40.17%** | **+0.84** | 11.40 / **12.76** | **+12%** |
+| 重载 + 静摩擦（J 8e-3、静摩擦 0.12） | 41.62% | 41.45% | −0.17 | 12.56 / **14.33** | **+14%** |
+| **弹速标定错**（真实 20、火控按 25） | 39.85% | 39.73% | −0.12 | 11.86 / **13.85** | **+17%** |
+| 最恶劣组合（以上全开） | 39.28% | 38.34% | −0.94 | 11.12 / **13.02** | **+17%** |
+| **相机 窄 30° / 1920 px** | 38.40% | **38.83%** | **+0.43** | 13.74 / **15.51** | **+13%** |
+| 相机 宽 70° / 640 px | 43.57% | 42.95% | −0.62 | 11.39 / **13.63** | **+20%** |
+| 贴脸 0.25–0.35 m（比训练下限还近） | 50.17% | **50.24%** | **+0.07** | 21.01 / **21.56** | +3% |
+| **远距 8–12 m（训练上限外）** | **27.25%** | 24.20% | **−3.05** | 10.93 / 10.94 | ±0% |
+| 极限自转 ×2（28 rad/s） | 46.42% | 45.61% | −0.81 | 15.13 / **16.53** | **+9%** |
+| 2.5 s 断测 + 10 Hz 相机 | 42.40% | 41.05% | −1.35 | 10.58 / **12.46** | **+18%** |
+
+**读法**：
+* 命中率维度 RL 赢 4 行，其余都在 1.4 点以内（最大落后 1.35 点）。
+* **每回合命中数维度 RL 赢 12 行、打平 1 行（远距）、输 0 行**；最亮的是宽视场 +20%、延迟 +19%、
+  断测 +18%、弹速标定错 +17%、最恶劣组合 +17%。这是"RL 用训练换来的鲁棒性真的变成了交火量"。
+* **唯一退步是远距 8–12 m**（命中率 27.25% → 24.20%）。原因是分布本身变了：对数均匀采样让
+  >4 m 的样本占比从 ~47%（线性均匀）掉到 ~20%，远距训练量少了一半多。每回合命中数没掉
+  （10.94 vs 10.93）。**如果比赛确有 8 m 外交战，加一条 10–20% 的远距尾巴再训一轮即可**
+  （采样分布就在 `autoaim_vec.py:299-306`，一行的事）。
+* 贴脸 0.25–0.35 m（比训练下限 0.4 m 还近）两边都过 50% 命中，RL 每回合 21.56 次命中，
+  说明 0.4 m 下限的分布把"更近一点"也一并覆盖了。
 
 ### 4.0 性能包络：什么工况下可以信它（`bench_autoaim_envelope.py`，交付件 v7，4096 环境一整个 6 s 回合）
 
@@ -302,7 +395,7 @@ v5 的 12.8% 已经修到 29.0%，做法是 §3 里那条"每台已标定标称�
 
 ```powershell
 cd D:\claude2\fangzhen
-# 单测（22 项：参考实现 + 批量核心 + 契约 + 提前量精确性）
+# 单测（32 项：参考实现 + 批量核心 + 契约 + 提前量精确性 + 部署链路）
 .venv-isaaclab\Scripts\python.exe -m unittest discover -s isaac\autoaim\tests
 # 1) 老师（解析火控）调参 + 可解性包线 / 上界 / 归因
 .venv-isaaclab\Scripts\python.exe isaac\autoaim\bench_teacher.py
@@ -327,4 +420,37 @@ cd D:\claude2\fangzhen
 .venv-isaaclab\Scripts\python.exe isaac\autoaim\bench_autoaim_ood.py --obs_history 5 --checkpoint <ckpt>
 .venv-isaaclab\Scripts\python.exe isaac\autoaim\bench_autoaim_envelope.py --obs_history 5 --checkpoint <ckpt>
 .venv-isaaclab\Scripts\python.exe isaac\autoaim\train_autoaim_bc_rnn.py --window 200 --fire_pos_weight 3
+```
+
+### 5.1 复现 v13（贴脸 0.4 m + 工业相机 DR + 开火修复，当前主交付）
+
+```powershell
+cd D:\claude2\fangzhen
+# 蒸馏老师（K=4，新分布）
+.venv-isaaclab\Scripts\python.exe isaac\autoaim\train_autoaim_bc.py --teacher_k 4 ^
+    --out logs\isaac_autoaim\autoaim_bc_v8.pt
+# 训练（3 个种子；--fire_std 只放大开火通道的探索 std）
+foreach ($sd in 42,7,11) {
+  .venv-isaaclab\Scripts\python.exe isaac\autoaim\train_autoaim_ppo.py --num_envs 4096 ^
+    --max_iterations 150 --run_name "autoaim_res_v13_s$sd" --seed $sd --obs_history 5 --residual_aim ^
+    --init_actor logs\isaac_autoaim\autoaim_bc_v8.pt --actor_std 0.02 --fire_std 0.25 ^
+    --freeze_actor_iters 20 --learning_rate 1e-5 --entropy_coef 0.0 --headless
+}
+# 检查点终评（每个 run 的 model_50/100/149，结果落盘 JSON；§3.4 的表就是这么来的）
+.venv-isaaclab\Scripts\python.exe isaac\autoaim\train_autoaim_fast.py --num_envs 4096 ^
+    --max_iterations 0 --run_name eval_v13_s7_149 --obs_history 5 --residual_aim ^
+    --init_actor logs\isaac_autoaim\2026-09-22_23-05-26_autoaim_res_v13_s7\model_149.pt ^
+    --probe 600 --report docs\autoaim_reports\v13_s7_149.json
+# 导出 + 真图端到端
+.venv-isaaclab\Scripts\python.exe isaac\autoaim\export_autoaim_onnx.py ^
+    --checkpoint logs\isaac_autoaim\2026-09-22_23-05-26_autoaim_res_v13_s7\model_149.pt ^
+    --obs_history 5 --residual_aim --out deploy\autoaim_actor_isaac_rl_v13.onnx
+.venv-isaaclab\Scripts\python.exe isaac\autoaim\eval_onnx_policy.py ^
+    --onnx deploy\autoaim_actor_isaac_rl_v13.onnx --obs_history 5 --num_envs 512 --steps 400
+# 老师 vs 策略的同网格 OOD 对照（§4.1.2 两张表）
+.venv-isaaclab\Scripts\python.exe isaac\autoaim\bench_autoaim_ood.py --obs_history 5 --residual_aim ^
+    --num_envs 1024 --steps 600 ^
+    --checkpoint logs\isaac_autoaim\2026-09-22_23-05-26_autoaim_res_v13_s7\model_149.pt
+.venv-isaaclab\Scripts\python.exe isaac\autoaim\bench_autoaim_ood.py --teacher ^
+    --obs_history 5 --num_envs 1024 --steps 600
 ```

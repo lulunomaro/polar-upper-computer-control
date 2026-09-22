@@ -88,6 +88,15 @@ class DrCfg:
     pitch_bias_rad: tuple = (0.0, 0.010)
     cross_talk: tuple = (0.0, 0.05)        # BMI088 pitch/roll axis-mapping error
     feedback_quant_rad: tuple = (0.0004, 0.0020)   # 250-1000 Hz feedback quantisation
+    # --- industrial camera: small sensor + long focal length --------------------------------
+    # Real RM cameras span a wide range: a small-sensor long-focal lens gives a narrow field of
+    # view (30 deg) with fine angular resolution, a wide lens gives 70 deg with coarse resolution.
+    # The camera is bore-aligned, so a narrow FOV also means a plate drops out of frame as soon as
+    # the bore is off target -- that trade-off is what the policy has to learn.
+    fov_h_deg: tuple = (30.0, 70.0)
+    image_px: tuple = (640.0, 1920.0)      # horizontal resolution
+    pixel_sigma_px: tuple = (0.4, 1.5)     # detector + PnP noise, in pixels
+    frame_margin_px: tuple = (0.0, 60.0)   # detections this close to the border are dropped
     # --- torque-level actuator: what the axis can actually deliver ---
     # j_* in kg.m^2.  Anchor: the log's "0.2 N.m -> 3 rad/s in 0.03 s on yaw" implies
     # J = 0.2 / (3/0.03) = 0.002 kg.m^2, and the velocity loop gain follows from the measured
@@ -231,6 +240,10 @@ class VecAutoAimCore:
         self._hist_stamp: list[torch.Tensor] = []   # acquisition time of each buffered frame
         self.meas_age = self._f(n)                  # age of the frame the observation is built from
         self.last_live = torch.zeros(n, dtype=torch.bool, device=dev)
+        self.dr_f_px = self._f(n)              # focal length in pixels (from FOV + resolution)
+        self.dr_half_px = self._f(n)           # half image extent, pixels
+        self.dr_margin_px = self._f(n)
+        self.dr_pixel_sigma = self._f(n)
         self.meas_delayed = self._f(n, self.n_armor, 7)
         self._info: dict = {}
         # -- domain randomisation: per-episode hardware/chain parameters -------------------
@@ -283,7 +296,13 @@ class VecAutoAimCore:
         u = lambda a, b: a + (b - a) * self._rand(m)  # noqa: E731
         self.t[idx] = 0.0
         self.episode_step[idx] = 0
-        self.tgt_dist[idx] = u(cfg.target_distance_min_m, cfg.target_distance_max_m)
+        # log-uniform distance: 0.4-8 m spans two decades, and a uniform draw would put 5% of the
+        # environments below 0.8 m.  Equal weight per octave keeps the point-blank regime trained.
+        log_lo = math.log(max(cfg.target_distance_min_m, 1e-3))
+        log_hi = math.log(max(cfg.target_distance_max_m, cfg.target_distance_min_m * 1.01))
+        # tgt_dist is the ring *centre* distance; the config range is measured to the nearest plate
+        self.tgt_dist[idx] = cfg.armor_ring_radius_m + torch.exp(
+            log_lo + (log_hi - log_lo) * self._rand(m))
         self.tgt_base[idx] = u(
             cfg.spin_speed_min_rad_s * self.spin_scale, cfg.spin_speed_max_rad_s * self.spin_scale
         )
@@ -364,6 +383,12 @@ class VecAutoAimCore:
         self.dr_stiction_yaw[idx] = self._sample(idx, "stiction_yaw", 0.0)
         self.dr_stiction_pitch[idx] = self._sample(idx, "stiction_pitch", 0.0)
         self.dr_gravity_pitch[idx] = self._sample(idx, "gravity_torque_pitch", 0.0)
+        image_px = self._sample(idx, "image_px", 1280.0)
+        fov = torch.deg2rad(self._sample(idx, "fov_h_deg", 55.0))
+        self.dr_half_px[idx] = image_px * 0.5
+        self.dr_f_px[idx] = (image_px * 0.5) / torch.tan(fov * 0.5).clamp_min(1e-3)
+        self.dr_margin_px[idx] = self._sample(idx, "frame_margin_px", 0.0)
+        self.dr_pixel_sigma[idx] = self._sample(idx, "pixel_sigma_px", 0.8)
         self.torque_yaw[idx] = 0.0
         self.torque_pitch[idx] = 0.0
         self.dr_pos_sigma[idx] = self._sample(idx, "pos_sigma_m", cfg.perception_pos_sigma_m)
@@ -445,7 +470,10 @@ class VecAutoAimCore:
         return torch.stack((cp * torch.cos(yaw), cp * torch.sin(yaw), torch.sin(pitch)), dim=-1)
 
     def _muzzle(self, idx: torch.Tensor | None = None) -> torch.Tensor:
-        return self._aim_dir(idx) * self.cfg.muzzle_offset_m
+        up = self._aim_dir(idx) * self.cfg.muzzle_offset_m
+        up = up.clone()
+        up[..., 2] = up[..., 2] + self.cfg.muzzle_height_m
+        return up
 
     def target_center(self, idx: torch.Tensor | None = None) -> torch.Tensor:
         cfg = self.cfg
@@ -468,17 +496,38 @@ class VecAutoAimCore:
         rel = pos - muzzle[:, None, :]
         dist = rel.norm(dim=-1, keepdim=True).clamp_min(1e-6)
         facing = (normal * (-rel / dist)).sum(-1)
-        visible = (facing > cfg.visibility_cos_threshold) & (rel[..., 0] > 0.0)
+        # camera model: the lens is bore-aligned, so the field of view decides what the detector can
+        # even see.  A long-focal small-sensor lens (30 deg) resolves fine but loses the plate as
+        # soon as the bore is off; a 70 deg wide lens keeps it in frame with coarser resolution.
+        cp, sp = torch.cos(self.pitch), torch.sin(self.pitch)
+        cy_, sy_ = torch.cos(self.yaw), torch.sin(self.yaw)
+        forward = torch.stack((cp * cy_, cp * sy_, sp), dim=-1)[:, None, :]
+        right = torch.stack((-sy_, cy_, torch.zeros_like(self.yaw)), dim=-1)[:, None, :]
+        up = torch.cross(forward.expand_as(rel), right.expand_as(rel), dim=-1)
+        depth = (rel * forward).sum(-1)
+        u = self.dr_f_px[:, None] * (rel * right).sum(-1) / depth.clamp_min(1e-6) \
+            + self.dr_half_px[:, None]
+        v = self.dr_half_px[:, None] - self.dr_f_px[:, None] * (rel * up).sum(-1) \
+            / depth.clamp_min(1e-6)
+        edge = (self.dr_half_px - self.dr_margin_px)[:, None]
+        in_frame = ((depth > 0.05) & ((u - self.dr_half_px[:, None]).abs() <= edge)
+                    & ((v - self.dr_half_px[:, None]).abs() <= edge))
+        visible = (facing > cfg.visibility_cos_threshold) & in_frame
         noisy = rel + self._randn(*rel.shape) * self.dr_pos_sigma[:, None, None]
         norm = noisy.norm(dim=-1, keepdim=True).clamp_min(1e-6)
         up = torch.tensor(_UP, device=self.device).expand_as(noisy)
         tangent = torch.cross(noisy / norm, up, dim=-1)
         tangent = tangent / tangent.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        # pixel noise -> angular noise through the focal length (the physical chain)
+        sigma_angle = torch.sqrt(
+            self.dr_angle_sigma ** 2
+            + (self.dr_pixel_sigma / self.dr_f_px.clamp_min(1e-3)) ** 2
+        )
         noisy = noisy + (
             tangent
             * norm
             * self._randn(*visible.shape).unsqueeze(-1)
-            * self.dr_angle_sigma[:, None, None]
+            * sigma_angle[:, None, None]
         )
         visible = visible & (~(self._rand(*visible.shape) < self.dr_glitch_p[:, None]))
         vel = vel + self._randn(*vel.shape) * 0.05

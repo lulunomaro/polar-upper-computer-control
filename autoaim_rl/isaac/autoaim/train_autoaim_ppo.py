@@ -59,6 +59,10 @@ parser.add_argument("--init_actor", type=str, default="",
                          "without it PPO drifts on this task -- see the note in runner_config()")
 parser.add_argument("--actor_std", type=float, default=None,
                     help="exploration std after a warm start (0.02-0.03 recommended)")
+parser.add_argument("--fire_std", type=float, default=None,
+                    help="exploration std for the trigger channel only.  A warm-started trigger is "
+                         "conservative; point-blank firing windows are ~50 ms, and with std 0.02 PPO "
+                         "never explores 'fire more' -- measured: 7.7 vs 13.9 hits per episode")
 parser.add_argument("--freeze_actor_iters", type=int, default=0,
                     help="let the randomly initialised critic catch up before touching the actor")
 parser.add_argument("--no_dr", action="store_true",
@@ -229,6 +233,13 @@ def main() -> None:
         elif hasattr(dist, "log_std_param"):
             dist.log_std_param.data.fill_(float(torch.log(torch.tensor(args.actor_std))))
         print(f"[autoaim] exploration std forced to {args.actor_std}", flush=True)
+    if args.fire_std is not None:
+        dist = runner.alg.actor.distribution
+        if hasattr(dist, "std_param"):
+            dist.std_param.data[2] = float(args.fire_std)
+        elif hasattr(dist, "log_std_param"):
+            dist.log_std_param.data[2] = float(torch.log(torch.tensor(args.fire_std)))
+        print(f"[autoaim] trigger exploration std forced to {args.fire_std}", flush=True)
     manifest = {
         "run_name": args.run_name, "num_envs": args.num_envs, "args": vars(args),
         "spin_schedule": spin_schedule(),

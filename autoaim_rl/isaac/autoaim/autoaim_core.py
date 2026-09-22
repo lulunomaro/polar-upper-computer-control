@@ -30,8 +30,10 @@ class AutoAimConfig:
     spin_modulation_hz: float = 0.35
     spin_flip_prob_per_s: float = 0.35
     spin_slew_per_s: float = 4.0
-    target_distance_min_m: float = 3.0
-    target_distance_max_m: float = 8.0
+    # Distance to the *nearest armour plate* (the ring centre sits this far plus armor_ring_radius);
+    # measured to the plate, not to the ring centre, so "40 cm" means a plate 40 cm from the muzzle.
+    target_distance_min_m: float = 0.4
+    target_distance_max_m: float = 7.7
     yaw_rate_max_rad_s: float = 10.0         # reference FireController::State::max_yaw_vel
     pitch_rate_max_rad_s: float = 6.0
     yaw_acc_max_rad_s2: float = 200.0        # reference max_yaw_acc
@@ -42,6 +44,10 @@ class AutoAimConfig:
     bullet_radius_m: float = 0.0085
     drag_coefficient: float = 0.0
     muzzle_offset_m: float = 0.12
+    # Height of the gimbal above the floor.  Without it the model implicitly sat the gimbal on the
+    # ground, so a plate at 0.35 m needed a 41 deg pitch at 0.4 m range (beyond pitch_max) and was
+    # invisible point-blank.  Real mounts sit roughly level with the armour centre.
+    muzzle_height_m: float = 0.35
     fire_cooldown_s: float = 0.1
     projectile_ttl_s: float = 3.0
     misaligned_fire_threshold_deg: float = 3.0
@@ -170,7 +176,8 @@ class Gimbal:
 
     @property
     def muzzle_position(self) -> np.ndarray:
-        return self.aim_direction * self.config.muzzle_offset_m
+        return self.aim_direction * self.config.muzzle_offset_m + np.array(
+            (0.0, 0.0, self.config.muzzle_height_m))
 
 
 @dataclass
