@@ -422,3 +422,34 @@ bash ~/sentry-rmcs-deploy/autaim/start_streamer_on_nuc.sh 10.89.91.244
 
 原因：遥控器没电时云台 `RC_ERR` 完全不出力，pitch 会垂到最大俯角、相机照地板；
 arm 时一并打开台架旁路（`bench_no_rc` + `bench_sw_sc=1`）才能正常 hold 住。
+
+## 十三、串流与自瞄链的开机自恢复（"串流画面必须一直开启"）
+
+用户要求串流常开。落地成三层保障：
+
+| 层 | 机制 | 覆盖的场景 |
+|---|---|---|
+| 1 | `aa_cam` 容器 `restart=unless-stopped`，且**启动命令里同时拉起串流 + executor** | NUC 重启 / 容器崩溃 → 串流自动回来 |
+| 2 | `sentry-rmcs` 容器 `SENTRY_RESTART_POLICY=unless-stopped`（写进 docker/.env） | NUC 重启 → 哨兵栈自动回来（`enable_output` 默认 false，安全） |
+| 3 | systemd 单元 `sentry-autoaim.service`（enabled）→ 跑 `autaim/boot_all.sh` | 拉起哨兵容器 + 等待节点就绪 + 启动 autoaim_bridge |
+
+`aa_cam` 的启动命令（含串流的写法）：
+
+```bash
+bash -lc 'source /opt/ros/jazzy/setup.bash && source /ws/install/setup.bash \
+  && (nohup python3 /opt/autoaim/bin/start-streamer /opt/autoaim > /tmp/autoaim_streamer.log 2>&1 &) \
+  && sleep 2 && exec ros2 run rmcs_executor rmcs_executor --ros-args --params-file /cfg.yaml'
+```
+
+⚠️ 两个坑：
+1. `/opt/autoaim`（mediamtx + 播放页）必须**烤进镜像**（本仓库用 `polarbear/rmcs-autaim:1.4`），
+   否则容器重建后串流脚本就没了。
+2. `boot_all.sh` 里必须**显式 `docker start aa_cam`**：`docker stop` 会把容器标记成
+   "用户主动停止"，`restart=unless-stopped` 就不再自动拉起（systemd 的 `ExecStop` 正是 docker stop）。
+
+运维命令：
+```bash
+sudo systemctl status sentry-autoaim     # 看状态
+sudo systemctl restart sentry-autoaim    # 手动重启整条链
+journalctl -u sentry-autoaim -n 50       # 看开机日志
+```
