@@ -119,6 +119,9 @@ public:
         // 静止噪声死区：编码器在零速附近会有 ±0.1 rad/s 级量化噪声。
         // 目标为 0 且反馈落在这个区间时，不再让积分项追噪声，直接输出 0。
         wheel_standstill_deadband_ = declare_parameter("wheel_standstill_deadband", 0.20);
+        // 轮端力矩变化率上限 [N·m/s]：防止 PID 从 0 直接跳到限幅值造成突然加速。
+        max_wheel_torque_slew_nm_s_ =
+            declare_parameter("max_wheel_torque_slew_nm_s", 5.0);
         // 仅台架：遥控器没电时强制把 SC 当作上档，让 /sentry/command 能驱动底盘。
         // 交付/实车必须保持 false；它只改底盘状态机，不碰射击节点。
         bench_no_rc_ = declare_parameter("bench_no_rc", false);
@@ -346,6 +349,15 @@ private:
             mode = sentry_msgs::msg::ChassisState::MODE_ERROR;
             spin_flag_ = false;
         }
+        // 任何模式切换都清掉四轮速度环积分和上一拍力矩，避免把 AUTO/IDLE
+        // 切换瞬间的残留积分带进下一段运动。
+        if (mode != last_mode_) {
+            for (auto& pid : wheel_pid_)
+                pid.reset();
+            wheel_out_prev_.fill(0.0);
+            last_mode_ = mode;
+        }
+
         // ---- 2. 云台相对角（把"云台系"速度旋到车体系）----
         //
         // ⚠️ 实车遥控器档（FOLLOW/SPIN）**和**上位机档（NAVI）都要转这一下
@@ -453,9 +465,17 @@ private:
             c.motor_type = sentry_msgs::msg::DjiMotorState::TYPE_M3508;
             c.motor_id = static_cast<uint8_t>(wheel_ids_[i]);
             // 反馈无效就发 NaN —— bridge 会把它变成 0 电流。
-            c.control_torque = wheel_valid_[i]
-                ? std::clamp(current[i], -max_wheel_torque_, max_wheel_torque_)
-                : std::numeric_limits<double>::quiet_NaN();
+            if (!wheel_valid_[i]) {
+                wheel_out_prev_[i] = 0.0;
+                c.control_torque = std::numeric_limits<double>::quiet_NaN();
+            } else {
+                double torque = std::clamp(current[i], -max_wheel_torque_, max_wheel_torque_);
+                const double max_step = max_wheel_torque_slew_nm_s_ * dt;
+                torque = std::clamp(
+                    torque, wheel_out_prev_[i] - max_step, wheel_out_prev_[i] + max_step);
+                wheel_out_prev_[i] = torque;
+                c.control_torque = torque;
+            }
             out.commands.push_back(c);
         }
         cmd_pub_->publish(out);
@@ -525,6 +545,7 @@ private:
     double max_wheel_torque_ = 4.374;   // M3508 @14:1 输出端最大转矩 (N·m)
     double command_timeout_sec_ = 0.3;
     double wheel_standstill_deadband_ = 0.20;
+    double max_wheel_torque_slew_nm_s_ = 5.0;
     bool bench_no_rc_ = false;
     int bench_sw_sc_ = 1;
     rclcpp::Time command_stamp_{0, 0, RCL_ROS_TIME};
@@ -540,6 +561,8 @@ private:
     std::array<double, 4> wheel_fdb_{};
     std::array<bool, 4> wheel_valid_{};
     std::array<Pid, 4> wheel_pid_{};
+    std::array<double, 4> wheel_out_prev_{};
+    uint8_t last_mode_ = 255;
     Pid follow_pid_;
     Pid::Gains wheel_gains_{}, follow_gains_{};
     ParamBridge params_{this};

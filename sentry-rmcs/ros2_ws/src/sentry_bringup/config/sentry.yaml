@@ -107,6 +107,9 @@ chassis_controller:
     # 用来消除电机静止时由编码器量化噪声引起的嗡嗡抖动；不影响正常行驶。
     wheel_standstill_deadband: 0.20
 
+    # 轮端力矩变化率上限 [N·m/s]；0.5N·m 约 0.1s 爬到，避免突然窜车。
+    max_wheel_torque_slew_nm_s: 5.0
+
     # ⚠️ 仅台架自动化：遥控器没电时强制 SC=上档，允许 /sentry/command 驱动底盘。
     #    交付和实车必须保持 false。它不影响任何射击电机。
     bench_no_rc: false
