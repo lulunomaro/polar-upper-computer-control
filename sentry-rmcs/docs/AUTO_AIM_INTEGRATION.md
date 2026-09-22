@@ -373,3 +373,52 @@ py -3 -X utf8 analysis\sim\s3_false_target.py # 假目标模型 + 压制率扫�
 py -3 -X utf8 analysis\sim\s4_reacq_sim.py    # 重捕状态机穷举/随机 + 安全性断言
 py -3 -X utf8 analysis\sim\s5_sync.py         # 帧-IMU 同步蒙特卡洛
 ```
+
+## 十二、浏览器串流播放页（含"启动自瞄"按钮）
+
+### 12.1 地址
+
+```
+http://<NUC_IP>:18080/autoaim        # 例如 http://10.89.91.244:18080/autoaim
+```
+
+架构：`自瞄 --RTP/H.264--> mediamtx(:8889 WebRTC) --> 播放页(:18080)`。
+另有 RTSP `rtsp://<ip>:8554/autoaim`、HLS `http://<ip>:8888/autoaim`、
+以及 `ffmpeg -i "rtp://<ip>:5000" -c:v copy out.mp4`。
+
+### 12.2 一次性安装
+
+```bash
+# 宿主：装 mediamtx + 播放页 + gstreamer 依赖（RMCS 官方脚本）
+cd <repo>/rmcs_ws/src/rmcs_auto_aim_v2/tool && ./install-server.sh local
+# 容器：装 x264 编码插件（否则日志刷 "Failed to open visualization session"）
+docker exec aa_cam apt-get install -y gstreamer1.0-plugins-ugly
+# 配置：visualization.framerate 必须等于 capturer.framerate（我们是 40）
+```
+
+### 12.3 启动（每次 NUC 重启后）
+
+```bash
+bash ~/sentry-rmcs-deploy/autaim/start_streamer_on_nuc.sh 10.89.91.244
+```
+
+⚠️ 为什么要跑在**容器里**：RMCS 的 `start-streamer` 用了 Python 3.9+ 语法
+（`tuple[int, int]`），而 NUC 宿主机的 python3 是 3.8，直接跑会 `TypeError`。
+自瞄容器是 python3.12 且 host 网络，端口直接暴露到宿主机。
+
+### 12.4 播放页新增的"启动自瞄 / 落闸"按钮
+
+`tool/res/playing.html` + `tool/res/start-streamer` 做了两处改动（已同步到
+`sentry-rmcs/autaim/streamer/`）：
+
+| 接口 | 作用 |
+|---|---|
+| `GET /api/autoaim` | 查询 `{enable_output, bench_no_rc}` |
+| `POST /api/autoaim` body `1` | **启动自瞄**：`bench_no_rc=true` `bench_sw_sc=1` `require_arm_cycle=false` `enable_output=true` → 云台 INIT 回中并进入 AUTO_AIM |
+| `POST /api/autoaim` body `0` | **落闸**：`enable_output=false` 并撤掉全部台架旁路 |
+
+页面按钮行为：「启动自瞄」有二次确认（会提示云台将开始出力）；「落闸」一键执行。
+页面每 5s 自动同步一次云台使能状态，按钮文字会跟着变（启动自瞄 / 自瞄已启动 / 已落闸）。
+
+原因：遥控器没电时云台 `RC_ERR` 完全不出力，pitch 会垂到最大俯角、相机照地板；
+arm 时一并打开台架旁路（`bench_no_rc` + `bench_sw_sc=1`）才能正常 hold 住。
