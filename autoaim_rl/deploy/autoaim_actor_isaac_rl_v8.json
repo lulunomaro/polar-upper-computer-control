@@ -1,0 +1,32 @@
+{
+  "checkpoint": "D:\\claude2\\fangzhen\\logs\\isaac_autoaim\\2026-09-22_21-14-06_residual150_fast\\model_50.pt",
+  "checkpoint_sha256_12": "9c79eaa084ed",
+  "obs_dim": 250,
+  "obs_history": 5,
+  "action_dim": 3,
+  "hidden": [
+    256,
+    128,
+    64
+  ],
+  "activation": "elu",
+  "obs_note": "the observation is the concatenation of the last obs_history frames, oldest first (the deployment must keep the same FIFO of per-frame observations)",
+  "obs_layout": [
+    "0 yaw_meas(rad, gimbal feedback with zero/install bias + quantisation)",
+    "1 pitch_meas(rad)",
+    "2 yaw_rate(rad/s, gyro)",
+    "3 pitch_rate(rad/s)",
+    "4 fire_timer(s)",
+    "5 t_normalised",
+    "6 tracking(bool as float)",
+    "7..46 4 plates x {visible, az, el, range*0.1, range_rate*0.1, az_rate, el_rate, age_since_seen, lead_az, lead_el} (all bore-relative)",
+    "47..49 previous action"
+  ],
+  "action_layout": [
+    "yaw_rate_cmd = a0 * axis_max_yaw_rate",
+    "pitch_rate_cmd = a1 * axis_max_pitch_rate",
+    "fire = a2 > 0"
+  ],
+  "onnx_numpy_max_abs_error": 7.62939453125e-06,
+  "git_note": "no git repo in this workspace; hash above pins the checkpoint"
+}
