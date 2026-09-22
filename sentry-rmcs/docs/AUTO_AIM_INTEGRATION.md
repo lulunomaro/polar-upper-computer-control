@@ -499,11 +499,13 @@ std::abs(state[kStateVy]) > 5.,
 3. **预测步也再夹一次位置/速度**。第一轮实测 10 秒只剩一次发散，日志为
    `z=-2.050`：`update()` 后 z 已夹到 -2，但 `predict()` 又沿 vz 漂出去，
    越过 `|z|>2`。现在 `predict()` 后重新 clamp x/y/z/vx/vy/vz/w。
-4. 发散日志打印完整状态（x/y/z/vx/vy/vz/w），以后一次日志就能定位阈值。
-5. 修复已固化为 `sentry-rmcs/autaim/patches/tracker_velocity_divergence_fix.patch`，
+4. 增加 300px/角点的原始观测门控：单板错误关联若残差过大直接拒绝；
+   如果一整帧所有候选都被拒绝，就用当前检测结果重新 `init`，不再让旧 EKF 接受垃圾观测。
+5. 发散日志打印完整状态（x/y/z/vx/vy/vz/w），以后一次日志就能定位阈值。
+6. 修复已固化为 `sentry-rmcs/autaim/patches/tracker_velocity_divergence_fix.patch`，
    并由 `docker/Dockerfile.autaim` 在构建时 `git apply`，不再依赖手工
    `docker cp` + 容器内 `colcon build`。
-6. 自瞄镜像升级为 `polarbear/rmcs-autaim:1.5`。
+7. 自瞄镜像升级为 `polarbear/rmcs-autaim:1.5`。
 
 ### 14.4 仍未解决的弱观测问题
 
@@ -512,3 +514,10 @@ std::abs(state[kStateVy]) > 5.,
 实测仍出现大 `vy` 引起的跟随抖动，下一步应做"单板降级跟踪器"
 （直接跟踪装甲板中心的 az/el/az_rate/el_rate 四状态），而不是继续放宽
 11 状态 EKF 的阈值。
+
+### 14.5 台架验证（输出关闭）
+
+- 第二轮：快速横移 10 秒，修复后的新容器 `diverged = 0`；
+- 桥状态出现连续约 10 秒 `accept`，不再反复被 NaN 打断；
+- 单次测试中仍有极少 `hold_loss`，属于检测器短时漏检/运动模糊的正常迟滞，
+  不是航迹删除。
