@@ -19,10 +19,30 @@ index 8482b90..7bf4ee9 100644
                  }
              }
 diff --git a/src/module/tracker/model/robot.cpp b/src/module/tracker/model/robot.cpp
-index cd4a613..2ae1bfe 100644
+index cd4a613..0367e41 100644
 --- a/src/module/tracker/model/robot.cpp
 +++ b/src/module/tracker/model/robot.cpp
-@@ -482,6 +482,19 @@ public:
+@@ -422,6 +422,19 @@ public:
+         next[kStateZ] += next[kStateVz] * dt;
+         next[kStateA] = util::normalize_angle(next[kStateA] + next[kStateW] * dt);
+ 
++        // ⚠️ 2026-09-22 实机第二轮：update() 已经把 z 夹到 ±2，但 predict() 又会
++        //    沿 vz 漂出去。一次采样里 z 从 -2.000 变成 -2.050，刚好越过
++        //    diverged() 的 |z|>2，仍然删掉有效航迹。位置预测后必须再夹一次。
++        next[kStateX] = std::clamp(next[kStateX], -15.0, 15.0);
++        next[kStateY] = std::clamp(next[kStateY], -15.0, 15.0);
++        next[kStateZ] = std::clamp(next[kStateZ], -2.0, 2.0);
++        next[kStateVx] = std::clamp(next[kStateVx], -10.0, 10.0);
++        next[kStateVy] = std::clamp(next[kStateVy], -10.0, 10.0);
++        next[kStateVz] = std::clamp(next[kStateVz], -1.0, 1.0);
++        const auto rotation_speed_limit = std::max(
++            std::abs(config.rotation_speed_min), std::abs(config.rotation_speed_max));
++        next[kStateW] = std::clamp(next[kStateW], -rotation_speed_limit, rotation_speed_limit);
++
+         auto jacobian               = Covariance { Covariance::Identity() };
+         jacobian(kStateX, kStateVx) = dt;
+         jacobian(kStateY, kStateVy) = dt;
+@@ -482,6 +495,19 @@ public:
  
          posterior_state[kStateVx] = std::clamp(posterior_state[kStateVx], -10.0, 10.0);
          posterior_state[kStateVy] = std::clamp(posterior_state[kStateVy], -10.0, 10.0);
@@ -42,7 +62,7 @@ index cd4a613..2ae1bfe 100644
  
          // covariance update
          const auto complement          = Covariance::Identity() - kalman_gain * jacobian;
-@@ -540,6 +553,15 @@ public:
+@@ -540,6 +566,15 @@ public:
          auto sorted = std::vector<SortedEntry> { };
  
          // Step 1: 交叉匹配，找四角点误差和最小的完整装甲板作为锚
@@ -58,7 +78,7 @@ index cd4a613..2ae1bfe 100644
          Armor2d const* anchor_armor = nullptr;
  
          auto anchor_armor_id = int { -1 };
-@@ -672,8 +694,12 @@ public:
+@@ -672,8 +707,12 @@ public:
                  std::abs(state[kStateZ]) > 02.0,
                  std::abs(state[kStateW]) > 10.0 * std::numbers::pi,
  

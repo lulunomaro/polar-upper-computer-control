@@ -8,7 +8,8 @@
 ### 自瞄追丢修复
 - `polarbear/rmcs-autaim:1.5`：修复 TrackerV2 单装甲板状态误判发散。
   `update()` 已把 `vx/vy` 限到 ±10，但 `diverged()` 仍用 >5 删除模型，导致快速横移时
-  “框还在、tracking 掉、云台转走”。现在阈值统一，并补齐 z/vz/rotation_speed 限幅。
+  “框还在、tracking 掉、云台转走”。现在阈值统一，并补齐 z/vz/rotation_speed 限幅；
+  第一轮实测又抓到 `predict()` 后 z 漂到 -2.050 的一次残留发散，已在预测步后再次限幅。
 - 发散日志改为打印完整状态，便于现场一次定位。
 - `docker/Dockerfile.autaim` 固化 `tracker_velocity_divergence_fix.patch`，后续重建镜像不会丢修复。
 - NUC 侧 `ws_install` 重新编译落地，容器实际参数已与仓库 `sentry.yaml` 一致：

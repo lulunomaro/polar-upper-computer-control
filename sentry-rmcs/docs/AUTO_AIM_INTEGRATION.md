@@ -496,11 +496,14 @@ std::abs(state[kStateVy]) > 5.,
 1. `diverged()` 的 `vx/vy` 阈值与 `update()` 的物理限幅统一为 ±10 m/s。
 2. 补齐原先漏掉的 `z/vz/rotation_speed` 状态限幅；旋转速度按 ±max 对称
    限幅（配置里的 `rotation_speed_min=0` 不能直接把负角速度夹成 0）。
-3. 发散日志打印完整状态（x/y/z/vx/vy/vz/w），以后一次日志就能定位阈值。
-4. 修复已固化为 `sentry-rmcs/autaim/patches/tracker_velocity_divergence_fix.patch`，
+3. **预测步也再夹一次位置/速度**。第一轮实测 10 秒只剩一次发散，日志为
+   `z=-2.050`：`update()` 后 z 已夹到 -2，但 `predict()` 又沿 vz 漂出去，
+   越过 `|z|>2`。现在 `predict()` 后重新 clamp x/y/z/vx/vy/vz/w。
+4. 发散日志打印完整状态（x/y/z/vx/vy/vz/w），以后一次日志就能定位阈值。
+5. 修复已固化为 `sentry-rmcs/autaim/patches/tracker_velocity_divergence_fix.patch`，
    并由 `docker/Dockerfile.autaim` 在构建时 `git apply`，不再依赖手工
    `docker cp` + 容器内 `colcon build`。
-5. 自瞄镜像升级为 `polarbear/rmcs-autaim:1.5`。
+6. 自瞄镜像升级为 `polarbear/rmcs-autaim:1.5`。
 
 ### 14.4 仍未解决的弱观测问题
 
