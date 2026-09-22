@@ -19,7 +19,7 @@ docker rm -f rmcs-autaim >/dev/null 2>&1 || true
 docker run -d --name rmcs-autaim --privileged -v /dev:/dev --network host \
   -e ROS_DOMAIN_ID="$DOMAIN" -e RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
   -v "$HOME/sentry-rmcs-deploy/autaim/sentry_autoaim_cam.yaml:/cfg.yaml:ro" \
-  polarbear/rmcs-autaim:1.5 \
+  polarbear/rmcs-autaim:1.6 \
   bash -lc "source /opt/ros/jazzy/setup.bash && source /ws/install/setup.bash && ros2 run rmcs_executor rmcs_executor --ros-args --params-file /cfg.yaml"
 
 echo ">> 已启动。日志:"

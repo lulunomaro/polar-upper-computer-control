@@ -25,7 +25,7 @@ auto_aim_capturer:
     #        (1.0~1.5rad/s 档: 0.190 -> 0.252 rad)
     #   所以取 40 让它"帧帧都被处理"，既比 USB2 快 1.6 倍，又不会乱丢帧。
     #   若日后检测器提速（换 GPU 推理 / 降分辨率），这里可以跟着往上加。
-    framerate: 40.0
+    framerate: 80.0
     camera_name: ""
     invert_image: false
 

@@ -559,3 +559,22 @@ std::abs(state[kStateVy]) > 5.,
 
 低通状态在 `Tracker::Impl` 内维护；超过 200 ms 的检测中断会自动重置，避免陈旧
 方向在重捕时复活。测试结束云台已自动落闸。
+
+### 14.8 相机帧率 / GPU 推理实测（2026-09-22）
+
+现场实测：相机拉到 80 fps 后，`auto_aim_capturer` 稳定输出 80.0 FPS，但 CPU 推理
+只能吃 ~32~36 FPS，说明瓶颈不在相机，而在检测器 CPU 推理。
+
+容器本身有 Intel 核显（`/dev/dri`），OpenVINO 也装了 Intel GPU 插件，但缺少
+`intel-opencl-icd`，因此 `ov.Core().available_devices` 原先只有 `CPU`。
+
+修复：在镜像中安装 `intel-opencl-icd`，配置 `infer_device: "GPU"`，相机保持
+`sentry_autoaim_cam.yaml: framerate: 80.0`。重启后实测：
+
+```text
+[auto_aim_capturer]: [FALLBACK] avg 80.0 FPS
+[auto_aim]: fps: 060
+```
+
+即相机 80 fps、检测器实际 60 fps，检测吞吐相比 CPU 的 32~36 fps 提升约 70%。
+对应镜像：`polarbear/rmcs-autaim:1.6`。

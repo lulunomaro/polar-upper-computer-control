@@ -28,7 +28,7 @@ detector:
   # model_location: "shenzhen-0708.onnx"
   # model_location: "tongji-yolov5.xml"
 
-  infer_device: "CPU"
+  infer_device: "GPU"
   use_roi_segment: false
   roi_rows: 640
   roi_cols: 640

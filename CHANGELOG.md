@@ -47,3 +47,8 @@ uc.ps1 yaw-test` 一键 yaw-only 0.25 N·m 回中测试：自动编译、启动�
 - 已记录安全上电和方向验证流程：`sentry-rmcs/docs/SAFETY_BRINGUP.md`。
 - 测试：C++ 24 项、Python 1 项，全部通过。
 - 待办：实车手转云台确认 motor/imu 方向和量级后，才允许开环输出。
+### 相机 / 推理吞吐
+- 相机试到 80 fps：采集 80.0 FPS，CPU 推理仅 32~36 FPS，确认瓶颈在推理。
+- 容器内补 `intel-opencl-icd`，OpenVINO 可用设备变为 `['CPU','GPU']`；
+  `infer_device` 切到 GPU 后检测器实测 60 FPS。
+- 镜像升级 `polarbear/rmcs-autaim:1.6`，相机配置保持 80 fps。
