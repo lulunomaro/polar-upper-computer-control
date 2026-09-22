@@ -11,6 +11,9 @@ auto_aim_capturer:
   ros__parameters:
     use_hardware_sync: false
     delay_ms: 5.0            # 过渡值：补偿整帧到机与 IMU 回调整理的数毫秒级时差（Agent B 建议 5ms 起步，需实测标定）
+    # ⚠️ 曝光不要为了"调亮"而加长：2026-09-22 实测 2000us -> 8000us，
+    #    快速晃动时 TRACKING 从 32.4% 掉到 8.6% —— 8ms 的运动模糊把靶子糊掉了。
+    #    40fps 下 2ms 既能看清靶，又几乎无拖影；要更亮只能从补光/环境光想办法。
     exposure_us: 2000.0
     # ⚠️ 采集速率必须匹配检测器的实际吞吐：2026-09-22 实测（NUC 12 核）
     #   * USB2 链路 -> 24.1 fps（带宽上限，1440x1080x24fps ≈ 37MB/s）
@@ -25,9 +28,12 @@ auto_aim_capturer:
 
 auto_aim_component:
   ros__parameters:
-    # 危险开关：RMCS 源码注释写「严禁比赛时启用」（强制身份=红方，影响敌我识别）。
-    # 我们的适配组件已把裁判系统 robot_id 发到 /referee/id，所以关掉它。
-    dangerous_fallback: ""
+    # ⚠️ 台架必须留"red"：没有裁判系统时 id=UNKNOWN，auto_aim 不会调用
+    #    detector.update_detect_color()/tracker.update_track_color()，检测颜色会退回
+    #    构造函数默认值 -> 实测靶子基本不认（TRACKING 从 52.6% 掉到 3.6%）。
+    #    真机上我们的适配组件会把真实 robot_id 写到 /referee/id，一旦 ready()，
+    #    component.cpp:225-228 就**不再使用**这个 fallback（见源码），所以留它是安全的。
+    dangerous_fallback: "red"
     manual_shoot: false
     enable_rune: false
     # 台架去掉 OUTPOST：单块装甲板有时会被误判成前哨站模型，导致方向乱跳

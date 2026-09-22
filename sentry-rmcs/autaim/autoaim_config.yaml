@@ -34,8 +34,8 @@ detector:
   roi_cols: 640
   input_rows: 640
   input_cols: 640
-  min_confidence: 0.65      # 2026-09-22: 0.5 会放进大量弱检, 实测假目标偏 150 度+
-  score_threshold: 0.85     # 同上: 提高置信门槛, 减少锁到别的物体
+  min_confidence: 0.5
+  score_threshold: 0.7
   nms_threshold: 0.3
 
   green_light_filter:
@@ -47,17 +47,17 @@ detector:
 tracker:
   fallback_color: BLUE     # 仅在拿不到 /referee/id 时生效(我们已接裁判 ID)
   timeout_seconds: 0.5     # 丢靶后模型保留时长; 1.5s 会让陈旧状态在重捕时被 predict(dt) 复活 -> 假方向
-  image_margin: 80         # 边缘裁剪, 减少画面边缘误检
+  image_margin: 50
 
   robot:
     noise_x: 1e-4
     noise_y: 1e-4
     noise_z: 1e-8
-    noise_vx: 5e-2         # 降低过程噪声: 模型更信自己, 抑制被单帧误检拽走
-    noise_vy: 5e-2
+    noise_vx: 2e-1
+    noise_vy: 2e-1
     noise_vz: 1e-8
     noise_rotation_angle: 1e-3
-    noise_rotation_speed: 2e-1
+    noise_rotation_speed: 1e-0
     noise_observation: 40.0
 
   outpost:
