@@ -75,3 +75,9 @@ uc.ps1 yaw-test` 一键 yaw-only 0.25 N·m 回中测试：自动编译、启动�
 - 低速前进脉冲 `vx=0.10 m/s`：实测底盘 `vx` 中位 0.086 m/s，四轮均转动，功率约 13 W；
   `/sentry/shoot/motor_commands` 发布者为 0，拨弹盘未被下发。
 - 新增 `tools/chassis_pulse_test.py` 作为只发底盘命令的可重复测试脚本。
+
+### 底盘三轴运动学
+- 低速验证前进/横移/原地转：指令 `vx=0.10`、`vy=0.10`、`wz=0.35` 对应实测均值
+  `0.086 m/s`、`0.082 m/s`、`0.328 rad/s`，四轮反馈全部有效。
+- 新增 `tools/chassis_kinematics_test.py`；测试环境只启用 `bridge,imu,chassis`，
+  未启动 shoot，拨弹盘无命令发布者。

@@ -173,3 +173,16 @@ bench_sw_sc: 1
 
 2026-09-22 低速验证：`vx=0.10 m/s` 脉冲，实测车体 `vx` 中位 0.086 m/s、
 四轮反馈全部有效、功率约 13 W；`/sentry/shoot/motor_commands` 的发布者为 0。
+
+### 底盘运动学台架验证（低速）
+
+2026-09-22 使用 `tools/chassis_kinematics_test.py`，`max_wheel_torque=0.5 N·m`：
+
+| 指令 | 实测均值 | 四轮反馈 |
+|---|---:|---|
+| `vx=0.10 m/s` | `0.086 m/s` | 全部有效 |
+| `vy=0.10 m/s` | `0.082 m/s` | 全部有效 |
+| `wz=0.35 rad/s` | `0.328 rad/s` | 全部有效 |
+
+全程只启用 `bridge,imu,chassis`，没有启动 `shoot`；`/sentry/shoot/motor_commands`
+发布者为 0，拨弹盘没有收到任何非零命令。
