@@ -186,3 +186,16 @@ bench_sw_sc: 1
 
 全程只启用 `bridge,imu,chassis`，没有启动 `shoot`；`/sentry/shoot/motor_commands`
 发布者为 0，拨弹盘没有收到任何非零命令。
+
+### 底盘静止噪声修复（2026-09-22）
+
+现象：IDLE 静止时 2 号轮速反馈有约 `-0.083 rad/s` 的编码器量化噪声，速度环积分持续把它当成“轮子在转”，
+输出一路顶到 `+0.5 N·m`，造成单轮嗡嗡抖动。
+
+修复：新增 `wheel_standstill_deadband: 0.20 rad/s`。当目标轮速≈0 且实测轮速落在死区内时，
+清零该轮 PID 积分并输出 0；真正有速度反馈时仍正常闭环刹车。
+
+实测 6 秒 IDLE：
+
+- 四轮速度噪声 max `0.0018 rad/s`
+- `/sentry/chassis/motor_commands` 全部为 `0.0 N·m`

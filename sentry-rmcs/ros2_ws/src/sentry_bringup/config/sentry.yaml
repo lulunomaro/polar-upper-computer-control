@@ -103,6 +103,10 @@ chassis_controller:
     # 不加这条的话，上游一挂底盘会以最后速度一直开下去。
     command_timeout_sec: 0.3
 
+    # 静止死区 [rad/s]：目标=0 且轮速反馈绝对值低于该值时，PID 积分清零、输出 0。
+    # 用来消除电机静止时由编码器量化噪声引起的嗡嗡抖动；不影响正常行驶。
+    wheel_standstill_deadband: 0.20
+
     # ⚠️ 仅台架自动化：遥控器没电时强制 SC=上档，允许 /sentry/command 驱动底盘。
     #    交付和实车必须保持 false。它不影响任何射击电机。
     bench_no_rc: false

@@ -116,6 +116,9 @@ public:
         spin_velocity_ = declare_parameter("spin_velocity", 6.0);
         max_wheel_torque_ = declare_parameter("max_wheel_torque", 4.374);
         command_timeout_sec_ = declare_parameter("command_timeout_sec", 0.3);   // 上游崩溃后的接管超时
+        // 静止噪声死区：编码器在零速附近会有 ±0.1 rad/s 级量化噪声。
+        // 目标为 0 且反馈落在这个区间时，不再让积分项追噪声，直接输出 0。
+        wheel_standstill_deadband_ = declare_parameter("wheel_standstill_deadband", 0.20);
         // 仅台架：遥控器没电时强制把 SC 当作上档，让 /sentry/command 能驱动底盘。
         // 交付/实车必须保持 false；它只改底盘状态机，不碰射击节点。
         bench_no_rc_ = declare_parameter("bench_no_rc", false);
@@ -410,6 +413,15 @@ private:
                 current[i] = 0.0;
                 continue;
             }
+            // 静止时编码器噪声会让速度环积分持续顶一个很小的电流，电机就“嗡嗡抖”。
+            // 目标为零且反馈在死区内 → 视为静止，清零积分并输出 0；
+            // 真正有速度反馈时仍正常闭环刹车。
+            if (std::abs(wheel_set[i]) < 1e-3 &&
+                std::abs(wheel_fdb_[i]) < wheel_standstill_deadband_) {
+                wheel_pid_[i].reset();
+                current[i] = 0.0;
+                continue;
+            }
             current[i] = wheel_pid_[i].calc(wheel_set[i], wheel_fdb_[i], dt);
             tuner_.publish("chassis_wheel" + std::to_string(i),
                            wheel_set[i], wheel_fdb_[i], current[i]);
@@ -512,6 +524,7 @@ private:
     double power_no_load_ = 11.37, power_mess_ = 22.0;
     double max_wheel_torque_ = 4.374;   // M3508 @14:1 输出端最大转矩 (N·m)
     double command_timeout_sec_ = 0.3;
+    double wheel_standstill_deadband_ = 0.20;
     bool bench_no_rc_ = false;
     int bench_sw_sc_ = 1;
     rclcpp::Time command_stamp_{0, 0, RCL_ROS_TIME};

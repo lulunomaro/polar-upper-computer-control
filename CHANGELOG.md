@@ -81,3 +81,8 @@ uc.ps1 yaw-test` 一键 yaw-only 0.25 N·m 回中测试：自动编译、启动�
   `0.086 m/s`、`0.082 m/s`、`0.328 rad/s`，四轮反馈全部有效。
 - 新增 `tools/chassis_kinematics_test.py`；测试环境只启用 `bridge,imu,chassis`，
   未启动 shoot，拨弹盘无命令发布者。
+
+### 底盘静止抖动修复
+- 2 号轮编码器零速噪声触发速度环积分，静止时持续输出 +0.5 N·m。
+- 新增 `wheel_standstill_deadband: 0.20 rad/s`；目标≈0 且反馈在死区内时清零 PID、输出 0。
+- 实测 6 秒 IDLE：四轮速度噪声 max 0.0018 rad/s，底盘电机命令全部为 0。
