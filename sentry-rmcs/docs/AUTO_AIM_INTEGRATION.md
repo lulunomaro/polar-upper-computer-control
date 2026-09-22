@@ -521,3 +521,27 @@ std::abs(state[kStateVy]) > 5.,
 - 桥状态出现连续约 10 秒 `accept`，不再反复被 NaN 打断；
 - 单次测试中仍有极少 `hold_loss`，属于检测器短时漏检/运动模糊的正常迟滞，
   不是航迹删除。
+
+### 14.6 单装甲板直接跟踪（根治“框有但不锁/锁不稳”）
+
+实测发现：`ENGINEER SMALL` 检测框置信度 0.95，但 11 状态 RobotModel 在单板下长期不收敛，
+桥仍收到 NaN；继续修 EKF 只是在和“4 个测量约束 11 个状态”的结构问题对抗。
+
+现在 `Tracker::execute()` 增加单板降级：当本帧只有一块 3D 装甲板时，直接用 PnP
+板中心的 `Point3d` 构造成 `DirectArmorState` 返回，不再经过 4 装甲板 RobotModel。
+这同时适用于台架单板和大角度下只能看到一块板的情况。
+
+低力矩台架闭环结果（`max_gimbal_torque=0.5 N·m`、`yaw_velocity_max_out=0.5`）：
+
+| 指标 | 结果 |
+|---|---:|
+| Yaw 误差中位 | 0.37° |
+| Yaw 误差 p95 | 3.28° |
+| Yaw 误差 max | 10.26° |
+| Yaw 实测速度 p95 | 0.52 rad/s |
+| Yaw 实测速度 max | 0.83 rad/s（上限 1.0，无过冲） |
+| Pitch 误差中位 / p95 | 0.62° / 2.55° |
+| 连续 `accept` 段 | 19s / 11s / 35s |
+
+代码级回归：`autoaim_bridge_math` 单测仍通过；C++ 端 `rmcs_auto_aim_v2` 在 aa_cam
+容器内以 `gcc-14` 完整编译通过。

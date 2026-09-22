@@ -1,8 +1,55 @@
 diff --git a/src/kernel/tracker.cpp b/src/kernel/tracker.cpp
-index 8482b90..7bf4ee9 100644
+index 8482b90..f12dc33 100644
 --- a/src/kernel/tracker.cpp
 +++ b/src/kernel/tracker.cpp
-@@ -360,9 +360,14 @@ struct Tracker::Impl {
+@@ -14,6 +14,24 @@
+ using namespace rmcs::kernel;
+ using namespace rmcs::util;
+ 
++namespace {
++
++// 单装甲板降级状态：11 状态 RobotModel 需要至少两块几何一致的装甲板才能
++// 可靠观测车体中心/旋转/速度；台架和大量实战帧里只看到一块板。
++// 这时直接把 PnP 得到的板中心作为瞄准点，抖动远小于强行拟合整车。
++struct DirectArmorState {
++    rmcs::Point3d direction;
++
++    auto get_aimpoints() const -> rmcs::AimPoints {
++        return rmcs::AimPoints { std::vector<rmcs::Point3d> { direction } };
++    }
++    auto get_direction() const -> rmcs::Point3d { return direction; }
++    auto get_rotation_speed() const -> double { return 0.0; }
++    auto transition(double) -> void { }
++};
++
++}  // namespace
++
+ struct Tracker::Impl {
+     struct Config : Serializable {
+         std::string fallback_color = "RED";
+@@ -199,6 +217,21 @@ struct Tracker::Impl {
+         addition.rune_polygon.reset();
+         addition.infos.clear();
+ 
++        // 单板降级：只看到一块 3D 装甲板时，直接跟踪板中心。
++        // 这避免了 4 个像素测量约束 11 状态 RobotModel 的结构性弱观测问题，
++        // 也保证“检测框有、tracking 一直 false”不会再出现。
++        if (stored.armor2ds.size() == 1 && stored.armor3ds.size() == 1) {
++            const auto& armor = stored.armor3ds.front();
++            const rmcs::Point3d direction {
++                armor.translation.x, armor.translation.y, armor.translation.z,
++            };
++            track_genre = armor.genre;
++            addition.tracked3d.push_back(armor);
++            return Trackable::Unique {
++                make_trackable(timestamp, DirectArmorState { direction }, armor.genre),
++            };
++        }
++
+         { // 前哨站观测超时
+             const auto dt = std::chrono::duration<double> {
+                 timestamp - outpost_stamp,
+@@ -360,9 +393,14 @@ struct Tracker::Impl {
                  model.correct(target.armor2ds, target.bars);
  
                  if (model.diverged()) {
