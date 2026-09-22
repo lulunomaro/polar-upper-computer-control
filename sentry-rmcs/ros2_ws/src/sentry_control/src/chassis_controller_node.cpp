@@ -105,11 +105,21 @@ public:
         params_.on("rc_deadband", [this](const rclcpp::Parameter& p) {
             rc_deadband_ = p.as_double();
         });
+        params_.on("bench_no_rc", [this](const rclcpp::Parameter& p) {
+            bench_no_rc_ = p.as_bool();
+        });
+        params_.on("bench_sw_sc", [this](const rclcpp::Parameter& p) {
+            bench_sw_sc_ = static_cast<int>(p.as_int());
+        });
 
         // ---- 小陀螺 ----
         spin_velocity_ = declare_parameter("spin_velocity", 6.0);
         max_wheel_torque_ = declare_parameter("max_wheel_torque", 4.374);
         command_timeout_sec_ = declare_parameter("command_timeout_sec", 0.3);   // 上游崩溃后的接管超时
+        // 仅台架：遥控器没电时强制把 SC 当作上档，让 /sentry/command 能驱动底盘。
+        // 交付/实车必须保持 false；它只改底盘状态机，不碰射击节点。
+        bench_no_rc_ = declare_parameter("bench_no_rc", false);
+        bench_sw_sc_ = declare_parameter("bench_sw_sc", 1);
 
         // ---- 功率限制（模型参数来自 chassis_power_control.c 的标定）----
         power_limit_ = declare_parameter("power_limit", 45.0);
@@ -283,7 +293,8 @@ private:
         //
         // ⚠️ 代价：现在"用 /sentry/command 驱动底盘"必须把 SC 打到**上档**，
         //    中档 = 遥控器（含小陀螺），下档 = 整车锁死。
-        const int sc = rc_online() ? rc_.s[0] : -1;   // 1=上 3=中 2=下
+        const int sc = bench_no_rc_ ? bench_sw_sc_ : (rc_online() ? rc_.s[0] : -1);
+        // 1=上 3=中 2=下；bench_no_rc 仅在台架自动化脚本里显式打开。
 
         if (sc == 2) {
             // SC 下档：整车安全
@@ -501,6 +512,8 @@ private:
     double power_no_load_ = 11.37, power_mess_ = 22.0;
     double max_wheel_torque_ = 4.374;   // M3508 @14:1 输出端最大转矩 (N·m)
     double command_timeout_sec_ = 0.3;
+    bool bench_no_rc_ = false;
+    int bench_sw_sc_ = 1;
     rclcpp::Time command_stamp_{0, 0, RCL_ROS_TIME};
     bool power_enable_ = true;
     bool follow_enable_ = true;

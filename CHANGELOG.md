@@ -69,3 +69,9 @@ uc.ps1 yaw-test` 一键 yaw-only 0.25 N·m 回中测试：自动编译、启动�
 - sentry_adapter 新增曝光事件输出和板端 IMU timestamp；
 - 现场无法接相机 Line2，配置保持 `use_hardware_sync:false`，镜像冻结为
   `polarbear/rmcs-autaim:1.7`。
+
+### 底盘台架联调
+- `chassis_controller` 新增默认关闭的 `bench_no_rc` 台架旁路；只影响底盘，不启动 shoot。
+- 低速前进脉冲 `vx=0.10 m/s`：实测底盘 `vx` 中位 0.086 m/s，四轮均转动，功率约 13 W；
+  `/sentry/shoot/motor_commands` 发布者为 0，拨弹盘未被下发。
+- 新增 `tools/chassis_pulse_test.py` 作为只发底盘命令的可重复测试脚本。

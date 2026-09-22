@@ -158,3 +158,18 @@ C 板是 USB 2.0 **Full Speed**（12 Mbps，实际 Bulk 吞吐约 1 MB/s）。
 | NUC 崩溃 | 整车失控 | 同上；建议保留一个"遥控器直控"的降级路径 |
 | GPL-3.0 传染 | 不能闭源 | 要么全开源，要么换掉 librmcs（接口契约见本文第 2 节） |
 | librmcs 仍是 beta | API 可能变 | 锁定 v3.3.0b1（tag `v3.3.0b1`），升级前先看 changelog |
+## 台架底盘测试开关（仅调试）
+
+`chassis_controller` 新增：
+
+```yaml
+bench_no_rc: false
+bench_sw_sc: 1
+```
+
+`bench_no_rc=true` 时，遥控器离线也把 SC 当作上档，允许 `/sentry/command` 的
+`take_over=true` 指令进入 `MODE_AUTO`。**默认 false，交付/实车必须关闭。**
+该开关只影响底盘状态机，不启动 `shoot_controller`，不会给拨弹盘发布任何帧。
+
+2026-09-22 低速验证：`vx=0.10 m/s` 脉冲，实测车体 `vx` 中位 0.086 m/s、
+四轮反馈全部有效、功率约 13 W；`/sentry/shoot/motor_commands` 的发布者为 0。

@@ -103,6 +103,11 @@ chassis_controller:
     # 不加这条的话，上游一挂底盘会以最后速度一直开下去。
     command_timeout_sec: 0.3
 
+    # ⚠️ 仅台架自动化：遥控器没电时强制 SC=上档，允许 /sentry/command 驱动底盘。
+    #    交付和实车必须保持 false。它不影响任何射击电机。
+    bench_no_rc: false
+    bench_sw_sc: 1
+
     # 驱动轮速度环（KP_OMNI_VEL / KI / KD）
     wheel_vel_kp: 0.74756       # 原 KP_OMNI_VEL 200
     wheel_vel_ki: 3.7378e-5     # 原 KI 0.01
