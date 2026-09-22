@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# 启动 RMCS 自瞄的浏览器串流（mediamtx + 播放页）
+#
+# 为什么要在容器里跑：
+#   RMCS 的 tool/res/start-streamer 用了 Python 3.9+ 语法（tuple[int,int]），
+#   而 NUC 宿主机的 python3 是 3.8 -> 直接跑会 TypeError。
+#   自瞄容器是 python3.12 + host 网络，端口直接暴露在宿主机上，所以放容器里跑。
+#
+# 前置（只需做一次）：
+#   1) 宿主机执行 RMCS 的 tool/install-server.sh local  -> /opt/autoaim
+#   2) 容器内装编码插件：apt-get install -y gstreamer1.0-plugins-ugly
+#   3) 自瞄配置 config.yaml 的 visualization.framerate 必须等于 capturer 的 framerate
+#
+# 用法: bash start_streamer_on_nuc.sh [NUC_IP]
+set -euo pipefail
+IP="${1:-$(hostname -I | awk '{print $1}')}"
+docker exec aa_cam pkill -f start-streamer >/dev/null 2>&1 || true
+docker exec aa_cam pkill -f "/opt/autoaim/bin/mediamtx" >/dev/null 2>&1 || true
+sleep 1
+docker exec -d aa_cam bash -lc 'cd / && nohup python3 /opt/autoaim/bin/start-streamer /opt/autoaim > /tmp/autoaim_streamer.log 2>&1'
+sleep 6
+docker exec aa_cam bash -c 'grep -aE "stream is available|WebRTC|error|Error" /tmp/autoaim_streamer.log | tail -3'
+echo "播放页: http://${IP}:18080/autoaim"
