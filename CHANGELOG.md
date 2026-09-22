@@ -3,6 +3,19 @@
 本仓库记录 Sentinel RMCS 上位机化迁移。每次有实际行为变化都单独提交，提交信息保持
 `type(scope): summary` 格式，便于回滚和交叉审查。
 
+## 2026-09-22
+
+### 自瞄追丢修复
+- `polarbear/rmcs-autaim:1.5`：修复 TrackerV2 单装甲板状态误判发散。
+  `update()` 已把 `vx/vy` 限到 ±10，但 `diverged()` 仍用 >5 删除模型，导致快速横移时
+  “框还在、tracking 掉、云台转走”。现在阈值统一，并补齐 z/vz/rotation_speed 限幅。
+- 发散日志改为打印完整状态，便于现场一次定位。
+- `docker/Dockerfile.autaim` 固化 `tracker_velocity_divergence_fix.patch`，后续重建镜像不会丢修复。
+- NUC 侧 `ws_install` 重新编译落地，容器实际参数已与仓库 `sentry.yaml` 一致：
+  `aim_max_slew_rad_s=2.0`、`yaw_angle_max_out=1.5`、`pitch_angle_kp=20.0`、
+  `pitch_velocity_max_out=0.9`、`max_gimbal_torque=1.2`。
+
+
 ## 2026-09-20
 
 ### 安全加固

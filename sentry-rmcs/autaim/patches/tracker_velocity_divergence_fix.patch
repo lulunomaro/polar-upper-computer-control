@@ -1,0 +1,75 @@
+diff --git a/src/kernel/tracker.cpp b/src/kernel/tracker.cpp
+index 8482b90..7bf4ee9 100644
+--- a/src/kernel/tracker.cpp
++++ b/src/kernel/tracker.cpp
+@@ -360,9 +360,14 @@ struct Tracker::Impl {
+                 model.correct(target.armor2ds, target.bars);
+ 
+                 if (model.diverged()) {
++                    const auto state = model.state();
++                    logging.warn(
++                        "{} is diverged: x={:.3f} y={:.3f} z={:.3f} vx={:.3f} vy={:.3f} "
++                        "vz={:.3f} w={:.3f}",
++                        get_enum_name(id), state.x, state.y, state.z, state.vx, state.vy,
++                        state.vz, state.rotation_speed);
+                     robot_models.erase(id);
+                     robot_stamps.erase(id);
+-                    logging.warn("{} is diverged", get_enum_name(id));
+                     continue;
+                 }
+             }
+diff --git a/src/module/tracker/model/robot.cpp b/src/module/tracker/model/robot.cpp
+index cd4a613..2ae1bfe 100644
+--- a/src/module/tracker/model/robot.cpp
++++ b/src/module/tracker/model/robot.cpp
+@@ -482,6 +482,19 @@ public:
+ 
+         posterior_state[kStateVx] = std::clamp(posterior_state[kStateVx], -10.0, 10.0);
+         posterior_state[kStateVy] = std::clamp(posterior_state[kStateVy], -10.0, 10.0);
++        // ⚠️ 2026-09-22 实机：单装甲板时匹配偶尔跳到另一块虚拟装甲板，
++        //    rotation_speed / z / vz 会瞬间冲到发散阈值；原代码只 clamp 了
++        //    vx/vy，W 和 vz 没有 clamp，于是 TrackerV2 每 0.3~0.6s 删除模型并重新 Init，
++        //    表现为“框还在但 tracking 频繁变 false / 追丢”。这里先把所有状态限制在
++        //    物理可能范围内，避免单帧误关联把整条航迹打散；真正的关联门控后续再收紧。
++        posterior_state[kStateZ] = std::clamp(posterior_state[kStateZ], -2.0, 2.0);
++        posterior_state[kStateVz] = std::clamp(posterior_state[kStateVz], -1.0, 1.0);
++        //    配置里的 rotation_speed_min 默认为 0，但车体可以正/反两个方向转；
++        //    必须按 max 的对称范围限制，不能把负角速度强行夹成 0。
++        const auto rotation_speed_limit = std::max(
++            std::abs(config.rotation_speed_min), std::abs(config.rotation_speed_max));
++        posterior_state[kStateW] = std::clamp(
++            posterior_state[kStateW], -rotation_speed_limit, rotation_speed_limit);
+ 
+         // covariance update
+         const auto complement          = Covariance::Identity() - kalman_gain * jacobian;
+@@ -540,6 +553,15 @@ public:
+         auto sorted = std::vector<SortedEntry> { };
+ 
+         // Step 1: 交叉匹配，找四角点误差和最小的完整装甲板作为锚
++        //
++        // ⚠️ 2026-09-22 回退记录：曾经在这里加过"四角点 RMS 误差 <= 0.6*板宽"的
++        //    几何门控（仿真 s3 建议，想挡住误检把 EKF 拽走）。**台架实测证明它有害**：
++        //    observable.upper2d/lower2d 是 EKF 用上一帧状态预测的灯条位置，靶子一快
++        //    速移动，预测位置与正确检测框的偏差就超过门限 -> 正确观测被拒 ->
++        //    EKF 永远得不到修正 -> **检测框照常显示但航迹建不起来（锁不上）**。
++        //    结论：关联正确性必须由"预测质量/时间窗"来判，不能用一个固定像素门限；
++        //    误关联的抑制改由桥侧护栏（重捕确认 + 脏帧保持）兜底，实测甩头从
++        //    456 帧降到 8~43 帧。
+         Armor2d const* anchor_armor = nullptr;
+ 
+         auto anchor_armor_id = int { -1 };
+@@ -672,8 +694,12 @@ public:
+                 std::abs(state[kStateZ]) > 02.0,
+                 std::abs(state[kStateW]) > 10.0 * std::numbers::pi,
+ 
+-                std::abs(state[kStateVx]) > 5.,
+-                std::abs(state[kStateVy]) > 5.,
++                // ⚠️ 2026-09-22 实机：update() 已把 vx/vy 夹到 ±10，但这里却
++                //    用 >5 判发散。目标（或手持装甲板）快速横移时 vy 很容易到 5~7，
++                //    航迹因此被误删，下一帧重新 Init，表现为“框还在但 tracking 频繁丢”。
++                //    阈值必须和 update() 的物理限幅一致，否则限幅值本身就是假阳性源。
++                std::abs(state[kStateVx]) > 10.,
++                std::abs(state[kStateVy]) > 10.,
+                 std::abs(state[kStateVz]) > 1.,
+ 
+                 state.hasNaN() == true,

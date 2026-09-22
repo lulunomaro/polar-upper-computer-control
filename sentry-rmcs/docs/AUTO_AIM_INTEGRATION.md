@@ -442,7 +442,7 @@ bash -lc 'source /opt/ros/jazzy/setup.bash && source /ws/install/setup.bash \
 ```
 
 ⚠️ 两个坑：
-1. `/opt/autoaim`（mediamtx + 播放页）必须**烤进镜像**（本仓库用 `polarbear/rmcs-autaim:1.4`），
+1. `/opt/autoaim`（mediamtx + 播放页）必须**烤进镜像**（本仓库用 `polarbear/rmcs-autaim:1.5`），
    否则容器重建后串流脚本就没了。
 2. `boot_all.sh` 里必须**显式 `docker start aa_cam`**：`docker stop` 会把容器标记成
    "用户主动停止"，`restart=unless-stopped` 就不再自动拉起（systemd 的 `ExecStop` 正是 docker stop）。
@@ -453,3 +453,59 @@ sudo systemctl status sentry-autoaim     # 看状态
 sudo systemctl restart sentry-autoaim    # 手动重启整条链
 journalctl -u sentry-autoaim -n 50       # 看开机日志
 ```
+
+## 十四、2026-09-22 实机追丢复现：TrackerV2 阈值自相矛盾（已修复）
+
+### 14.1 现场证据
+
+用户报告"刚刚又追丢了，而且锁不稳"后，`aa_cam` 日志连续出现：
+
+```text
+[TrackerV2]: Init OK with ENGINEER
+[TrackerV2]: ENGINEER is diverged: x=0.335 y=1.997 z=-0.075 vx=1.492 vy=5.572 vz=-0.079 w=4.024
+[TrackerV2]: Init OK with ENGINEER
+[TrackerV2]: ENGINEER is diverged: x=0.496 y=2.024 z=0.126 vx=2.158 vy=6.867 vz=0.083 w=0.000
+```
+
+同一块装甲板的检测框一直没有消失，但模型在 0.3~0.6 s 内被删除并重新
+`Init`；模型一删除，`/auto_aim/control_direction` 就暂时变 NaN，桥把它翻译成
+`tracking=false`，云台立即退 SEARCH，于是表现为"追丢/锁不死"。
+
+### 14.2 代码级根因
+
+`RobotModel::update()` 已经把 `vx/vy` 限到 ±10 m/s：
+
+```cpp
+posterior_state[kStateVx] = std::clamp(..., -10.0, 10.0);
+posterior_state[kStateVy] = std::clamp(..., -10.0, 10.0);
+```
+
+但 `RobotModel::diverged()` 却用 >5 m/s 判发散：
+
+```cpp
+std::abs(state[kStateVx]) > 5.,
+std::abs(state[kStateVy]) > 5.,
+```
+
+单装甲板台架上手持/快速横移时 `vy=5~7 m/s` 是 EKF 的正常数值输出（单板
+观测本身对 11 状态 RobotModel 是弱可观测量，速度会有偏高分量），不是
+数值发散。旧逻辑把自己的限幅值当成假阳性源，直接删航迹。
+
+### 14.3 修复
+
+1. `diverged()` 的 `vx/vy` 阈值与 `update()` 的物理限幅统一为 ±10 m/s。
+2. 补齐原先漏掉的 `z/vz/rotation_speed` 状态限幅；旋转速度按 ±max 对称
+   限幅（配置里的 `rotation_speed_min=0` 不能直接把负角速度夹成 0）。
+3. 发散日志打印完整状态（x/y/z/vx/vy/vz/w），以后一次日志就能定位阈值。
+4. 修复已固化为 `sentry-rmcs/autaim/patches/tracker_velocity_divergence_fix.patch`，
+   并由 `docker/Dockerfile.autaim` 在构建时 `git apply`，不再依赖手工
+   `docker cp` + 容器内 `colcon build`。
+5. 自瞄镜像升级为 `polarbear/rmcs-autaim:1.5`。
+
+### 14.4 仍未解决的弱观测问题
+
+单装甲板只给 4 个角点测量，却要约束 11 状态 RobotModel，横向速度/旋转速度/
+机器人几何尺寸存在结构性弱可观测。上面的修复先止血（不再误删航迹），如果
+实测仍出现大 `vy` 引起的跟随抖动，下一步应做"单板降级跟踪器"
+（直接跟踪装甲板中心的 az/el/az_rate/el_rate 四状态），而不是继续放宽
+11 状态 EKF 的阈值。

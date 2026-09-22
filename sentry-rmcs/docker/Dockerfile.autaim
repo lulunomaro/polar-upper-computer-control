@@ -32,6 +32,11 @@ RUN cp -a /opt/mvs-usb3-core/lib/64/. /ws/src/hikcamera/src/sdk/lib/ && (cp -a /
 #   动机见 docs/AUTO_AIM_INTEGRATION.md 第十节：上游默认 timeout_seconds=1.5
 #   会让陈旧 EKF 状态在重捕时复活，实测产生偏 150 度以上的假目标方向。
 COPY autaim/autoaim_config.yaml /ws/src/rmcs_auto_aim_v2/config/config.yaml
+# 2026-09-22 实机修复：单装甲板/快速横移时 RobotModel 的 vy 会到 5~7 m/s，
+# 旧代码一边把状态 clamp 到 ±10、一边用 >5 判 diverged，导致航迹被删除后
+# 反复 Init，桥收到 NaN -> 云台追丢。补丁同时记录发散时的完整状态。
+COPY autaim/patches/tracker_velocity_divergence_fix.patch /tmp/
+RUN cd /ws/src/rmcs_auto_aim_v2 && git apply /tmp/tracker_velocity_divergence_fix.patch
 # 与我们的哨兵栈同款 RMW（CycloneDDS），否则两个容器互相看不见话题
 RUN apt-get update && apt-get install -y --no-install-recommends ros-${ROS_DISTRO}-rmw-cyclonedds-cpp && apt-get clean && rm -rf /var/lib/apt/lists/*
 # 自瞄的额外依赖：boost(loclfree 队列)、gstreamer(视频流)、nlohmann-json
