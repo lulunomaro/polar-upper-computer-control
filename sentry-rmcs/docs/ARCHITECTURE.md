@@ -216,3 +216,14 @@ bench_sw_sc: 1
 - 保留 `wheel_standstill_deadband: 0.20`，静止时不追编码器噪声。
 
 这三项只改底盘控制，不启动/不发布任何 shoot 电机命令。
+
+### Yaw 堵转现场判据（2026-09-22）
+
+自瞄 ARM 后“瞄着不动”时抓取：
+
+- `/sentry/gimbal/motor_commands`：Yaw `+0.5 N·m`（命令有效，不是 NaN）；
+- `/sentry/motors`：Yaw 原始电流约 `4816`、等效输出力矩约 `0.36 N·m`；
+- Yaw `velocity=0`，电机角度 1 秒仅变化约 0.03 rad。
+
+因此控制器和 CAN 下发链路都在工作，电机确实在出力，但机械轴没有转动；应先检查 Yaw 机械限位、
+线缆、同步带/齿轮和转台干涉，而不是继续改自瞄 PID。

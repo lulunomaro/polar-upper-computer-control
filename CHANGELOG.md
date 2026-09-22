@@ -91,3 +91,9 @@ uc.ps1 yaw-test` 一键 yaw-only 0.25 N·m 回中测试：自动编译、启动�
 - 模式切换时清四轮 PID 积分和上一拍力矩，避免跨模式积分残留。
 - 新增 `max_wheel_torque_slew_nm_s: 5.0`，力矩按斜率爬升，消除 0→限幅的突跳。
 - 保留静止死区；改动不涉及 shoot/拨弹盘。
+
+### 自瞄回归修复 / Yaw 堵转诊断
+- 硬件同步未接线时，适配器误用了 C 板时间戳，破坏 fallback 的 host-clock IMU 快照匹配；
+  已恢复 IMU EKF 和 sentry_adapter 的 host-clock 路径，硬件同步代码保留但禁用。
+- 低力矩验证时 Yaw 电机命令有效（+0.5 N·m、原始电流 4816），但 velocity=0、角度几乎不变，
+  判定为机械堵转/限位，不是自瞄控制算法。

@@ -118,19 +118,12 @@ private:
             "imu -> RMCS: q=(%.3f,%.3f,%.3f,%.3f) gyro=(%.3f,%.3f,%.3f)", snap.orientation.w(),
             snap.orientation.x(), snap.orientation.y(), snap.orientation.z(), snap.gyro_body.x(),
             snap.gyro_body.y(), snap.gyro_body.z());
-        // 硬件同步用：第八项是 C 板 gyro_timestamp_quarter_us。
-        // 老上游只发 7 项时退化为 steady_clock，保证不把桥直接打死。
-        const bool has_board_stamp =
-            msg.data.size() >= 8 && std::isfinite(msg.data[7]) && msg.data[7] > 0.0;
-        if (has_board_stamp) {
-            snap.timestamp = rmcs_msgs::BoardClock::time_point{
-                rmcs_msgs::BoardClock::duration{
-                    static_cast<std::int64_t>(msg.data[7])}};
-        } else {
-            snap.timestamp = rmcs_msgs::BoardClock::time_point{
-                std::chrono::duration_cast<rmcs_msgs::BoardClock::duration>(
-                    std::chrono::steady_clock::now().time_since_epoch())};
-        }
+        // 当前 use_hardware_sync=false：IMU 快照必须使用 host steady_clock，
+        // 才能和 capturer 的 fallback host timestamp 匹配。
+        // 板端时间戳/曝光事件路径保留在代码里，接线后再显式切换。
+        snap.timestamp = rmcs_msgs::BoardClock::time_point{
+            std::chrono::duration_cast<rmcs_msgs::BoardClock::duration>(
+                std::chrono::steady_clock::now().time_since_epoch())};
         imu_snapshot_.emit(snap);
     }
 

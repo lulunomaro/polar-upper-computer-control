@@ -416,19 +416,11 @@ public:
 
 private:
     void on_imu(const sentry_msgs::msg::ImuSample& m) {
-        // 用 C 板陀螺仪时间戳做积分 dt；回退到主机时钟只在板端时间戳不可用时。
-        // 这是硬件同步的第一半：EKF 姿态的时间轴必须和曝光触发时间戳同一时钟。
+        // 自瞄当前走 fallback（未接相机曝光线），必须继续使用 host steady_clock；
+        // 板端时间戳只保留在消息里，硬件同步正式启用时再切回来。
         const auto now = std::chrono::steady_clock::now();
         double dt = std::chrono::duration<double>(now - last_time_).count();
         last_time_ = now;
-        if (m.gyro_timestamp_quarter_us != 0 && last_gyro_timestamp_quarter_us_ != 0) {
-            const auto raw_dt = m.gyro_timestamp_quarter_us - last_gyro_timestamp_quarter_us_;
-            const auto signed_dt = static_cast<std::int32_t>(raw_dt);
-            const double board_dt = static_cast<double>(signed_dt) * 0.25e-6;
-            if (std::isfinite(board_dt) && board_dt > 0.0 && board_dt < 0.1)
-                dt = board_dt;
-        }
-        last_gyro_timestamp_quarter_us_ = m.gyro_timestamp_quarter_us;
 
         const std::array<int16_t, 3> raw_accel{
             m.accel_raw[0], m.accel_raw[1], m.accel_raw[2]};
@@ -470,10 +462,8 @@ private:
         const auto b = ekf_.gyro_bias();
 
         sentry_msgs::msg::Attitude out;
-        const auto stamp_ns = static_cast<std::uint64_t>(m.gyro_timestamp_quarter_us) * 250ULL;
-        out.header.stamp.sec = static_cast<std::int32_t>(stamp_ns / 1'000'000'000ULL);
-        out.header.stamp.nanosec = static_cast<std::uint32_t>(stamp_ns % 1'000'000'000ULL);
-        out.gyro_timestamp_quarter_us = m.gyro_timestamp_quarter_us;
+        out.header.stamp = now_rclcpp();
+        out.gyro_timestamp_quarter_us = 0;   // fallback 模式下不使用板端时间戳
         out.yaw = static_cast<float>(e[0]);
         out.pitch = static_cast<float>(e[1]);
         out.roll = static_cast<float>(e[2]);
@@ -516,7 +506,7 @@ private:
     ImuEkf ekf_;
     ParamBridge params_{this};
     std::chrono::steady_clock::time_point last_time_{std::chrono::steady_clock::now()};
-    uint32_t last_gyro_timestamp_quarter_us_ = 0;
+
     uint64_t not_ready_frames_ = 0;
     rclcpp::Publisher<sentry_msgs::msg::Attitude>::SharedPtr attitude_pub_;
     rclcpp::Subscription<sentry_msgs::msg::ImuSample>::SharedPtr imu_sub_;
