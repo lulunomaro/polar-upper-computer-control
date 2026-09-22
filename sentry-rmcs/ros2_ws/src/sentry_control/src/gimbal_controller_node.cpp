@@ -239,6 +239,9 @@ public:
         search_velocity_ = declare_parameter("search_velocity", 0.5);      // yaml: 0.5
         search_range_ = declare_parameter("search_range", 0.9);            // yaml: 0.9
         search_hold_sec_ = declare_parameter("search_hold_sec", 1.0);      // yaml: 1.0
+        // 360° 连续扫描的转向（+1/-1）；哨兵搜索应该是缓慢自转扫一圈，
+        // 而不是在丢失点附近 ±search_range 来回摆（那样永远扫不到背后）。
+        search_spin_sign_ = declare_parameter("search_spin_sign", 1.0);
         // 安全默认：与 yaml 一致取 0.05 N·m（≈ 原满量程 2.223 的 2.2%）。
         // 方向/符号验证通过后，由 yaml 或 ros2 param set 放大。
         max_gimbal_torque_ = declare_parameter("max_gimbal_torque", 0.05);   // yaml: 0.05
@@ -556,6 +559,12 @@ public:
         //    ros2 param set 热更新 —— 只 declare 不绑回调时，set 只改 ROS 参数，
         //    成员变量还是初值（2026-09-22 前馈第一次台架验证就踩了这个坑：
         //    set 成 1.0 但实际仍按 0.0 跑，数据上与关闭时完全一致）。
+        params_.on("search_spin_sign", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || std::abs(v) < 0.5)
+                throw std::invalid_argument("search_spin_sign 必须是 ±1 量级的非零有限数");
+            search_spin_sign_ = (v < 0.0) ? -1.0 : 1.0;
+        });
         params_.on("aim_ff_vel_gain", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
             if (!std::isfinite(v) || v < 0.0 || v > 2.0)
@@ -1139,20 +1148,15 @@ private:
                     ref_yaw_ = finite_or(current_yaw(), ref_yaw_);
                     ref_pitch_ = finite_or(current_pitch(), ref_pitch_);
                 } else {
-                    search_phase_ += TargetGate::search_phase_step(
-                        search_velocity_, search_range_, dt);
-                    // 相位长时间累积会掉精度（极端情况还会变非有限），
-                    // 规整到 [0, 2pi)：sin 是周期的，行为完全不变。
-                    search_phase_ = std::fmod(search_phase_, 2.0 * kPi);
-                    if (search_phase_ < 0.0)
-                        search_phase_ += 2.0 * kPi;
-                    const double sweep = wrap_pi(
-                        search_center_yaw_ +
-                        TargetGate::search_target(search_phase_, search_range_));
-                    // ⚠️ reference 在这个分支是**角度**（不是角速度）：
-                    //    search_velocity_ 只用于推进正弦相位，真正的限制
-                    //    由 slew_toward 按 aim_max_slew_rad_s 施加。
-                    ref_yaw_ = gate_.slew_toward(ref_yaw_, sweep, dt);
+                    // ⚠️ 2026-09-22：搜索从"丢失点附近 ±search_range 正弦摆"改成
+                    //    **匀速 360° 连续自转**。原因：正弦摆只在丢失点附近 ±26°
+                    //    来回扫，背后/侧面的目标永远扫不到（哨兵丢靶后必须能扫一圈）。
+                    //    search_velocity_ 现在是自转角速度 [rad/s]（0.3 -> 21s 一圈）。
+                    //    ref_yaw_ 用 wrap_pi 累加，角度本身仍然落在 [-pi,pi]，
+                    //    但每拍都是"继续往同一方向转"，所以是连续自转而不是绕远路。
+                    (void)search_center_yaw_;
+                    (void)search_range_;
+                    ref_yaw_ = wrap_pi(ref_yaw_ + search_spin_sign_ * search_velocity_ * dt);
                     ref_pitch_ = gate_.slew_pitch_toward(ref_pitch_, 0.0, dt);
                 }
                 warn_verdict(verdict);
@@ -1548,6 +1552,7 @@ private:
     double ref_yaw_ff_rate_ = 0.0;      // 参考角速度（低通后，真正用的）
     double ref_yaw_ff_rate_raw_ = 0.0;  // 窗口差分原始值
     double aim_ff_filter_sec_ = 0.10;
+    double search_spin_sign_ = 1.0;
     double search_center_yaw_ = 0.0;
     // search_center_yaw_ 是否已按"当前所在位置"设置过（每次进搜索只居中一次）
     bool search_center_set_ = false;

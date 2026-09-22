@@ -188,8 +188,13 @@ gimbal_controller:
     # search_velocity 是扫描的**峰值角速度** (rad/s)，search_range 是半幅 (rad)。
     # 旧版把 search_rate 当"相位速率"用（0.015），峰值角速度只有
     # search_range*0.015 ≈ 0.018 rad/s，10 秒才动 10 度，等于不扫描。
-    search_velocity: 0.3     # rad/s 峰值（丢靶扫掠要慢，别把相机甩离目标）
-    search_range: 0.45       # 扫描半幅 rad（±26°，围绕丢失点；原 ±52° 会把相机甩出目标视野）
+    # ⚠️ 2026-09-22 语义变更：搜索从"丢失点附近 ±search_range 正弦摆"改成
+    #    **匀速 360° 连续自转**（哨兵丢靶后必须能扫到背后，正弦摆永远扫不到）。
+    #    search_velocity 现在是**自转角速度** [rad/s]：0.3 -> 约 21 秒转一圈。
+    #    search_spin_sign = +1/-1 决定往哪个方向转。
+    search_velocity: 0.3     # rad/s 自转角速度（21s/圈）
+    search_spin_sign: 1.0    # 自转方向（+1 逆时针 / -1 顺时针）
+    search_range: 0.45       # ⚠️ 已不再用于搜索（保留仅为兼容旧参数/回退）
     search_hold_sec: 3.0     # 丢目标后先原地保持这么久再扫掠（实测上游丢靶中位 0.69s、最长 5.98s）
     #  ↑ 2026-09-22 实机 25s 闭环录制（build_artifacts/autoaim_live_20260922.csv）：
     #    原 hold=1.0 / range=0.9 / velocity=0.5 时，一次丢靶后 ref_yaw 在 2.9s 内
