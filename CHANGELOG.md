@@ -62,3 +62,10 @@ uc.ps1 yaw-test` 一键 yaw-only 0.25 N·m 回中测试：自动编译、启动�
 - 80fps/GPU 下对比低通、alpha-beta、分轴前导、Yaw 前馈+1.8 速度刀；
   前馈/预测版本均使 Yaw p95 变差，最终回退到 50ms 低通 + 1.5 rad/s cap + 前馈关闭。
 - 剩余约 80ms 延迟若要继续压低，需要帧-IMU 硬件时间戳同步。
+
+### 帧-IMU 硬件同步代码路径
+- sentry_bridge 新增 PWM7 下降沿捕获 + `/sentry/camera_exposure_quarter_us`；
+- imu_ekf 使用 C 板 gyro timestamp 做 dt，并在 Attitude 中透传；
+- sentry_adapter 新增曝光事件输出和板端 IMU timestamp；
+- 现场无法接相机 Line2，配置保持 `use_hardware_sync:false`，镜像冻结为
+  `polarbear/rmcs-autaim:1.7`。

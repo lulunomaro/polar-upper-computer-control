@@ -390,7 +390,10 @@ class Bridge(Node):
         self.att = m
         qx, qy, qz, qw = euler_to_quat(m.yaw, m.pitch, m.roll)
         out = Float64MultiArray()
-        out.data = [qx, qy, qz, qw, m.gyro[2], m.gyro[1], m.gyro[0]]
+        # 第 8 项是 C 板陀螺仪采样时间戳（0.25us/LSB），给硬件同步缓冲做同源匹配。
+        # 老消息类型没有这个字段时退化为 0，适配器会用 steady_clock 兜底。
+        stamp = float(getattr(m, "gyro_timestamp_quarter_us", 0))
+        out.data = [qx, qy, qz, qw, m.gyro[2], m.gyro[1], m.gyro[0], stamp]
         self.imu_pub.publish(out)
 
     def on_cmd(self, m):

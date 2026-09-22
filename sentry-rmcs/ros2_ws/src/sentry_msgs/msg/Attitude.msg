@@ -3,6 +3,9 @@
 
 std_msgs/Header header
 
+# C 板 BMI088 陀螺仪采样时间戳（0.25us/LSB，32bit 循环）
+uint32 gyro_timestamp_quarter_us
+
 float32 yaw          # rad   [-pi, pi]
 float32 pitch        # rad
 float32 roll         # rad

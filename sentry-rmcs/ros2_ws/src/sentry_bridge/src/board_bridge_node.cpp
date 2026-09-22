@@ -38,6 +38,7 @@
 #include <sentry_msgs/msg/motor_command_array.hpp>
 #include <sentry_msgs/msg/remote_control.hpp>
 #include <std_msgs/msg/u_int8_multi_array.hpp>
+#include <std_msgs/msg/u_int32.hpp>
 
 namespace sentry_bridge {
 
@@ -334,6 +335,8 @@ public:
 
     void can_receive_callback(const Spec::Can& can, const View::Can& data) override;
     void uart_receive_callback(const Spec::Uart& uart, const View::Uart& data) override;
+    void gpio_digital_read_result_callback(
+        const Spec::Gpio& gpio, const View::GpioDigital& data) override;
     void accelerometer_receive_callback(const View::ImuAccelerometer& data) override;
     void gyroscope_receive_callback(const View::ImuGyroscope& data) override;
     void temperature_receive_callback(const View::ImuTemperature& data) override;
@@ -355,6 +358,9 @@ public:
 
     // 启动时把 USART1 配成裁判系统波特率
     void configure_referee_uart(uint32_t baudrate);
+
+    // 把相机 Line2 接到的 C 板 GPIO 配成“下降沿 + 板端时间戳捕获”
+    void configure_camera_capture(int gpio_channel);
 
 private:
     BoardBridgeNode& node_;
@@ -384,10 +390,14 @@ public:
         //    非法值只回退到默认并打 ERROR，不改变任何合法配置的行为。
         validate_parameters();
 
+        camera_exposure_gpio_ = declare_parameter<int>("camera_exposure_gpio", 6);
+
         motor_pub_ = create_publisher<sentry_msgs::msg::DjiMotorStateArray>(
             "/sentry/motors", rclcpp::SensorDataQoS());
         imu_pub_ = create_publisher<sentry_msgs::msg::ImuSample>(
             "/sentry/imu", rclcpp::SensorDataQoS());
+        camera_exposure_pub_ = create_publisher<std_msgs::msg::UInt32>(
+            "/sentry/camera_exposure_quarter_us", rclcpp::SensorDataQoS());
         // SensorDataQoS 本身就是 best-effort，且这条路在 I/O 线程上，保持
         rc_pub_ = create_publisher<sentry_msgs::msg::RemoteControl>(
             "/sentry/remote_control", rclcpp::SensorDataQoS());
@@ -535,6 +545,7 @@ public:
     void handle_dbus(std::span<const std::byte> payload);
     void handle_referee_rx(std::span<const std::byte> payload);
     void handle_uart2_rx(std::span<const std::byte> payload);
+    void handle_camera_exposure(uint32_t timestamp_quarter_us);
     void handle_accel(const librmcs::data::ImuAccelerometerDataView& d);
     void handle_gyro(const librmcs::data::ImuGyroscopeDataView& d);
     void handle_temp(const librmcs::data::ImuTemperatureDataView& d);
@@ -927,6 +938,7 @@ private:
     friend class Bridge;
 
     std::string board_serial_;
+    int camera_exposure_gpio_ = 6;
     double transmit_rate_ = 500.0;
     double status_rate_ = 10.0;
     double motor_publish_rate_ = 250.0;
@@ -961,6 +973,7 @@ private:
 
     rclcpp::Publisher<sentry_msgs::msg::DjiMotorStateArray>::SharedPtr motor_pub_;
     rclcpp::Publisher<sentry_msgs::msg::ImuSample>::SharedPtr imu_pub_;
+    rclcpp::Publisher<std_msgs::msg::UInt32>::SharedPtr camera_exposure_pub_;
     rclcpp::Publisher<sentry_msgs::msg::RemoteControl>::SharedPtr rc_pub_;
     rclcpp::Publisher<sentry_msgs::msg::BoardStatus>::SharedPtr status_pub_;
     rclcpp::Publisher<std_msgs::msg::UInt8MultiArray>::SharedPtr referee_rx_pub_;
@@ -981,7 +994,9 @@ private:
 // =============================================================================
 Bridge::Bridge(BoardBridgeNode& node)
     : node_(node)
-    , board_(std::make_unique<librmcs::board::CBoard>(*this, node.board_serial_)) {}
+    , board_(std::make_unique<librmcs::board::CBoard>(*this, node.board_serial_)) {
+    configure_camera_capture(node.camera_exposure_gpio_);
+}
 
 // ⚠️ 这 5 个回调运行在 **librmcs 的 libusb 事件线程**上，而那条线程入口
 //    （librmcs host/src/transport/usb/usb.cpp 的 handle_events()）**没有 try/catch**。
@@ -1035,6 +1050,19 @@ void Bridge::uart_receive_callback(const Spec::Uart& uart, const View::Uart& dat
     })
 }
 
+void Bridge::gpio_digital_read_result_callback(
+    const Spec::Gpio& gpio, const View::GpioDigital& data) {
+    SENTRY_BRIDGE_CALLBACK_GUARD({
+        if (static_cast<int>(gpio.channel_index) != node_.camera_exposure_gpio_)
+            return;
+        if (!data.timestamp_quarter_us)
+            return;
+        if (data.high)
+            return;   // 只消费下降沿，和 RMCS 固件的曝光中点定义保持一致
+        node_.handle_camera_exposure(*data.timestamp_quarter_us);
+    })
+}
+
 void Bridge::accelerometer_receive_callback(const View::ImuAccelerometer& data) {
     SENTRY_BRIDGE_CALLBACK_GUARD({ node_.handle_accel(data); })
 }
@@ -1043,6 +1071,32 @@ void Bridge::gyroscope_receive_callback(const View::ImuGyroscope& data) {
 }
 void Bridge::temperature_receive_callback(const View::ImuTemperature& data) {
     SENTRY_BRIDGE_CALLBACK_GUARD({ node_.handle_temp(data); })
+}
+
+void Bridge::configure_camera_capture(int gpio_channel) {
+    if (!board_)
+        return;
+    if (gpio_channel < 0 || gpio_channel >= static_cast<int>(Spec::kGpios.size())) {
+        RCLCPP_ERROR_THROTTLE(
+            node_.get_logger(), *node_.get_clock(), 5000,
+            "camera_exposure_gpio=%d 非法，C 板只有 %zu 路 GPIO；硬件同步保持关闭",
+            gpio_channel, Spec::kGpios.size());
+        return;
+    }
+
+    const auto& gpio = Spec::kGpios[static_cast<std::size_t>(gpio_channel)];
+    board_->start_transmit().gpio_digital_read(
+        gpio, {
+                  .period_ms = 0,
+                  .asap = false,
+                  .rising_edge = false,
+                  .falling_edge = true,
+                  .capture_timestamp = true,
+                  .pull = librmcs::data::GpioPull::kUp,
+              });
+    RCLCPP_INFO(
+        node_.get_logger(), "相机曝光捕获已配置：C 板 GPIO channel=%d，下降沿+板端时间戳",
+        gpio_channel);
 }
 
 void Bridge::transmit_frames(const std::vector<CanOutFrame>& frames) {
@@ -1157,6 +1211,14 @@ void BoardBridgeNode::handle_uart2_rx(std::span<const std::byte> payload) {
     for (size_t i = 0; i < payload.size(); ++i)
         msg.data[i] = std::to_integer<uint8_t>(payload[i]);
     uart2_rx_pub_->publish(msg);
+}
+
+void BoardBridgeNode::handle_camera_exposure(uint32_t timestamp_quarter_us) {
+    if (!camera_exposure_pub_)
+        return;
+    std_msgs::msg::UInt32 msg;
+    msg.data = timestamp_quarter_us;
+    camera_exposure_pub_->publish(msg);
 }
 
 void BoardBridgeNode::handle_accel(const librmcs::data::ImuAccelerometerDataView& d) {

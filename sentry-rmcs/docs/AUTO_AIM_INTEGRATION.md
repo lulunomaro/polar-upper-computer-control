@@ -613,3 +613,26 @@ std::abs(state[kStateVy]) > 5.,
 - Pitch 的 alpha-beta 虽有较低 p95，但会牺牲 Yaw，因此没有全局收益；
 - 最后回退到“50ms 低通 + Yaw cap 1.5 + 前馈关闭 + 默认力矩/速度刀”。
 - 若下一步要继续压缩这 80ms，需要做帧-IMU 硬件时间戳对齐，而不是继续调参考滤波器。
+
+### 14.11 帧-IMU 硬件同步代码路径（已实现，现场未接线）
+
+2026-09-22 已把硬件同步代码路径补齐：
+
+1. `sentry_bridge` 将 C 板 GPIO channel 6（PWM7）配置为下降沿 + 板端时间戳捕获，
+   发布 `/sentry/camera_exposure_quarter_us`。
+2. `imu_ekf` 用 `gyro_timestamp_quarter_us` 做积分 dt，并把同源时间戳写入
+   `/sentry/attitude`。
+3. `autoaim_bridge.py` 把该时间戳透传到 `/sentry/imu_raw[7]`。
+4. `sentry_adapter` 把曝光时间戳和 IMU 板端时间戳同时送入 RMCS 的
+   `/gimbal/auto_aim/exposure_signal` 与 `/gimbal/auto_aim/imu_snapshot`。
+
+现场无法接线，因此 `sentry_autoaim_cam.yaml` 保持：
+
+```yaml
+use_hardware_sync: false
+```
+
+这样自瞄仍走 fallback 的 host-clock 匹配；代码和 PWM7 捕获路径已在镜像
+`polarbear/rmcs-autaim:1.7` 中保留，接线后只需把该值改成 true 并重启 aa_cam。
+注意：当前 BoardClock 还是直接由 32bit `timestamp_quarter_us` 构造，跨 2^32
+ticks（约 1073s）需要再做 host 侧 wrap-lift，这项尚未实现。
