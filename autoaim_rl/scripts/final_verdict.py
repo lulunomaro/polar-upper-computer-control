@@ -1,0 +1,73 @@
+"""One command that produces the whole acceptance bundle for a checkpoint.
+
+    python scripts/final_verdict.py --checkpoint checkpoints/best_actor_v24_dist_s7.pt \
+        --onnx exports/actor_v24_dist_s7.onnx --base_lead ring --near_frac 0.2 --far_frac 0.2
+
+Runs, in order:
+
+1. ``eval_checkpoint.py``      -- goal 19 comparison (A/B/Z/E/policy + policy with delta forced to 0)
+2. ``oracle_ceiling.py``       -- privileged-aim ceiling for the same scenarios
+3. ``check_ood_budget.py``     -- goal 23 gate over the robustness sweep
+4. ``sim2sim_acceptance_table.py`` -- goal 22's 12-row twin vs MuJoCo table
+
+and concatenates them into ``evaluation/reports/FINAL_VERDICT.md``.  Every number in the verdict file
+came out of one of those scripts; nothing is copied by hand.
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+PY = sys.executable
+
+
+def run(cmd: list[str]) -> str:
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    return (proc.stdout or "") + (("\n[stderr]\n" + proc.stderr) if proc.returncode else "")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--checkpoint", required=True)
+    ap.add_argument("--onnx", required=True)
+    ap.add_argument("--base_lead", default="ring", choices=("cv", "ring", "none"))
+    ap.add_argument("--near_frac", type=float, default=0.0)
+    ap.add_argument("--far_frac", type=float, default=0.0)
+    ap.add_argument("--mujoco_seconds", type=float, default=6.0)
+    ap.add_argument("--skip_sim2sim", action="store_true")
+    args = ap.parse_args(argv)
+    tag = Path(args.checkpoint).stem
+    parts = [f"# FINAL VERDICT -- {tag}", "",
+             f"checkpoint `{args.checkpoint}`, onnx `{args.onnx}`, base_lead `{args.base_lead}`, "
+             f"distance buckets {args.near_frac}/{args.far_frac}.", ""]
+    parts += ["## 1. Goal 19 / 22 comparison (3 eval seeds x 128 envs x 200 steps)", "```",
+              run([PY, "scripts/eval_checkpoint.py", "--checkpoint", args.checkpoint,
+                   "--onnx", args.onnx, "--base_lead", args.base_lead,
+                   "--near_frac", str(args.near_frac), "--far_frac", str(args.far_frac),
+                   "--out", f"evaluation/reports/eval_{tag}.json"]).strip(), "```", ""]
+    parts += ["## 2. Privileged-aim ceiling (analysis only)", "```",
+              run([PY, "scripts/oracle_ceiling.py", "--checkpoint", args.checkpoint,
+                   "--base_lead", args.base_lead,
+                   "--out", f"evaluation/reports/oracle_{tag}.json"]).strip(), "```", ""]
+    parts += ["## 3. Goal 23 OOD gate", "```",
+              run([PY, "scripts/check_ood_budget.py"]).strip(), "```", ""]
+    if not args.skip_sim2sim:
+        parts += ["## 4. Goal 22 twelve-row twin vs MuJoCo table", "```",
+                  run([PY, "scripts/sim2sim_acceptance_table.py", "--checkpoint", args.checkpoint,
+                       "--onnx", args.onnx, "--near_frac", str(args.near_frac),
+                       "--far_frac", str(args.far_frac),
+                       "--mujoco_seconds", str(args.mujoco_seconds),
+                       "--out", f"evaluation/reports/sim2sim_acceptance_{tag}.md"]).strip(),
+                  "```", ""]
+    out = ROOT / "evaluation" / "reports" / "FINAL_VERDICT.md"
+    out.write_text("\n".join(parts), encoding="utf8")
+    print(f"[verdict] wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
