@@ -1,0 +1,303 @@
+diff --git a/src/kernel/auto_aim.cpp b/src/kernel/auto_aim.cpp
+--- a/src/kernel/auto_aim.cpp
++++ b/src/kernel/auto_aim.cpp
+@@ -16,15 +16,187 @@
+ #include <algorithm>
+ #include <array>
+ #include <chrono>
++#include <condition_variable>
++#include <deque>
+ #include <experimental/scope>
+ #include <filesystem>
++#include <fstream>
++#include <iostream>
+ #include <iterator>
+ #include <memory>
++#include <mutex>
++#include <thread>
++#include <opencv2/imgcodecs.hpp>
+ 
+ using namespace rmcs;
+ using namespace rmcs::util;
+ using namespace rmcs::kernel;
+ 
++namespace {
++
++// Capture the exact frames consumed by Detector, with one CSV row per processed frame.
++// Trigger once by creating /tmp/near_fast_frame_diag.trigger. No work is done until then.
++// JPEG encoding runs on a bounded worker queue, off the detector thread.
++class FrameDiagnosticRecorder {
++    struct Job {
++        std::uint64_t sequence;
++        std::shared_ptr<const Image::Frame> frame;
++    };
++
++    static constexpr auto kDuration = std::chrono::seconds { 25 };
++    static constexpr std::size_t kQueueLimit = 16;
++    static constexpr auto kTrigger = "/tmp/near_fast_frame_diag.trigger";
++
++    std::filesystem::path directory_;
++    std::ofstream metadata_;
++    std::mutex mutex_;
++    std::condition_variable ready_;
++    std::deque<Job> queue_;
++    std::thread worker_;
++    std::chrono::steady_clock::time_point started_ { };
++    std::uint64_t sequence_ = 0;
++    std::size_t queue_drops_ = 0;
++    std::size_t images_saved_ = 0;
++    std::size_t image_errors_ = 0;
++    bool active_ = false;
++    bool done_ = false;
++    bool stopping_ = false;
++
++    static auto nanoseconds(Timestamp stamp) -> std::int64_t {
++        return std::chrono::duration_cast<std::chrono::nanoseconds>(
++            stamp.time_since_epoch()).count();
++    }
++
++    auto run_writer() -> void {
++        for (;;) {
++            Job job;
++            {
++                std::unique_lock lock { mutex_ };
++                ready_.wait(lock, [&] { return stopping_ || !queue_.empty(); });
++                if (queue_.empty()) break;
++                job = std::move(queue_.front());
++                queue_.pop_front();
++            }
++            try {
++                Image image { std::move(job.frame) };
++                const auto path = directory_ / "frames"
++                    / std::format("{:06}.jpg", job.sequence);
++                if (cv::imwrite(path.string(), image.mat(),
++                        std::vector<int> { cv::IMWRITE_JPEG_QUALITY, 85 })) {
++                    ++images_saved_;
++                } else {
++                    ++image_errors_;
++                }
++            } catch (...) {
++                ++image_errors_;
++            }
++        }
++        std::ofstream status { directory_ / "status.txt" };
++        status << "processed=" << sequence_ << '\n'
++               << "queued_drops=" << queue_drops_ << '\n'
++               << "images_saved=" << images_saved_ << '\n'
++               << "image_errors=" << image_errors_ << '\n';
++    }
++
++    auto start() -> void {
++        started_ = std::chrono::steady_clock::now();
++        const auto id = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            started_.time_since_epoch()).count();
++        directory_ = std::filesystem::path { "/tmp/near_fast_frame_diag" }
++            / std::format("capture_{}", id);
++        std::filesystem::create_directories(directory_ / "frames");
++        metadata_.open(directory_ / "frames.csv");
++        if (!metadata_) throw std::runtime_error { "Cannot open frame diagnostic CSV" };
++        metadata_ << "seq,exposure_ns,reception_ns,publish_ns,processed_ns,raw2d,"
++                     "accepted2d,accepted3d,reject_color,reject_genre,reject_margin,"
++                     "reject_clipped,trackable,image_queued,raw_boxes\n";
++        {
++            std::ofstream latest { "/tmp/near_fast_frame_diag.latest" };
++            latest << directory_.string() << '\n';
++        }
++        std::error_code ec;
++        std::filesystem::remove(kTrigger, ec);
++        worker_ = std::thread { [this] { run_writer(); } };
++        active_ = true;
++    }
++
++    auto finish() -> void {
++        if (!active_) return;
++        active_ = false;
++        done_ = true;
++        metadata_.flush();
++        metadata_.close();
++        {
++            std::lock_guard lock { mutex_ };
++            stopping_ = true;
++        }
++        ready_.notify_one();
++    }
++
++public:
++    ~FrameDiagnosticRecorder() {
++        finish();
++        if (worker_.joinable()) worker_.join();
++    }
++
++    auto record(const Image& image, const Armor2ds& armors,
++                const Tracker::FrameStats& stats, bool trackable) -> void {
++        if (done_) return;
++        if (!active_) {
++            std::error_code ec;
++            if (!std::filesystem::exists(kTrigger, ec)) return;
++            try {
++                start();
++            } catch (const std::exception& e) {
++                std::cerr << "Frame diagnostic start failed: " << e.what() << '\n';
++                done_ = true;
++                return;
++            }
++        }
++        if (std::chrono::steady_clock::now() - started_ >= kDuration) {
++            finish();
++            return;
++        }
++
++        ++sequence_;
++        bool queued = false;
++        {
++            std::lock_guard lock { mutex_ };
++            if (queue_.size() < kQueueLimit) {
++                queue_.push_back({ sequence_, image.frame() });
++                queued = true;
++            } else {
++                ++queue_drops_;
++            }
++        }
++        if (queued) ready_.notify_one();
++
++        std::string boxes;
++        for (const auto& armor : armors) {
++            const auto min_x = std::min({ armor.tl.x, armor.tr.x, armor.br.x, armor.bl.x });
++            const auto max_x = std::max({ armor.tl.x, armor.tr.x, armor.br.x, armor.bl.x });
++            const auto min_y = std::min({ armor.tl.y, armor.tr.y, armor.br.y, armor.bl.y });
++            const auto max_y = std::max({ armor.tl.y, armor.tr.y, armor.br.y, armor.bl.y });
++            if (!boxes.empty()) boxes += ';';
++            boxes += std::format("{:.1f}:{:.1f}:{:.1f}:{:.1f}:{:.3f}:{}:{}",
++                min_x, min_y, max_x, max_y, armor.confidence,
++                static_cast<int>(armor.genre), static_cast<int>(armor.color));
++        }
++        metadata_ << sequence_ << ',' << nanoseconds(image.timestamp()) << ','
++                  << nanoseconds(image.reception_timestamp()) << ','
++                  << nanoseconds(image.publish_timestamp()) << ','
++                  << nanoseconds(std::chrono::steady_clock::now()) << ','
++                  << stats.raw2d << ',' << stats.accepted2d << ',' << stats.accepted3d << ','
++                  << stats.rejected_color << ',' << stats.rejected_genre << ','
++                  << stats.rejected_margin << ',' << stats.rejected_clipped << ','
++                  << (trackable ? 1 : 0) << ',' << (queued ? 1 : 0) << ','
++                  << boxes << '\n';
++        if (sequence_ % 80 == 0) metadata_.flush();
++    }
++};
++
++}  // namespace
++
+ struct AutoAim::Impl {
+     AutoAim& self;
+     RclcppNode node { "auto_aim" };
+@@ -34,6 +206,7 @@
+     Visualization visual { };
+ 
+     std::unique_ptr<Tracker> tracker;
++    FrameDiagnosticRecorder frame_diagnostics;
+ 
+     std::optional<VirtualRuneModel> virtual_rune;
+ 
+@@ -397,6 +570,8 @@
+                 Canvas::Text { context.track_rune ? "RUNE" : "ARMOR", { 10, 700 }, kWhite },
+             });
+ 
++        frame_diagnostics.record(image, armor2ds, tracker->frame_stats(), bool(trackable));
++
+         if (trackable) {
+             std::lock_guard lock { self.command_mutex };
+             self.current_command.trackable = std::move(trackable);
+diff --git a/src/kernel/tracker.cpp b/src/kernel/tracker.cpp
+--- a/src/kernel/tracker.cpp
++++ b/src/kernel/tracker.cpp
+@@ -130,6 +130,8 @@
+     int image_width = 0, image_height = 0;
+     std::vector<bool> accepted_armor2ds;
+     std::size_t rejected_color = 0, rejected_genre = 0, rejected_margin = 0, rejected_clipped = 0;
++    std::size_t frame_rejected_color = 0, frame_rejected_genre = 0;
++    std::size_t frame_rejected_margin = 0, frame_rejected_clipped = 0;
+     DeviceId last_rejected_genre = DeviceId::UNKNOWN;
+     Timestamp diagnostic_stamp { };
+     std::size_t frames_seen = 0, frames_empty = 0, frames_direct = 0;
+@@ -191,6 +193,8 @@
+     auto clean() noexcept {
+         stored.armor2ds.clear();
+         accepted_armor2ds.clear();
++        frame_rejected_color = frame_rejected_genre = 0;
++        frame_rejected_margin = frame_rejected_clipped = 0;
+         stored.armor3ds.clear();
+         stored.lightbars.clear();
+         stored.icons.clear();
+@@ -206,13 +210,19 @@
+             const bool bounds_ok = armor_inside_image(corners,
+                 image_width, image_height, config.image_margin);
+             const bool accepted = color_ok && genre_ok && bounds_ok;
+-            if (!color_ok) ++rejected_color;
++            if (!color_ok) { ++rejected_color; ++frame_rejected_color; }
+             else if (!genre_ok) {
+                 ++rejected_genre;
++                ++frame_rejected_genre;
+                 last_rejected_genre = item.genre;
+             } else if (!bounds_ok) {
+-                if (armor_inside_image(corners, image_width, image_height, 0.0)) ++rejected_margin;
+-                else ++rejected_clipped;
++                if (armor_inside_image(corners, image_width, image_height, 0.0)) {
++                    ++rejected_margin;
++                    ++frame_rejected_margin;
++                } else {
++                    ++rejected_clipped;
++                    ++frame_rejected_clipped;
++                }
+             }
+             accepted_armor2ds.push_back(accepted);
+             if (accepted) stored.armor2ds.push_back(item);
+@@ -670,3 +680,14 @@
+ auto Tracker::execute(Timestamp stamp) -> Trackable::Unique { return pimpl->execute(stamp); }
+ 
+ auto Tracker::addition() const -> const Addition& { return pimpl->addition; }
++auto Tracker::frame_stats() const noexcept -> FrameStats {
++    return {
++        pimpl->accepted_armor2ds.size(),
++        pimpl->stored.armor2ds.size(),
++        pimpl->stored.armor3ds.size(),
++        pimpl->frame_rejected_color,
++        pimpl->frame_rejected_genre,
++        pimpl->frame_rejected_margin,
++        pimpl->frame_rejected_clipped,
++    };
++}
+diff --git a/src/kernel/tracker.hpp b/src/kernel/tracker.hpp
+--- a/src/kernel/tracker.hpp
++++ b/src/kernel/tracker.hpp
+@@ -7,6 +7,7 @@
+ #include "utility/robot/rune.hpp"
+ 
+ #include <optional>
++#include <cstddef>
+ #include <span>
+ #include <yaml-cpp/yaml.h>
+ 
+@@ -16,6 +17,16 @@
+     RMCS_PIMPL_DEFINITION(Tracker)
+ 
+ public:
++    struct FrameStats {
++        std::size_t raw2d = 0;
++        std::size_t accepted2d = 0;
++        std::size_t accepted3d = 0;
++        std::size_t rejected_color = 0;
++        std::size_t rejected_genre = 0;
++        std::size_t rejected_margin = 0;
++        std::size_t rejected_clipped = 0;
++    };
++
+     struct Addition {
+         Armor2ds tracked2d;
+         Armor3ds tracked3d;
+@@ -79,6 +90,7 @@
+     auto execute(Timestamp) -> Trackable::Unique;
+ 
+     auto addition() const -> const Addition&;
++    auto frame_stats() const noexcept -> FrameStats;
+ };
+ 
+ }

@@ -9,11 +9,13 @@ import atexit
 import ctypes
 import ctypes.util
 import json
+import math
 import os
 import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from functools import partial
@@ -32,6 +34,28 @@ FIFO_RECORDER_STOP = "/tmp/autoaim/recorder/stop"
 CONTEXT_RECORDER_PATH = "/tmp/autoaim/recorder/context"
 FIFO_PLAYER_PAUSE = "/tmp/autoaim/player/pause"
 
+# ── 串流暂停（播放页按钮 -> 自瞄进程跳过 GStreamer 编码）────────────────────
+# 为什么需要它：GStreamer 管线在 rmcs_executor 进程内，即使**没人在看**
+# 也会一直把 1440x1080 编 x264，实测把检测器从 ~140fps 压到 ~95fps。
+# 暂停只是跳过编码；下一次点击立刻继续推流，页面不关、管线不重建。
+STREAM_PAUSE_FLAG = "/tmp/autoaim/stream/pause"
+
+
+def stream_pause_state() -> bool:
+    return os.path.exists(STREAM_PAUSE_FLAG)
+
+
+def stream_set_paused(paused: bool) -> tuple[bool, str]:
+    try:
+        if paused:
+            os.makedirs(os.path.dirname(STREAM_PAUSE_FLAG), exist_ok=True)
+            Path(STREAM_PAUSE_FLAG).touch()
+            return True, "已暂停串流：自瞄进程不再编码，检测器帧率恢复；页面保持可用"
+        Path(STREAM_PAUSE_FLAG).unlink(missing_ok=True)
+        return True, "已恢复串流"
+    except OSError as exc:
+        return False, f"{type(exc).__name__}: {exc}"
+
 # ── 自瞄开关（播放页按钮 -> 云台使能/落闸）────────────────────────────────────
 # 台架场景：遥控器通常没电，所以 arm 时同时打开台架旁路（bench_no_rc + SC 上档），
 # 否则云台会因为 RC_ERR 完全不出力。落闸时把这些旁路全部撤掉。
@@ -48,13 +72,16 @@ AIM_SAFE_SEQUENCE = (
     ("require_arm_cycle", "true"),
 )
 GIMBAL_NODE = "/gimbal_controller"
+AUTOAIM_BRIDGE_NODE = "/autoaim_bridge"
+TRACK_MODE_FLAG = Path("/tmp/autoaim/tracking_mode")
+TRACK_MODES = ("single", "multi_ekf")
 
 
-def ros_param_set(name: str, value: str) -> tuple[bool, str]:
+def ros_param_set(name: str, value: str, node: str = GIMBAL_NODE) -> tuple[bool, str]:
     """在容器里调 ros2 param set（与 sentry-rmcs 容器同一 ROS 域，能直接改云台参数）。"""
     command = (
         "source /opt/ros/jazzy/setup.bash >/dev/null 2>&1 && "
-        f"ros2 param set {GIMBAL_NODE} {name} {value}"
+        f"ros2 param set {node} {name} {value}"
     )
     try:
         result = subprocess.run(
@@ -65,10 +92,10 @@ def ros_param_set(name: str, value: str) -> tuple[bool, str]:
     return result.returncode == 0, (output[-1] if output else "")
 
 
-def ros_param_get(name: str) -> str:
+def ros_param_get(name: str, node: str = GIMBAL_NODE) -> str:
     command = (
         "source /opt/ros/jazzy/setup.bash >/dev/null 2>&1 && "
-        f"ros2 param get {GIMBAL_NODE} {name}"
+        f"ros2 param get {node} {name}"
     )
     try:
         result = subprocess.run(
@@ -77,6 +104,68 @@ def ros_param_get(name: str) -> str:
         return "unknown"
     text = (result.stdout or "").strip()
     return text.split(":")[-1].strip() if text else "unknown"
+
+
+def aim_settings_state() -> dict[str, object]:
+    yaw = float(ros_param_get("ballistic_yaw_deg", AUTOAIM_BRIDGE_NODE))
+    pitch = float(ros_param_get("ballistic_pitch_deg", AUTOAIM_BRIDGE_NODE))
+    mode = ros_param_get("tracking_mode", AUTOAIM_BRIDGE_NODE)
+    if not all(map(math.isfinite, (yaw, pitch))) or mode not in TRACK_MODES:
+        raise ValueError("自瞄桥未就绪或参数无效")
+    return {"yaw_deg": yaw, "pitch_deg": pitch, "mode": mode}
+
+
+def sync_tracking_mode(mode: str) -> None:
+    if mode not in TRACK_MODES:
+        raise ValueError("invalid tracking mode")
+    TRACK_MODE_FLAG.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix=".tracking-mode-", dir=TRACK_MODE_FLAG.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="ascii") as stream:
+            stream.write(mode + "\n")
+        os.replace(name, TRACK_MODE_FLAG)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+def aim_settings_set(values: dict[str, object]) -> dict[str, object]:
+    current = aim_settings_state()
+    requested = dict(current)
+    for key in values:
+        if key not in requested:
+            raise ValueError(f"未知字段: {key}")
+    for key in ("yaw_deg", "pitch_deg"):
+        if key in values:
+            value = values[key]
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{key} 必须是数字")
+            if not math.isfinite(value) or abs(value) > 5.0:
+                raise ValueError(f"{key} 必须在 ±5 度内")
+            requested[key] = round(float(value), 3)
+    if "mode" in values:
+        if values["mode"] not in TRACK_MODES:
+            raise ValueError("mode 必须是 single 或 multi_ekf")
+        requested["mode"] = values["mode"]
+    names = {"yaw_deg": "ballistic_yaw_deg", "pitch_deg": "ballistic_pitch_deg",
+             "mode": "tracking_mode"}
+    changed = []
+    for key, name in names.items():
+        if requested[key] == current[key]:
+            continue
+        ok, message = ros_param_set(name, str(requested[key]), AUTOAIM_BRIDGE_NODE)
+        if not ok:
+            for old_key in reversed(changed):
+                ros_param_set(names[old_key], str(current[old_key]), AUTOAIM_BRIDGE_NODE)
+            raise RuntimeError(f"设置 {key} 失败: {message}")
+        changed.append(key)
+    try:
+        sync_tracking_mode(str(requested["mode"]))
+    except OSError:
+        for old_key in reversed(changed):
+            ros_param_set(names[old_key], str(current[old_key]), AUTOAIM_BRIDGE_NODE)
+        raise
+    return requested
 
 
 def autoaim_set(arm: bool) -> tuple[bool, str]:
@@ -172,11 +261,19 @@ class AutoAimHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path in ("/autoaim", "/autoaim/"):
             self.path = PLAYER_ROUTE
+        elif self.path in ("/autoaim/settings", "/autoaim/settings/"):
+            self.path = "/res/settings.html"
         elif self.path == "/api/context":
             self._api_context()
             return
         elif self.path == "/api/autoaim":
             self._api_autoaim_state()
+            return
+        elif self.path == "/api/aim-settings":
+            self._api_aim_settings_state()
+            return
+        elif self.path == "/api/stream":
+            self._api_stream_state()
             return
         super().do_GET()
 
@@ -197,6 +294,47 @@ class AutoAimHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
         self.wfile.write(payload)
+
+    def _api_stream_state(self) -> None:
+        self._json_response(200, {"paused": stream_pause_state()})
+
+    def _api_aim_settings_state(self) -> None:
+        try:
+            state = aim_settings_state()
+            sync_tracking_mode(str(state["mode"]))
+        except (OSError, ValueError) as exc:
+            self._json_response(503, {"ok": False, "message": str(exc)})
+            return
+        self._json_response(200, {"ok": True, **state})
+
+    def _api_aim_settings(self) -> None:
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 1024:
+                raise ValueError("请求长度无效")
+            data = json.loads(self.rfile.read(size))
+            if not isinstance(data, dict):
+                raise ValueError("请求必须是 JSON 对象")
+            state = aim_settings_set(data)
+        except (OSError, ValueError, TypeError, RuntimeError) as exc:
+            self._json_response(400, {"ok": False, "message": str(exc)})
+            return
+        self._json_response(200, {"ok": True, **state})
+
+    def _api_stream(self) -> None:
+        content_length = int(self.headers.get("Content-Length", 0))
+        body = self.rfile.read(content_length).decode().strip()
+        if body in ("1", "true"):
+            paused = True
+        elif body in ("0", "false"):
+            paused = False
+        else:
+            self._json_response(400, {"ok": False, "message": "body 必须是 1/0"})
+            return
+        ok, message = stream_set_paused(paused)
+        self._json_response(200 if ok else 500,
+                            {"ok": ok, "paused": paused if ok else stream_pause_state(),
+                             "message": message})
 
     def _api_autoaim(self) -> None:
         content_length = int(self.headers.get("Content-Length", 0))
@@ -402,6 +540,8 @@ class AutoAimHandler(SimpleHTTPRequestHandler):
 
     _POST_ROUTES = {
             "/api/autoaim": _api_autoaim,
+        "/api/aim-settings": _api_aim_settings,
+        "/api/stream": _api_stream,
         "/api/record": _api_record,
         "/api/play_pause": _api_play_pause,
         "/api/step_forward": _api_step_forward,
@@ -520,6 +660,19 @@ class StreamServer:
             ("0.0.0.0", self.player_port),
             partial(AutoAimHandler, directory=str(self.install_root)),
         )
+        threading.Thread(target=self.watch_tracking_mode, daemon=True).start()
+
+    def watch_tracking_mode(self) -> None:
+        """Reflect manual CLI edits and bridge restarts into the C++ tracker flag."""
+        last = None
+        while not self.shutdown_event.wait(2.0):
+            mode = ros_param_get("tracking_mode", AUTOAIM_BRIDGE_NODE)
+            if mode in TRACK_MODES and mode != last:
+                try:
+                    sync_tracking_mode(mode)
+                    last = mode
+                except OSError as exc:
+                    print(f"tracking mode sync failed: {exc}", file=sys.stderr)
 
     def setup_signal_handlers(self) -> None:
         signal.signal(signal.SIGINT, lambda *_: self.shutdown())

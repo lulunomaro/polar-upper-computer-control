@@ -593,6 +593,15 @@
                     </svg>
                     <span class="autoaim-safe-label">落闸</span>
                 </button>
+                <button id="stream-pause-button" class="btn" type="button"
+                    title="暂停后自瞄进程不再编码，检测器帧率恢复；页面不关，再点一次继续串流">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 5v14M15 5v14" />
+                    </svg>
+                    <span class="stream-pause-label">暂停串流</span>
+                </button>
+                <a class="btn" href="/autoaim/settings">弹道与追踪设置</a>
             </div>
 
             <section class="panel-group">
@@ -733,6 +742,7 @@
         const backendRecordButton = $('backend-record-button'), backendRecordLabel = $('backend-record-label');
         const autoaimArmButton = $('autoaim-arm-button'), autoaimArmLabel = document.querySelector('.autoaim-button-label');
         const autoaimSafeButton = $('autoaim-safe-button'), autoaimSafeLabel = document.querySelector('.autoaim-safe-label');
+const streamPauseButton = $('stream-pause-button'), streamPauseLabel = document.querySelector('.stream-pause-label');
         const backendRecordOnValue = $('backend-record-on-value'), backendStatusValue = $('backend-status-value'), backendFilenameValue = $('backend-filename-value');
         const prevButton = $('prev-btn'), playPauseButton = $('play-pause-btn'), playPauseLabel = $('play-pause-label'), nextButton = $('next-btn');
         const systemLoadavg = $('system-loadavg');
@@ -809,6 +819,9 @@
             sendAutoaimCommand(true);
         });
         autoaimSafeButton.addEventListener('click', () => sendAutoaimCommand(false));
+        streamPauseButton.addEventListener('click', toggleStreamPause);
+        refreshStreamPauseState();
+        setInterval(refreshStreamPauseState, 5000);   // 每 5s 同步一次串流暂停状态
         refreshAutoaimState();
         setInterval(refreshAutoaimState, 5000);   // 每 5s 同步一次云台使能状态
         prevButton.addEventListener('click', () => sendPlaybackCommand('/api/step_backward'));
@@ -924,6 +937,7 @@
         }
 
         let autoaimArmed = null;
+        let streamPaused = false;
 
         function updateAutoaimButtons() {
             if (autoaimArmed === null) {
@@ -965,6 +979,44 @@
             } catch (error) {
                 /* 静默：状态刷新失败不影响播放 */
             }
+        }
+
+        async function toggleStreamPause() {
+            streamPauseButton.disabled = true;
+            try {
+                const response = await fetch('/api/stream', {
+                    method: 'POST',
+                    body: streamPaused ? '0' : '1',
+                });
+                const data = await response.json().catch(() => ({}));
+                if (response.ok && data.ok) {
+                    streamPaused = Boolean(data.paused);
+                } else {
+                    console.error('Stream pause failed:', data.message || response.status);
+                }
+            } catch (error) {
+                console.error('Failed to toggle stream pause:', error);
+            } finally {
+                streamPauseButton.disabled = false;
+                updateStreamPauseButton();
+            }
+        }
+
+        async function refreshStreamPauseState() {
+            try {
+                const response = await fetch('/api/stream');
+                if (!response.ok) return;
+                const data = await response.json();
+                streamPaused = Boolean(data.paused);
+                updateStreamPauseButton();
+            } catch (error) {
+                /* 静默：状态刷新失败不影响播放 */
+            }
+        }
+
+        function updateStreamPauseButton() {
+            streamPauseLabel.textContent = streamPaused ? '恢复串流' : '暂停串流';
+            streamPauseButton.classList.toggle('btn--primary', streamPaused);
         }
 
         function toggleBackendRecording() {

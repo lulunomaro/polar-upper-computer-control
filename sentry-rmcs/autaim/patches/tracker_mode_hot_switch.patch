@@ -1,0 +1,82 @@
+diff --git a/src/kernel/tracker.cpp b/src/kernel/tracker.cpp
+index 828f9ab..cda3cd3 100644
+--- a/src/kernel/tracker.cpp
++++ b/src/kernel/tracker.cpp
+@@ -9,8 +9,11 @@
+ #include "utility/serializable.hpp"
+ 
+ #include <algorithm>
++#include <fstream>
++#include <numbers>
+ #include <optional>
+ #include <ranges>
++#include <string>
+ #include <unordered_map>
+ 
+ using namespace rmcs::kernel;
+@@ -18,6 +21,16 @@ using namespace rmcs::util;
+ 
+ namespace {
+ 
++enum class RuntimeTrackingMode { Single, MultiEkf };
++
++auto read_tracking_mode() -> RuntimeTrackingMode {
++    std::ifstream stream { "/tmp/autoaim/tracking_mode" };
++    std::string mode;
++    stream >> mode;
++    return mode == "multi_ekf" ? RuntimeTrackingMode::MultiEkf
++                               : RuntimeTrackingMode::Single;
++}
++
+ // 单装甲板降级状态：11 状态 RobotModel 需要至少两块几何一致的装甲板才能
+ // 可靠观测车体中心/旋转/速度；台架和大量实战帧里只看到一块板。
+ // 这时直接把 PnP 得到的板中心作为瞄准点，抖动远小于强行拟合整车。
+@@ -143,6 +156,7 @@ struct Tracker::Impl {
+     double direct_yaw_velocity_ = 0.0;
+     DeviceId direct_armor_genre_ = DeviceId::UNKNOWN;
+     ArmorColor direct_armor_color_ = ArmorColor::DARK;
++    RuntimeTrackingMode runtime_mode_ = RuntimeTrackingMode::Single;
+ 
+     std::unordered_map<DeviceId, Timestamp> robot_stamps;
+     std::unordered_map<DeviceId, RobotModel> robot_models;
+@@ -255,6 +269,17 @@ struct Tracker::Impl {
+     }
+ 
+     auto execute(Timestamp timestamp) {
++        const auto requested_mode = read_tracking_mode();
++        if (requested_mode != runtime_mode_) {
++            runtime_mode_ = requested_mode;
++            direct_armor_direction_.reset();
++            direct_yaw_velocity_ = 0.0;
++            robot_models.clear();
++            robot_stamps.clear();
++            track_genre = DeviceId::UNKNOWN;
++            logging.info("tracking mode switched to {}",
++                runtime_mode_ == RuntimeTrackingMode::Single ? "single" : "multi_ekf");
++        }
+         addition.tracked2d.clear();
+         addition.tracked3d.clear();
+         addition.lightbars.clear();
+@@ -284,8 +309,20 @@ struct Tracker::Impl {
+         // 单板降级：只看到一块 3D 装甲板时，直接跟踪板中心。
+         // 这避免了 4 个像素测量约束 11 状态 RobotModel 的结构性弱观测问题，
+         // 也保证“检测框有、tracking 一直 false”不会再出现。
+-        if (stored.armor2ds.size() == 1 && stored.armor3ds.size() == 1) {
+-            const auto& armor = stored.armor3ds.front();
++        if (runtime_mode_ == RuntimeTrackingMode::Single && !stored.armor3ds.empty()) {
++            const auto score = [&](const auto& armor) {
++                const auto yaw = std::atan2(armor.translation.y, armor.translation.x);
++                if (direct_armor_direction_ && armor.genre == direct_armor_genre_) {
++                    const auto old_yaw = std::atan2(
++                        direct_armor_direction_->y, direct_armor_direction_->x);
++                    return std::abs(std::remainder(yaw - old_yaw, 2.0 * std::numbers::pi));
++                }
++                return std::abs(yaw);
++            };
++            const auto selected = std::min_element(
++                stored.armor3ds.begin(), stored.armor3ds.end(),
++                [&](const auto& lhs, const auto& rhs) { return score(lhs) < score(rhs); });
++            const auto& armor = *selected;
+             const rmcs::Point3d raw_direction {
+                 armor.translation.x, armor.translation.y, armor.translation.z,
+             };

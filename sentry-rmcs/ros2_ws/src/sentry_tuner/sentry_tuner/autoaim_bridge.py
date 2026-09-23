@@ -49,10 +49,14 @@ import time
 from collections import deque
 
 import rclpy
+from rcl_interfaces.msg import SetParametersResult
+from rclpy.parameter import Parameter
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sentry_msgs.msg import Attitude, GimbalState, RefereeStatus, SentryCommand
 from std_msgs.msg import Float64MultiArray, Int32
+
+from sentry_tuner import ballistic_adjust
 
 TWO_PI = 2.0 * math.pi
 
@@ -271,6 +275,14 @@ class Bridge(Node):
     def __init__(self, args):
         super().__init__("autoaim_bridge")
         self.a = args
+        self.adjustment = ballistic_adjust.load()
+        self.declare_parameter("ballistic_yaw_deg", self.adjustment.yaw_deg)
+        self.declare_parameter("ballistic_pitch_deg", self.adjustment.pitch_deg)
+        self.declare_parameter("tracking_mode", self.adjustment.mode)
+        self._syncing_adjustment = False
+        self._adjustment_mtime = self._adjustment_file_mtime()
+        self.add_on_set_parameters_callback(self._on_adjustment_parameters)
+        self.create_timer(0.25, self._reload_adjustment)
         self.att = None
         self.state = None
         self.att_t = None
@@ -338,10 +350,71 @@ class Bridge(Node):
         self.get_logger().info(
             f"autoaim_bridge 就绪: yaw_sign={args.yaw_sign} yaw_offset={args.yaw_offset} "
             f"pitch_sign={args.pitch_sign} pitch_offset={args.pitch_offset} "
+            f"ballistic=({self.adjustment.yaw_deg:+.2f},{self.adjustment.pitch_deg:+.2f})deg "
+            f"tracking_mode={self.adjustment.mode} "
             f"yaw_limit={args.yaw_limit:.3f} pitch_limit={args.pitch_limit:.3f} "
             f"glitch_jump={args.glitch_jump} glitch_hold_sec={args.glitch_hold_sec} "
             f"loss_hold_sec={args.loss_hold_sec} reacq_jump={args.reacq_jump} "
             f"reacq_confirm_sec={args.reacq_confirm_sec} reacq_max_hold_sec={args.reacq_max_hold_sec}")
+
+    @staticmethod
+    def _adjustment_file_mtime():
+        try:
+            return ballistic_adjust.DEFAULT_PATH.stat().st_mtime_ns
+        except FileNotFoundError:
+            return None
+
+    def _on_adjustment_parameters(self, params):
+        if self._syncing_adjustment:
+            return SetParametersResult(successful=True)
+        values = {"ballistic_yaw_deg": self.adjustment.yaw_deg,
+                  "ballistic_pitch_deg": self.adjustment.pitch_deg,
+                  "tracking_mode": self.adjustment.mode}
+        for param in params:
+            if param.name in values:
+                values[param.name] = param.value
+        try:
+            updated = ballistic_adjust.Adjustment(
+                values["ballistic_yaw_deg"], values["ballistic_pitch_deg"],
+                values["tracking_mode"]).validated()
+            ballistic_adjust.save(updated)
+        except (OSError, ValueError, TypeError) as exc:
+            return SetParametersResult(successful=False, reason=str(exc))
+        if updated != self.adjustment:
+            self.adjustment = updated
+            self.filt.reset()
+            self.clear_ff()
+        self._adjustment_mtime = self._adjustment_file_mtime()
+        return SetParametersResult(successful=True)
+
+    def _reload_adjustment(self):
+        mtime = self._adjustment_file_mtime()
+        if mtime is None or mtime == self._adjustment_mtime:
+            return
+        try:
+            updated = ballistic_adjust.load()
+        except (OSError, ValueError, TypeError) as exc:
+            self.get_logger().error(f"命中点配置无效，保留上次有效值: {exc}")
+            self._adjustment_mtime = mtime
+            return
+        self._adjustment_mtime = mtime
+        if updated == self.adjustment:
+            return
+        self.adjustment = updated
+        self.filt.reset()
+        self.clear_ff()
+        self._syncing_adjustment = True
+        try:
+            self.set_parameters([
+                Parameter("ballistic_yaw_deg", value=updated.yaw_deg),
+                Parameter("ballistic_pitch_deg", value=updated.pitch_deg),
+                Parameter("tracking_mode", value=updated.mode),
+            ])
+        finally:
+            self._syncing_adjustment = False
+
+    def apply_adjustment(self, yaw, pitch):
+        return ballistic_adjust.apply(yaw, pitch, self.adjustment)
 
     def on_state(self, m):
         if not all(math.isfinite(v) for v in (m.yaw, m.pitch)):
@@ -511,6 +584,7 @@ class Bridge(Node):
                     float(self.att.yaw), float(self.att.pitch),
                     dx, dy, dz, self.a.yaw_sign, self.a.yaw_offset,
                     self.a.pitch_sign, self.a.pitch_offset)
+                cmd_yaw, cmd_pitch = self.apply_adjustment(cmd_yaw, cmd_pitch)
                 cmd_yaw, cmd_pitch = self.clamp(cmd_yaw, cmd_pitch)
             else:
                 cmd_yaw = float(self.state.yaw)
@@ -521,6 +595,7 @@ class Bridge(Node):
                 float(self.att.yaw), float(self.att.pitch),
                 dx, dy, dz, self.a.yaw_sign, self.a.yaw_offset,
                 self.a.pitch_sign, self.a.pitch_offset)
+            cmd_yaw, cmd_pitch = self.apply_adjustment(cmd_yaw, cmd_pitch)
             cmd_yaw, cmd_pitch = self.clamp(cmd_yaw, cmd_pitch)
 
         if not all(math.isfinite(v) for v in (cmd_yaw, cmd_pitch)):

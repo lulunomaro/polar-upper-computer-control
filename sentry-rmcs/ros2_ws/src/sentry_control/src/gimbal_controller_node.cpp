@@ -166,6 +166,13 @@ public:
         pitch_id_ = declare_parameter("pitch_motor_id", 2);
         control_rate_ = declare_parameter("control_rate", 1000.0);   // 原车云台 1ms
 
+        // /sentry/gimbal/state 的发布频率。控制环仍然跑 control_rate_，
+        // 但状态话题一直是 1kHz 发布。Python 侧的自瞄桥订阅它做零位换算，
+        // 1000 个回调/秒白烧掉一整个核，实测把 iGPU 推理挤慢 ~1ms（~12fps）。
+        // 底盘跟随只用 joint_yaw（纯编码器量、慢变量），250Hz 对它绽绽有余。
+        // 设 <=0 可恢复“每次控制环都发”的旧行为。
+        state_publish_rate_ = declare_parameter("state_publish_rate", 250.0);
+
         // ---- 上电安全门（默认全关）----
         enable_output_ = declare_parameter("enable_output", false);
         require_arm_cycle_ = declare_parameter("require_arm_cycle", true);
@@ -928,6 +935,8 @@ private:
                            : (bench_no_rc_ ? 3 : (rc_ok ? rc_.s[0] : -1));
         if (!rc_ok) {
             mode = sentry_msgs::msg::GimbalState::MODE_RC_ERR;
+            initialized_ = false;
+            imu_zero_valid_ = false;
             // 遥控器掉线后重新要求一次完整的下档保持 + 离开下档。
             if (require_arm_cycle_)
                 armed_ = false;
@@ -937,6 +946,9 @@ private:
         } else if (sw == 2) {                 // 下档：安全档
             mode = sentry_msgs::msg::GimbalState::MODE_ZERO_FORCE;
             initialized_ = false;
+            // 下次 INIT 必须重新用编码器回机械中值，再建立新的 IMU 零位。
+            // 保留旧零位会使 INIT 错用上次姿态，甚至直接跳过回中。
+            imu_zero_valid_ = false;
             // 每次回到下档都撤销 arm；必须重新“下档保持 -> 离开下档”。
             if (require_arm_cycle_)
                 armed_ = false;
@@ -957,6 +969,7 @@ private:
         } else if (sw != 1 && sw != 3) {      // 遥控器解析异常：绝不猜模式
             mode = sentry_msgs::msg::GimbalState::MODE_ERROR;
             initialized_ = false;
+            imu_zero_valid_ = false;
             if (require_arm_cycle_)
                 armed_ = false;
             arm_seen_down_ = false;
@@ -1162,15 +1175,15 @@ private:
                     // 退回上一个参考角，绝不把它折成 0（= 正前方）。
                     search_center_yaw_ = finite_or(current_yaw(), ref_yaw_);
                     search_center_set_ = true;
+                    // 只在进入丢靶保持时锁存一次位置。每拍跟随当前角会让
+                    // 位置误差始终为零，pitch 失去制动后靠惯性/重力继续点头。
+                    ref_yaw_ = finite_or(current_yaw(), ref_yaw_);
+                    ref_pitch_ = finite_or(current_pitch(), ref_pitch_);
                 }
                 aim_mode_ = sentry_msgs::msg::GimbalState::AIM_SEARCHING;
                 if (search_hold_elapsed_ < search_hold_sec_) {
                     search_hold_elapsed_ += dt;
-                    // 原地保持：角度误差置零，不往任何新目标走。
-                    // ⚠️ IMU 万一给出非有限值，就保持上一个参考角，
-                    //    绝不把 NaN 折成 0（那等于"转回正前方"）。
-                    ref_yaw_ = finite_or(current_yaw(), ref_yaw_);
-                    ref_pitch_ = finite_or(current_pitch(), ref_pitch_);
+                    // 固定丢靶瞬间的位置，让外环主动刹住惯性。
                 } else {
                     // ⚠️ 2026-09-22：搜索从"丢失点附近 ±search_range 正弦摆"改成
                     //    **匀速 360° 连续自转**。原因：正弦摆只在丢失点附近 ±26°
@@ -1430,7 +1443,11 @@ private:
         // 转动不会改变它，拿它做跟随误差永不收敛，底盘会持续自转。
         st.joint_yaw = static_cast<float>(wrap_pi(yaw_angle_motor_ - yaw_mid_));
         st.joint_pitch = static_cast<float>(wrap_pi(pitch_angle_motor_ - pitch_mid_));
-        state_pub_->publish(st);
+        state_pub_accum_ += dt;
+        if (state_publish_rate_ <= 0.0 || state_pub_accum_ >= 1.0 / state_publish_rate_) {
+            state_pub_accum_ = 0.0;
+            state_pub_->publish(st);
+        }
 
         if (debug_feedback_) {
             RCLCPP_INFO_THROTTLE(
@@ -1511,6 +1528,8 @@ private:
     // ---- 参数 ----
     int64_t can_bus_ = 2, yaw_id_ = 1, pitch_id_ = 2;
     double control_rate_ = 500.0;
+    double state_publish_rate_ = 250.0;
+    double state_pub_accum_ = 0.0;
     double yaw_mid_ = -0.5, pitch_mid_ = 2.732;
     double pitch_upper_ = 0.24, pitch_lower_ = -0.66;
     double rc_deadband_ = 20.0, mouse_sensitivity_ = 200000.0, rc_sensitivity_ = 100000.0;

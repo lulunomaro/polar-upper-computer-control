@@ -288,14 +288,14 @@ gimbal_controller:
     # ⚠️ 速度环 max_out 是**力矩的硬限幅**：它会把速度环输出夹在这个值以内，
     #    所以只放大 max_gimbal_torque 而忘了它，pitch 仍然只有 0.05 N·m 可用
     #    （台架"力太小抬不起来"的直接原因）。代码默认已对齐 0.05。
-    yaw_velocity_max_out: 1.0       # 2026-09-21 辨识后放开：yaw 回中/跟踪需要约 1 N*m 才能克服静摩擦
+    yaw_velocity_max_out: 1.2       # 2026-09-23 实机测试：用户指定 yaw 速度环力矩上限 1.2 N*m
     yaw_velocity_max_iout: 0.02     # 首轮 anti-windup 上限（代码默认已对齐 0.02）
 
     # PITCH 角度环
     pitch_angle_kp: 20.0          # 2026-09-22：实测靶子上下移动时 pitch 误差中位 1.8~2.6°、p95 5~8.6°（静得住、动起来跟不上）；提到 20 提高刚度
     pitch_angle_ki: 0.01
     pitch_angle_kd: 0.3
-    pitch_angle_max_out: 15.0
+    pitch_angle_max_out: 2.0       # 限制 pitch 外环速度指令，防止近距重捕时顶满力矩后点头
     pitch_angle_max_iout: 0.2       # 首轮 anti-windup 上限（代码默认已对齐 0.2）
 
     # PITCH 角速度环
