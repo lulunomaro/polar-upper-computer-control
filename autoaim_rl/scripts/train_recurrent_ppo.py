@@ -167,6 +167,9 @@ def main(argv=None) -> int:
     ap.add_argument("--far_frac", type=float, default=0.0,
                     help="fraction of envs spawned beyond the main range (7.7-12 m), which is where "
                          "the OOD gate currently loses 65%")
+    ap.add_argument("--spin_max", type=float, default=None,
+                    help="cap the curriculum's top spin (goal 16 stage 9 allows extending the range; "
+                         "the OOD gate tests 22/25/30 rad/s against a 20 rad/s training ceiling)")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -212,6 +215,8 @@ def main(argv=None) -> int:
     log_path = Path(args.out).with_suffix(".history.jsonl")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     ladder = ([(20.0, 0.0)] if args.no_curriculum else curriculum_ladder())
+    if args.spin_max is not None:
+        ladder = [(min(spin, float(args.spin_max)), thr) for spin, thr in ladder]
     stage, stage_iters = 0, 0
     env.cfg.spin_rad_s = (0.0, ladder[0][0])
     dr_scales = dr_ladder() if args.dr_curriculum else []
