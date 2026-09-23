@@ -92,6 +92,10 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--base_lead", default="ring")
+    ap.add_argument("--near_frac", type=float, default=0.0,
+                    help="distance-bucket fraction the policy was trained with; the ceiling must be "
+                         "measured on the same distribution or the comparison is invalid")
+    ap.add_argument("--far_frac", type=float, default=0.0)
     ap.add_argument("--checkpoint", default=None, help="optional policy to score alongside the oracle")
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "oracle_ceiling.json"))
     args = ap.parse_args(argv)
@@ -107,7 +111,8 @@ def main(argv=None) -> int:
     for spin in args.spins:
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
                           episode_seconds=args.steps / ChainVecCfg().control_hz,
-                          base_lead=args.base_lead)
+                          base_lead=args.base_lead,
+                          near_frac=args.near_frac, far_frac=args.far_frac)
         oracle = [rollout(cfg, oracle_action, args.num_envs, args.steps, s) for s in args.seeds]
         ring = [rollout(cfg, _ring_model, args.num_envs, args.steps, s) for s in args.seeds]
         envbase = [rollout(cfg, _straight, args.num_envs, args.steps, s) for s in args.seeds]

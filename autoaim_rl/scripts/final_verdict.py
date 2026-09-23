@@ -52,6 +52,7 @@ def main(argv=None) -> int:
     parts += ["## 2. Privileged-aim ceiling (analysis only)", "```",
               run([PY, "scripts/oracle_ceiling.py", "--checkpoint", args.checkpoint,
                    "--base_lead", args.base_lead,
+                   "--near_frac", str(args.near_frac), "--far_frac", str(args.far_frac),
                    "--out", f"evaluation/reports/oracle_{tag}.json"]).strip(), "```", ""]
     parts += ["## 3. Goal 23 OOD gate", "```",
               run([PY, "scripts/check_ood_budget.py"]).strip(), "```", ""]
