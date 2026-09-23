@@ -12,7 +12,8 @@ not the whole story, the seed is a large part of it.
 | `v38` | 11 | (twin fine) | | fires zero shots in MuJoCo |
 | `v44` = v38 + far bucket | 7 | **28.40** | +1.19 | goal-23 gate 9/9 (far -20.8 %) |
 | `v44` | 11 | **8.41** | | dead run |
-| `v45` = v44, other seeds | 3 | **23.86** | -3.35 | goal-23 gate 8/9 (far **-57.2 %**) |
+ | `v45` = v44, other seeds | 3 | **23.86** | -3.35 | goal-23 gate 8/9 (far **-57.2 %**) |
+ | `v45` | 5 | **25.41** | -1.80 | goal-23 gate **9/9** (far -32.5 %) |
 | `v43` = v38 recipe + ring_track motion | 7 | 8.39 | -2.01 | weak |
 | `v43` | 11 | 2.32 | | dead run |
 
@@ -22,10 +23,14 @@ Two consequences:
    with the far axis at -20.8 %, while `v45_s3` (same recipe, different seed) fails it at -57.2 % --
    worse than the incumbent's -38.7 %.  "Far bucket fixes far range" is therefore *not* a claim this
    data supports; "far bucket fixed it once, in the best of three seeds" is.
-2. **A single-seed best is a winner's-curse reading.**  The v44 family's three seeds are
-   28.40 / 23.86 / 8.41 (median 23.86) against the incumbent's 26.67.  Unless the recipe's *median*
-   seed beats the incumbent, swapping the delivery on the strength of the best seed makes the shipped
-   artefact a lottery ticket.
+ 2. **A single-seed best is a winner's-curse reading.**  The far recipe's four seeds are
+    28.40 / 25.41 / 23.86 / 8.41 (median 24.64) against the incumbent's 26.67, so the *median* seed is
+    still worse than the incumbent even though the best is better.
+ 
+    What the far bucket does improve is the *gate*: of the three seeds that produced a live policy,
+    **two pass 9/9** (far -20.8 % and -32.5 %) against the incumbent's 8/9 (-38.7 %).  That is a real
+    but partial improvement -- far range is a coin flip that now lands the right way more often, not a
+    solved axis -- and it is the honest way to describe v44/v45 in any delivery note.
 
 ## What predicts a weak run (54 runs on disk, 36 with a strict eval)
 

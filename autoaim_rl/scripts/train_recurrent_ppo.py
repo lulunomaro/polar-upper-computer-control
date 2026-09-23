@@ -398,8 +398,8 @@ def main(argv=None) -> int:
     health: dict = {}
     if args.health_check:
         policy_hits = float(sum(row["hits"] for row in after.values()))
-        base_hits = analytic_base_hits(args.base_lead, num_envs=env.num_envs if env.num_envs <= 128
-                                       else 128, device=str(ppo.device))
+        base_hits = analytic_base_hits(args.base_lead, num_envs=min(int(env.num_envs), 128),
+                                       device=str(ppo.device))
         health = {"policy_hits_per_episode": policy_hits, "base_hits_per_episode": base_hits,
                   "ratio": (policy_hits / base_hits) if base_hits > 0 else float("nan"),
                   "collapse_suspected": collapse_suspected(policy_hits, base_hits)}
