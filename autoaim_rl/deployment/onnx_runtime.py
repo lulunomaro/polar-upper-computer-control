@@ -112,13 +112,17 @@ class RateDecoupledRunner:
         self.previous_action = [0.0, 0.0, 0.0, -1.0]
 
     def run(self, seconds: float, camera_hz: float = 60.0, rl_hz: float = 100.0,
-            pid_hz: float = 1000.0, aim_error_deg: float = 0.5) -> dict:
+            pid_hz: float = 1000.0, aim_error_deg: float = 0.5,
+            vision_latency_s: float = 0.03) -> dict:
         dt_rl = 1.0 / rl_hz
         rl_ticks = int(round(seconds * rl_hz))
         frames_due = 0
         stale_ticks = 0
         last_frame_t = -1e9
         age_seen: list[float] = []
+        valid_seen: list[float] = []
+        conf_fresh: list[float] = []
+        conf_stale: list[float] = []
         corrections: list[float] = []
         fires = 0
         for k in range(rl_ticks):
@@ -134,9 +138,20 @@ class RateDecoupledRunner:
                 frames_due += 1
             else:
                 stale_ticks += 1
-            capture_t = t if new_frame else last_frame_t
-            pnp = PnPObservation(timestamp=capture_t, target_valid=True, target_id=1, armor_id=0,
-                                 x=3.0, y=0.2, z=0.35, armor_yaw=0.1, confidence=0.9)
+            # The observation contract the actor was trained on (`ChainVecEnv._obs`): a frame that
+            # just arrived is `target_valid=True` with the range-derived confidence, a held frame is
+            # `target_valid=False` with confidence 0 and an age that keeps growing.  Feeding
+            # `target_valid=True` on every tick (what this runtime used to do) tells the actor its
+            # data is fresher than it is, and `confidence=0.9` is a constant the actor never saw
+            # (the training contract is clamp(1 - range/12, 0.05, 0.99), ~0.75 at 3 m).
+            # Measured on the MuJoCo harness, whose version of this defect cost 8 hits per 6 s row
+            # (see evaluation/reports/OBS_CONTRACT_FIX_20260923.md).
+            capture_t = (t - vision_latency_s) if new_frame else last_frame_t
+            range_m = float(np.linalg.norm([3.0, 0.2, 0.35]))
+            confidence = (float(np.clip(1.0 - range_m / 12.0, 0.05, 0.99)) if new_frame else 0.0)
+            pnp = PnPObservation(timestamp=capture_t, target_valid=bool(new_frame), target_id=1,
+                                 armor_id=0, x=3.0, y=0.2, z=0.35, armor_yaw=0.1,
+                                 confidence=confidence)
             obs = self.builder.build(
                 pnp,
                 GimbalObservation(timestamp=t, yaw=0.0, pitch=0.0, yaw_velocity=0.0,
@@ -155,6 +170,8 @@ class RateDecoupledRunner:
             self.previous_action = [float(action[0]), float(action[1]), float(action[2]),
                                     1.0 if fire else -1.0]
             age_seen.append(float(obs[7]))          # measurement_age is field 7 of the shared layout
+            valid_seen.append(float(obs[6]))
+            (conf_fresh if new_frame else conf_stale).append(float(obs[5]))
         return {
             "seconds": seconds,
             "rl_ticks": rl_ticks,
@@ -163,6 +180,11 @@ class RateDecoupledRunner:
             "pid_ticks": int(round(seconds * pid_hz)),
             "measurement_age_min": float(np.min(age_seen)) if age_seen else math.nan,
             "measurement_age_max": float(np.max(age_seen)) if age_seen else math.nan,
+            # contract channels (goal §3): `valid` must follow *frame arrival*, not sample freshness,
+            # and `confidence` must be the range-derived number the actor was trained with
+            "valid_rate": float(np.mean(valid_seen)) if valid_seen else math.nan,
+            "confidence_fresh_mean": float(np.mean(conf_fresh)) if conf_fresh else math.nan,
+            "confidence_stale_mean": float(np.mean(conf_stale)) if conf_stale else math.nan,
             "mean_correction_m": float(np.mean(corrections)) if corrections else math.nan,
             "fire_ticks": fires,
         }

@@ -81,6 +81,23 @@ class DecoupledRateTests(unittest.TestCase):
         self.assertGreaterEqual(stats["stale_ticks"], 60)
         self.assertGreater(stats["measurement_age_max"], 0.0)
 
+    def test_runtime_feeds_the_training_observation_contract(self):
+        """Goal §3: deployment must not re-invent the observation.
+
+        The MuJoCo harness had the same defect this pins down (it fed `target_valid` = "sample not
+        too old", ~0.97, against the training twin's ~0.33) and it cost 8 hits per 6 s row in that
+        engine -- `evaluation/reports/OBS_CONTRACT_FIX_20260923.md`.
+        """
+
+        runtime = OnnxActorRuntime(self.ONNX)
+        stats = RateDecoupledRunner(runtime).run(1.0, camera_hz=30.0, rl_hz=100.0, pid_hz=1000.0)
+        # 30 camera frames in 100 RL ticks -> the actor is told "fresh" on ~30 % of ticks, not ~100 %
+        self.assertAlmostEqual(stats["valid_rate"], 0.30, delta=0.05)
+        # confidence follows the training formula clamp(1 - range/12, 0.05, 0.99) = 0.748 at 3.02 m,
+        # and is 0 on a held frame (the twin zeroes it too)
+        self.assertAlmostEqual(stats["confidence_fresh_mean"], 0.748, delta=0.02)
+        self.assertAlmostEqual(stats["confidence_stale_mean"], 0.0, delta=1e-6)
+
 
 if __name__ == "__main__":
     unittest.main()
