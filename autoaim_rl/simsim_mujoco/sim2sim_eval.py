@@ -90,7 +90,8 @@ class ForceFirePolicy:
 def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
                  seed: int = 0, distance_m: float = 5.0,
                  bullet_speed_mps: float = 25.0, debug: bool = False,
-                 camera_hz: float = 30.0, latency_ms: float | None = None) -> dict:
+                 camera_hz: float = 30.0, latency_ms: float | None = None,
+                 base_lead: str = "cv", ring_radius_m: float = 0.3205) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s)
     sensor_cfg = (VirtualPnPConfig(latency_s=(latency_ms / 1000.0, latency_ms / 1000.0))
@@ -108,6 +109,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     prev_measurement = None            # for the analytic constant-velocity lead
     prev_measurement_t = 0.0
     prev_seen_ts = None                # capture stamp of the newest frame we have seen
+    prev_phase = None                  # for the ring-model lead (the twin's base_lead="ring")
+    prev_centre = None
     steps = int(round(seconds / dt))
     # Camera cadence.  The training environment only refreshes the measurement (and therefore the
     # analytic CV lead) on a new frame, 24-45 Hz against a 100 Hz control loop.  Feeding the Virtual
@@ -150,9 +153,32 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             new_frame = prev_seen_ts is None or best.timestamp > prev_seen_ts + 1e-9
             if new_frame:
                 if prev_measurement is not None and t - prev_measurement_t > 1e-6:
-                    velocity = (best.position() - prev_measurement) / (t - prev_measurement_t)
                     flight = float(np.linalg.norm(best.position() - muzzle)) / bullet_speed_mps
-                    lead = velocity * flight
+                    if base_lead == "ring":
+                        # same construction as the twin's `_base_lead(base_lead="ring")`: place the
+                        # ring centre from the measured plate normal, take omega from the phase
+                        # difference between the two newest frames and rotate the plate by
+                        # omega * flight.  A ring-trained actor corrects *this* lead; feeding it the CV
+                        # lead instead would ask it to correct a different quantity (the defect found in
+                        # the OOD sweep and the eval bundle on 2026-09-23).
+                        yaw = float(best.armor_yaw)
+                        normal = np.array([math.cos(yaw), math.sin(yaw), 0.0])
+                        centre = best.position() - ring_radius_m * normal
+                        centre[2] = best.position()[2]
+                        phase = math.atan2(best.position()[1] - centre[1],
+                                           best.position()[0] - centre[0])
+                        if prev_phase is not None:
+                            dphase = (phase - prev_phase + math.pi) % (2.0 * math.pi) - math.pi
+                            omega = dphase / max(t - prev_measurement_t, 1e-6)
+                            future = phase + omega * flight
+                            ahead = centre.copy()
+                            ahead[0] = centre[0] + ring_radius_m * math.cos(future)
+                            ahead[1] = centre[1] + ring_radius_m * math.sin(future)
+                            lead = ahead - best.position()
+                        prev_phase = phase
+                    else:
+                        velocity = (best.position() - prev_measurement) / (t - prev_measurement_t)
+                        lead = velocity * flight
                 prev_measurement = best.position()
                 prev_measurement_t = t
                 prev_seen_ts = best.timestamp
@@ -224,13 +250,16 @@ def main(argv=None) -> int:
     ap.add_argument("--latency_ms", type=float, default=None,
                     help="fixed vision latency in ms (goal 21 'latency sensitivity'); default keeps "
                          "the configured 5-70 ms draw")
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring"),
+                    help="analytic base the policy was trained to correct; must match training")
     args = ap.parse_args(argv)
     policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
     if args.force_fire:
         policy = ForceFirePolicy(policy)
     results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed,
                                                  debug=args.debug, camera_hz=args.camera_hz,
-                                                 latency_ms=args.latency_ms)
+                                                 latency_ms=args.latency_ms,
+                                                 base_lead=args.base_lead)
                for s in args.spins}
     report = {"engine": "mujoco", "policy": args.policy,
               "policy_path": args.onnx if args.policy == "onnx" else None,
@@ -238,6 +267,7 @@ def main(argv=None) -> int:
               "force_fire": bool(args.force_fire),
               "camera_hz": args.camera_hz,
               "latency_ms": args.latency_ms,
+              "base_lead": args.base_lead,
               "scenarios": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
