@@ -2,3 +2,4 @@
 [v21] seed=7 start 14:28:28 -> evaluation\reports\rl_train_v21_zero_s7.json
 [v21] seed=7 exit=0 14:40:48
 [v21] seed=11 start 14:40:48 -> evaluation\reports\rl_train_v21_zero_s11.json
+[v21] seed=11 exit=0 14:54:03
