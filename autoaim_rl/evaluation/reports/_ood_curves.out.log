@@ -1,0 +1,27 @@
+axis                   point  hit_rate    rel   shots  d_step
+vision_latency_ms          0     0.508   1.00    11.3   0.000
+vision_latency_ms         30     0.473   0.93    11.2   0.035
+vision_latency_ms         60     0.442   0.87    11.3   0.031
+vision_latency_ms         90     0.426   0.84    11.3   0.016
+vision_latency_ms        120     0.397   0.78    11.2   0.029
+vision_latency_ms        150     0.438   0.86    11.2  -0.040
+spin_rad_s                 0     0.591   1.00    13.2   0.000
+spin_rad_s                 5     0.407   0.69    11.5   0.183
+spin_rad_s                10     0.451   0.76    11.4  -0.044
+spin_rad_s                20     0.411   0.70     9.2   0.040
+spin_rad_s                22     0.410   0.69     8.9   0.001
+spin_rad_s                25     0.425   0.72     9.0  -0.015
+spin_rad_s                30     0.413   0.70     8.9   0.012
+spin_rad_s                35     0.416   0.70     9.4  -0.003
+depth_sigma_frac        0.05     0.455   1.00    11.3   0.000
+depth_sigma_frac        0.08     0.451   0.99    11.3   0.004
+depth_sigma_frac        0.10     0.445   0.98    11.3   0.006
+depth_sigma_frac        0.15     0.445   0.98    11.3  -0.001
+depth_sigma_frac        0.20     0.436   0.96    11.2   0.009
+pnb_dropout_p           0.02     0.460   1.00    11.3   0.000
+pnb_dropout_p           0.05     0.450   0.98    10.7   0.009
+pnb_dropout_p           0.10     0.453   0.99     9.8  -0.003
+pnb_dropout_p           0.20     0.461   1.00     8.2  -0.007
+pnb_dropout_p           0.30     0.437   0.95     6.9   0.023
+[ood_curves] wrote evaluation\reports\ood_curves.json
+[ood_curves] cliffs: ['spin_rad_s']
