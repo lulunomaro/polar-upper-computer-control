@@ -39,6 +39,12 @@ class PpoCfg:
     normalize_advantage: bool = True       # off: Adam amplifies noise advantages (measured)
     clip_value: bool = True
     target_kl: float | None = None
+    # Behaviour-cloning pull on the trigger towards "fire whenever the gate allows".  Measured: the
+    # trained trigger fires 6.8-7.3 of the 9.1-9.6 shots the environment's gate would allow at
+    # 15-20 rad/s, and those skipped shots are *better* than the ones it takes (Z fires 9.4 shots at
+    # 0.436 while the learned trigger fires 2.0 at 0.289 with the same aim).  An init prior alone does
+    # not survive training (v23), so this keeps a small loss term on the head.
+    fire_bc_weight: float = 0.0
 
 
 class RolloutBuffer:
@@ -192,6 +198,11 @@ class RecurrentPPO:
                     value_loss = ((value - target) ** 2).mean()
                 loss = (policy_loss + cfg.value_loss_coef * value_loss
                         - cfg.entropy_coef * entropy)
+                if cfg.fire_bc_weight > 0.0:
+                    fire_target = torch.ones_like(torch.stack(logits))
+                    bc = torch.nn.functional.binary_cross_entropy_with_logits(
+                        torch.stack(logits), fire_target)
+                    loss = loss + cfg.fire_bc_weight * bc
                 self.optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(self.policy.parameters(), cfg.max_grad_norm)

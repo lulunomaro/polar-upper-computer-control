@@ -22,6 +22,23 @@ def _policy(seed: int = 0) -> RecurrentActorCritic:
 
 
 class AimWarmupTests(unittest.TestCase):
+    def test_fire_bc_term_pushes_the_trigger_positive(self):
+        from policies.ppo import PpoCfg, RecurrentPPO, RolloutBuffer
+
+        policy = _policy()
+        ppo = RecurrentPPO(policy, PpoCfg(epochs=1, num_mini_batches=1, fire_bc_weight=1.0),
+                           device="cpu")
+        n, steps = 8, 4
+        buf = RolloutBuffer(steps, n, 21, 39, 16, torch.device("cpu"))
+        hidden = (torch.zeros(1, n, 16), torch.zeros(1, n, 16))
+        for _ in range(steps):
+            buf.add(torch.randn(n, 21), torch.randn(n, 39), torch.randn(n, 4), torch.zeros(n),
+                    torch.zeros(n), torch.zeros(n), torch.zeros(n), torch.ones(n), hidden)
+        before = float(policy.fire_head[-2].bias.detach().mean())
+        ppo.update(buf, torch.zeros(n))
+        after = float(policy.fire_head[-2].bias.detach().mean())
+        self.assertGreater(after, before)     # the BC term is a gradient towards "fire"
+
     def test_ema_tracks_the_parameters_and_is_what_gets_saved(self):
         import tempfile
 

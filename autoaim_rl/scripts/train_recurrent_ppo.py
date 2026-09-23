@@ -187,6 +187,10 @@ def main(argv=None) -> int:
                     help="how the joint-limit penalty is charged.  Measured: at point-blank range the "
                          "reference is outside the pitch limit, and the per-step form costs -38 per "
                          "episode (8x the hit reward), teaching the policy that 0.4-0.5 m is a trap")
+    ap.add_argument("--fire_bc_weight", type=float, default=0.0,
+                    help="behaviour-cloning pull on the trigger towards 'fire' (see PpoCfg).  Measured: "
+                         "the learned trigger skips 20-25% of the shots the gate allows, and the skipped "
+                         "ones are better than the ones it takes")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -229,7 +233,8 @@ def main(argv=None) -> int:
                                       epochs=int(rl["epochs"]),
                                       rollout_length=int(rl["rollout_length"]),
                                       max_grad_norm=float(rl["max_grad_norm"]),
-                                      normalize_advantage=bool(rl["normalize_advantage"])),
+                                      normalize_advantage=bool(rl["normalize_advantage"]),
+                                      fire_bc_weight=float(args.fire_bc_weight)),
                           device=args.device)
     before = scenario_sweep(ppo)
     t0 = time.perf_counter()
