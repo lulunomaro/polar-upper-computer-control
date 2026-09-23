@@ -131,6 +131,58 @@ class DrCfg:
     bullet_speed_nominal: tuple = (23.8, 26.3)
     bullet_speed_spread: tuple = (0.02, 0.05)
     fire_delay_s: tuple = (0.0, 0.020)     # trigger -> muzzle, plus delay_ms compensation
+    # --- command path: what the policy writes is not what the axis receives ----------------
+    # The 2026-09-23 NUC trial ran the control loop at 19-20 Hz (not the trained 100 Hz), sent
+    # commands through ROS->CAN->firmware with its own delay, zeroed them after a 0.3 s timeout,
+    # and multiplied the policy output by a *fixed* rate constant instead of the per-episode one
+    # the policy was trained against.  All four are randomised here so the policy stops depending
+    # on the exact timing and scale of its own command path.
+    control_hz: tuple = (20.0, 100.0)
+    cmd_latency_s: tuple = (0.0, 0.030)
+    cmd_dropout_s: tuple = (0.0, 0.30)
+    cmd_scale_err: tuple = (0.7, 1.3)
+    # --- extrinsics: camera and muzzle are not the same point, and not perfectly aligned ----
+    # At the 0.4 m point-blank end a 0.12 m lever arm is a 17 deg parallax, so an un-modelled
+    # mounting difference is a real miss distance.  Roll is included because nothing in the chain
+    # compensates it (the audit flagged camera-to-muzzle translation and roll as unhandled).
+    muzzle_offset_m: tuple = (0.06, 0.20)
+    boresight_yaw_rad: tuple = (-0.030, 0.030)
+    boresight_pitch_rad: tuple = (-0.030, 0.030)
+    boresight_roll_rad: tuple = (-0.050, 0.050)
+    # --- target geometry: every robot's armour ring is a little different -------------------
+    ring_radius_scale: tuple = (0.92, 1.08)   # the fire control *assumes* a fixed radius
+    armor_w_scale: tuple = (0.90, 1.10)
+    armor_h_scale: tuple = (0.90, 1.10)
+    armor_tilt_rad: tuple = (-0.08, 0.08)    # plates are mounted a few degrees off vertical
+    # The tracker RL is wired to (rmcs_auto_aim_v2 ``RobotModel``) is an 11-state EKF whose state
+    # is [x, y, z, vx, vy, vz, rotation_angle, rotation_speed, radius_forward, radius_lateral,
+    # height_lateral].  It therefore does *not* assume a circular ring: the front/back plates and
+    # the side plates can sit at different radii, and the side plates can be offset vertically.
+    # Both are randomised here (the tracker's own search bounds are 0.1-0.4 m for a radius and
+    # +/-0.2 m for height_lateral).
+    radius_forward_scale: tuple = (0.85, 1.15)
+    radius_lateral_scale: tuple = (0.85, 1.15)
+    height_lateral_m: tuple = (-0.12, 0.12)
+    # --- estimator error: the RL consumes the tracker's *posterior*, not the truth -----------
+    # Estimation residuals of the same EKF, kept in the units of its state vector.  The settle
+    # factor models a filter that has just been re-initialised (target switch, re-acquisition):
+    # its errors decay over ``est_settle_s`` from ``est_settle_mult`` times the steady value.
+    est_centre_sigma_m: tuple = (0.005, 0.040)
+    est_omega_sigma_rad_s: tuple = (0.10, 0.80)
+    est_angle_sigma_rad: tuple = (0.005, 0.030)
+    est_radius_sigma_frac: tuple = (0.01, 0.06)
+    est_settle_s: tuple = (0.0, 0.60)
+    est_settle_mult: tuple = (2.0, 6.0)
+    # --- ballistics ------------------------------------------------------------------------
+    drag_coeff: tuple = (0.0, 0.35)          # 1/s; the reference config exposes only a speed
+    gravity_scale: tuple = (0.98, 1.02)
+    ttl_scale: tuple = (0.85, 1.15)
+    # --- detector degradation that depends on the kinematics, not on a coin flip ------------
+    far_dropout_p: tuple = (0.0, 0.25)       # far plates are small: recall falls with range
+    blur_dropout_p: tuple = (0.0, 0.25)      # fast bearing rate -> motion blur -> missed plate
+    # --- feedback path ---------------------------------------------------------------------
+    feedback_scale_err: tuple = (0.98, 1.02)
+    feedback_dropout_s: tuple = (0.0, 0.05)
 
 
 @dataclass
@@ -157,9 +209,18 @@ class VecAutoAimCore:
         use_rotation_intercept: bool = True,
         dr: DrCfg | None = None,
         reward_scale: float = 1.0,
+        deploy_obs: bool = False,
     ) -> None:
         self.cfg = config or AutoAimConfig()
         self.dr = dr if dr is not None else DrCfg()
+        # Deployment-faithful observation mode (2026-09-23 NUC audit, item P1).  The default
+        # "oracle" observation feeds the policy the true ring centre and a near-perfect measured
+        # velocity; the shipped chain has neither (a single plate cannot identify the robot
+        # centre, and its velocity comes from differentiating noisy PnP boxes).  With
+        # ``deploy_obs=True`` the plate features are built the way ``sim2real/autoaim_pipeline.py``
+        # builds them: propagated capture-time positions, a causally estimated velocity, and a
+        # constant-velocity lead + gravity drop with no ring oracle.
+        self.deploy_obs = bool(deploy_obs)
         # Episode returns of -700 make the critic's job hopeless with a stock MLP; scaling the
         # reward into O(1) is the difference between "PPO drifts to saturation" and "PPO learns"
         # (measured: 1.0 -> the bore walks away, 0.05 -> reward climbs).
@@ -263,6 +324,29 @@ class VecAutoAimCore:
                      "gravity_pitch", "yaw_ki", "pitch_ki", "int_limit"):
             setattr(self, "dr_" + name, self._f(n))
         self.dr_bullet_nominal = self._f(n)
+        # 2026-09-23: command path, extrinsics, geometry, ballistics, kinematic detector
+        # degradation and the feedback path.  Every one of these is wired into the physics below;
+        # ``DrCfg(enabled=False)`` restores the clean analytic task for all of them.
+        for name in ("control_div", "cmd_latency_steps", "cmd_dropout_steps", "cmd_scale_err",
+                     "muzzle_offset", "boresight_yaw", "boresight_pitch", "boresight_roll",
+                     "ring_radius_scale", "armor_w_scale", "armor_h_scale", "armor_tilt",
+                     "drag_coeff", "gravity_scale", "ttl_scale",
+                     "far_dropout_p", "blur_dropout_p",
+                     "feedback_scale", "feedback_dropout_steps",
+                     "radius_forward_scale", "radius_lateral_scale", "height_lateral",
+                     "est_centre_sigma", "est_omega_sigma", "est_angle_sigma",
+                     "est_radius_sigma", "est_settle_s", "est_settle_mult"):
+            setattr(self, "dr_" + name, self._f(n))
+        self.est_epoch = self._f(n)          # time the tracker posterior was (re)initialised
+        self.cmd_dropout_at = torch.zeros(n, dtype=torch.long, device=dev)
+        self.fb_dropout_at = torch.zeros(n, dtype=torch.long, device=dev)
+        self.ctrl_count = torch.zeros(n, dtype=torch.long, device=dev)
+        self.cmd_held = self._f(n, self.action_dim)
+        self.cmd_hist: list[torch.Tensor] = []
+        # Always sized for the worst case in the config, not for the current switch state: sizing
+        # it from ``dr.enabled`` silently truncated any latency set by hand or by a future recipe.
+        self.max_cmd_steps = 1 + int(math.ceil(self.dr.cmd_latency_s[1] / self.dt))
+        self.fb_last = self._f(n, 2)
         self.int_yaw = self._f(n)
         self.int_pitch = self._f(n)
         self.loss_timer = self._f(n)
@@ -405,6 +489,57 @@ class VecAutoAimCore:
         self.dr_latency_steps[idx] = (lat_s / self.dt).round().long().clamp(0, self.max_latency_steps)
         hz = self._sample(idx, "update_hz", 1.0 / self.dt)
         self.dr_update_steps[idx] = (1.0 / (hz * self.dt)).round().long().clamp(1, 20)
+        # -- 2026-09-23 additions: command path, extrinsics, geometry, ballistics, kinematic
+        #    detector degradation, feedback path.  Clean values (DR off) reproduce the old task.
+        ctrl_hz = self._sample(idx, "control_hz", 1.0 / self.dt)
+        self.dr_control_div[idx] = (1.0 / (ctrl_hz * self.dt)).round().clamp_min(1.0)
+        lat_cmd = self._sample(idx, "cmd_latency_s", 0.0)
+        self.dr_cmd_latency_steps[idx] = (lat_cmd / self.dt).round().clamp(0, self.max_cmd_steps)
+        drop_s = self._sample(idx, "cmd_dropout_s", 0.0)
+        self.dr_cmd_dropout_steps[idx] = (drop_s / self.dt).round()
+        self.dr_cmd_scale_err[idx] = self._sample(idx, "cmd_scale_err", 1.0)
+        self.dr_muzzle_offset[idx] = self._sample(idx, "muzzle_offset_m", cfg.muzzle_offset_m)
+        self.dr_boresight_yaw[idx] = self._sample(idx, "boresight_yaw_rad", 0.0)
+        self.dr_boresight_pitch[idx] = self._sample(idx, "boresight_pitch_rad", 0.0)
+        self.dr_boresight_roll[idx] = self._sample(idx, "boresight_roll_rad", 0.0)
+        self.dr_ring_radius_scale[idx] = self._sample(idx, "ring_radius_scale", 1.0)
+        self.dr_armor_w_scale[idx] = self._sample(idx, "armor_w_scale", 1.0)
+        self.dr_armor_h_scale[idx] = self._sample(idx, "armor_h_scale", 1.0)
+        self.dr_armor_tilt[idx] = self._sample(idx, "armor_tilt_rad", 0.0)
+        self.dr_drag_coeff[idx] = self._sample(idx, "drag_coeff", cfg.drag_coefficient)
+        self.dr_gravity_scale[idx] = self._sample(idx, "gravity_scale", 1.0)
+        self.dr_ttl_scale[idx] = self._sample(idx, "ttl_scale", 1.0)
+        self.dr_far_dropout_p[idx] = self._sample(idx, "far_dropout_p", 0.0)
+        self.dr_blur_dropout_p[idx] = self._sample(idx, "blur_dropout_p", 0.0)
+        self.dr_feedback_scale[idx] = self._sample(idx, "feedback_scale_err", 1.0)
+        fb_drop = self._sample(idx, "feedback_dropout_s", 0.0)
+        self.dr_feedback_dropout_steps[idx] = (fb_drop / self.dt).round()
+        self.dr_radius_forward_scale[idx] = self._sample(idx, "radius_forward_scale", 1.0)
+        self.dr_radius_lateral_scale[idx] = self._sample(idx, "radius_lateral_scale", 1.0)
+        self.dr_height_lateral[idx] = self._sample(idx, "height_lateral_m", 0.0)
+        self.dr_est_centre_sigma[idx] = self._sample(idx, "est_centre_sigma_m", 0.0)
+        self.dr_est_omega_sigma[idx] = self._sample(idx, "est_omega_sigma_rad_s", 0.0)
+        self.dr_est_angle_sigma[idx] = self._sample(idx, "est_angle_sigma_rad", 0.0)
+        self.dr_est_radius_sigma[idx] = self._sample(idx, "est_radius_sigma_frac", 0.0)
+        self.dr_est_settle_s[idx] = self._sample(idx, "est_settle_s", 0.0)
+        self.dr_est_settle_mult[idx] = self._sample(idx, "est_settle_mult", 1.0)
+        if self.dr.enabled:
+            self.est_epoch[idx] = -self.dr_est_settle_s[idx] * self._rand(m)
+        else:
+            self.est_epoch[idx] = 0.0
+        # A dropout window (command path and feedback path) starts once per episode at a random
+        # time, so the policy meets it at every phase of an engagement instead of always at t=0.
+        span = float(self.max_episode_steps)
+        if self.dr.enabled:
+            # Only draw when DR is on: with DR off the generator stream must be bit-for-bit the
+            # clean task's, otherwise a disabled axis still moves every later sample.
+            self.cmd_dropout_at[idx] = (self._rand(m) * span).long()
+            self.fb_dropout_at[idx] = (self._rand(m) * span).long()
+        else:
+            self.cmd_dropout_at[idx] = 0
+            self.fb_dropout_at[idx] = 0
+        self.ctrl_count[idx] = 0
+        self.cmd_held[idx] = 0.0
         self.loss_timer[idx] = 0.0
         self.hold_timer[idx] = 0.0
         self.confirm_timer[idx] = 0.0
@@ -415,8 +550,12 @@ class VecAutoAimCore:
         self.tracking[idx] = True          # episodes start mid-engagement, already locked
         self.fire_pending[idx] = False
         self.pending_fire[idx] = 0.0
-        self.yaw_meas[idx] = self.yaw[idx] + self.dr_yaw_bias[idx]
-        self.pitch_meas[idx] = self.pitch[idx] + self.dr_pitch_bias[idx]
+        self.yaw_meas[idx] = (self.yaw[idx] + self.dr_yaw_bias[idx]) * self.dr_feedback_scale[idx]
+        self.pitch_meas[idx] = (self.pitch[idx] + self.dr_pitch_bias[idx]) * self.dr_feedback_scale[idx]
+        self.fb_last[idx, 0] = self.yaw_meas[idx]
+        self.fb_last[idx, 1] = self.pitch_meas[idx]
+        for cmd in self.cmd_hist:
+            cmd[idx] = 0.0
         fresh = self._detector_frame()
         self.meas_frame[idx] = fresh[idx]
         self.meas_delayed[idx] = fresh[idx]
@@ -455,7 +594,32 @@ class VecAutoAimCore:
         center = torch.stack(
             (dist, torch.zeros_like(dist), torch.full_like(dist, cfg.armor_center_height_m)), dim=-1
         )
-        pos = center[:, None, :] + cfg.armor_ring_radius_m * normal
+        # Target geometry is randomised: the *fire control* assumes the catalogue ring radius,
+        # while the actual robot may differ by several percent, and the plates are mounted a few
+        # degrees off vertical (which moves where a shot lands on the plate face).
+        scale = self.dr_ring_radius_scale if idx is None else self.dr_ring_radius_scale[idx]
+        tilt = self.dr_armor_tilt if idx is None else self.dr_armor_tilt[idx]
+        r_fwd = self.dr_radius_forward_scale if idx is None else self.dr_radius_forward_scale[idx]
+        r_lat = self.dr_radius_lateral_scale if idx is None else self.dr_radius_lateral_scale[idx]
+        h_lat = self.dr_height_lateral if idx is None else self.dr_height_lateral[idx]
+        # Front/back plates and side plates sit at their own radius (the tracker estimates both),
+        # and the side plates can be mounted higher or lower.
+        parity = (torch.arange(k, device=self.device) % 2).float()
+        per_plate = (1.0 - parity) * r_fwd[:, None] + parity * r_lat[:, None]
+        radius = cfg.armor_ring_radius_m * scale[:, None] * per_plate
+        if len(tilt.shape) == 1:
+            tilt = tilt[:, None, None]
+        up_vec = torch.zeros_like(normal)
+        up_vec[..., 2] = 1.0
+        # Lean the plate face out of the horizontal plane: rotating the normal towards the tangent
+        # would have been a pure yaw error (both vectors are horizontal), which is a different
+        # fault and one the chain *can* calibrate away.
+        normal = normal * torch.cos(tilt) + up_vec * torch.sin(tilt)
+        normal = normal / normal.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        pos = center[:, None, :] + radius[..., None] * normal
+        dz = torch.zeros_like(pos)
+        dz[..., 2] = parity * h_lat[:, None]
+        pos = pos + dz
         r = pos - center[:, None, :]
         vel = torch.stack(
             (-spd[:, None] * r[..., 1], spd[:, None] * r[..., 0], torch.zeros_like(r[..., 0])),
@@ -470,10 +634,34 @@ class VecAutoAimCore:
         return torch.stack((cp * torch.cos(yaw), cp * torch.sin(yaw), torch.sin(pitch)), dim=-1)
 
     def _muzzle(self, idx: torch.Tensor | None = None) -> torch.Tensor:
-        up = self._aim_dir(idx) * self.cfg.muzzle_offset_m
+        off = self.dr_muzzle_offset if idx is None else self.dr_muzzle_offset[idx]
+        up = self._aim_dir(idx) * off.unsqueeze(-1)
         up = up.clone()
         up[..., 2] = up[..., 2] + self.cfg.muzzle_height_m
         return up
+
+    def _boresight_matrix(self) -> torch.Tensor:
+        """Camera axes expressed in the bore frame: ``Rz(yaw) @ Ry(pitch) @ Rx(roll)``.
+
+        A non-zero result means the camera does *not* look down the barrel.  The chain never
+        compensates that, so it shows up as an unobservable bias -- the reason the range is kept
+        small and the real mitigation is boresight calibration.
+        """
+        zero = torch.zeros_like(self.dr_boresight_yaw)
+        one = torch.ones_like(self.dr_boresight_yaw)
+        cy, sy = torch.cos(self.dr_boresight_yaw), torch.sin(self.dr_boresight_yaw)
+        cp, sp = torch.cos(self.dr_boresight_pitch), torch.sin(self.dr_boresight_pitch)
+        cr, sr = torch.cos(self.dr_boresight_roll), torch.sin(self.dr_boresight_roll)
+        rz = torch.stack((torch.stack((cy, -sy, zero), -1),
+                          torch.stack((sy, cy, zero), -1),
+                          torch.stack((zero, zero, one), -1)), -2)
+        ry = torch.stack((torch.stack((cp, zero, sp), -1),
+                          torch.stack((zero, one, zero), -1),
+                          torch.stack((-sp, zero, cp), -1)), -2)
+        rx = torch.stack((torch.stack((one, zero, zero), -1),
+                          torch.stack((zero, cr, -sr), -1),
+                          torch.stack((zero, sr, cr), -1)), -2)
+        return rz @ ry @ rx
 
     def target_center(self, idx: torch.Tensor | None = None) -> torch.Tensor:
         cfg = self.cfg
@@ -501,9 +689,14 @@ class VecAutoAimCore:
         # soon as the bore is off; a 70 deg wide lens keeps it in frame with coarser resolution.
         cp, sp = torch.cos(self.pitch), torch.sin(self.pitch)
         cy_, sy_ = torch.cos(self.yaw), torch.sin(self.yaw)
-        forward = torch.stack((cp * cy_, cp * sy_, sp), dim=-1)[:, None, :]
-        right = torch.stack((-sy_, cy_, torch.zeros_like(self.yaw)), dim=-1)[:, None, :]
-        up = torch.cross(forward.expand_as(rel), right.expand_as(rel), dim=-1)
+        b_forward = torch.stack((cp * cy_, cp * sy_, sp), dim=-1)
+        b_right = torch.stack((-sy_, cy_, torch.zeros_like(self.yaw)), dim=-1)
+        b_up = torch.cross(b_forward, b_right, dim=-1)
+        # Camera axes = boresight rotation (identity when DR is off) applied to the bore axes.
+        cam = self._boresight_matrix() @ torch.stack((b_forward, b_right, b_up), dim=-1)
+        forward = cam[..., 0][:, None, :]
+        right = cam[..., 1][:, None, :]
+        up = cam[..., 2][:, None, :]
         depth = (rel * forward).sum(-1)
         u = self.dr_f_px[:, None] * (rel * right).sum(-1) / depth.clamp_min(1e-6) \
             + self.dr_half_px[:, None]
@@ -513,6 +706,22 @@ class VecAutoAimCore:
         in_frame = ((depth > 0.05) & ((u - self.dr_half_px[:, None]).abs() <= edge)
                     & ((v - self.dr_half_px[:, None]).abs() <= edge))
         visible = (facing > cfg.visibility_cos_threshold) & in_frame
+        # Detector recall is not a coin flip: it falls with range (a distant plate is a handful of
+        # pixels) and with the plate's line-of-sight rate (motion blur).  Both are measured
+        # failure modes, and both bite exactly when the shot is hardest.
+        # Motion blur is a *pixel* phenomenon: what matters is how far the plate smears across the
+        # sensor during one exposure, i.e. los_rate[rad/s] * f[px] / frame_rate[Hz].  A 40 px
+        # smear is taken as the point where the detector starts losing the plate entirely.
+        los_rate = torch.cross(rel, vel, dim=-1).norm(dim=-1) / dist[..., 0].clamp_min(1e-6) ** 2
+        frame_dt = (self.dt * self.dr_update_steps.float()).clamp_min(1e-6)[:, None]
+        smear_px = los_rate * self.dr_f_px[:, None] * frame_dt
+        p_far = self.dr_far_dropout_p[:, None] * ((dist[..., 0] - 3.0) / 6.0).clamp(0.0, 1.0)
+        p_blur = self.dr_blur_dropout_p[:, None] * (smear_px / 40.0).clamp(0.0, 1.0)
+        p_drop = (p_far + p_blur).clamp_max(0.95)
+        # Skip the draw entirely when nothing can drop: with DR off the clean task must stay
+        # bit-for-bit identical, so a disabled axis may not touch the generator.
+        if self.dr.enabled or float(p_drop.max()) > 0.0:
+            visible = visible & (self._rand(*visible.shape) >= p_drop)
         noisy = rel + self._randn(*rel.shape) * self.dr_pos_sigma[:, None, None]
         norm = noisy.norm(dim=-1, keepdim=True).clamp_min(1e-6)
         up = torch.tensor(_UP, device=self.device).expand_as(noisy)
@@ -530,7 +739,19 @@ class VecAutoAimCore:
             * sigma_angle[:, None, None]
         )
         visible = visible & (~(self._rand(*visible.shape) < self.dr_glitch_p[:, None]))
-        vel = vel + self._randn(*vel.shape) * 0.05
+        if self.deploy_obs:
+            # Velocity on the robot is *not* measured: the tracker differences consecutive PnP
+            # boxes at the camera rate and low-passes the result, so its per-frame error is
+            # sigma_v = sqrt(2)*sigma_p/T * sqrt(alpha/(2-alpha)).  Sampling it here means once per
+            # camera frame, held by the zero-order hold like a real tracker -- injecting the same
+            # noise per 100 Hz control tick would be five times harder than reality.
+            frame_dt = (self.dr_update_steps.float() * self.dt).clamp_min(1e-3)[:, None, None]
+            alpha = 0.5                     # deployment tracker_gain per camera frame
+            sigma_v = (math.sqrt(2.0) * self.dr_pos_sigma[:, None, None]
+                       * math.sqrt(alpha / (2.0 - alpha)) / frame_dt)
+            vel = vel + self._randn(*vel.shape) * sigma_v
+        else:
+            vel = vel + self._randn(*vel.shape) * 0.05
         vis = visible.float().unsqueeze(-1)
         return torch.cat((noisy * vis, vel * vis, vis), dim=-1)
 
@@ -580,6 +801,8 @@ class VecAutoAimCore:
         )
         recovered = (~self.tracking) & (~lost) & (self.confirm_timer <= 0.0)
         self.tracking = self.tracking | recovered
+        # A re-acquisition re-initialises the tracker, so its posterior is briefly much worse.
+        self.est_epoch = torch.where(recovered, self.t, self.est_epoch)
         # 3. report: a new camera frame when one arrives, otherwise the zero-order hold of the last
         #    one.  Getting this wrong is expensive: an earlier version blanked every non-refresh
         #    step, so at 24-45 fps the policy was blind for two of every three 100 Hz ticks.
@@ -628,6 +851,11 @@ class VecAutoAimCore:
         rel = meas[..., 0:3]
         vel = meas[..., 3:6]
         vis = meas[..., 6:7]
+        if self.deploy_obs:
+            # The tracker extrapolates the capture-time position to "now" (the deployment
+            # counterpart is ``position + velocity * (t - stamp)``); the velocity already carries
+            # the differencing noise injected once per camera frame in ``_detector_frame``.
+            rel = rel + vel * self.meas_age[:, None, None]
         # NOTE: a gain-0.15..0.6 tracker was tried here and measured *worse* (36.8% -> 34.6% hits).
         # That is a modelling artefact worth remembering: this detector reports a near-perfect
         # velocity (0.05 m/s noise), so filtering only adds lag.  A real PnP gives position only and
@@ -664,6 +892,17 @@ class VecAutoAimCore:
         # instead of assuming constant velocity: over a 0.2-0.3 s flight a 2-14 rad/s ring turns
         # the velocity vector, which is exactly why a constant-velocity lead plateaus at ~2.8 deg
         # of error and ~15% hits no matter the loop gain (measured: k=1..8 all plateaued).
+        # --- deployment-faithful lead (selected below when ``deploy_obs`` is on) -------------
+        # The shipped chain can only do constant-velocity + gravity drop from a single plate
+        # (sim2real/autoaim_pipeline.py:lead_point), so this variant is kept alongside the oracle
+        # one and swapped in afterwards rather than re-indenting the ring model.
+        flight_d = (rng / self.dr_bullet_nominal[:, None].clamp_min(1e-3)).clamp_max(1.0) \
+            + self.dr_fire_delay[:, None]
+        dx, dy = rx + vx * flight_d, ry + vy * flight_d
+        dz = rz + vz * flight_d + 0.5 * GRAVITY_MPS2 * flight_d * flight_d
+        lead_az_deploy = torch.atan2(dy, dx)
+        lead_el_deploy = torch.atan2(dz, torch.sqrt(dx * dx + dy * dy).clamp_min(1e-6)) \
+            - self.pitch_meas[:, None]
         center = self.target_center() - self._muzzle()                 # world, (N, 3)
         c_of = torch.cos(self.yaw_meas)
         s_of = torch.sin(self.yaw_meas)
@@ -677,6 +916,27 @@ class VecAutoAimCore:
         # filter adds costs about as much as the 0.16 rad/s noise it removes.  Keeping the
         # instantaneous estimate is the right call for an *irregularly* rotating target.
         omega = (rx0 * vy - ry0 * vx) / radius2
+        # The tracker the RL is wired to publishes a *posterior*, not the truth: the robot centre,
+        # the rotation rate and the plate angle all carry estimation residuals, and just after a
+        # re-initialisation (armour switch, re-acquisition) they are several times larger before
+        # decaying over ``est_settle_s``.  These perturb the *observation* only -- the physics, the
+        # hit test and the reward keep using the truth, exactly like the real robot.
+        if self.dr.enabled:
+            n_plates = int(rel.shape[0])
+            k_decay = torch.exp(-(self.t - self.est_epoch).clamp_min(0.0)
+                                / self.dr_est_settle_s.clamp_min(1e-6))
+            settle = torch.where(self.dr_est_settle_s > 0.0,
+                                 1.0 + (self.dr_est_settle_mult - 1.0) * k_decay,
+                                 torch.ones_like(k_decay))[:, None]
+            dc = (self.dr_est_centre_sigma[:, None] * settle)
+            ctr_x = ctr_x + self._randn(n_plates, 1) * dc
+            ctr_y = ctr_y + self._randn(n_plates, 1) * dc
+            omega = omega + self._randn(n_plates, 1) * self.dr_est_omega_sigma[:, None] * settle
+            err = self._randn(n_plates, 1) * self.dr_est_angle_sigma[:, None] * settle
+            ce, se = torch.cos(err), torch.sin(err)
+            rx0, ry0 = rx0 * ce - ry0 * se, rx0 * se + ry0 * ce
+            grow = 1.0 + self._randn(n_plates, 1) * self.dr_est_radius_sigma[:, None] * settle
+            rx0, ry0 = rx0 * grow, ry0 * grow
         # The measurement is `meas_age` seconds old (40-120 ms of pipeline latency plus the
         # zero-order hold).  The real bridge compensates its `delay_ms` and the EKF predicts the
         # state to "now", so the lead must be propagated over age + flight time -- using a stale
@@ -695,6 +955,8 @@ class VecAutoAimCore:
         lead_az = torch.atan2(py, px)
         lead_el = torch.atan2(pz, torch.sqrt(px * px + py * py).clamp_min(1e-6))
         lead_el = lead_el - self.pitch_meas[:, None]
+        if self.deploy_obs:
+            lead_az, lead_el = lead_az_deploy, lead_el_deploy
         feats = torch.stack(
             (
                 vis[..., 0],
@@ -843,8 +1105,12 @@ class VecAutoAimCore:
         up = torch.tensor(_UP, device=self.device).expand_as(rel)
         tangent = torch.cross(up, nrm, dim=-1)
         tangent = tangent / tangent.norm(dim=-1, keepdim=True).clamp_min(1e-6)
-        inside = ((rel * tangent).sum(-1).abs() <= cfg.armor_width_m / 2 + cfg.bullet_radius_m) & (
-            (rel * up).sum(-1).abs() <= cfg.armor_height_m / 2 + cfg.bullet_radius_m
+        half_w = (cfg.armor_width_m * self.dr_armor_w_scale).clamp_min(1e-3)[:, None, None] * 0.5 \
+            + cfg.bullet_radius_m
+        half_h = (cfg.armor_height_m * self.dr_armor_h_scale).clamp_min(1e-3)[:, None, None] * 0.5 \
+            + cfg.bullet_radius_m
+        inside = ((rel * tangent).sum(-1).abs() <= half_w) & (
+            (rel * up).sum(-1).abs() <= half_h
         )
         hit = valid & inside
         any_hit = hit.any(-1)
@@ -859,6 +1125,26 @@ class VecAutoAimCore:
         self.t = self.t + self.dt
         self.episode_step = self.episode_step + 1
         self.fire_timer = (self.fire_timer - self.dt).clamp_min(0.0)
+
+        # 0. command path (2026-09-23).  The NUC trial drove the axis at 19-20 Hz through
+        #    ROS->CAN->firmware, with a transport delay, a 0.3 s timeout that publishes nothing,
+        #    and a *fixed* rate constant instead of the per-episode one.  Model all four:
+        #    hold the newest command for ``control_div`` ticks, replay it ``cmd_latency_steps``
+        #    later, zero the axis inside a dropout window, and scale the aim channels.
+        self.ctrl_count = self.ctrl_count + 1
+        div = self.dr_control_div.round().clamp_min(1.0).long()
+        self.cmd_held = torch.where(((self.ctrl_count % div) == 0)[:, None], a, self.cmd_held)
+        self.cmd_hist.append(self.cmd_held.clone())
+        if len(self.cmd_hist) > self.max_cmd_steps + 1:
+            self.cmd_hist.pop(0)
+        depth = len(self.cmd_hist)
+        pick = ((depth - 1) - self.dr_cmd_latency_steps.clamp_max(depth - 1)).long()
+        a = torch.stack(self.cmd_hist, dim=0)[pick, torch.arange(n, device=dev)]
+        in_drop = ((self.episode_step >= self.cmd_dropout_at)
+                   & (self.episode_step < self.cmd_dropout_at + self.dr_cmd_dropout_steps))
+        a = torch.where(in_drop[:, None], torch.zeros_like(a), a)
+        a = a * torch.stack((self.dr_cmd_scale_err, self.dr_cmd_scale_err,
+                             torch.ones_like(self.dr_cmd_scale_err)), dim=-1)
 
         # 1. irregular rotation: random base speed + sine wobble + probabilistic reversals
         flip = self._rand(n) < cfg.spin_flip_prob_per_s * self.dt
@@ -929,8 +1215,15 @@ class VecAutoAimCore:
         )
         # encoder/IMU feedback as the controller sees it: quantised and biased by the mounting
         q = self.dr_quant.clamp_min(1e-9)
-        self.yaw_meas = torch.round((self.yaw + self.dr_yaw_bias) / q) * q
-        self.pitch_meas = torch.round((self.pitch + self.dr_pitch_bias) / q) * q
+        yaw_m = torch.round((self.yaw + self.dr_yaw_bias) / q) * q * self.dr_feedback_scale
+        pitch_m = torch.round((self.pitch + self.dr_pitch_bias) / q) * q * self.dr_feedback_scale
+        # Feedback dropout: while the path is dead the node keeps publishing the last angle it saw
+        # (that is what the NUC log shows), so the controller acts on a frozen pose.
+        stale = ((self.episode_step >= self.fb_dropout_at)
+                 & (self.episode_step < self.fb_dropout_at + self.dr_feedback_dropout_steps))
+        self.yaw_meas = torch.where(stale, self.fb_last[:, 0], yaw_m)
+        self.pitch_meas = torch.where(stale, self.fb_last[:, 1], pitch_m)
+        self.fb_last = torch.stack((self.yaw_meas, self.pitch_meas), dim=-1)
 
         reward = cfg.time_penalty + cfg.energy_penalty * (self.yaw_rate.abs() + self.pitch_rate.abs())
 
@@ -973,14 +1266,18 @@ class VecAutoAimCore:
         # 5. projectiles: integrate (position, drag, gravity), then resolve hits / misses
         was = self.proj_alive.clone()
         self.proj_pos = self.proj_pos + self.proj_vel * self.dt
-        if cfg.drag_coefficient > 0.0:
-            self.proj_vel = self.proj_vel * math.exp(-cfg.drag_coefficient * self.dt)
+        # True ballistics are randomised (drag, gravity, projectile life); the *fire control* keeps
+        # assuming the catalogue values, which is exactly the mismatch a real robot has.
+        drag = self.dr_drag_coeff[:, None, None].clamp_min(0.0)
+        self.proj_vel = self.proj_vel * torch.exp(-drag * self.dt)
         self.proj_vel = self.proj_vel.clone()
-        self.proj_vel[..., 2] = self.proj_vel[..., 2] - self.gravity * self.dt
+        self.proj_vel[..., 2] = self.proj_vel[..., 2] \
+            - self.gravity * self.dr_gravity_scale[:, None] * self.dt
         self.proj_age = self.proj_age + self.dt
         plate = self._hit_plate_index()
         hit = (plate >= 0) & was
-        missed = (~hit) & was & ((self.proj_age > cfg.projectile_ttl_s) | (self.proj_pos[..., 2] < 0.0))
+        ttl = self.cfg.projectile_ttl_s * self.dr_ttl_scale[:, None]
+        missed = (~hit) & was & ((self.proj_age > ttl) | (self.proj_pos[..., 2] < 0.0))
         self.proj_alive = was & (~hit) & (~missed)
         self.hits = self.hits + hit.float().sum(dim=1)
         self.misses = self.misses + missed.float().sum(dim=1)

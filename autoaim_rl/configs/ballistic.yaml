@@ -1,0 +1,14 @@
+# 弹道：独立模块（ballistic/solver.py）。RL 不学基础弹道物理。
+gravity_mps2: 9.81
+bullet_speed_mps: {nominal: 25.0, min: 23.8, max: 26.3, spread_frac: [0.02, 0.05]}  # 每台标定 + 残差
+fire_delay_s: {min: 0.0, max: 0.020}      # 触发→出膛
+ttl_s: 3.0
+drag_coefficient_per_s: {nominal: 0.0, max: 0.35}   # V2 才启用二次阻力
+muzzle_offset_m: {nominal: 0.12, min: 0.06, max: 0.20}
+solver:
+  method: newton_iteration        # 禁止只用 distance/bullet_speed 当最终解
+  max_iterations: 12
+  tolerance_m: 1.0e-4
+  min_range_m: 0.30
+  max_range_m: 20.0
+  max_pitch_rad: 1.20

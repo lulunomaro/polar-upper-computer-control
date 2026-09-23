@@ -1,0 +1,33 @@
+# 评测口径（goal §18/§19/§22/§23）。同一 scenarios 同时喂 Isaac 与 MuJoCo。
+scenarios:
+  - {name: static,            spin_rad_s: 0.0,  linear_speed_mps: 0.0}
+  - {name: translation,       spin_rad_s: 0.0,  linear_speed_mps: 3.0}
+  - {name: spin_5,            spin_rad_s: 5.0}
+  - {name: spin_10,           spin_rad_s: 10.0}
+  - {name: spin_15,           spin_rad_s: 15.0}
+  - {name: spin_20,           spin_rad_s: 20.0}
+  - {name: spin_and_move,     spin_rad_s: 14.0, linear_speed_mps: 3.0}
+  - {name: spin_reversal,     spin_rad_s: 12.0, reversal: true}
+  - {name: pnp_dropout,       dropout_frac: 0.10, burst_frames: 3}
+  - {name: high_latency,      latency_s: 0.090}
+  - {name: low_bullet_speed,  bullet_speed_mps: 20.0}
+  - {name: high_inertia,      inertia_scale: 1.3}
+metrics: [episode_reward, hit_rate, miss_rate, center_hit_rate, shots_fired, shots_per_hit,
+          time_to_first_hit_s, time_to_kill_s, aim_error_deg, yaw_tracking_error_deg,
+          pitch_tracking_error_deg, motor_saturation_rate, joint_limit_events,
+          fire_while_invalid_frac, pnp_dropout_recovery_time_s]
+ood_grid:
+  delay_ms: [90, 120]
+  omega_rad_s: [22, 25, 30]
+  depth_error_frac: [0.10, 0.15]
+acceptance:
+  sim2sim_gap_max: 0.15          # |Isaac - MuJoCo| 命中率差
+  graded_degradation: true       # 禁止"轻微超出范围就失控"
+  report_paths: {isaac: evaluation/reports/isaac_eval.json,
+                 mujoco: evaluation/reports/mujoco_eval.json,
+                 sim2sim: evaluation/reports/sim2sim_report.md,
+                 robustness: evaluation/reports/robustness_report.md}
+baselines:
+  A: {name: constant_velocity, pipeline: "YOLO->PnP->CV predict->Ballistic->PID"}
+  B: {name: ekf, pipeline: "YOLO->PnP->EKF(11-state, njjust RobotModel 同构)->Ballistic->PID"}
+  RL: {name: recurrent_rl, pipeline: "YOLO->PnP->GRU policy->Ballistic->PID"}

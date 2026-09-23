@@ -1,0 +1,27 @@
+# 云台与执行机构。PID 数值**直接迁移自实车固件配置**：
+#   sentry-rmcs/ros2_ws/src/sentry_bringup/config/sentry.yaml（2026-09-21/22 台架扫参）
+# 仿真与实车用同一组数，仿真里再按 domain_randomization.yaml 做 ±20% 的 DR。
+gimbal:
+  yaw:
+    angle_pid:    {kp: 18.0,    ki: 0.008,     kd: 0.18,       max_out: 1.5,  max_iout: 0.1}
+    velocity_pid: {kp: 1.482,   ki: 1.4820e-4, kd: 0.01,       max_out: 1.0,  max_iout: 0.02}
+    # max_out 是**力矩硬限幅(N·m)**，只放大 max_gimbal_torque 而不改这里会出现"抬不起来"
+    torque_limit_nm: 1.0
+    rate_limit_rad_s: 3.0          # 2026-09-22：1.5 起步压 2Hz 极限环，3.0 为验证值
+    travel_limit_rad: 6.2832
+  pitch:
+    angle_pid:    {kp: 20.0,    ki: 0.01,      kd: 0.3,        max_out: 15.0, max_iout: 0.2}
+    velocity_pid: {kp: 0.23712, ki: 1.4820e-3, kd: 2.7417e-3,  max_out: 0.9,  max_iout: 0.03}
+    torque_limit_nm: 0.9
+    rate_limit_rad_s: 2.5
+    travel_limit_rad: [-0.3491, 0.6109]   # -20°..+35°
+dynamics:
+  # 由实车辨识反推：0.2 N·m → 0.03 s 内 3 rad/s ⇒ J ≈ 0.002 kg·m²
+  inertia_yaw_kg_m2: 0.0025
+  inertia_pitch_kg_m2: 0.0040
+  friction_yaw_nm: 0.012
+  friction_pitch_nm: 0.030
+  stiction_yaw_nm: 0.018
+  stiction_pitch_nm: 0.050
+  gravity_torque_pitch_nm: 0.28     # 重力前馈实测 0.2–0.36
+  control_hz: {nominal: 100.0, min: 20.0, max: 100.0}

@@ -1,0 +1,106 @@
+# 统一 DR 配置（goal §12/§13/§36）。
+#   source: measured = 真机日志/台架实测；spec = 目标书给定；assumed = 工程假设，待实车标定校准
+# 键名 == 训练环境 isaac/autoaim/autoaim_vec.py 的 DrCfg 字段名；
+# tests/test_phase1_configs.py 会断言两边**完全一致**（配置和代码不许各写一套）。
+provenance_legend: {measured: 真机日志/台架实测, spec: 目标书给定, assumed: 工程假设待校准}
+
+perception:
+  latency_s:           {min: 0.040,  max: 0.120, source: measured}
+  update_hz:           {min: 24.0,   max: 45.0,  source: measured}
+  pos_sigma_m:         {min: 0.004,  max: 0.020, source: measured}
+  angle_sigma_rad:     {min: 0.002,  max: 0.020, source: measured}
+  glitch_p:            {min: 0.010,  max: 0.050, source: measured}
+  loss_per_s:          {min: 0.05,   max: 0.20,  source: measured}
+  loss_dur_s:          {min: 0.30,   max: 3.00,  source: measured}
+  false_per_s:         {min: 0.20,   max: 1.50,  source: measured}
+  false_angle_rad:     {min: 0.20,   max: 0.80,  source: measured}
+  false_dur_s:         {min: 0.13,   max: 0.44,  source: measured}
+  reacq_confirm_s:     {min: 0.15,   max: 0.35,  source: measured}
+  hold_last_s:         {min: 0.30,   max: 1.00,  source: measured}
+  far_dropout_p:       {min: 0.0,    max: 0.25,  source: assumed}
+  blur_dropout_p:      {min: 0.0,    max: 0.25,  source: assumed}
+camera:
+  fov_h_deg:           {min: 30.0,   max: 70.0,  source: spec}
+  image_px:            {min: 640.0,  max: 1920.0, source: spec}
+  pixel_sigma_px:      {min: 0.4,    max: 1.5,   source: measured}
+  frame_margin_px:     {min: 0.0,    max: 60.0,  source: assumed}
+dynamics:
+  bandwidth_hz:        {min: 0.8,    max: 1.9,   source: measured}
+  pitch_bandwidth_hz:  {min: 0.6,    max: 1.4,   source: measured}
+  yaw_rate_max:        {min: 1.6,    max: 3.0,   source: measured}
+  pitch_rate_max:      {min: 1.0,    max: 2.5,   source: measured}
+  yaw_acc_max:         {min: 60.0,   max: 200.0, source: measured}
+  pitch_acc_max:       {min: 40.0,   max: 150.0, source: measured}
+  j_yaw:               {min: 0.0015, max: 0.0040, source: measured}
+  j_pitch:             {min: 0.0020, max: 0.0060, source: measured}
+  vel_bandwidth_hz:    {min: 3.0,    max: 15.0,  source: assumed}
+  vel_integral_s:      {min: 0.05,   max: 0.25,  source: assumed}
+  vel_int_limit:       {min: 0.05,   max: 0.50,  source: assumed}
+  torque_max_yaw:      {min: 0.50,   max: 1.50,  source: measured}
+  torque_max_pitch:    {min: 0.30,   max: 1.00,  source: measured}
+  torque_slew_yaw:     {min: 4.0,    max: 20.0,  source: measured}
+  torque_slew_pitch:   {min: 3.0,    max: 15.0,  source: measured}
+  friction_yaw:        {min: 0.003,  max: 0.020, source: measured}
+  friction_pitch:      {min: 0.010,  max: 0.050, source: measured}
+  stiction_yaw:        {min: 0.005,  max: 0.030, source: measured}
+  stiction_pitch:      {min: 0.020,  max: 0.080, source: measured}
+  gravity_torque_pitch: {min: 0.0,   max: 0.15,  source: measured}
+  gain_err:            {min: 0.85,   max: 1.15,  source: measured}
+  yaw_bias_rad:        {min: 0.0,    max: 0.010, source: measured}
+  pitch_bias_rad:      {min: 0.0,    max: 0.010, source: measured}
+  cross_talk:          {min: 0.0,    max: 0.05,  source: measured}
+  feedback_quant_rad:  {min: 0.0004, max: 0.0020, source: measured}
+
+command_path:
+  # 2026-09-23 NUC 实测：控制环 19–20 Hz、指令经 ROS→CAN→固件、超时归零、固定速率常数
+  control_hz:          {min: 20.0,   max: 100.0, source: measured}
+  cmd_latency_s:       {min: 0.0,    max: 0.030, source: assumed}
+  cmd_dropout_s:       {min: 0.0,    max: 0.300, source: measured}
+  cmd_scale_err:       {min: 0.7,    max: 1.3,   source: measured}
+extrinsics:
+  muzzle_offset_m:     {min: 0.06,   max: 0.20,  source: assumed}
+  boresight_yaw_rad:   {min: -0.03,  max: 0.03,  source: assumed}
+  boresight_pitch_rad: {min: -0.03,  max: 0.03,  source: assumed}
+  boresight_roll_rad:  {min: -0.05,  max: 0.05,  source: assumed}
+target:
+  # 距离语义 = 到**最近装甲板**的距离；对数均匀采样，0.4 m 贴脸必须覆盖
+  distance_m:          {min: 0.4,    max: 7.7,   sampling: log_uniform, source: measured}
+  ring_radius_scale:   {min: 0.92,   max: 1.08,  source: assumed}
+  radius_forward_scale: {min: 0.85,  max: 1.15,  source: spec}
+  radius_lateral_scale: {min: 0.85,  max: 1.15,  source: spec}
+  height_lateral_m:    {min: -0.12,  max: 0.12,  source: spec}
+  armor_w_scale:       {min: 0.90,   max: 1.10,  source: assumed}
+  armor_h_scale:       {min: 0.90,   max: 1.10,  source: assumed}
+  armor_tilt_rad:      {min: -0.08,  max: 0.08,  source: assumed}
+  spin_rad_s:          {min: -20.0,  max: 20.0,  source: spec}
+  linear_speed_mps:    {min: 0.0,    max: 5.0,   source: spec}
+estimator:
+  # RL 吃的是 tracker 的**后验**，不是真值。对应南理 RobotModel 的 11 状态误差。
+  est_centre_sigma_m:   {min: 0.005, max: 0.040, source: assumed}
+  est_omega_sigma_rad_s: {min: 0.10, max: 0.80,  source: assumed}
+  est_angle_sigma_rad:  {min: 0.005, max: 0.030, source: assumed}
+  est_radius_sigma_frac: {min: 0.01, max: 0.06,  source: assumed}
+  est_settle_s:         {min: 0.0,   max: 0.60,  source: assumed}
+  est_settle_mult:      {min: 2.0,   max: 6.0,   source: assumed}
+shooter:
+  bullet_speed_nominal: {min: 23.8,  max: 26.3,  source: measured}
+  bullet_speed_spread:  {min: 0.02,  max: 0.05,  source: measured}
+  fire_delay_s:         {min: 0.0,   max: 0.020, source: measured}
+  drag_coeff:           {min: 0.0,   max: 0.35,  source: assumed}
+  gravity_scale:        {min: 0.98,  max: 1.02,  source: assumed}
+  ttl_scale:            {min: 0.85,  max: 1.15,  source: assumed}
+feedback:
+  feedback_scale_err:   {min: 0.98,  max: 1.02,  source: assumed}
+  feedback_dropout_s:   {min: 0.0,   max: 0.05,  source: measured}
+
+# 目标书要求、但**尚未接进训练环境**的轴（诚实列出，避免"看起来做了"）
+spec_only_not_wired:
+  depth_sigma_frac:     {min: 0.05,  max: 0.08,  note: "PnP depth 噪声必须随距离变化（§10/§13）"}
+  burst_dropout_frames: {min: 1,     max: 5,     note: "连续丢帧（§13）"}
+  outlier_p:            {min: 0.0,   max: 0.02,  note: "离群检测（§10）"}
+  timestamp_jitter_s:   {min: 0.0,   max: 0.005, note: "时间戳抖动（§12/§34）"}
+  dispersion_mrad:      {min: 0.0,   max: 3.0,   note: "弹丸散布（§12）"}
+  pid_gain_frac:        {min: 0.8,   max: 1.2,   note: "PID 增益 ±20%（§13）"}
+  mass_frac:            {min: 0.7,   max: 1.3,   note: "质量 ±30%（§13）"}
+  damping_frac:         {min: 0.4,   max: 2.0,   note: "阻尼 0.4–2.0x（§13）"}
+  backlash_rad:         {min: 0.0,   max: 0.002, note: "齿轮回差（§12）"}

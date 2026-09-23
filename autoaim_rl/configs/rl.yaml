@@ -1,0 +1,29 @@
+# Recurrent PPO（goal §4/§17）。V1 = GRU Actor + 非对称 Critic。
+algorithm: recurrent_ppo
+num_envs: 4096
+seed: 7
+learning_rate: 1.0e-4
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+entropy_coef: 0.001
+value_loss_coef: 2.0
+rollout_length: 24
+batch_size: 24576
+epochs: 5
+max_grad_norm: 1.0
+normalize_advantage: true          # 关掉它会让 Adam 把噪声优势放大成满步长（实测掉点主因）
+gru_hidden_size: 128
+feature_mlp: [256, 256]
+aim_head: [256, 128, 3]            # Δx_hit, Δy_hit, Δz_hit
+fire_head: [256, 128, 1]           # fire logit
+asymmetric_critic: true
+critic_privileged_keys: [target_true_position, target_true_velocity, target_true_acceleration,
+                         target_true_yaw, target_true_omega, true_spin_center, true_armor_phase,
+                         gimbal_true_state, actual_sensor_delay, actual_fire_delay,
+                         actual_bullet_speed, randomized_motor_params]
+action:
+  max_hit_point_correction_m: 0.5  # Safety Layer 也会再夹一次（goal §24）
+curriculum:
+  success_threshold: 0.55          # 达到才升级（goal §16：禁止只看固定步数）
+  window_episodes: 200

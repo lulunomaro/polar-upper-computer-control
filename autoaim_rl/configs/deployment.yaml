@@ -1,0 +1,45 @@
+# 上线配置（goal §24–§27）。NUC 跑感知+RL+弹道，STM32 跑 PID/电机/开火。
+topics:
+  # 南理（RMCS）侧现成输出 —— RL 直接消费，不重复实现 YOLO/PnP
+  njust_control_direction: /auto_aim/control_direction
+  njust_ff_v: /auto_aim/ff_v
+  njust_should_control: /auto_aim/should_control
+  njust_should_shoot: /auto_aim/should_shoot
+  # ROS 桥（sentry_adapter 已转好的话题）
+  ros_autoaim_out: /sentry/autoaim_out        # [dx,dy,dz,control,shoot]
+  ros_autoaim_ff_v: /sentry/autoaim_ff_v      # 视线角速度向量
+  gimbal_state: /sentry/gimbal/state
+  attitude: /sentry/attitude
+  command: /sentry/command
+rates_hz: {camera: 100, rl: 150, pid: 1000, can: 500}
+safety:
+  nan_inf_action: reject_zero_output
+  action_clamp: [-1.0, 1.0]
+  max_hit_point_correction_m: 0.5
+  max_reference_velocity_rad_s: {yaw: 3.0, pitch: 2.5}
+  max_reference_accel_rad_s2: {yaw: 200.0, pitch: 150.0}
+  joint_limits_rad: {yaw: [-3.1416, 3.1416], pitch: [-0.3491, 0.6109]}
+  target_invalid_timeout_s: 0.3
+  fallback: hold_current_position_and_disable_fire
+  fire_permission:
+    require_tracking: true
+    require_fresh_s: 0.2
+    max_aim_error_deg: 3.0
+    cooldown_s: 0.1
+field_tuning:
+  module: sim2real/autoaim_tuning.py
+  file: /etc/autoaim/tuning.json
+  hot_reload: true
+  defaults: {aim_bias_yaw_deg: 0.0, aim_bias_pitch_deg: 0.0, bullet_speed_mps: 25.0,
+             lead_time_scale: 1.0, policy_rate_scale: 1.0, fire_cooldown_s: 0.1,
+             fire_angle_tol_deg: 3.0, fresh_s: 0.2, hold_s: 0.8,
+             max_yaw_rate: 1.5, max_pitch_rate: 0.9}
+  note: "摩擦轮偏移等常数偏差只能现场 trim，DR 只保证策略不依赖它"
+hosts:
+  nuc: {container: aa_cam, owns: [yolo, pnp, observation_builder, rl_onnx, ballistic_solver, can_interface]}
+  stm32: {owns: [imu, encoder, pid, motor_control, fire_control]}
+shadow_mode:
+  enabled: true                     # 第一阶段 RL 不控制机器人，只记录（goal §27）
+  log_fields: [pnp_measurement, traditional_predicted_point, rl_predicted_point,
+               traditional_yaw_pitch, rl_yaw_pitch, actual_target, fire_recommendation]
+  log_dir: /var/log/autoaim/shadow

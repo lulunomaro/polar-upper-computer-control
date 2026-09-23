@@ -1,0 +1,18 @@
+# 工业相机 + 光机安装。范围来自 DR（真机日志 + 相机选型权衡）。
+resolution: {width: 1280, height: 720, min_width: 640, max_width: 1920, min_height: 360, max_height: 1080}
+fov_h_deg: {nominal: 55.0, min: 30.0, max: 70.0}      # 窄视场=角分辨率高但易丢框，宽视场反之
+pixel_noise_px: {min: 0.4, max: 1.5}                  # 检测+PnP 角点噪声
+frame_margin_px: {min: 0.0, max: 60.0}                # 越靠近画幅边缘越容易被丢掉
+update_hz: {min: 24.0, max: 45.0}                     # 24 fps 实测，40 fps 跑过
+mount_rotation: [[0.0, 0.0, 1.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]]   # camera(x右,y下,z前)→bore
+extrinsics:
+  camera_to_muzzle_m: [0.0, 0.0, 0.12]                # 与 armor_center_height 同高的枪口偏移
+  mount_translation_m: [0.0, 0.0, 0.0]
+  boresight_yaw_deg:   {min: -1.72, max: 1.72}        # ±0.03 rad
+  boresight_pitch_deg: {min: -1.72, max: 1.72}
+  boresight_roll_deg:  {min: -2.87, max: 2.87}
+armor:
+  width_m: 0.135
+  height_m: 0.125
+  ring_radius_m: 0.3205
+  center_height_m: 0.35

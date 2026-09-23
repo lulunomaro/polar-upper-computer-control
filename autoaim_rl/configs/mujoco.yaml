@@ -1,0 +1,20 @@
+# MuJoCo Sim2Sim（goal §20–§22）。第一阶段**禁止**在 MuJoCo 里重新训练。
+model:
+  path: mujoco/model/gimbal.xml
+  joints: [yaw, pitch]
+  armor_count: 4
+  armor: {width_m: 0.135, height_m: 0.125, ring_radius_m: 0.3205, center_height_m: 0.35}
+timestep_s: 0.0005
+solver: {integrator: implicitfast, iterations: 100, tolerance: 1.0e-10}
+policy:
+  path: exports/actor.onnx
+  frozen: true
+  retrain_in_mujoco: false          # §21：先出差异报告，不要马上 fine-tune
+  hidden_state_io: true             # GRU policy：输入/输出 hidden state
+use_pid_from: robot.yaml
+observation_builder: common/observations/builder.py
+scenarios_from: evaluation.yaml
+report:
+  gap_table: [Static, Translation, 5 rad/s, 10 rad/s, 15 rad/s, 20 rad/s, Spin+move,
+              Spin reversal, PnP dropout, High latency, Low bullet speed, High inertia]
+  extra_metrics: [motor_response_difference, latency_sensitivity, spin_performance_difference]

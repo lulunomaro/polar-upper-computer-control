@@ -1,0 +1,31 @@
+# 课程（goal §13/§16）。升级标准是**成功率**，不是固定步数。
+progression:
+  metric: hit_rate
+  window_episodes: 200
+  min_episodes_before_upgrade: 200
+  success_threshold: 0.55
+  ood_degradation_budget: 0.35      # 超出训练范围时命中率相对下降不得超过 35%
+
+dr_stages:
+  DR0: {scale: 0.00, note: "无随机化：先学会瞄准与正确开火"}
+  DR1: {scale: 0.15, axes: [perception], note: "小参数扰动"}
+  DR2: {scale: 0.35, axes: [perception], note: "传感器噪声（含 σ_depth 随距离）"}
+  DR3: {scale: 0.55, axes: [perception, dynamics], note: "动力学参数 DR"}
+  DR4: {scale: 0.70, axes: [perception, dynamics, command_path], note: "延迟（视觉/推理/CAN/火力）"}
+  DR5: {scale: 0.85, axes: [perception, dynamics, command_path, feedback], note: "丢帧/离群/反馈中断"}
+  DR6: {scale: 1.00, compound: true, note: "复合强 DR（生产配置）"}
+  DR7: {scale: 1.25, compound: true, note: "极限鲁棒性：超出训练范围的 OOD 压力"}
+
+target_stages:
+  stage0: {motion: stationary, spin_rad_s: 0.0,   dr_stage: DR0, threshold: 0.90}
+  stage1: {motion: constant_velocity, spin_rad_s: 0.0, dr_stage: DR1, threshold: 0.85}
+  stage2: {motion: [straight, lateral, diagonal, s_curve, stop_and_go, random_accel],
+           spin_rad_s: 0.0, dr_stage: DR2, threshold: 0.80}
+  stage3: {motion: spin, spin_rad_s: 5.0,  dr_stage: DR2, threshold: 0.75}
+  stage4: {motion: spin, spin_rad_s: 10.0, dr_stage: DR3, threshold: 0.70}
+  stage5: {motion: [spin, spin_and_translate, spin_accel, spin_decel, spin_reversal],
+           spin_rad_s: 20.0, dr_stage: DR4, threshold: 0.65}
+  stage6: {motion: spin_and_translate, spin_rad_s: 20.0, dr_stage: DR5, threshold: 0.62}
+  stage7: {motion: spin_and_translate, spin_rad_s: 20.0, dr_stage: DR6, threshold: 0.60}
+  stage8: {motion: spin_and_translate, spin_rad_s: 20.0, dr_stage: DR7, threshold: 0.55}
+  stage9: {motion: ood, spin_rad_s: 30.0, dr_stage: DR7, threshold: 0.35, note: "只做 OOD 评估，不用于升级"}

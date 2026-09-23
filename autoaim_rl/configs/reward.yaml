@@ -1,0 +1,18 @@
+# Reward（goal §14）。核心：hit 远大于 shaping；禁止只用 -yaw_error/-pitch_error。
+hit_reward: 10.0                 # 命中
+center_hit_reward: 2.0           # 命中中心区额外奖励
+damage_reward: 0.0               # V1 用命中代替；接裁判系统后启用
+valid_fire_reward: 0.2           # 在允许条件内开火
+miss_penalty: -3.0               # 打空
+ammo_penalty: -0.05              # 每发消耗
+saturation_penalty: -0.10        # 执行器饱和/顶限幅
+joint_limit_penalty: -10.0       # 碰到关节限位
+excessive_jerk_penalty: -0.02    # 动作抖动
+impact_point_distance_reward: 0.05   # dense shaping（小量）
+reward_scale: 0.05               # 把 return 压到 O(1)，否则 PPO 漂移
+notes:
+  - "hit_reward 必须远大于 impact_point_distance_reward（goal §14）"
+  - "impact shaping 只在 target_valid 时给，否则策略会学会'盲扫'（2026-09-22 实测）"
+  - "开火但瞄偏要罚：fire_when_misaligned_penalty，阈值 3°（部署侧同一阈值做硬门控）"
+fire_when_misaligned_penalty: -0.5
+misaligned_fire_threshold_deg: 3.0
