@@ -45,6 +45,20 @@ def curriculum_ladder() -> list[tuple[float, float]]:
     return ladder or [(0.0, 0.9), (20.0, 0.6)]
 
 
+def dr_ladder() -> list[float]:
+    """DR strength per target stage (goal §13): ``DRx.scale`` from ``configs/curriculum.yaml``."""
+
+    cfg = load_config("curriculum")
+    stages = cfg["target_stages"]
+    dr = cfg["dr_stages"]
+    out: list[float] = []
+    for _name, values in stages.items():
+        if values.get("motion") == "ood":
+            continue
+        out.append(float(dr.get(values.get("dr_stage", "DR6"), {}).get("scale", 1.0)))
+    return out or [1.0]
+
+
 def deterministic_hit_rate(ppo: RecurrentPPO, env: ChainVecEnv, steps: int = 50) -> float:
     """Short deterministic rollout used as the curriculum gate (not the training metric)."""
 
@@ -124,6 +138,9 @@ def main(argv=None) -> int:
                     help="-w*|delta|^2, prices the hit-point correction (v2-v10 hand out ~0.2 m)")
     ap.add_argument("--max_correction", type=float, default=0.5,
                     help="hard cap on |delta| in metres (ChainVecCfg.max_hit_correction_m)")
+    ap.add_argument("--dr_curriculum", action="store_true",
+                    help="ramp the DR strength with the curriculum stage (goal 13: DR0 clean -> DR6 "
+                         "compound strong).  Off by default so v2-v12 stay reproducible")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -159,6 +176,9 @@ def main(argv=None) -> int:
     ladder = ([(20.0, 0.0)] if args.no_curriculum else curriculum_ladder())
     stage, stage_iters = 0, 0
     env.cfg.spin_rad_s = (0.0, ladder[0][0])
+    dr_scales = dr_ladder() if args.dr_curriculum else []
+    if dr_scales:
+        env.cfg.dr_scale = dr_scales[0]
     for chunk in range(args.iterations):
         history.extend(ppo.train(env, iterations=1, reset_env=(chunk == 0)))
         stage_iters += 1
@@ -170,8 +190,11 @@ def main(argv=None) -> int:
                 stage += 1
                 stage_iters = 0
                 env.cfg.spin_rad_s = (0.0, ladder[stage][0])
+                if dr_scales:
+                    env.cfg.dr_scale = dr_scales[min(stage, len(dr_scales) - 1)]
                 print(f"[rl] curriculum -> stage {stage}: spin<={ladder[stage][0]:.1f} "
-                      f"(gate {gate:.3f} vs {threshold:.2f})", flush=True)
+                      f"(gate {gate:.3f} vs {threshold:.2f})"
+                      + (f" dr_scale={env.cfg.dr_scale:.2f}" if dr_scales else ""), flush=True)
         if chunk % 10 == 0 or chunk == args.iterations - 1:
             info = env._info()
             # the chunk's own counter restarts at 1, so log the *global* iteration

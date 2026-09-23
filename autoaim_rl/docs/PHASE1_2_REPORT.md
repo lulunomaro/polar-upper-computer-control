@@ -298,6 +298,7 @@ k=35 时门控**已经打开**（炮口 vs 参考点 2.70° ≤ 3°）而同一�
 | ONNX 导出（§25） | **完成**：`scripts/export_actor.py` → `exports/actor.onnx`（`critic_included: false`，hidden in/out） |
 | Safety Wrapper（§24）/ Shadow Mode（§27） | **模块 + 单测完成**（7 + 3 项），**未接真机** |
 | Deployment runtime（§26/§37：ONNX runtime example + 解耦帧率） | **完成**：`deployment/onnx_runtime.py`（`(obs,hidden)→action` 保持隐藏态、相机/RL/PID 三速率解耦、没有新帧时 `measurement_age` 增长），3 项测试用**导出的 ONNX**对拍 PyTorch 逐步一致 |
+| DR 课程（§12/§13） | **部分**：twin 里 12 条轴在随机化；`--dr_curriculum` 现在把 `configs/curriculum.yaml` 的 DR0(0.00)→DR6(1.00) 强度按阶段接上（此前 YAML 存在但**没有任何地方应用**，等于从第 1 轮就全量强 DR，正是 §13 禁止的）。缺失轴见 §9 |
 | Real-to-Sim 校准（§30） | **未开始**：需要实车日志（延迟分布 / PnP 噪声与偏置 / 电机响应 / 弹速 / 散布） |
 | §21 fine-tune 决策记录 | **未写**（当前结论：第一阶段不 fine-tune，先出差异报告） |
 
@@ -429,6 +430,12 @@ RL 动作准备的。但 Baseline A/B 的 `delta` **本身就是完整的提前�
 与 v12（只加修正代价 + 收紧上限 0.15 m）同时排队做单变量对照，而不是继续换基座。
 
 ## 9. 仍未解决的技术问题
+
+**DR 轴的缺口（goal §12/§13，逐条对过 twin 代码）**：已接线的有距离、转速、转向反转、视觉/推理延迟、深度噪声、横向像素噪声、装甲 yaw 噪声、丢帧与连丢、弹速、火力延迟、转动惯量、摩擦。
+**没接线**的有：`pid_gain_frac`(±20%)、`mass_frac`、`damping_frac`、`backlash_rad`、
+`dispersion_mrad`（twin 的弹道没有散布）、`outlier_p` 与 `timestamp_jitter_s`（只在 numpy 版
+VirtualPnP 里，twin 没有）、`muzzle_offset`/`barrel_alignment`、2 板/4 板配置切换、自转加/减速。
+这些在 `configs/domain_randomization.yaml` 里已经有取值与出处标注，接线前不能声称"strong DR 已完整"。
 
 1. **MuJoCo 触发器不迁移**：同一 ONNX 在孪生里每回合 ~15 发，在 MuJoCo 里 0 发；门控能开但
    同一时刻 logit ≤0（时序相关性不迁移）。强制开火后瞄准可迁移。属于 §22 gap，需在 v10/v11

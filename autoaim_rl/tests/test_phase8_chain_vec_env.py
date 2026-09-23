@@ -50,6 +50,31 @@ class AimQualityShapingTests(unittest.TestCase):
         self.assertGreater(on_target, off_target + 0.2)
 
 
+class DrCurriculumTests(unittest.TestCase):
+    """Goal 13: ``dr_scale=0`` must be DR0 (deviations collapsed), 1.0 the configured ranges."""
+
+    def _env(self, scale: float, n: int = 64) -> ChainVecEnv:
+        return ChainVecEnv(num_envs=n, cfg=ChainVecCfg(dr_scale=scale, spin_rad_s=(0.0, 0.0)),
+                           seed=1, device="cpu")
+
+    def test_zero_collapses_every_deviation_onto_its_midpoint(self):
+        env = self._env(0.0)
+        for name in ("depth_sigma", "lateral_sigma", "yaw_sigma", "inertia_yaw", "friction_yaw",
+                     "fire_delay", "bandwidth_hz", "acc_max"):
+            # float32 arithmetic: mid + (2u-1)*0 is the midpoint to ~1e-7, not bit-exact
+            self.assertLess(float(getattr(env, name).std()), 1e-6, msg=name)
+        self.assertLess(float(env.latency_steps.float().std()), 1e-6)
+        self.assertAlmostEqual(float(env.depth_sigma[0]), 0.065, places=6)
+        self.assertAlmostEqual(float(env.yaw_sigma[0]) * 180.0 / np.pi, 3.5, places=4)
+
+    def test_full_scale_keeps_the_configured_ranges(self):
+        env = self._env(1.0, n=256)
+        self.assertGreater(float(env.depth_sigma.std()), 0.0)
+        self.assertGreater(float(env.yaw_sigma.std()), 0.0)
+        self.assertGreater(float(env.latency_steps.float().std()), 0.5)
+        self.assertGreater(float(env.friction_yaw.std()), 0.0)
+
+
 class ContractTests(unittest.TestCase):
     def test_reset_shapes_and_finiteness(self):
         env = _env()

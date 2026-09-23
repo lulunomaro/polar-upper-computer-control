@@ -117,6 +117,11 @@ class ChainVecCfg:
     live_dr_axes: tuple[str, ...] = ("distance", "spin", "spin_reversal", "latency", "depth_noise",
                                      "lateral_noise", "yaw_noise", "dropout", "bullet_speed",
                                      "fire_delay", "inertia_scale", "friction_scale")
+    # DR curriculum strength (goal 13: DR0 no randomization -> DR6 compound strong DR).  1.0 keeps
+    # the configured ranges; 0.0 collapses every *deviation* onto its midpoint while the task axes
+    # (distance, spin) stay untouched.  configs/curriculum.yaml owns the ladder and the trainer sets
+    # this per stage, so early stages do not have to learn aim and robustness at the same time.
+    dr_scale: float = 1.0
 
     def __post_init__(self) -> None:
         if self.control_hz <= 0 or self.physics_substeps < 1:
@@ -170,6 +175,17 @@ class ChainVecEnv:
     def _log_uniform(self, span: tuple[float, float], n: int) -> torch.Tensor:
         lo, hi = math.log(span[0]), math.log(span[1])
         return (lo + (hi - lo) * self._rand(n)).exp()
+
+    def _scaled(self, span: tuple[float, float], n: int) -> torch.Tensor:
+        """Uniform over ``span`` with the deviation from its midpoint scaled by ``dr_scale``.
+
+        ``dr_scale=0`` collapses to the midpoint (goal 13's DR0: no randomization) while leaving the
+        task axes -- distance, spin -- untouched, because those are the curriculum, not the DR.
+        """
+
+        lo, hi = float(span[0]), float(span[1])
+        mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo) * float(self.cfg.dr_scale)
+        return mid + (2.0 * self._rand(n) - 1.0) * half
 
     def _pid_gains(self, axis: str) -> tuple[dict, dict]:
         block = self.robot["gimbal"][axis]
@@ -360,28 +376,29 @@ class ChainVecEnv:
             getattr(self, name)[idx] = 0.0
         dyn = self.robot["dynamics"]
         gim = self.robot["gimbal"]
-        self.inertia_yaw[idx] = float(dyn["inertia_yaw_kg_m2"]) * u((0.8, 1.2), n)
-        self.inertia_pitch[idx] = float(dyn["inertia_pitch_kg_m2"]) * u((0.8, 1.2), n)
-        self.friction_yaw[idx] = float(dyn["friction_yaw_nm"]) * u((0.5, 2.0), n)
-        self.friction_pitch[idx] = float(dyn["friction_pitch_nm"]) * u((0.5, 2.0), n)
+        s = self._scaled
+        self.inertia_yaw[idx] = float(dyn["inertia_yaw_kg_m2"]) * s((0.8, 1.2), n)
+        self.inertia_pitch[idx] = float(dyn["inertia_pitch_kg_m2"]) * s((0.8, 1.2), n)
+        self.friction_yaw[idx] = float(dyn["friction_yaw_nm"]) * s((0.5, 2.0), n)
+        self.friction_pitch[idx] = float(dyn["friction_pitch_nm"]) * s((0.5, 2.0), n)
         self.torque_limit_yaw[idx] = float(gim["yaw"]["torque_limit_nm"])
         self.torque_limit_pitch[idx] = float(gim["pitch"]["torque_limit_nm"])
-        self.gravity_pitch[idx] = float(dyn["gravity_torque_pitch_nm"]) * u((0.8, 1.2), n)
+        self.gravity_pitch[idx] = float(dyn["gravity_torque_pitch_nm"]) * s((0.8, 1.2), n)
         # Wider than the measured 0.8-1.9 Hz on purpose: the twin's first-order lag and a real
         # PID-driven axis differ, and the sim2sim gap showed the policy must not depend on one
         # particular closed-loop shape.
-        self.bandwidth_hz[idx] = u((0.6, 4.0), n)
-        self.rate_max[idx] = u((1.6, 3.0), n)
-        self.acc_max[idx] = u((60.0, 200.0), n)
-        self.second_order[idx] = self._rand(n) < cfg.second_order_fraction
-        self.rate_bandwidth_hz[idx] = u(cfg.rate_bandwidth_hz, n)
-        self.latency_steps[idx] = (u((cfg.min_latency_s, cfg.max_latency_s), n)
+        self.bandwidth_hz[idx] = s((0.6, 4.0), n)
+        self.rate_max[idx] = s((1.6, 3.0), n)
+        self.acc_max[idx] = s((60.0, 200.0), n)
+        self.second_order[idx] = self._rand(n) < cfg.second_order_fraction * float(cfg.dr_scale)
+        self.rate_bandwidth_hz[idx] = s(cfg.rate_bandwidth_hz, n)
+        self.latency_steps[idx] = (s((cfg.min_latency_s, cfg.max_latency_s), n)
                                    / cfg.dt).round().long()
-        self.depth_sigma[idx] = u(cfg.depth_sigma_frac, n)
-        self.lateral_sigma[idx] = u(cfg.lateral_sigma_px, n)
-        self.yaw_sigma[idx] = torch.deg2rad(u(cfg.yaw_sigma_deg, n))
+        self.depth_sigma[idx] = s(cfg.depth_sigma_frac, n)
+        self.lateral_sigma[idx] = s(cfg.lateral_sigma_px, n)
+        self.yaw_sigma[idx] = torch.deg2rad(s(cfg.yaw_sigma_deg, n))
         self.depth_bias[idx] = u((-0.02, 0.02), n)
-        self.xyz_bias[idx] = u((-0.01, 0.01), n)[:, None]
+        self.xyz_bias[idx] = s((-0.01, 0.01), n)[:, None]
         self.frame_period[idx] = (1.0 / u((24.0, 45.0), n) / cfg.dt).round().long().clamp_min(1)
         self.frame_countdown[idx] = 0
         self.burst_left[idx] = 0
@@ -395,8 +412,8 @@ class ChainVecEnv:
         self.meas_hist_t[idx] = 0.0
         self.meas_hist_count[idx] = 0
         self.bullet_speed[idx] = cfg.bullet_speed_mps * (
-            1.0 + cfg.bullet_speed_spread * (2.0 * self._rand(n) - 1.0))
-        self.fire_delay[idx] = u((0.0, 0.02), n)
+            1.0 + cfg.bullet_speed_spread * float(cfg.dr_scale) * (2.0 * self._rand(n) - 1.0))
+        self.fire_delay[idx] = s((0.0, 0.02), n)
         self.prev_action[idx] = 0.0
         self.fire_timer[idx] = 0.0
         self.fire_pending[idx] = 0.0
@@ -458,7 +475,8 @@ class ChainVecEnv:
             sigma_lat * self._randn(self.num_envs))[:, None]
         armor_yaw = torch.atan2(chosen_normal[:, 1], chosen_normal[:, 0]) + self.yaw_sigma * (
             self._randn(self.num_envs))
-        drop = (self._rand(self.num_envs) < cfg.dropout_p) & (self.burst_left == 0)
+        drop = (self._rand(self.num_envs)
+                < cfg.dropout_p * float(cfg.dr_scale)) & (self.burst_left == 0)
         self.burst_left = torch.where(drop,
                                       torch.randint(cfg.burst_frames[0], cfg.burst_frames[1] + 1,
                                                     (self.num_envs,), device=self.device,
