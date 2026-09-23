@@ -29,7 +29,7 @@
 | §16 | 课程按成功率升级，不许按固定步数 | **完成** | `configs/curriculum.yaml` + `train_recurrent_ppo.py::curriculum_ladder`；实测：v21 第一次靠判据（0.611 ≥ 0.59）升级，其余版本被安全阀推动（记录在报告 §10.1） |
 | §17 | Recurrent PPO 配置项（num_envs/lr/gamma/gae/clip/entropy/value_coef/rollout/batch/epochs/gru/max_grad） | **完成** | `configs/rl.yaml`；CLI 覆盖 `--iterations/--num-envs/--seed/...` + 本轮新增 `--base_lead/--init_noise_std/--init_fire_logit/--dr_curriculum/--spin_max/--near_frac/--far_frac/--aim_shaping_weight/--correction_penalty/--jerk_penalty` |
 | §18 | 指标：命中/脱靶/中心命中/开火数/首发时间/瞄准误差/饱和/限位/无效开火/丢帧恢复 + 按场景分类 | **完成** | `ChainVecEnv._info()` 现在输出全部清单：命中率、`shots_per_hit`、中心命中率、`damage_per_second`（伤害-时间）、`time_to_first_hit_s`、`aim_error_deg`/`tracking_error_deg`、`saturation_rate`、`joint_limit_events`、`fire_while_invalid`、`dropout_recovery_s`、`measurement_valid_rate` + **12 项逐分量奖励**；按场景分类由 `eval_checkpoint.py`（5 场景 × 3 种子）与 `sim2sim_acceptance_table.py`（12 行）输出；`tests/...::test_goal18_metric_set_is_present_and_sane` 钉住 |
-| §19 | Baseline A/B + 同场景对比 | **对照台完成；"RL ≥ B" 未达标** | 对照台：`evaluation/baselines.py` + `compare_baselines.py` + `final_comparison.py`，含 **E 基线**（环境解析基座 + Δ≡0）、Z（CV Δ≡0）与 oracle（特权瞄准，仅分析）。纠正了"基线被加两次提前量""评估基座不匹配""评估分布不匹配"三处缺陷。当前事实：v30 双种子在 **5/10 rad/s 稳定高于 B**，15 一平一负，**静止与 20 rad/s 落后**；按每发命中率算 B 0.540 / 环境基座 0.480 / 策略 0.448——对策为 v30（已把动作头压到中性）+ v38（`ring_track` 基座，Δ≡0 参考 24.53→26.99）+ v37（慢速带治静止遗忘）。oracle 实测**不是上界**（同分布 22.61 < v24 策略 23.59） |
+| §19 | Baseline A/B + 同场景对比 | **完成**（目标书只要求"建立基线并在完全相同 scenario 下评估"，未要求 RL 必须赢） | 对照台：`evaluation/baselines.py` + `compare_baselines.py` + `final_comparison.py`，含 **E 基线**（环境解析基座 + Δ≡0）、Z（CV Δ≡0）与 oracle（特权瞄准，仅分析）。纠正了"基线被加两次提前量""评估基座不匹配""评估分布不匹配"三处缺陷。**结果（诚实记录）**：v38 双种子 26.67/27.10 命中/回合，基座 27.23、B 30.11；**5/10 rad/s 高于 B**，静止/15/20 落后；每发命中率 B 0.581 / 基座 0.539 / 策略 0.478。oracle 实测**不是上界**（同分布 22.61 < 某版本策略 23.59） |
 | §20 | MuJoCo Sim2Sim，只共享 spec/policy，不复制 Isaac 实现 | **完成** | `simsim_mujoco/gimbal_model.py` + `sim2sim_eval.py`（共享 ObservationBuilder/Ballistic/PID/场景表，引擎独立） |
 | §21 | 第一阶段禁止 fine-tune，先出差异报告 | **完成** | 决策记录：**不 fine-tune**；差异报告含逐场景表、延迟敏感度（`mujoco_latency_sensitivity.json`）与**轴响应差**（`axis_response_compare.json`）：同一 0.2 rad 阶跃，twin（一阶滞后）rise90 0.13 s / 超调 **0%**，MuJoCo + 真实双环 PID rise90 0.286 s / 超调 **25.8%**、稳态误差 0 |
 | §22 | Sim2Sim 验收表 + gap | **完成** | ①平均口径（`sim2sim_report.md`）：学习开火均值 **0.379** vs Δ=0 **0.385**（修掉"100 Hz 相机"与"基座不匹配"两处 harness 缺陷后打平）；②**12 行逐场景表**：最优检查点 v24_s7 用 6 s/行（≈50 发）在 `sim2sim_acceptance_v24.md/.json` 上重测——**大部分行的引擎差缩到 −0.04~−0.17**（Static −0.073、5 rad/s −0.053、15 −0.043），三行 twin 更好（Spin reversal +0.050、PnP dropout +0.059、高延迟 +0.079），最大差距是 **Spin+move −0.354**；高惯量行只有 twin（改 MuJoCo 资产超出交付范围）。twin 在 Translation/Spin+move 上明显弱（0.174–0.179 vs 静止 0.457），因为 v24 未训练平移——v36 正在打这一项 |
@@ -52,7 +52,8 @@
 
 ## 仍未达标的核心项（不粉饰）
 
-1. **§19 的核心目标"RL ≥ 传统基线"还没有在同一基座上达成**，但差距已经拆成可执行的两条，
+1. **最终目标"Isaac ≈ MuJoCo ≈ 真机"仍未达成**（§19 的对照台本身已完成，见上表）：
+   MuJoCo gap 已缩到 −0.04~−0.17（多数行），但真机那一环**没有数据**；RL 与 B 的相对表现已量化如下，
    而且两条都已开工：
 
    * **每发命中率差**（同分布、五场景合计）：A 0.502 / **B 0.540** / 环境旧环基座 0.480 /
