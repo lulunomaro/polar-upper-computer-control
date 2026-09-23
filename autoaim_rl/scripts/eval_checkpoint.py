@@ -99,10 +99,18 @@ def main(argv=None) -> int:
         for name, fn, base in (("A_cv", _constant_velocity, False),
                                ("B_ring", _ring_model, False),
                                ("Z_delta0", _straight, False),
+                               # E = the environment's own analytic lead with delta=0, always firing:
+                               # the base the actor is handed, so "did the RL add value on top of what
+                               # it was given" has a number.
+                               ("E_env_base", _straight, True),
                                ("policy", rl_action_fn(policy, memory=True), None),
                                ("policy_zero_delta", zero_delta_fn(policy), None)):
-            runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=base)
-                    for s in args.eval_seeds]
+            if name == "E_env_base":
+                runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=None)
+                        for s in args.eval_seeds]
+            else:
+                runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=base)
+                        for s in args.eval_seeds]
             rates = [r["hit_rate"] for r in runs]
             row[name] = {"mean": float(np.mean(rates)), "spread": float(np.max(rates)
                                                                         - np.min(rates)),
@@ -111,8 +119,8 @@ def main(argv=None) -> int:
                          # doing less damage.  The goal's objective is damage per time, so the
                          # absolute hit count per episode is reported next to it (goal 14/18).
                          "hits_per_episode": float(np.mean([r["hits"] for r in runs]))}
-        report["strict"][key] = {k: v for k, v in row.items() if k in ("A_cv", "B_ring", "Z_delta0",
-                                                                       "policy")}
+        report["strict"][key] = {k: v for k, v in row.items()
+                                 if k in ("A_cv", "B_ring", "Z_delta0", "E_env_base", "policy")}
         report["ablation_delta_zero"][key] = {"policy": row["policy"],
                                               "policy_zero_delta": row["policy_zero_delta"]}
     if args.onnx and not args.skip_mujoco and Path(args.onnx).exists():
@@ -133,15 +141,17 @@ def main(argv=None) -> int:
                                            / f"eval_{Path(args.checkpoint).stem}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
-    print(f"{'scenario':16s} {'A':>6s} {'B':>6s} {'Z':>6s} {'policy':>7s} {'pol_d0':>7s}  "
-          f"{'hits/ep(RL)':>11s} {'hits/ep(d0)':>11s}")
+    print(f"{'scenario':16s} {'A':>6s} {'B':>6s} {'Z':>6s} {'E':>6s} {'policy':>7s} {'pol_d0':>7s}  "
+          f"{'hits/ep(RL)':>11s} {'hits/ep(d0)':>11s} {'hits/ep(E)':>10s}")
     for key, row in report["strict"].items():
         abl = report["ablation_delta_zero"][key]
         print(f"{key:16s} {row['A_cv']['mean']:6.3f} {row['B_ring']['mean']:6.3f} "
-              f"{row['Z_delta0']['mean']:6.3f} {row['policy']['mean']:7.3f} "
+              f"{row['Z_delta0']['mean']:6.3f} {row['E_env_base']['mean']:6.3f} "
+              f"{row['policy']['mean']:7.3f} "
               f"{abl['policy_zero_delta']['mean']:7.3f}  "
               f"{row['policy']['hits_per_episode']:11.2f} "
-              f"{abl['policy_zero_delta']['hits_per_episode']:11.2f}")
+              f"{abl['policy_zero_delta']['hits_per_episode']:11.2f} "
+              f"{row['E_env_base']['hits_per_episode']:10.2f}")
     if report["mujoco"]:
         print(f"{'mujoco':16s} {'learned':>7s} {'forced':>7s} {'d0':>6s}")
         for key, row in report["mujoco"].items():

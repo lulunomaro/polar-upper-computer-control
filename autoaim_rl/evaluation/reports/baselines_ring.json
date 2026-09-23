@@ -1,0 +1,140 @@
+{
+  "checkpoint": "checkpoints\\best_actor_v25_ring_s7.pt",
+  "scenarios": {
+    "spin_0_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.8339295387268066,
+        "shots": 14.109375,
+        "hits": 12.8671875
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.7924105525016785,
+        "shots": 13.828125,
+        "hits": 12.1171875
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.8354859948158264,
+        "shots": 14.2109375,
+        "hits": 12.984375
+      },
+      "baseline_E_env_lead": {
+        "hit_rate": 0.7864540815353394,
+        "shots": 13.3828125,
+        "hits": 11.5390625
+      },
+      "rl_policy": {
+        "hit_rate": 0.6205844879150391,
+        "shots": 12.4765625,
+        "hits": 8.6484375
+      }
+    },
+    "spin_5_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.33452320098876953,
+        "shots": 9.265625,
+        "hits": 2.953125
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.39208680391311646,
+        "shots": 9.2890625,
+        "hits": 3.7265625
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.4179058372974396,
+        "shots": 9.1171875,
+        "hits": 3.859375
+      },
+      "baseline_E_env_lead": {
+        "hit_rate": 0.4097670018672943,
+        "shots": 8.5,
+        "hits": 3.640625
+      },
+      "rl_policy": {
+        "hit_rate": 0.4452954828739166,
+        "shots": 9.328125,
+        "hits": 4.21875
+      }
+    },
+    "spin_10_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.36448609828948975,
+        "shots": 8.1171875,
+        "hits": 3.1640625
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.38069573044776917,
+        "shots": 9.671875,
+        "hits": 4.2734375
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.34349140524864197,
+        "shots": 9.7109375,
+        "hits": 3.7890625
+      },
+      "baseline_E_env_lead": {
+        "hit_rate": 0.41860121488571167,
+        "shots": 8.7109375,
+        "hits": 3.8515625
+      },
+      "rl_policy": {
+        "hit_rate": 0.3742298483848572,
+        "shots": 7.5390625,
+        "hits": 3.3359375
+      }
+    },
+    "spin_15_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.2602028548717499,
+        "shots": 6.5703125,
+        "hits": 2.0546875
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.41735079884529114,
+        "shots": 9.6640625,
+        "hits": 4.4921875
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.4460127055644989,
+        "shots": 9.8828125,
+        "hits": 4.7578125
+      },
+      "baseline_E_env_lead": {
+        "hit_rate": 0.44339337944984436,
+        "shots": 7.8125,
+        "hits": 3.75
+      },
+      "rl_policy": {
+        "hit_rate": 0.3108648955821991,
+        "shots": 6.6953125,
+        "hits": 2.9296875
+      }
+    },
+    "spin_20_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.39652329683303833,
+        "shots": 7.546875,
+        "hits": 3.390625
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.42761048674583435,
+        "shots": 9.5546875,
+        "hits": 4.265625
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.44482094049453735,
+        "shots": 9.28125,
+        "hits": 4.34375
+      },
+      "baseline_E_env_lead": {
+        "hit_rate": 0.41640305519104004,
+        "shots": 7.25,
+        "hits": 3.5078125
+      },
+      "rl_policy": {
+        "hit_rate": 0.32910048961639404,
+        "shots": 6.6171875,
+        "hits": 3.1015625
+      }
+    }
+  }
+}

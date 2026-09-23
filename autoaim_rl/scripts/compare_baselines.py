@@ -117,6 +117,10 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--spins", type=float, nargs="+", default=[0.0, 5.0, 10.0, 15.0, 20.0])
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "baselines.json"))
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
+                    help="analytic base the *policy* corrects; also used for the E baseline (the "
+                         "environment's own lead with delta=0), so the RL's base can be compared "
+                         "with baseline B's own tracker")
     args = ap.parse_args(argv)
     payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
     policy = RecurrentActorCritic(NetworkCfg(**payload["network"]))
@@ -147,18 +151,23 @@ def main(argv=None) -> int:
     results: dict[str, dict] = {}
     for spin in args.spins:
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
-                          episode_seconds=args.steps / ChainVecCfg().control_hz)
+                          episode_seconds=args.steps / ChainVecCfg().control_hz,
+                          base_lead=args.base_lead)
         key = f"spin_{spin:g}_rad_s"
         results[key] = {}
         for name, fn in (("baseline_A_constant_velocity", _constant_velocity),
                          ("baseline_B_ring_model", _ring_model),
-                         ("baseline_Z_straight", _straight), ("rl_policy", rl_fn)):
+                         ("baseline_Z_straight", _straight),
+                         ("baseline_E_env_lead", _straight), ("rl_policy", rl_fn)):
             # The baselines compute the *whole* aim point themselves, so the environment must not
             # also add its analytic lead on top (the double lead handicapped A and B; the RL policy
             # is a residual and legitimately uses the environment's base).  Same seed => same
             # scenario, so the comparison stays apples-to-apples.
-            env_cfg = cfg if name == "rl_policy" else dataclasses.replace(
-                cfg, residual_on_analytic_lead=False)
+            # E keeps the environment's analytic lead ON (delta=0 on top of it): that is the base the
+            # RL actor actually corrects, so it is the right reference for "is the RL better than what
+            # it was given".
+            env_cfg = (cfg if name in ("rl_policy", "baseline_E_env_lead")
+                       else dataclasses.replace(cfg, residual_on_analytic_lead=False))
             env = ChainVecEnv(num_envs=args.num_envs, cfg=env_cfg, seed=7, device="cpu")
             info = _run_env(env, fn, steps=args.steps)
             results[key][name] = {"hit_rate": info["hit_rate"], "shots": info["shots"],
@@ -167,12 +176,14 @@ def main(argv=None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"checkpoint": args.checkpoint, "scenarios": results}, indent=2)
                    + "\n", encoding="utf8")
-    header = f"{'scenario':16s} {'A: CV':>10s} {'B: ring':>10s} {'Z: straight':>12s} {'RL':>10s}"
+    header = (f"{'scenario':16s} {'A: CV':>10s} {'B: ring':>10s} {'Z: straight':>12s} "
+              f"{'E: env base':>12s} {'RL':>10s}")
     print(header)
     for key, values in results.items():
         print(f"{key:16s} {values['baseline_A_constant_velocity']['hit_rate']:10.3f} "
                f"{values['baseline_B_ring_model']['hit_rate']:10.3f} "
                f"{values['baseline_Z_straight']['hit_rate']:12.3f} "
+               f"{values['baseline_E_env_lead']['hit_rate']:12.3f} "
                f"{values['rl_policy']['hit_rate']:10.3f}")
     return 0
 
