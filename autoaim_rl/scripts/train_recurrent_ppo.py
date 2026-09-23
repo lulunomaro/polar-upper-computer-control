@@ -28,6 +28,40 @@ from policies.networks import NetworkCfg, RecurrentActorCritic       # noqa: E40
 from policies.ppo import PpoCfg, RecurrentPPO                        # noqa: E402
 
 
+def curriculum_ladder() -> list[tuple[float, float]]:
+    """(spin_max_rad_s, success_threshold) from ``configs/curriculum.yaml`` (goal §16).
+
+    Progression is a *success* criterion, not a step count: the script advances when a short
+    deterministic evaluation clears the stage's threshold.  A per-stage iteration cap exists only as
+    a safety valve so one unreachable stage cannot consume the whole budget.
+    """
+
+    stages = load_config("curriculum")["target_stages"]
+    ladder = []
+    for name, values in stages.items():
+        if values.get("motion") == "ood":
+            continue
+        ladder.append((float(values.get("spin_rad_s", 0.0)), float(values.get("threshold", 0.5))))
+    return ladder or [(0.0, 0.9), (20.0, 0.6)]
+
+
+def deterministic_hit_rate(ppo: RecurrentPPO, env: ChainVecEnv, steps: int = 50) -> float:
+    """Short deterministic rollout used as the curriculum gate (not the training metric)."""
+
+    obs, critic_obs = env.reset()
+    hidden = ppo.policy.initial_hidden(env.num_envs, ppo.device)
+    info = {}
+    for _ in range(steps):
+        obs_t = torch.as_tensor(obs, device=ppo.device, dtype=torch.float32)
+        cobs_t = torch.as_tensor(critic_obs, device=ppo.device, dtype=torch.float32)
+        with torch.no_grad():
+            action, _, _, hidden = ppo.policy.act(obs_t, cobs_t, hidden, deterministic=True)
+        obs, critic_obs, _, terminated, truncated, info = env.step(action.cpu().numpy())
+        done = torch.as_tensor(terminated | truncated, device=ppo.device, dtype=torch.float32)
+        hidden = ppo._masked_hidden(hidden, 1.0 - done)
+    return float(info.get("hit_rate", 0.0))
+
+
 def scenario_sweep(ppo: RecurrentPPO, spins=(0.0, 5.0, 10.0, 15.0, 20.0),
                    steps: int = 200, num_envs: int = 128, seed: int = 11) -> dict:
     out = {}
@@ -60,6 +94,13 @@ def main(argv=None) -> int:
                     help="disable the analytic-lead base: the policy emits the whole hit point")
     ap.add_argument("--random_init_aim", action="store_true",
                     help="do not zero-init the aim head (v2 recipe)")
+    ap.add_argument("--no_curriculum", action="store_true",
+                    help="flat 0-20 rad/s spin range (old behaviour, for A/B)")
+    ap.add_argument("--stage_eval_every", type=int, default=20,
+                    help="iterations between curriculum gate evaluations")
+    ap.add_argument("--stage_eval_steps", type=int, default=50)
+    ap.add_argument("--stage_cap", type=int, default=80,
+                    help="safety valve: max iterations inside one stage")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -88,19 +129,32 @@ def main(argv=None) -> int:
     history = []
     log_path = Path(args.out).with_suffix(".history.jsonl")
     log_path.parent.mkdir(parents=True, exist_ok=True)
+    ladder = ([(20.0, 0.0)] if args.no_curriculum else curriculum_ladder())
+    stage, stage_iters = 0, 0
+    env.cfg.spin_rad_s = (0.0, ladder[0][0])
     for chunk in range(args.iterations):
         history.extend(ppo.train(env, iterations=1, reset_env=(chunk == 0)))
+        stage_iters += 1
         entry = history[-1]
+        if stage < len(ladder) - 1 and stage_iters >= args.stage_eval_every:
+            gate = deterministic_hit_rate(ppo, env, steps=args.stage_eval_steps)
+            if gate >= ladder[stage][1] or stage_iters >= args.stage_cap:
+                stage += 1
+                stage_iters = 0
+                env.cfg.spin_rad_s = (0.0, ladder[stage][0])
+                print(f"[rl] curriculum -> stage {stage}: spin<={ladder[stage][0]:.1f} "
+                      f"(gate {gate:.3f} vs {ladder[stage - 1][1]:.2f})", flush=True)
         if chunk % 10 == 0 or chunk == args.iterations - 1:
             info = env._info()
             # the chunk's own counter restarts at 1, so log the *global* iteration
             line = {"iteration": len(history), "mean_reward": entry["mean_reward"],
                     "policy_loss": entry["policy_loss"], "value_loss": entry["value_loss"],
                     "kl": entry["kl"], "train_hit_rate": info["hit_rate"],
+                    "spin_max_rad_s": env.cfg.spin_rad_s[1], "stage": stage,
                     "wall_s": time.perf_counter() - t0}
             with log_path.open("a", encoding="utf8") as handle:     # survives an interrupted run
                 handle.write(json.dumps(line) + "\n")
-            print(f"[rl] iter {entry['iteration']:4d} reward={entry['mean_reward']:+.4f} "
+            print(f"[rl] iter {len(history):4d} reward={entry['mean_reward']:+.4f} "
                   f"hit={info['hit_rate']:.3f} kl={entry['kl']:+.4f} "
                   f"t={line['wall_s']:.0f}s", flush=True)
     wall = time.perf_counter() - t0
