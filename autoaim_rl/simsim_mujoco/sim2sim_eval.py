@@ -42,7 +42,15 @@ class OnnxPolicy:
     def __init__(self, path: str | Path) -> None:
         import onnxruntime as ort
 
-        self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        # Single-threaded on purpose.  The exported actor's fire logit sits close enough to zero that
+        # onnxruntime's intra-op reduction order decides whether a shot happens, so the same row with
+        # the same seed read 0.091 in one process and 0.000 in another (measured 2026-09-23, the
+        # 'PnP dropout 10%' row) -- the §22 table has to be reproducible before it can be quoted.
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 1
+        options.inter_op_num_threads = 1
+        self.session = ort.InferenceSession(str(path), sess_options=options,
+                                            providers=["CPUExecutionProvider"])
         meta = Path(str(path)).with_suffix(".json")
         payload = json.loads(meta.read_text(encoding="utf8")) if meta.exists() else {}
         self.hidden_size = int(payload.get("hidden_size", 128))

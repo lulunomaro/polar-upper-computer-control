@@ -17,7 +17,7 @@ jerk_penalty   = 1.0（修正量逐帧变化的价格）
 | 候选 | twin 命中/回合 | OOD 门（9 轴） | **MuJoCo 学习开火** | 结论 |
 |---|---|---|---|---|
 | v38_s11 | **27.11** | 9/9 达标 | **0.000（触发器不迁移，0 发）** | 不能作为交付 |
-| **v38_s7** | 26.67 | 8/9（远距 −39%，超预算 4 点） | **0.468 / 0.552 / 0.361 / 0.250 / 0.424**（5 行表） | **交付** |
+| **v38_s7** | 26.67 | 8/9（远距 −39%，超预算 4 点） | **0.511 / 0.444 / 0.515**（静止/10/20 rad/s，修好 harness 后的 **3 种子均值**；逐行 spread 见 JSON） | **交付** |
 
 目标书明确写"最终目标不是 Isaac Lab 命中率最高，而是 **Isaac ≈ MuJoCo ≈ 真机**"，所以交付按
 **迁移能力**选：s7 在 MuJoCo 里能开火并能命中，s11 虽然 twin 更高、OOD 门更全绿，但触发器在
@@ -32,7 +32,9 @@ MuJoCo 里一发不出（同一现象在 v26_s11 也出现过——开火通道�
 | `exports/actor.onnx` + `actor.json` | 只含 Actor 的 ONNX（hidden in/out，`critic_included: false`，ONNX↔torch ≤1.2e-7） |
 | `deployment/onnx_runtime.py` | 部署运行时示例（相机 60 Hz / RL 100 Hz / PID 1000 Hz；无新帧时 age 增长、GRU 保持） |
 | `evaluation/reports/FINAL_VERDICT.md` | §19 对照 + oracle + §23 门 + §22 12 行表 |
-| `evaluation/reports/sim2sim_acceptance_v38.md/.json` | §22 十二行逐场景 twin vs MuJoCo（6 s/行） |
+| `evaluation/reports/sim2sim_acceptance_best_actor.md/.json` | §22 十二行逐场景 twin vs MuJoCo（**3 种子均值**，6 s/行） |
+| `evaluation/reports/SIM2SIM_HARNESS_FIX_20260923.md` | 修掉的 harness 丢帧口径缺陷（含修复前后逐引擎计数） |
+| `evaluation/reports/DR_COST_20260923.md` | 全 DR 代价与 `--dr_extra` 口径 |
 | `evaluation/reports/robustness_report.md` + `check_ood_budget.py` | §23 OOD 曲线与 35% 预算门 |
 | `evaluation/reports/axis_response_compare.json` | §21 轴响应差（twin 0 超调 vs MuJoCo 真实 PID 25.8%） |
 | `docs/PHASE1_2_REPORT.md` | 完整实验史（含全部负结果与三处口径修正） |
@@ -45,4 +47,8 @@ MuJoCo 里一发不出（同一现象在 v26_s11 也出现过——开火通道�
    脆弱性本身没有解决；
 3. **远距 8–12 m 超出 35% 预算 4 个点**（v38_s7 的 OOD 曲线），v38_s11 全绿但不可交付；
 4. §12 的质量/阻尼/回齿/枪口偏移四条轴取值是**工程假设**，需台架数据标定；
-5. MuJoCo 的 Translation / Spin+move 两行仍差（v36 的平移课程在队列里验证）。
+5. MuJoCo 的 Translation / Spin+move 两行仍差（v36 的平移课程在队列里验证）；
+6. **10% 丢帧下动作头会坏**（同 ONNX、同门控：修正量强制 0 → 0.409，带修正 → 0.091）——已定位为
+   "训练里只有固定 2% 丢帧、而目标书 §12/§13 要求 0–10% 带"，`--dropout_p_max` 已接线、v42 排队补训；
+7. **MuJoCo 侧单行样本只有 ~12 发**（6 s/行），3 种子均值下静态行 spread 仍有 0.40：**行间差小于
+   ~0.15 不要当结论**，要看 `sim2sim_acceptance_best_actor.json` 里的 `mujoco_spread`。
