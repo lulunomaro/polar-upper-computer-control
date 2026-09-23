@@ -1,0 +1,55 @@
+<mujoco model="autoaim_gimbal">
+  <!-- Minimal 2-DOF gimbal for the Isaac Lab training environment (project goal §6).
+
+       Numbers come from configs/robot.yaml (mass/inertia/travel/damping/friction and the muzzle
+       offset); tests/test_phase4_gimbal_asset.py fails if the two ever disagree, because a silent
+       asset/config drift is exactly how a sim2real gap appears.
+
+       Sign conventions (see common/transforms):
+         yaw   : +z axis, positive = to the LEFT
+         pitch : -y axis, positive = muzzle UP  (a +y hinge would make positive pitch nose-down)
+
+       Contacts are disabled on purpose: this asset is about joint dynamics, the target armour is
+       modelled kinematically, and a false collision would corrupt the PID comparison.  -->
+  <compiler angle="radian" inertiafromgeom="false" autolimits="true"/>
+  <option gravity="0 0 -9.81" integrator="implicitfast"/>
+  <default>
+    <joint type="hinge" limited="true" armature="0.0010"/>
+    <geom contype="0" conaffinity="0" rgba="0.6 0.6 0.7 1"/>
+  </default>
+  <worldbody>
+    <body name="base" pos="0 0 0">
+      <geom name="base_geom" type="box" size="0.05 0.05 0.05" mass="1.5"/>
+      <body name="yaw_link" pos="0 0 0.05">
+        <!-- ⚠️ frictionloss/damping are left at 0 here *on purpose*:
+             MuJoCo's frictionloss=0.012 N·m arrives in PhysX as ~0.18 N·m (measured: 0.5 N·m
+             produced 1.19 rad/s², and the linear fit gives τ_f≈0.18, J≈0.27).  A 15x friction
+             error would silently make the Isaac gimbal behave nothing like the real one, so the
+             friction is applied by the controller side (control/pid.py) until the MuJoCo->PhysX
+             joint-friction mapping is calibrated against a bench log. -->
+        <joint name="yaw" axis="0 0 1" range="-3.1416 3.1416" damping="0.0" frictionloss="0.0"/>
+        <!-- Composite inertia about the yaw axis = this Izz + the pitch link's own Izz (0.06),
+             because PhysX uses the articulated-body inertia of everything below the joint.
+             Measured: Izz=0.20 gave 0.263 effective, so 0.14 lands on the calibrated 0.20. -->
+        <inertial pos="0 0 0" mass="0.80" diaginertia="0.038 0.038 0.14"/>
+        <geom name="yaw_geom" type="box" size="0.03 0.03 0.03" mass="0"/>
+        <body name="pitch_link" pos="0 0 0.06">
+          <joint name="pitch" axis="0 -1 0" range="-0.3491 0.6109" damping="0.0" frictionloss="0.0"/>
+          <!-- COM offset ahead of the pitch axis: m*g*d = 0.7*9.81*0.041 = 0.28 N·m, exactly the
+               gravity feed-forward the real firmware uses (configs/robot.yaml
+               gravity_torque_pitch_nm).  Without the offset the FF has nothing to cancel and the
+               loop settles 0.12 rad past its reference (measured before this fix). -->
+          <inertial pos="0.041 0 0" mass="0.70" diaginertia="0.06 0.30 0.06"/>
+          <geom name="pitch_geom" type="box" size="0.04 0.04 0.04" mass="0"/>
+          <site name="camera" pos="0 0 0" size="0.01"/>
+          <site name="muzzle" pos="0.12 0 0" size="0.01"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <!-- torque motors: the STM32 PID is what produces the torque, not an ideal position actuator -->
+    <motor name="yaw_motor" joint="yaw" gear="1" ctrlrange="-1.0 1.0"/>
+    <motor name="pitch_motor" joint="pitch" gear="1" ctrlrange="-0.9 0.9"/>
+  </actuator>
+</mujoco>

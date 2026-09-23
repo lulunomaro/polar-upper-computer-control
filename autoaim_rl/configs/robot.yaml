@@ -29,4 +29,7 @@ dynamics:
   stiction_yaw_nm: 0.018
   stiction_pitch_nm: 0.050
   gravity_torque_pitch_nm: 0.28     # 重力前馈实测 0.2–0.36
+  # 粘性阻尼（assumed）：进 MJCF 的 joint damping；量级取台架"几乎无摩擦"的 yaw
+  viscous_damping_yaw_nm_s: 0.010
+  viscous_damping_pitch_nm_s: 0.010
   control_hz: {nominal: 100.0, min: 20.0, max: 100.0}

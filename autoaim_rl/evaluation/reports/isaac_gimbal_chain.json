@@ -1,0 +1,35 @@
+{
+  "steps_per_phase": 1500,
+  "physics_dt": 0.001,
+  "camera_hz": 30.0,
+  "spin_rad_s": 6.0,
+  "joint_names": [
+    "yaw",
+    "pitch"
+  ],
+  "observation_dim": 21,
+  "observation_finite": true,
+  "torque_probe_acc_rad_s2": 2.468258798122406,
+  "constant_reference": {
+    "reference_yaw_rad": 0.1,
+    "reference_pitch_rad": 0.05,
+    "p95_yaw_error_deg": 0.05389155858923429,
+    "p95_pitch_error_deg": 1.2436819105883063,
+    "final_yaw_rad": 0.10080158710479736,
+    "final_pitch_rad": 0.06937215477228165
+  },
+  "static": {
+    "mean_tracking_error_deg": 2.190199210914555,
+    "p95_tracking_error_deg": 5.436501531658856,
+    "mean_aim_error_deg": 2.1887554228655572,
+    "final_yaw_rad": -0.029594995081424713,
+    "final_pitch_rad": 0.03846963495016098
+  },
+  "spinning": {
+    "mean_tracking_error_deg": 3.4825670389386927,
+    "p95_tracking_error_deg": 7.949347973264945,
+    "mean_aim_error_deg": 3.796743984377528,
+    "final_yaw_rad": -0.1129685789346695,
+    "final_pitch_rad": 0.034235402941703796
+  }
+}

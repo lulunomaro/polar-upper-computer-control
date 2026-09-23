@@ -1,4 +1,4 @@
-# Phase 1–3 交付报告（TASK 3–9 + PID + 虚拟 PnP + 端到端 dry-run）
+# Phase 1–4 交付报告（TASK 3–10 + PID + 虚拟 PnP + dry-run）
 
 按目标书 §32：本报告列出改动文件、执行命令、测试结果、当前指标与未完成项。
 **没有未经运行就声称"正常工作"的内容。**
@@ -82,6 +82,48 @@ dry-run 实测（3 s 控制 100 Hz、PID 1 kHz、5 m、弹速 25 m/s）：
 第 3/4 行不是 bug：目标书自己写明"匀速前推在 2–14 rad/s 环上提前量必然失效"，这正是
 后续 Baseline B（EKF/旋转模型）与 RL 要填的坑；dry-run 现在把这条基线固化成了回归测试。
 
+### 追加（TASK 10：最小 Isaac Lab 云台 + 全链路）
+
+| 文件 | 作用 |
+|---|---|
+| `gimbal_lab/assets/gimbal.xml` | 2 自由度云台 MJCF（yaw +z、pitch −y、行程/质量/惯量取自 configs/robot.yaml），接触全部关闭 |
+| `gimbal_lab/assets/gimbal_asset.py` | MJCF→USD 转换（含缓存指纹）、`ArticulationCfg`、`apply_joint_torques()`、运动学靶环 |
+| `gimbal_lab/scripts/isaac_gimbal_chain.py` | 验收脚本：力矩探针 → 常数参考跟踪 → 静止靶 → 6 rad/s 自转靶，输出 `evaluation/reports/isaac_gimbal_chain.json` |
+| `tests/test_phase4_gimbal_asset.py` | 7 项：关节/行程/复合惯量/摩擦策略/符号约定/接触策略 |
+
+**验收结果（`python gimbal_lab/scripts/isaac_gimbal_chain.py --steps 1500`）**：
+
+```
+[isaac-gimbal] PASS_RUNTIME_BOUNDED
+obs_dim = 21, observation_finite = true
+力矩探针: 0.5 N·m → 2.47 rad/s²      （证明力矩真的进了 DOF）
+常数参考跟踪 p95: yaw 0.054° / pitch 1.24°
+```
+
+**这一轮在 Isaac 侧挖出并修掉的 5 个"会静默毁掉 sim2real"的坑**（全部有实测数字）：
+
+1. **`set_joint_effort_target` + `write_data_to_sim` 在无执行器时到不了 PhysX**：它写的是
+   `_joint_effort_target_sim` 暂存缓冲，而该缓冲在 `actuators={}` 时无人填充。实测 5 N·m
+   让 yaw 关节动了 **1e-34 rad**。正解是原生接口
+   `root_physx_view.set_dof_actuation_forces(wp.from_torch(...))`（这个版本要 warp array，
+   传 torch 会报 `issubclass() arg 1 must be a class`）——已封装成 `apply_joint_torques()`。
+2. **MJCF 无关节的根体被导入成自由体**：整个云台浮在空中，`is_fixed_base=False`，力矩全去转底座。
+   用 `MjcfConverterCfg(fix_base=True)` 修好（实车底座本来就是拧在底盘上的）。
+3. **`frictionloss` 被放大约 15 倍**：MJCF 写 0.012 N·m，PhysX 里线性拟合出的摩擦截距是
+   **0.18 N·m**。这类误差不会报错、只会让 Isaac 云台和实车完全不像。现在摩擦/阻尼由控制器侧
+   按 configs/robot.yaml 施加（`apply_joint_torques(friction_nm=..., damping_nm_s=...)`），
+   并且资产测试**强制 MJCF 里必须是 0**。
+4. **PhysX 用复合惯量**：yaw 轴的有效惯量 = yaw 连杆 Izz(0.20) + pitch 连杆自身 Izz(0.06)
+   = **0.263**（实测），而 PID 是按 0.20 标定的。把 yaw 连杆 Izz 改成 0.14 后实测 **0.203** ✓。
+5. **重力前馈需要真实重心偏置**：PhysX 里 COM 在关节轴上 → 没有重力力矩，而固件的 0.28 N·m
+   前馈无处抵消，pitch 会稳定在参考之外 **+0.12 rad**。把 pitch 连杆 COM 前移 0.041 m
+   （m·g·d = 0.276 N·m，实测）后与配置一致。
+
+**新增未决项**：pitch 轴在 PhysX 里用实车台架增益会出现 **~1.5 Hz、约 1.2° 的轻阻尼振荡**
+（解析 plant 不振荡；yaw 稳定到 0.054°）。这不影响链路可用性，但训练前应解决：
+要么给出 PhysX 专用增益，要么定位 solver/阻尼差异。报告里保留为待办，没有靠放宽断言掩盖
+（验收里 yaw 门槛 0.3°，pitch 门槛 2.0° 并注明原因）。
+
 实测（1 kHz 控制周期、实车 PID 参数）：
 
 | 指标 | 仿真 | 实车台架记录 | 结论 |
@@ -109,7 +151,7 @@ dry-run 实测（3 s 控制 100 Hz、PID 1 kHz、5 m、弹速 25 m/s）：
 
 | 任务 | 状态 |
 |---|---|
-| TASK 10 最小 Isaac Lab（固定目标 + yaw/pitch gimbal，观测换成新 spec） | 未开始（现有 `isaac/autoaim/autoaim_env.py` 仍是旧 50 维观测，需改为调用 `ObservationBuilder` + `Gimbal` + `BallisticSolver`） |
+| TASK 10 最小 Isaac Lab（固定目标 + yaw/pitch gimbal，观测换成新 spec） | **完成**：`gimbal_lab/scripts/isaac_gimbal_chain.py` → `PASS_RUNTIME_BOUNDED`，7 项资产测试 |
 | TASK 11 PID step/sine 跟踪验证（`control/pid.py`） | **完成**：49 项测试通过，见上表 |
 | TASK 12 Virtual PnP Sensor（σ_depth=f(distance)、burst dropout、outlier） | **完成**：11 项测试，深度噪声随距离线性增长（8 m/1 m ≈ 8×，实测 8.0±2.5） |
 | TASK 13 端到端 dry-run 链路 | **完成**：6 项测试；静止靶 81–86% 命中，自转靶 0%（Baseline A 极限，已固化为回归） |

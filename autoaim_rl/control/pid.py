@@ -113,25 +113,74 @@ class GimbalAxisPlant:
         return self.angle, self.rate
 
 
+def _gains(robot_cfg: dict, axis: str, key: str) -> PidGains:
+    block = robot_cfg["gimbal"][axis][key]
+    return PidGains(kp=block["kp"], ki=block["ki"], kd=block["kd"], max_out=block["max_out"],
+                    max_iout=block["max_iout"])
+
+
+class GimbalPid:
+    """The position->velocity cascade **without a plant**: feedback comes from the caller.
+
+    This is the one that runs on hardware and inside Isaac Lab -- the plant there is PhysX, and in
+    deployment it is the real axis.  ``Gimbal`` below adds the analytic plant for pure-Python
+    tests.
+    """
+
+    def __init__(self, yaw_pos: PidGains, yaw_vel: PidGains, pitch_pos: PidGains,
+                 pitch_vel: PidGains, pitch_gravity_ff_nm: float = 0.0) -> None:
+        self.yaw_pos, self.yaw_vel = Pid(yaw_pos), Pid(yaw_vel)
+        self.pitch_pos, self.pitch_vel = Pid(pitch_pos), Pid(pitch_vel)
+        self.pitch_ff = float(pitch_gravity_ff_nm)
+
+    @classmethod
+    def from_config(cls, robot_cfg: dict) -> "GimbalPid":
+        return cls(_gains(robot_cfg, "yaw", "angle_pid"), _gains(robot_cfg, "yaw", "velocity_pid"),
+                   _gains(robot_cfg, "pitch", "angle_pid"),
+                   _gains(robot_cfg, "pitch", "velocity_pid"),
+                   float(robot_cfg["dynamics"].get("gravity_torque_pitch_nm", 0.0)))
+
+    def reset(self) -> None:
+        for pid in (self.yaw_pos, self.yaw_vel, self.pitch_pos, self.pitch_vel):
+            pid.reset()
+
+    def step(self, yaw_ref: float, pitch_ref: float, yaw: float, pitch: float, yaw_rate: float,
+             pitch_rate: float, dt: float, yaw_rate_ff: float = 0.0,
+             pitch_rate_ff: float = 0.0) -> dict:
+        """One tick of the cascade.  ``*_rate_ff`` is the vision chain's LOS-rate feed-forward."""
+
+        yv_ref = self.yaw_pos.step(yaw_ref, yaw, dt) + float(yaw_rate_ff)
+        pv_ref = self.pitch_pos.step(pitch_ref, pitch, dt) + float(pitch_rate_ff)
+        return {
+            "yaw_vel_ref": yv_ref,
+            "pitch_vel_ref": pv_ref,
+            "yaw_torque": self.yaw_vel.step(yv_ref, yaw_rate, dt),
+            "pitch_torque": self.pitch_vel.step(pv_ref, pitch_rate, dt) + self.pitch_ff,
+        }
+
+
 class Gimbal:
-    """Two-axis cascade: position PID -> velocity reference -> velocity PID -> torque."""
+    """``GimbalPid`` + the analytic plant, for tests that have no simulator."""
 
     def __init__(self, yaw_pos: PidGains, yaw_vel: PidGains, yaw_plant: GimbalAxisPlant,
                  pitch_pos: PidGains, pitch_vel: PidGains, pitch_plant: GimbalAxisPlant,
                  pitch_gravity_feedforward_nm: float = 0.0) -> None:
-        self.yaw = {"pos": Pid(yaw_pos), "vel": Pid(yaw_vel), "plant": yaw_plant}
-        self.pitch = {"pos": Pid(pitch_pos), "vel": Pid(pitch_vel), "plant": pitch_plant}
-        self.pitch_ff = float(pitch_gravity_feedforward_nm)
+        self.pid = GimbalPid(yaw_pos, yaw_vel, pitch_pos, pitch_vel, pitch_gravity_feedforward_nm)
+        self.yaw = {"pos": self.pid.yaw_pos, "vel": self.pid.yaw_vel, "plant": yaw_plant}
+        self.pitch = {"pos": self.pid.pitch_pos, "vel": self.pid.pitch_vel, "plant": pitch_plant}
+
+    # ``pitch_ff`` stays addressable on the wrapper because the tests tune it
+    @property
+    def pitch_ff(self) -> float:
+        return self.pid.pitch_ff
+
+    @pitch_ff.setter
+    def pitch_ff(self, value: float) -> None:
+        self.pid.pitch_ff = float(value)
 
     @classmethod
     def from_config(cls, robot_cfg: dict) -> "Gimbal":
         g, d = robot_cfg["gimbal"], robot_cfg["dynamics"]
-
-        def gains(axis: str, key: str) -> PidGains:
-            block = g[axis][key]
-            return PidGains(kp=block["kp"], ki=block["ki"], kd=block["kd"],
-                            max_out=block["max_out"], max_iout=block["max_iout"])
-
         yaw_plant = GimbalAxisPlant(
             inertia_kg_m2=d["inertia_yaw_kg_m2"], friction_nm=d["friction_yaw_nm"],
             stiction_nm=d["stiction_yaw_nm"], torque_limit_nm=g["yaw"]["torque_limit_nm"],
@@ -142,34 +191,22 @@ class Gimbal:
             torque_limit_nm=g["pitch"]["torque_limit_nm"],
             rate_limit_rad_s=g["pitch"]["rate_limit_rad_s"],
             angle_limit=tuple(g["pitch"]["travel_limit_rad"]))
-        return cls(gains("yaw", "angle_pid"), gains("yaw", "velocity_pid"), yaw_plant,
-                   gains("pitch", "angle_pid"), gains("pitch", "velocity_pid"), pitch_plant,
-                   pitch_gravity_feedforward_nm=d.get("gravity_torque_pitch_nm", 0.0))
+        return cls(_gains(robot_cfg, "yaw", "angle_pid"), _gains(robot_cfg, "yaw", "velocity_pid"),
+                   yaw_plant, _gains(robot_cfg, "pitch", "angle_pid"),
+                   _gains(robot_cfg, "pitch", "velocity_pid"), pitch_plant,
+                   float(d.get("gravity_torque_pitch_nm", 0.0)))
 
     def reset(self, yaw: float = 0.0, pitch: float = 0.0) -> None:
         self.yaw["plant"].reset(yaw)
         self.pitch["plant"].reset(pitch)
-        self.yaw["pos"].reset()
-        self.yaw["vel"].reset()
-        self.pitch["pos"].reset()
-        self.pitch["vel"].reset()
+        self.pid.reset()
 
     def step(self, yaw_ref: float, pitch_ref: float, dt: float,
              yaw_rate_ff: float = 0.0, pitch_rate_ff: float = 0.0) -> dict:
-        """One control tick.
-
-        ``*_rate_ff`` is the reference *rate* feed-forward (what the vision chain's LOS rate
-        provides in the real robot, and what the team's tuning notes call "前馈才是正解"): without
-        it a pure PID lags a moving reference badly -- measured below in test_phase3_pid.
-        """
-
-        yv_ref = self.yaw["pos"].step(yaw_ref, self.yaw["plant"].angle, dt) + float(yaw_rate_ff)
-        y_torque = self.yaw["vel"].step(yv_ref, self.yaw["plant"].rate, dt)
-        y_angle, y_rate = self.yaw["plant"].step(y_torque, dt)
-        pv_ref = (self.pitch["pos"].step(pitch_ref, self.pitch["plant"].angle, dt)
-                  + float(pitch_rate_ff))
-        p_torque = self.pitch["vel"].step(pv_ref, self.pitch["plant"].rate, dt) + self.pitch_ff
-        p_angle, p_rate = self.pitch["plant"].step(p_torque, dt)
-        return {"yaw": y_angle, "pitch": p_angle, "yaw_rate": y_rate, "pitch_rate": p_rate,
-                "yaw_vel_ref": yv_ref, "pitch_vel_ref": pv_ref,
-                "yaw_torque": y_torque, "pitch_torque": p_torque}
+        out = self.pid.step(yaw_ref, pitch_ref, self.yaw["plant"].angle, self.pitch["plant"].angle,
+                            self.yaw["plant"].rate, self.pitch["plant"].rate, dt, yaw_rate_ff,
+                            pitch_rate_ff)
+        y_angle, y_rate = self.yaw["plant"].step(out["yaw_torque"], dt)
+        p_angle, p_rate = self.pitch["plant"].step(out["pitch_torque"], dt)
+        out.update({"yaw": y_angle, "pitch": p_angle, "yaw_rate": y_rate, "pitch_rate": p_rate})
+        return out
