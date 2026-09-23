@@ -64,18 +64,25 @@ def deterministic_hit_rate(ppo: RecurrentPPO, env: ChainVecEnv, steps: int = 50)
 
 def scenario_sweep(ppo: RecurrentPPO, spins=(0.0, 5.0, 10.0, 15.0, 20.0),
                    steps: int = 200, num_envs: int = 128, seed: int = 11) -> dict:
+    """Per-scenario hit rate.  The GRU hidden state is threaded exactly like the training rollout
+    (goal 4/26): an earlier version zeroed it every step, which scored a *memoryless* policy and
+    disagreed with the curriculum gate, which did thread it."""
+
     out = {}
     for spin in spins:
         cfg = ChainVecCfg(spin_rad_s=(spin, spin), episode_seconds=steps / 100.0)
         env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device=ppo.device)
-        env.reset()
+        obs, critic = env.reset()
+        hidden = ppo.policy.initial_hidden(env.num_envs, ppo.device)
         info = {}
         for _ in range(steps):
-            obs = torch.as_tensor(env._obs(), device=ppo.device, dtype=torch.float32)
-            critic = torch.as_tensor(env._critic_obs(obs), device=ppo.device, dtype=torch.float32)
+            obs_t = torch.as_tensor(obs, device=ppo.device, dtype=torch.float32)
+            cobs_t = torch.as_tensor(critic, device=ppo.device, dtype=torch.float32)
             with torch.no_grad():
-                action, _, _, _ = ppo.policy.act(obs, critic, deterministic=True)
-            _, _, _, _, _, info = env.step(action.cpu().numpy())
+                action, _, _, hidden = ppo.policy.act(obs_t, cobs_t, hidden, deterministic=True)
+            obs, critic, _, terminated, truncated, info = env.step(action.cpu().numpy())
+            done = torch.as_tensor(terminated | truncated, device=ppo.device, dtype=torch.float32)
+            hidden = ppo._masked_hidden(hidden, 1.0 - done)
         out[f"spin_{spin:g}_rad_s"] = {"hit_rate": info["hit_rate"], "shots": info["shots"],
                                        "hits": info["hits"], "aim_error_deg": info["aim_error_deg"]}
     return out
@@ -101,12 +108,22 @@ def main(argv=None) -> int:
     ap.add_argument("--stage_eval_steps", type=int, default=50)
     ap.add_argument("--stage_cap", type=int, default=80,
                     help="safety valve: max iterations inside one stage")
+    ap.add_argument("--stage_threshold_scale", type=float, default=1.0,
+                    help="scale the config's success thresholds; the published ladder (0.9/0.85/"
+                         "0.8 ...) is unreachable inside a ~500-iteration budget, and with the "
+                         "safety valve doing the advancing the policy is pushed on before it "
+                         "consolidates (measured: v8 s7 0.259-0.381 vs v2's flat-range 0.316-0.469)")
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
+                    help="analytic lead the actor corrects (goal 4).  'ring' is baseline B's "
+                         "centre+rotation model, i.e. the strongest classical base, so the RL "
+                         "residual is measured against the model it has to beat")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    cfg = ChainVecCfg(residual_on_analytic_lead=not args.absolute_action)
+    cfg = ChainVecCfg(residual_on_analytic_lead=not args.absolute_action,
+                      base_lead=args.base_lead)
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),
@@ -138,12 +155,13 @@ def main(argv=None) -> int:
         entry = history[-1]
         if stage < len(ladder) - 1 and stage_iters >= args.stage_eval_every:
             gate = deterministic_hit_rate(ppo, env, steps=args.stage_eval_steps)
-            if gate >= ladder[stage][1] or stage_iters >= args.stage_cap:
+            threshold = ladder[stage][1] * args.stage_threshold_scale
+            if gate >= threshold or stage_iters >= args.stage_cap:
                 stage += 1
                 stage_iters = 0
                 env.cfg.spin_rad_s = (0.0, ladder[stage][0])
                 print(f"[rl] curriculum -> stage {stage}: spin<={ladder[stage][0]:.1f} "
-                      f"(gate {gate:.3f} vs {ladder[stage - 1][1]:.2f})", flush=True)
+                      f"(gate {gate:.3f} vs {threshold:.2f})", flush=True)
         if chunk % 10 == 0 or chunk == args.iterations - 1:
             info = env._info()
             # the chunk's own counter restarts at 1, so log the *global* iteration

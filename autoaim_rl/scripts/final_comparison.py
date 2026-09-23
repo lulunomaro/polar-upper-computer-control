@@ -28,13 +28,39 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from compare_baselines import _constant_velocity, _ring_model       # noqa: E402
 
 
-def rl_action_fn(policy: RecurrentActorCritic):
+def rl_action_fn(policy: RecurrentActorCritic, memory: bool = True):
+    """Roll the *recurrent* policy the way it is trained (goal 4/26: the GRU hidden state is state).
+
+    The first version of this harness called ``act(obs, critic)`` without a hidden state, which made
+    ``forward`` fall back to ``initial_hidden`` -- i.e. the GRU was zeroed at *every* step and the
+    policy was scored as a memoryless MLP while baseline B kept its own filter.  That is not the
+    "identical scenario" the goal asks for, so memory is threaded by default and the old behaviour
+    is kept behind ``--no_memory`` as an explicit ablation.
+    """
+
+    state: dict[str, object] = {"hidden": None, "last_step": None}
+
     def fn(env: ChainVecEnv):
         obs = torch.as_tensor(env._obs(), dtype=torch.float32)
         critic = torch.as_tensor(env._critic_obs(obs), dtype=torch.float32)
+        hidden = None
+        masks = None
+        if memory:
+            if state["hidden"] is None:
+                state["hidden"] = policy.initial_hidden(obs.shape[0], obs.device)
+            steps = env.step_count.detach().cpu()
+            last = state["last_step"]
+            if last is not None:
+                # an env whose counter went backwards just hit truncation and must forget
+                masks = 1.0 - (steps < last).to(torch.float32)
+            state["last_step"] = steps
+            hidden = state["hidden"]
         with torch.no_grad():
-            action, _, _, _ = policy.act(obs, critic, deterministic=True)
+            action, _, _, new_hidden = policy.act(obs, critic, hidden, masks, deterministic=True)
+        if memory:
+            state["hidden"] = new_hidden
         return action.numpy()
+
     return fn
 
 
@@ -56,6 +82,8 @@ def main(argv=None) -> int:
     ap.add_argument("--eval-seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports"
                                         / "final_comparison.json"))
+    ap.add_argument("--no_memory", action="store_true",
+                    help="ablation: zero the GRU hidden state every step (the old, biased harness)")
     args = ap.parse_args(argv)
     policies = []
     for path in args.checkpoints:
@@ -76,7 +104,7 @@ def main(argv=None) -> int:
                          "spread": float(np.max([r["hit_rate"] for r in runs])
                                          - np.min([r["hit_rate"] for r in runs]))}
         for i, policy in enumerate(policies):
-            fn = rl_action_fn(policy)
+            fn = rl_action_fn(policy, memory=not args.no_memory)
             runs = [run(cfg, fn, args.num_envs, args.steps, s) for s in args.eval_seeds]
             rates = [r["hit_rate"] for r in runs]
             row[f"rl_policy_{i}"] = {"mean": float(np.mean(rates)),

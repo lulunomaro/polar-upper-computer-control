@@ -1,0 +1,160 @@
+{
+  "num_envs": 128,
+  "steps": 200,
+  "eval_seed": 1,
+  "rows": [
+    {
+      "spin": 0.0,
+      "baseline_A": {
+        "hit_rate": 0.8218501210212708,
+        "shots": 14.0546875,
+        "hits": 12.703125,
+        "aim_error_deg": 8.653596878051758
+      },
+      "baseline_B": {
+        "hit_rate": 0.771759033203125,
+        "shots": 13.75,
+        "hits": 11.6640625,
+        "aim_error_deg": 9.124310493469238
+      },
+      "baseline_zero": {
+        "hit_rate": 0.8346814513206482,
+        "shots": 14.203125,
+        "hits": 13.0,
+        "aim_error_deg": 8.643092155456543
+      },
+      "best_actor_v8_s7": {
+        "rl_memless": {
+          "hit_rate": 0.37650975584983826,
+          "shots": 11.640625,
+          "hits": 4.71875,
+          "aim_error_deg": 14.250097274780273,
+          "mean_abs_delta_m": 0.21661630392074585
+        },
+        "rl_memory": {
+          "hit_rate": 0.3635406792163849,
+          "shots": 12.421875,
+          "hits": 4.6796875,
+          "aim_error_deg": 17.641990661621094,
+          "mean_abs_delta_m": 0.31653135642409325
+        },
+        "rl_memless_force_fire": {
+          "hit_rate": 0.352137953042984,
+          "shots": 11.7265625,
+          "hits": 4.625,
+          "aim_error_deg": 13.990706443786621,
+          "mean_abs_delta_m": 0.21666966151446104
+        },
+        "rl_memory_force_fire": {
+          "hit_rate": 0.36090168356895447,
+          "shots": 12.3671875,
+          "hits": 4.6328125,
+          "aim_error_deg": 17.674272537231445,
+          "mean_abs_delta_m": 0.3146636255830526
+        }
+      }
+    },
+    {
+      "spin": 5.0,
+      "baseline_A": {
+        "hit_rate": 0.38235533237457275,
+        "shots": 6.890625,
+        "hits": 2.6484375,
+        "aim_error_deg": 10.552213668823242
+      },
+      "baseline_B": {
+        "hit_rate": 0.3951875567436218,
+        "shots": 7.1015625,
+        "hits": 2.8515625,
+        "aim_error_deg": 9.76223373413086
+      },
+      "baseline_zero": {
+        "hit_rate": 0.3979495167732239,
+        "shots": 6.6328125,
+        "hits": 2.6640625,
+        "aim_error_deg": 9.537591934204102
+      },
+      "best_actor_v8_s7": {
+        "rl_memless": {
+          "hit_rate": 0.3705975413322449,
+          "shots": 9.71875,
+          "hits": 4.0390625,
+          "aim_error_deg": 14.860610961914062,
+          "mean_abs_delta_m": 0.21956260323524476
+        },
+        "rl_memory": {
+          "hit_rate": 0.4143045246601105,
+          "shots": 10.890625,
+          "hits": 4.53125,
+          "aim_error_deg": 17.90750503540039,
+          "mean_abs_delta_m": 0.3104771839827299
+        },
+        "rl_memless_force_fire": {
+          "hit_rate": 0.3762718737125397,
+          "shots": 10.1328125,
+          "hits": 4.1953125,
+          "aim_error_deg": 14.746078491210938,
+          "mean_abs_delta_m": 0.2204991278797388
+        },
+        "rl_memory_force_fire": {
+          "hit_rate": 0.4084447920322418,
+          "shots": 10.8125,
+          "hits": 4.4296875,
+          "aim_error_deg": 17.92575454711914,
+          "mean_abs_delta_m": 0.3084935672581196
+        }
+      }
+    },
+    {
+      "spin": 10.0,
+      "baseline_A": {
+        "hit_rate": 0.30574390292167664,
+        "shots": 3.546875,
+        "hits": 1.234375,
+        "aim_error_deg": 13.696088790893555
+      },
+      "baseline_B": {
+        "hit_rate": 0.422926127910614,
+        "shots": 5.90625,
+        "hits": 2.5625,
+        "aim_error_deg": 12.579809188842773
+      },
+      "baseline_zero": {
+        "hit_rate": 0.41792136430740356,
+        "shots": 5.234375,
+        "hits": 2.3984375,
+        "aim_error_deg": 12.196995735168457
+      },
+      "best_actor_v8_s7": {
+        "rl_memless": {
+          "hit_rate": 0.30091673135757446,
+          "shots": 3.5078125,
+          "hits": 1.4765625,
+          "aim_error_deg": 12.184463500976562,
+          "mean_abs_delta_m": 0.220483980178833
+        },
+        "rl_memory": {
+          "hit_rate": 0.36073505878448486,
+          "shots": 5.8203125,
+          "hits": 2.6953125,
+          "aim_error_deg": 16.06912612915039,
+          "mean_abs_delta_m": 0.31032551877200604
+        },
+        "rl_memless_force_fire": {
+          "hit_rate": 0.33522412180900574,
+          "shots": 3.6171875,
+          "hits": 1.5390625,
+          "aim_error_deg": 12.418012619018555,
+          "mean_abs_delta_m": 0.22140811771154403
+        },
+        "rl_memory_force_fire": {
+          "hit_rate": 0.34591007232666016,
+          "shots": 5.734375,
+          "hits": 2.5078125,
+          "aim_error_deg": 16.050912857055664,
+          "mean_abs_delta_m": 0.3080712240189314
+        }
+      }
+    }
+  ]
+}
