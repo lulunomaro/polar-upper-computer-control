@@ -122,18 +122,52 @@ def main(argv=None) -> int:
                     help="distance-bucket fractions the policy was *trained* with; pass them so the "
                          "evaluation uses the same distance distribution (v24 trains with 0.2/0.2)")
     ap.add_argument("--far_frac", type=float, default=0.0)
+    # Goal 12/13: the axes that moved behind switches are only measurable if the *evaluation* can
+    # turn them on too.  Without these, "what does this checkpoint cost under full DR" could only be
+    # read off a training run's own before/after lines, i.e. never for the delivered artefact and
+    # never for two arms side by side.  Every default here is neutral, so existing invocations score
+    # exactly what they scored before.
+    ap.add_argument("--dr_extra", action="store_true",
+                    help="score under the goal-12 axes wired today: PID-gain-equivalent +/-20%%, "
+                         "muzzle dispersion 0-3 mrad, 2%% gross outliers, mass 0.7-1.3x, damping "
+                         "0.4-2.0x, backlash 0-2 mrad, barrel alignment +/-0.2 deg, muzzle offset "
+                         "+/-5 mm")
+    ap.add_argument("--two_plate_frac", type=float, default=0.0,
+                    help="fraction of environments carrying 2 armour plates (goal 9); match the value "
+                         "the arm trained with")
+    ap.add_argument("--spin_accel_max", type=float, default=0.0,
+                    help="|angular acceleration| cap in rad/s^2 (goal 9 spin accel/decel)")
+    ap.add_argument("--static_frac", type=float, default=0.0,
+                    help="fraction of environments held in the 0-1 rad/s slow band (goal 16)")
+    ap.add_argument("--target_motion", default="static",
+                    choices=("static", "cv", "constant_accel", "random_accel"),
+                    help="target translation mode (goal 9); match the arm's training value")
     args = ap.parse_args(argv)
     policy = load_policy(args.checkpoint)
     report: dict = {"checkpoint": args.checkpoint, "num_envs": args.num_envs,
                     "steps": args.steps, "eval_seeds": args.eval_seeds, "strict": {},
-                    "ablation_delta_zero": {}, "mujoco": {}}
+                    "ablation_delta_zero": {}, "mujoco": {},
+                    # the distribution this checkpoint was scored on, so the number cannot be
+                    # silently compared against a rollout that used different DR switches
+                    "scored_with": {"base_lead": args.base_lead, "dr_extra": bool(args.dr_extra),
+                                    "two_plate_frac": float(args.two_plate_frac),
+                                    "spin_accel_max": float(args.spin_accel_max),
+                                    "static_frac": float(args.static_frac),
+                                    "target_motion": args.target_motion,
+                                    "near_frac": float(args.near_frac),
+                                    "far_frac": float(args.far_frac)}}
     for spin in args.spins:
         key = f"spin_{spin:g}_rad_s"
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
                           episode_seconds=args.steps / ChainVecCfg().control_hz,
                           base_lead=args.base_lead,
                           near_frac=args.near_frac,
-                          far_frac=args.far_frac)
+                          far_frac=args.far_frac,
+                          dr_extra=bool(args.dr_extra),
+                          two_plate_frac=float(args.two_plate_frac),
+                          spin_accel_max=float(args.spin_accel_max),
+                          static_frac=float(args.static_frac),
+                          target_motion=args.target_motion)
         row: dict = {}
         for name, fn, base in (("A_cv", _constant_velocity, False),
                                ("B_ring", _ring_model, False),
@@ -191,6 +225,11 @@ def main(argv=None) -> int:
                                            / f"eval_{Path(args.checkpoint).stem}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+    sw = report["scored_with"]
+    print(f"[eval] scored_with base_lead={sw['base_lead']} dr_extra={sw['dr_extra']} "
+          f"two_plate_frac={sw['two_plate_frac']:g} spin_accel_max={sw['spin_accel_max']:g} "
+          f"static_frac={sw['static_frac']:g} target_motion={sw['target_motion']} "
+          f"near/far={sw['near_frac']:g}/{sw['far_frac']:g}")
     print(f"{'scenario':16s} {'A':>6s} {'B':>6s} {'Z':>6s} {'E':>6s} {'policy':>7s} {'pol_d0':>7s}  "
           f"{'hits/ep(RL)':>11s} {'hits/ep(d0)':>11s} {'hits/ep(E)':>10s}")
     for key, row in report["strict"].items():

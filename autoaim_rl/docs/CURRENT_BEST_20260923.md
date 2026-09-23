@@ -8,25 +8,25 @@
 这份文件是"给人看的当前状态"：配方、复现命令、指标、产物路径、以及**还没做到的事**。
 逐条对照（§1–§39）见 `docs/GOAL_CONFORMANCE.md`；完整实验史（含所有负结果）见 `docs/PHASE1_2_REPORT.md`。
 
-## 1. 配方（截至 18:55，v38 仍在队列里）
+## 1. 配方（交付件 = v38_s7；2026-09-23 22:25 快照）
 
 ```
-base_lead      = ring             # 环模型解析基座（v38 将换成 ring_track：带滑行 + ω 平滑）
+base_lead      = ring_track       # 环模型 + 滑行 + ω 平滑（交付件 v38_s7 用的解析基座）
 aim head 初值   = 零初始化（= 基座本身）
 exploration std = 0.05（上限 0.10）  # 默认 0.3 m 是板半宽的 4.4 倍，会把动作头带坏
 jerk_penalty   = 1.0              # 修正量逐帧变化的价格（默认 -0.02 ≈ 无）
 课程            = configs/curriculum.yaml，按成功率升级，阈值 ×0.65、cap 60
-dr_extra       = 关（打开会加 PID 增益等价/散布/离群/质量/阻尼/回齿/枪管误差）
+dr_extra       = 训练时关；**测量已单独做**（见 §2.2：交付件在全 DR 下 −12.6%）
 ```
 
 复现（单 seed，约 15 分钟，256 环境）：
 
 ```bash
 python scripts/train_recurrent_ppo.py --iterations 500 --num-envs 256 --seed 7 \
-    --base_lead ring --init_noise_std 0.05 --max_noise_std 0.10 --jerk_penalty 1.0 \
+    --base_lead ring_track --init_noise_std 0.05 --max_noise_std 0.10 --jerk_penalty 1.0 \
     --stage_cap 60 --stage_threshold_scale 0.65 \
-    --out evaluation/reports/rl_train_v30_smooth_s7.json \
-    --checkpoint checkpoints/best_actor_v30_smooth_s7.pt
+    --out evaluation/reports/rl_train_v38_track_s7.json \
+    --checkpoint checkpoints/best_actor_v38_track_s7.pt
 ```
 
 ## 2. 指标（严格口径：3 评估种子 × 128 环境 × 200 步，同基座/同距离分布，命中/回合 = 5 场景合计）
@@ -54,10 +54,24 @@ python scripts/train_recurrent_ppo.py --iterations 500 --num-envs 256 --seed 7 \
 
 \* E 的绝对值随距离分布变化（默认分布 25.31，0.2/0.2 桶 23.26）。
 
-**结论**：动作头已经是**中性**（v30 双种子对各自 Δ≡0 是 −0.04 / −0.48，均值 +0.04；v9 时代是 −5.0）；
-5 / 10 rad/s **稳定高于 B**；15 rad/s 一平一负；**静止（课程遗忘）与 20 rad/s 仍落后**。
-差距已量化为两条并各有对策在跑：基座质量（v38 `ring_track`，Δ≡0 参考 24.53 → 26.99）与静止遗忘
-（v37 `--static_frac 0.25`，慢速环境占比 0.053 → 0.279）。
+**结论（交付件 v38_s7，同分布严格口径）**：合计 26.67 hits/ep，同分布 Δ≡0 参考 27.21、B 27.05 ——
+**基座质量已经与 B 同级**；动作头贡献 −0.54，即"中性"（v9 时代是 −5.0）；
+**5 / 10 rad/s 高于 B**（0.407/0.451 vs 0.364/0.377），15 rad/s 平（0.409 vs 0.447 仍负）、
+20 rad/s 负（0.411 vs 0.465）、**静止仍是最大缺口**（0.591 vs 0.853，v37 的 `--static_frac` 在打）。
+
+### 2.2 全 DR 代价（2026-09-23 新增，`evaluation/reports/DR_COST_20260923.md`）
+
+`eval_checkpoint.py --dr_extra` 让**冻结的检查点**也能在附加 DR 轴上打分（JSON 记 `scored_with`）：
+
+| 量 | 干净 | 全 DR | 变化 |
+|---|---|---|---|
+| 交付件 hits/ep | 26.67 | **23.31** | −12.6% |
+| 它的解析基座 E hits/ep | 27.23 | 22.98 | −15.6% |
+| 动作头贡献 | −0.54 | **+0.38** | 由中性转正 |
+
+即：策略比它修正的解析基座更抗 DR；全 DR 下 spin≥5 每一行都高于 A/B/E。
+负结果同时记录：用同样预算**从零开全 DR 训练**的 v34 反而更差（干净 25.30 / 全 DR 21.26），
+说明"把 DR 打开重训"在本预算下不划算。
 
 ## 3. 口径铁律（今天踩了 6 次同类坑，全部已修）
 
@@ -73,6 +87,7 @@ python scripts/train_recurrent_ppo.py --iterations 500 --num-envs 256 --seed 7 \
 | 文件 | 内容 |
 |---|---|
 | `FINAL_VERDICT.md` | 一条命令 `scripts/final_verdict.py` 生成的汇总（§19 对照 + oracle + §23 门 + §22 12 行表） |
+| `DR_COST_20260923.md` | 全 DR 代价（`--dr_extra` 前后，交付件 vs 从零开 DR 的 v34 负结果） |
 | `EVAL_TABLE.md` | 所有 `eval_*.json` 的横向汇总（含每个检查点的 Δ≡0 与头贡献） |
 | `sim2sim_acceptance*.md/.json` | §22 十二行 twin vs MuJoCo 表（含引擎差） |
 | `robustness_report.md` + `check_ood_budget.py` | §23 OOD 曲线与 35% 预算门（v24_s7 9/9 达标） |
@@ -81,8 +96,10 @@ python scripts/train_recurrent_ppo.py --iterations 500 --num-envs 256 --seed 7 \
 
 ## 5. 还没做到（诚实清单）
 
-1. **§19 未达标**：静止与 20 rad/s 仍低于 B；对策 v37/v38 在队列里，未验证；
-2. **§22**：MuJoCo 侧 Translation / Spin+move 行仍明显差（v36 在打），高惯量行只有 twin；
+1. **§19 未达标**：交付件仍低于 B 的两行 = 静止（0.591 vs 0.853）与 20 rad/s（0.411 vs 0.465），
+   15 rad/s 平手偏负；对策 v37（慢速带）已出但组合（v39）是负结果，静止缺口仍在；
+2. **§22**：12 行表里引擎差最大的是 PnP dropout（+0.389：twin 0.445 / MuJoCo 0.056）、
+   高延迟（+0.180）、低弹速（+0.166）与 spin+move（−0.142）；平移两行本身就低（twin 0.142 / MuJoCo 0.148，v36 在打）；
 3. **§12 四轴数值**（质量/阻尼/回齿/枪口偏移）是**工程假设**，需台架数据标定；
 4. **§27–§30**：真机 shadow mode / 无弹测试 / 低射频 / 实车日志校准——**需要真机与实车日志**；
 5. 训练仍**单卡串行**（30 分钟/seed 级别），种子方差虽已从 0.375 降到 0.09，但尚未做多种子统计检验。

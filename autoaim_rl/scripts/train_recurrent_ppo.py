@@ -60,6 +60,25 @@ def dr_ladder() -> list[float]:
     return out or [1.0]
 
 
+def should_advance_stage(gate: float, threshold: float, stage_iters: int,
+                         stage_cap: int) -> tuple[bool, str]:
+    """Goal §16's progression rule: advance on the *success* criterion, not on a step count.
+
+    Returns ``(advance, reason)``.  ``stage_cap > 0`` keeps the historical safety valve (advance
+    after that many iterations inside one stage, reason ``"valve"``), so a stage that turns out to be
+    unreachable cannot eat the whole budget.  ``stage_cap <= 0`` disables the valve: the stage then
+    only advances when the deterministic gate clears the threshold, which is the strict reading of
+    "不要只使用固定训练步数作为升级标准".  Whatever the valve does, the reason travels into the log so
+    a reader can tell a threshold-cleared stage from a forced one.
+    """
+
+    if gate >= threshold:
+        return True, "gate"
+    if stage_cap > 0 and stage_iters >= stage_cap:
+        return True, "valve"
+    return False, "hold"
+
+
 def deterministic_hit_rate(ppo: RecurrentPPO, env: ChainVecEnv, steps: int = 50) -> float:
     """Short deterministic rollout used as the curriculum gate (not the training metric)."""
 
@@ -126,7 +145,9 @@ def main(argv=None) -> int:
                     help="iterations between curriculum gate evaluations")
     ap.add_argument("--stage_eval_steps", type=int, default=50)
     ap.add_argument("--stage_cap", type=int, default=80,
-                    help="safety valve: max iterations inside one stage")
+                    help="safety valve: max iterations inside one stage; 0 disables the valve so a "
+                         "stage can only advance on its success threshold (goal 16's 'no fixed step "
+                         "count' rule, at the cost of a stage that may never clear)")
     ap.add_argument("--stage_threshold_scale", type=float, default=1.0,
                     help="scale the config's success thresholds; the published ladder (0.9/0.85/"
                          "0.8 ...) is unreachable inside a ~500-iteration budget, and with the "
@@ -300,7 +321,8 @@ def main(argv=None) -> int:
         if stage < len(ladder) - 1 and stage_iters >= args.stage_eval_every:
             gate = deterministic_hit_rate(ppo, env, steps=args.stage_eval_steps)
             threshold = ladder[stage][1] * args.stage_threshold_scale
-            if gate >= threshold or stage_iters >= args.stage_cap:
+            advance, reason = should_advance_stage(gate, threshold, stage_iters, args.stage_cap)
+            if advance:
                 stage += 1
                 stage_iters = 0
                 env.cfg.spin_rad_s = (0.0, ladder[stage][0])
@@ -311,7 +333,7 @@ def main(argv=None) -> int:
                 if dr_scales:
                     env.cfg.dr_scale = dr_scales[min(stage, len(dr_scales) - 1)]
                 print(f"[rl] curriculum -> stage {stage}: spin<={ladder[stage][0]:.1f} "
-                      f"(gate {gate:.3f} vs {threshold:.2f})"
+                      f"(gate {gate:.3f} vs {threshold:.2f} by {reason})"
                       + (f" dr_scale={env.cfg.dr_scale:.2f}" if dr_scales else ""), flush=True)
         if chunk % 10 == 0 or chunk == args.iterations - 1:
             info = env._info()

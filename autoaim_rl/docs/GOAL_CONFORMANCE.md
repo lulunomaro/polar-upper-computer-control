@@ -7,12 +7,12 @@
 * **部分** —— 有实现，但验收数字未达目标书的口径或仍有缺口（缺什么写在证据里）；
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
-更新时间 2026-09-23。总测试数 **123**（`cd autoaim_rl; python -m unittest discover -s tests`）。
+更新时间 2026-09-23。总测试数 **147**（`cd autoaim_rl; python -m unittest discover -s tests`）。
 
 ## 复现（三条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 139 项）
+# 1) 全量单测（当前 147 项）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m unittest discover -s tests
 
 # 2) 交付件的完整验收（§19 对照 + oracle + §23 门 + §22 十二行表）
@@ -41,11 +41,11 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §9 | 目标运动/自转生成器（含 S 曲线、stop-and-go、随机加速、自转反转换向） | **完成（缺"恒定加速度"一种模式）** | twin 现有：静止 / 匀速（`target_motion=cv`，±50° 侧向带=直线/侧向/对角）/ S 曲线 / stop-and-go / 随机加速度（OU）、自转常量与加减速（`--spin_accel_max`）、自转反向（`spin_flip_per_s`）、2 板/4 板（`--two_plate_frac`）、距离/仰角随机；**未实现**恒加速度直线运动 | 
 | §10 | Virtual PnP：距离相关深度噪声、偏置、置信度、延迟、抖动、丢帧/连丢、离群 | **完成** | `perception/virtual_pnp.py`（σ_depth=f(distance) 实测 8 m/1 m ≈ 8×，8.0±2.5）；`tests/test_phase5_virtual_pnp.py` 11 项 |
 | §11 | 真实延迟队列（不是加随机数）+ `measurement_age` 进观测 | **完成** | `perception/virtual_pnp.py` 的 `_queue`；`builder.build(..., age_s=...)`；`deployment/onnx_runtime.py` 里无新帧时 age 增长（`tests/test_phase10_deployment_runtime.py`） |
-| §12 | Strong DR 清单 | **完成（全部接线；4 轴取值待台架标定）** | twin 现在接线：距离、自转、反转、延迟、深度噪声、横向噪声、yaw 噪声、丢帧/连丢、弹速、火力延迟、惯量、摩擦、**PID 增益等价 ±20%、枪口散布 0–3 mrad、离群帧 2%、质量 0.7–1.3×、阻尼 0.4–2.0×、回齿 0–2 mrad、枪管安装误差 ±0.2°、枪口偏移 ±5 mm、2 板配置、自转加/减速**（后 9 项在 `--dr_extra` / 目标生成器开关下，默认关）。实测：全开时 10 rad/s 命中率 0.338 → **0.213**。**质量/阻尼/回齿/枪口偏移的取值是工程假设**（`configs/domain_randomization.yaml` 的 `assumed` 标注），需要台架/实车数据校准 |
+| §12 | Strong DR 清单 | **完成（全部接线；4 轴取值待台架标定）** | twin 现在接线：距离、自转、反转、延迟、深度噪声、横向噪声、yaw 噪声、丢帧/连丢、弹速、火力延迟、惯量、摩擦、**PID 增益等价 ±20%、枪口散布 0–3 mrad、离群帧 2%、质量 0.7–1.3×、阻尼 0.4–2.0×、回齿 0–2 mrad、枪管安装误差 ±0.2°、枪口偏移 ±5 mm、2 板配置、自转加/减速**（后 9 项在 `--dr_extra` / 目标生成器开关下，默认关）。**质量/阻尼/回齿/枪口偏移的取值是工程假设**（`configs/domain_randomization.yaml` 的 `assumed` 标注），需要台架/实车数据校准。**2026-09-23 增补**：`eval_checkpoint.py --dr_extra`（+ `--two_plate_frac/--spin_accel_max/--static_frac/--target_motion`）让**任意检查点**都能在同一分布下打分，JSON 里记 `scored_with`；实测交付件在附加轴上 26.67 → **23.31** hits/ep（−12.6%），而它修正的解析基座 27.23 → 22.98（−15.6%），全 DR 下 spin≥5 每一行都高于 A/B/E —— `evaluation/reports/DR_COST_20260923.md` |
 | §13 | DR 强度课程 DR0→DR7，不许一上来全开 | **完成**（代码） | `ChainVecCfg.dr_scale`（0 = 全部塌到中点，任务轴不动）+ `--dr_curriculum` 按 `configs/curriculum.yaml` 的 DRx.scale 逐级升；`tests/test_phase8_chain_vec_env.py::DrCurriculumTests` 2 项 |
 | §14 | 奖励：命中/中心命中/伤害/有效开火 − 脱靶/弹药/饱和/限位/抖动 + 稠密 shaping，且 hit ≫ shaping | **完成（含一处修正）** | `chain_vec_env.py` 奖励项 + **逐分量记账**（`reward_*` 键）；新增 `aim_quality_weight`（§14 的 `impact_point_distance_reward`）与 `joint_limit_mode=event`。**实测缺陷**：限位罚分原本按"每步"计，近距 0.4 m 目标因弹道参考超俯仰限位被罚 −38/回合（是命中奖励的 8 倍），教出"近距是陷阱"——这正是 §23 近距 −81% 的成因；`tests/...::JointLimitModeTests` 钉住修正 |
 | §15 | 训练用弹道与评测用弹道**互相独立** | **完成** | 训练侧 = twin 的扫掠线段判定；评测侧 = `evaluation/projectile.py`（独立 RK4），MuJoCo 用它打分 |
-| §16 | 课程按成功率升级，不许按固定步数 | **完成** | `configs/curriculum.yaml` + `train_recurrent_ppo.py::curriculum_ladder`；实测：v21 第一次靠判据（0.611 ≥ 0.59）升级，其余版本被安全阀推动（记录在报告 §10.1） |
+| §16 | 课程按成功率升级，不许按固定步数 | **完成（判据可核对；严格模式待跑）** | `configs/curriculum.yaml` + `train_recurrent_ppo.py::curriculum_ladder` + **`should_advance_stage`**：升级原因现在写进日志（`by gate` = 判据达标 / `by valve` = 安全阀到期），`--stage_cap 0` 关掉安全阀后只剩成功率一条路。**实测（2026-09-23）**：v34 的 stage 6/7 是 `gate 0.278 vs 0.42 by valve`，即那两次是**固定步数推动**的，不算达标；7 项新测试钉住判据（`tests/test_curriculum_advance.py`） |
 | §17 | Recurrent PPO 配置项（num_envs/lr/gamma/gae/clip/entropy/value_coef/rollout/batch/epochs/gru/max_grad） | **完成** | `configs/rl.yaml`；CLI 覆盖 `--iterations/--num-envs/--seed/...` + 本轮新增 `--base_lead/--init_noise_std/--init_fire_logit/--dr_curriculum/--spin_max/--near_frac/--far_frac/--aim_shaping_weight/--correction_penalty/--jerk_penalty` |
 | §18 | 指标：命中/脱靶/中心命中/开火数/首发时间/瞄准误差/饱和/限位/无效开火/丢帧恢复 + 按场景分类 | **完成** | `ChainVecEnv._info()` 现在输出全部清单：命中率、`shots_per_hit`、中心命中率、`damage_per_second`（伤害-时间）、`time_to_first_hit_s`、`aim_error_deg`/`tracking_error_deg`、`saturation_rate`、`joint_limit_events`、`fire_while_invalid`、`dropout_recovery_s`、`measurement_valid_rate` + **12 项逐分量奖励**；按场景分类由 `eval_checkpoint.py`（5 场景 × 3 种子）与 `sim2sim_acceptance_table.py`（12 行）输出；`tests/...::test_goal18_metric_set_is_present_and_sane` 钉住 |
 | §19 | Baseline A/B + 同场景对比 | **完成**（目标书只要求"建立基线并在完全相同 scenario 下评估"，未要求 RL 必须赢） | 对照台：`evaluation/baselines.py` + `compare_baselines.py` + `final_comparison.py`，含 **E 基线**（环境解析基座 + Δ≡0）、Z（CV Δ≡0）与 oracle（特权瞄准，仅分析）。纠正了"基线被加两次提前量""评估基座不匹配""评估分布不匹配"三处缺陷。**结果（诚实记录）**：v38 双种子 26.67/27.10 命中/回合，基座 27.23、B 30.11；**5/10 rad/s 高于 B**，静止/15/20 落后；每发命中率 B 0.581 / 基座 0.539 / 策略 0.478。oracle 实测**不是上界**（同分布 22.61 < 某版本策略 23.59） |
@@ -71,21 +71,30 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 
 ## 仍未达标的核心项（不粉饰）
 
-1. **最终目标"Isaac ≈ MuJoCo ≈ 真机"仍未达成**（§19 的对照台本身已完成，见上表）：
-   MuJoCo gap 已缩到 −0.04~−0.17（多数行），但真机那一环**没有数据**；RL 与 B 的相对表现已量化如下，
-   而且两条都已开工：
+1. **最终目标"Isaac ≈ MuJoCo ≈ 真机"仍未达成**：真机那一环**没有数据**；引擎差本身已量化
+   （12 行表，多数行 |gap| ≤ 0.17，`evaluation/reports/FINAL_VERDICT.md`）。交付件
+   `best_actor_v38_track_s7.pt`（= `checkpoints/best_actor.pt`）的实测位置：
 
-   * **每发命中率差**（同分布、五场景合计）：A 0.502 / **B 0.540** / 环境旧环基座 0.480 /
-     v24 策略 0.448。也就是说：环境的 2 帧环基座比 B 自己的跟踪器差 6 个点，动作头再扣 3 个点。
-   * 对策：**动作头**由 v30（`--jerk_penalty 1.0`）压到中性（25.77 vs 它自己的 Δ≡0 25.81，差 −0.04，
-     而 v9 时代是 −5.0）；**基座**换成新 `ring_track`（带滑行 + ω 平滑），Δ≡0+一直开火的参考从
-     24.53 提到 **26.99**，与 B 的 27.05 同级。**v38 = v30 配方 + ring_track** 正在队列里，
-     它是"同级基座 + 中性动作头"的第一次组合。
-   * 另外两条历史修正：oracle（读真值）**不是上界**（同分布下 22.61 < v24 策略 23.59，因为它的指令
-     逐帧抖动、门控窗口更少）；静止场景的落后已归因于**课程遗忘**（末段只有 5% 环境 ω<1），
-     v37 用 `--static_frac 0.25` 打。
-2. **§22 Sim2Sim gap**：MuJoCo 侧学习开火仍低于 Δ=0（0.391/0.250/0.167 vs 0.458/0.435/0.455）。
-3. **§23 OOD**：近距/远距/ω22 三条超预算（v24/v27 在打）。
-4. **§12 DR 的 9 条轴未接线**（清单见上）。
-5. **§18/§35 的部分指标与日志**未实现（首发时间、伤害-时间、GRU hidden 统计、奖励分量逐项）。
+   * **五场景合计 hits/ep = 26.67**（同分布 Δ≡0 参考 27.21、B 27.05 同级）；动作头贡献 **−0.54**，
+     v9 时代的 −5.0 已修到中性（零初始化 + std 0.05 + `--jerk_penalty 1.0`）。
+   * **全 DR（`--dr_extra`）下 23.31** vs 它自己的解析基座 22.98（策略 −12.6% vs 基座 −15.6%），
+     spin≥5 每一行都高于 A/B/E：`evaluation/reports/DR_COST_20260923.md`。
+   * **尚未拉平的两处（有数字）**：静止行 0.542–0.591 vs 同基座 0.724–0.762（课程遗忘，v37 的
+     `--static_frac` 在打）；平移行 twin 0.142 / MuJoCo 0.148（v36 平移课程在打）。
+   * 历史修正保留：oracle（读真值）**不是上界**（同分布 22.61 < 当时策略 23.59，因为它的指令
+     逐帧抖动、门控窗口更少）。
+2. **§22 Sim2Sim**：12 行表已出（`evaluation/reports/sim2sim_acceptance_best_actor_v38_track_s7.md`）。
+   MuJoCo 学习开火在 10/20 rad/s 已**高于** Δ≡0（0.500/0.467 vs 0.417/0.417），但**静止行仍低于**
+   （0.500 vs 0.720）；引擎差最大的是 **PnP dropout 行 +0.389**（twin 0.445 / MuJoCo 0.056）、
+   高延迟 +0.180、低弹速 +0.166。这三行是 §22 尚未解决的缺陷。
+3. **§23 OOD**：9 轴只剩 **far_8_12m（−38.7%，预算 35%）** 一条超预算；近距、ω22/25/30、
+   90/120 ms 延迟、10%/15% 深度误差全部在预算内。交付件 8/9，v27/v38_s11 是 9/9（别的行更差）。
+4. **§12 的附加轴已全部接线**，但其中**四条取值仍是工程假设**（质量 0.7–1.3×、阻尼 0.4–2.0×、
+   回齿 0–2 mrad、枪口偏移 ±5 mm；`configs/domain_randomization.yaml` 标 `assumed`），等台架/实车
+   数据校准（§30）。全 DR 的代价现在可复现（§12 行 + `DR_COST_20260923.md`）。
+5. **§18/§35 指标已全部实现**：`chain_vec_env` 导出 `shots_per_hit / center_hit_rate /
+   damage_per_second / time_to_first_hit_s / tracking_error_deg / saturation_rate /
+   joint_limit_events / fire_while_invalid / dropout_recovery_s / measurement_valid_rate /
+   mean_episode_reward` + 逐分量 `reward_*`；`--hidden_stats` 记 GRU 隐状态范数（mean/p95/max，默认关）。
+   现在的问题不是缺指标，而是**口径**：任何数字必须在相同 `scored_with` 下比较。
 6. **§27–§30 需要真机/实车日志**（外部依赖，等用户提供）。
