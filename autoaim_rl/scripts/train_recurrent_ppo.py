@@ -191,6 +191,9 @@ def main(argv=None) -> int:
                     help="behaviour-cloning pull on the trigger towards 'fire' (see PpoCfg).  Measured: "
                          "the learned trigger skips 20-25% of the shots the gate allows, and the skipped "
                          "ones are better than the ones it takes")
+    ap.add_argument("--dr_extra", action="store_true",
+                    help="enable the DR axes that were configured but never wired (goal 12): "
+                         "PID-gain-equivalent +-20%%, muzzle dispersion 0-3 mrad, 2%% gross outliers")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -208,7 +211,8 @@ def main(argv=None) -> int:
                                     else ChainVecCfg().jerk_penalty),
                       joint_limit_mode=(args.joint_limit_mode
                                         if args.joint_limit_mode is not None
-                                        else ChainVecCfg().joint_limit_mode))
+                                        else ChainVecCfg().joint_limit_mode),
+                      dr_extra=bool(args.dr_extra))
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),

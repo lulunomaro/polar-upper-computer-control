@@ -75,6 +75,40 @@ class DrCurriculumTests(unittest.TestCase):
         self.assertGreater(float(env.friction_yaw.std()), 0.0)
 
 
+class ExtraDrAxesTests(unittest.TestCase):
+    """Goal 12: the axes that were configured but never wired must actually be wired."""
+
+    def _env(self, extra: bool) -> ChainVecEnv:
+        return ChainVecEnv(num_envs=128,
+                           cfg=ChainVecCfg(spin_rad_s=(10.0, 10.0), dr_extra=extra,
+                                           episode_seconds=1.0),
+                           seed=4, device="cpu")
+
+    def test_off_by_default(self):
+        env = self._env(False)
+        self.assertEqual(float(env.dispersion_rad.max()), 0.0)
+        self.assertEqual(float(env.pid_gain_scale.max()), 0.0)
+
+    def test_dispersion_and_pid_gain_scale_are_live(self):
+        env = self._env(True)
+        self.assertGreater(float(env.dispersion_rad.max()), 0.0)
+        self.assertLessEqual(float(env.dispersion_rad.max()), np.deg2rad(0.17) + 1e-6)
+        self.assertGreater(float(env.pid_gain_scale.std()), 0.0)
+        self.assertGreaterEqual(float(env.pid_gain_scale.min()), 0.8 - 1e-6)
+        self.assertLessEqual(float(env.pid_gain_scale.max()), 1.2 + 1e-6)
+
+    def test_outliers_do_not_break_the_episode(self):
+        env = self._env(True)
+        env.reset()
+        action = np.zeros((128, 4), np.float32)
+        action[:, 3] = 1.0
+        info = {}
+        for _ in range(100):
+            _, _, _, _, _, info = env.step(action)
+        self.assertTrue(np.isfinite(info["hit_rate"]))
+        self.assertTrue(np.isfinite(info["aim_error_deg"]))
+
+
 class DistanceBucketTests(unittest.TestCase):
     """Goal 23: the point-blank and long-range regimes need deliberate coverage."""
 

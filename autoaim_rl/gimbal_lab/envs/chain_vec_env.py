@@ -85,6 +85,13 @@ class ChainVecCfg:
     # The penalty is meant to stop the *policy* driving the gimbal into its limits, not to punish an
     # unreachable target, so the event form is the one that matches goal 14's intent.
     joint_limit_mode: str = "step"
+    # Extra DR axes that were configured in configs/domain_randomization.yaml but never wired into the
+    # twin (goal 12).  Off by default so every existing experiment stays reproducible.
+    #   pid_gain_scale : 0.8-1.2 on the closed-loop bandwidth and acceleration ceiling (the twin has
+    #                    no explicit PID; these two are its gain-equivalent knobs)
+    #   dispersion_mrad: muzzle angular dispersion per shot (goal 12 "dispersion")
+    #   outlier_p      : probability that a frame's measurement is rotated ~30 deg (goal 10/12)
+    dr_extra: bool = False
     jerk_penalty: float = -0.02
     impact_shaping: float = 0.05
     # Dense shaping on the *quality of the commanded aim* (goal 14: `impact_point_distance_reward`).
@@ -373,6 +380,8 @@ class ChainVecEnv:
             setattr(self, name, self._f(n))
         self.first_hit_time = torch.full((n,), float("nan"), device=self.device)
         self.aim_dir_last = self._f(n, 3)
+        self.pid_gain_scale = self._f(n)
+        self.dispersion_rad = self._f(n)
         self.aim_error_deg = self._f(n)
         self.tracking_error_deg = self._f(n)
         self.sensor_history: list[torch.Tensor] = []
@@ -421,6 +430,13 @@ class ChainVecEnv:
         self.bandwidth_hz[idx] = s((0.6, 4.0), n)
         self.rate_max[idx] = s((1.6, 3.0), n)
         self.acc_max[idx] = s((60.0, 200.0), n)
+        if cfg.dr_extra:
+            # PID-gain-equivalent DR (goal 12/13: "PID gain +-20%"): scale the closed-loop bandwidth
+            # and the acceleration ceiling together, which is what a gain change does to this plant.
+            self.pid_gain_scale[idx] = s((0.8, 1.2), n)
+            self.bandwidth_hz[idx] = self.bandwidth_hz[idx] * self.pid_gain_scale[idx]
+            self.acc_max[idx] = self.acc_max[idx] * self.pid_gain_scale[idx]
+            self.dispersion_rad[idx] = torch.deg2rad(s((0.0, 0.17), n))   # 0-3 mrad
         self.second_order[idx] = self._rand(n) < cfg.second_order_fraction * float(cfg.dr_scale)
         self.rate_bandwidth_hz[idx] = s(cfg.rate_bandwidth_hz, n)
         self.latency_steps[idx] = (s((cfg.min_latency_s, cfg.max_latency_s), n)
@@ -524,6 +540,15 @@ class ChainVecEnv:
         keep = visible & (~drop) & (~burst)
         if due is not None:
             keep = keep & due
+        if cfg.dr_extra:
+            # dropout/outlier (goal 10/12): with small probability the frame is a gross outlier --
+            # rotate the measured position ~30 deg about the vertical, like the numpy sensor does
+            outlier = self._rand(self.num_envs) < 0.02
+            ca, sa = math.cos(math.radians(30.0)), math.sin(math.radians(30.0))
+            rel = perturbed - muzzle
+            rotated = torch.stack((rel[:, 0] * ca - rel[:, 1] * sa,
+                                   rel[:, 0] * sa + rel[:, 1] * ca, rel[:, 2]), dim=-1)
+            perturbed = torch.where(outlier[:, None], muzzle + rotated, perturbed)
         self.meas = torch.where(keep[:, None], torch.cat((perturbed + self.xyz_bias, armor_yaw[:,
                                       None]), dim=-1), self.meas)
         self.meas_valid = keep
@@ -579,6 +604,17 @@ class ChainVecEnv:
                             torch.cos(self.pitch) * torch.sin(self.yaw),
                             torch.sin(self.pitch)), dim=-1)
         self.pending_origin = torch.where(spawn[:, None], self._muzzle(), self.pending_origin)
+        if self.cfg.dr_extra:
+            # muzzle dispersion (goal 12): rotate the shot direction by a small random angle in the
+            # plane perpendicular to the bore, sigma from the configured 0-3 mrad per env
+            axis_perp = torch.cross(bore, torch.tensor([0.0, 0.0, 1.0], device=self.device)
+                                    .expand_as(bore), dim=-1)
+            axis_perp = axis_perp / axis_perp.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+            angle = self.dispersion_rad * self._randn(self.num_envs)
+            cos_a, sin_a = torch.cos(angle)[:, None], torch.sin(angle)[:, None]
+            cross = torch.cross(axis_perp, bore, dim=-1)
+            bore = bore * cos_a + cross * sin_a
+            bore = bore / bore.norm(dim=-1, keepdim=True).clamp_min(1e-6)
         self.pending_dir = torch.where(spawn[:, None], bore, self.pending_dir)
         self.shots = self.shots + spawn.float()
         return spawn
