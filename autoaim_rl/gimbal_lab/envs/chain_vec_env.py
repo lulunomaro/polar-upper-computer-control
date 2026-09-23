@@ -136,6 +136,13 @@ class ChainVecCfg:
     # -w * |delta|^2.  With w=0 the head can hand out 0.5 m corrections for free, which is what the
     # v2-v10 checkpoints do; this prices the correction so it has to pay for itself.
     correction_penalty: float = 0.0
+    # Extra price on the correction while the target is *not* spinning (`static_spin_max_rad_s`).
+    # Measured pathology (evaluation/reports/STATIC_GATE_20260924.md): the head's correction costs
+    # 0.75-2.2 hits per episode on a stationary target while earning its keep above ~2 rad/s, and both
+    # training-side levers tried so far (`--static_frac`, v39 and v50) made the whole policy worse.  A
+    # regime-specific price attacks the pathology directly: keep the correction free where it pays and
+    # make the policy pay for it where it does not.
+    static_correction_penalty: float = 0.0
     fire_when_misaligned_penalty: float = -0.5
     valid_fire_reward: float = 0.2        # configs/reward.yaml; wiring it makes "fire inside the
                                           # gate" a positive signal instead of only the negative
@@ -418,7 +425,7 @@ class ChainVecEnv:
         # without guessing which term dominated.
         for name in ("rc_hit", "rc_center", "rc_miss", "rc_valid_fire", "rc_ammo", "rc_saturation",
                      "rc_joint_limit", "rc_jerk", "rc_impact_shaping", "rc_aim_quality",
-                     "rc_correction", "rc_misaligned_fire"):
+                     "rc_correction", "rc_static_correction", "rc_misaligned_fire"):
             setattr(self, name, self._f(n))
         self.first_hit_time = torch.full((n,), float("nan"), device=self.device)
         self.aim_dir_last = self._f(n, 3)
@@ -585,7 +592,8 @@ class ChainVecEnv:
         for name in ("hits", "center_hits", "shots", "misses", "ep_reward", "joint_limit_events",
                      "saturated", "fire_while_invalid", "rc_hit", "rc_center", "rc_miss",
                      "rc_valid_fire", "rc_ammo", "rc_saturation", "rc_joint_limit", "rc_jerk",
-                     "rc_impact_shaping", "rc_aim_quality", "rc_correction", "rc_misaligned_fire"):
+                     "rc_impact_shaping", "rc_aim_quality", "rc_correction",
+                     "rc_static_correction", "rc_misaligned_fire"):
             getattr(self, name)[idx] = 0.0
         self.first_hit_time[idx] = float("nan")
         self.last_valid_t[idx] = 0.0
@@ -1041,6 +1049,8 @@ class ChainVecEnv:
             "rc_ammo": cfg.ammo_penalty * spawned.float(),
             "rc_aim_quality": cfg.aim_quality_weight * self.aim_quality,
             "rc_correction": -cfg.correction_penalty * (delta ** 2).sum(-1),
+            "rc_static_correction": -cfg.static_correction_penalty * (delta ** 2).sum(-1)
+            * (self.spin.abs() < cfg.static_spin_max_rad_s).float(),
             "rc_saturation": cfg.saturation_penalty * saturated.float(),
             "rc_joint_limit": cfg.joint_limit_penalty * charge.float(),
             "rc_jerk": cfg.jerk_penalty * (delta - self.prev_action[:, :3]).norm(dim=-1),
@@ -1103,6 +1113,6 @@ class ChainVecEnv:
         }
         for name in ("rc_hit", "rc_center", "rc_miss", "rc_valid_fire", "rc_ammo", "rc_saturation",
                      "rc_joint_limit", "rc_jerk", "rc_impact_shaping", "rc_aim_quality",
-                     "rc_correction", "rc_misaligned_fire"):
+                     "rc_correction", "rc_static_correction", "rc_misaligned_fire"):
             out[f"reward_{name[3:]}"] = float(getattr(self, name).mean())
         return out

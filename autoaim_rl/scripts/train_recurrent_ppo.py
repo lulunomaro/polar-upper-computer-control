@@ -270,6 +270,10 @@ def main(argv=None) -> int:
     ap.add_argument("--static_frac", type=float, default=0.0,
                     help="fraction of envs kept in the slow band (0-1 rad/s) at every stage, so the "
                          "curriculum cannot make the policy forget the stationary case")
+    ap.add_argument("--static_correction_penalty", type=float, default=0.0,
+                    help="extra price on |correction|^2 while the target is not spinning; the head's "
+                         "correction costs 0.75-2.2 hits/episode at static and earns its keep above "
+                         "~2 rad/s (evaluation/reports/STATIC_GATE_20260924.md)")
     ap.add_argument("--target_motion", default="static",
                     choices=("static", "cv", "s_curve", "stop_and_go", "random_accel",
                              "constant_accel"),
@@ -287,6 +291,7 @@ def main(argv=None) -> int:
                       aim_quality_weight=args.aim_shaping_weight,
                       aim_quality_tol_m=args.aim_shaping_tol,
                       correction_penalty=args.correction_penalty,
+                      static_correction_penalty=float(args.static_correction_penalty),
                       max_hit_correction_m=args.max_correction,
                       near_frac=args.near_frac,
                       far_frac=args.far_frac,
