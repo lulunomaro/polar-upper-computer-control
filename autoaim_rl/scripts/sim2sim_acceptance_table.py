@@ -88,6 +88,12 @@ def main(argv=None) -> int:
                     help="MuJoCo rows are single runs of a few seconds, so one seed carries roughly "
                          "+-0.15 of shot noise on the hit rate; the row reports the mean over these "
                          "seeds (the twin side already averages 3 seeds x 128 envs)")
+    ap.add_argument("--mujoco_distances", type=float, nargs="+", default=[5.0],
+                    help="distances the MuJoCo row is evaluated at (mean over them).  The twin side "
+                         "samples the range it was trained on, so an arm trained with --near_frac / "
+                         "--far_frac buckets must be scored at more than one distance: pass e.g. "
+                         "`1.0 5.0 9.5` for a far-bucket arm, otherwise the MuJoCo column is "
+                         "measured at 5 m only and the two engines no longer get the same question.")
     ap.add_argument("--base_lead", default="ring", choices=("cv", "ring", "ring_track"),
                     help="base the policy corrects; must match training")
     args = ap.parse_args(argv)
@@ -140,13 +146,15 @@ def main(argv=None) -> int:
             spin = float(mj_kwargs["spin_rad_s"])
             rest = {k: v for k, v in mj_kwargs.items() if k != "spin_rad_s"}
             mj_runs = [run_scenario(spin, OnnxPolicy(args.onnx), seconds=args.mujoco_seconds,
-                                    camera_hz=30.0, seed=int(s), base_lead=args.base_lead, **rest)
-                       for s in args.mujoco_seeds]
+                                    camera_hz=30.0, seed=int(s), base_lead=args.base_lead,
+                                    distance_m=float(d), **rest)
+                       for s in args.mujoco_seeds for d in args.mujoco_distances]
             # the MuJoCo delta=0 reference is the harness's own baseline policy (aim at the
             # measurement, fire whenever the gate allows)
             mj_zero_runs = [run_scenario(spin, BaselinePolicy(), seconds=args.mujoco_seconds,
-                                         camera_hz=30.0, seed=int(s), base_lead=args.base_lead, **rest)
-                            for s in args.mujoco_seeds]
+                                         camera_hz=30.0, seed=int(s), base_lead=args.base_lead,
+                                         distance_m=float(d), **rest)
+                            for s in args.mujoco_seeds for d in args.mujoco_distances]
             hits = [float(r["hit_rate"]) for r in mj_runs]
             mj_hit = float(np.mean(hits))
             mj_zero = float(np.mean([float(r["hit_rate"]) for r in mj_zero_runs]))
@@ -158,6 +166,7 @@ def main(argv=None) -> int:
         data[name] = {"twin_hit": t_hit["hit_rate"], "twin_zero_delta": t_zero,
                       "twin_hits_per_episode": t_hit["hits_per_episode"],
                       "mujoco_hit": mj_hit, "mujoco_seeds": list(args.mujoco_seeds),
+                      "mujoco_distances": list(args.mujoco_distances),
                       "mujoco_spread": mj_spread if mj_hit is not None else None}
     out = Path(args.out)
     out.write_text("\n".join(lines) + "\n", encoding="utf8")
