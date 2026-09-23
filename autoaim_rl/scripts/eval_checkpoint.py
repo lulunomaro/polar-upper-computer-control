@@ -174,10 +174,14 @@ def main(argv=None) -> int:
 
         for spin in (0.0, 10.0, 20.0):
             key = f"spin_{spin:g}_rad_s"
-            learned = run_scenario(spin, OnnxPolicy(args.onnx), seconds=3.0, camera_hz=30.0)
+            # the MuJoCo block must use the same base as the twin block, otherwise a ring_track policy
+            # is scored on the CV base and reads 0.000 (this exact defect appeared twice today)
+            learned = run_scenario(spin, OnnxPolicy(args.onnx), seconds=3.0, camera_hz=30.0,
+                                   base_lead=args.base_lead)
             forced = run_scenario(spin, ForceFirePolicy(OnnxPolicy(args.onnx)), seconds=3.0,
-                                  camera_hz=30.0)
-            straight = run_scenario(spin, BaselinePolicy(), seconds=3.0, camera_hz=30.0)
+                                  camera_hz=30.0, base_lead=args.base_lead)
+            straight = run_scenario(spin, BaselinePolicy(), seconds=3.0, camera_hz=30.0,
+                                    base_lead=args.base_lead)
             report["mujoco"][key] = {
                 "learned_fire": {"hit_rate": learned["hit_rate"], "shots": learned["shots"]},
                 "forced_fire": {"hit_rate": forced["hit_rate"], "shots": forced["shots"]},

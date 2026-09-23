@@ -26,7 +26,8 @@ PY = sys.executable
 
 
 def run(cmd: list[str]) -> str:
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                          errors="replace")
     return (proc.stdout or "") + (("\n[stderr]\n" + proc.stderr) if proc.returncode else "")
 
 
