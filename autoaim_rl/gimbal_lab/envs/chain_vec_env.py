@@ -99,6 +99,13 @@ class ChainVecCfg:
     #                    then ramps during the episode (goal 9 "spin acceleration / deceleration").
     two_plate_frac: float = 0.0
     spin_accel_max: float = 0.0
+    # Target *translation* (goal 9 stages 1-2: straight / lateral / diagonal / S curve / stop-and-go /
+    # random acceleration).  The twin had none -- the ring only spun in place -- which also made
+    # Baseline A ("constant velocity prediction") untestable.  Default "static" keeps every existing
+    # experiment byte-identical.
+    target_motion: str = "static"
+    target_speed_mps: tuple[float, float] = (0.5, 5.0)
+    target_box_m: tuple[float, float] = (4.0, 2.5)          # |lateral|, |depth drift|
     jerk_penalty: float = -0.02
     impact_shaping: float = 0.05
     # Dense shaping on the *quality of the commanded aim* (goal 14: `impact_point_distance_reward`).
@@ -391,6 +398,11 @@ class ChainVecEnv:
         self.dispersion_rad = self._f(n)
         self.plate_active = torch.ones(n, N_ARMOR, device=self.device, dtype=torch.bool)
         self.spin_accel = self._f(n)
+        self.target_vel = self._f(n, 3)
+        self.target_accel = self._f(n, 3)
+        self.motion_omega = self._f(n)
+        self.motion_duty = self._f(n)
+        self.range_centre = self._f(n)
         self.aim_error_deg = self._f(n)
         self.tracking_error_deg = self._f(n)
         self.sensor_history: list[torch.Tensor] = []
@@ -414,6 +426,19 @@ class ChainVecEnv:
         self.centre[idx, 0] = distance
         self.centre[idx, 1] = 0.0
         self.centre[idx, 2] = cfg.plate_height_m
+        if cfg.target_motion != "static":
+            speed = u(cfg.target_speed_mps, n)
+            # heading band around +-90 deg: mostly lateral travel with a small depth component, which
+            # is what the goal's stages 1-2 describe (range stays meaningful)
+            band = math.radians(50.0)
+            side = torch.where(self._rand(n) < 0.5, -1.0, 1.0)
+            heading = side * (math.pi / 2.0) + (2.0 * self._rand(n) - 1.0) * band
+            self.target_vel[idx, 0] = speed * torch.cos(heading)
+            self.target_vel[idx, 1] = speed * torch.sin(heading)
+            self.target_vel[idx, 2] = 0.0
+            self.range_centre[idx] = self.centre[idx, 0]
+            self.motion_omega[idx] = 2.0 * math.pi * u((0.2, 0.8), n)
+            self.motion_duty[idx] = u((0.4, 0.6), n)
         self.radius[idx] = cfg.ring_radius_m * u((0.92, 1.08), n)
         self.spin[idx] = u(cfg.spin_rad_s, n)
         if cfg.two_plate_frac > 0.0:
@@ -701,6 +726,46 @@ class ChainVecEnv:
         if cfg.spin_accel_max > 0.0:
             # ramp the ring's spin during the episode (goal 9/12)
             self.spin = (self.spin + self.spin_accel * dt).clamp(0.0, 30.0)
+        if cfg.target_motion != "static":
+            mode = cfg.target_motion
+            if mode == "cv":
+                pass                                    # constant velocity, only the box below
+            elif mode == "s_curve":
+                # lateral sinusoid: v_y = A * omega * cos(omega t), v_x kept small
+                amp = cfg.target_box_m[0] * 0.5
+                vy = amp * self.motion_omega * torch.cos(self.motion_omega * self.t)
+                self.target_vel[:, 1] = vy
+                self.target_vel[:, 0] = 0.5 * torch.sign(self.target_vel[:, 0]) * torch.abs(vy)
+            elif mode == "stop_and_go":
+                moving = torch.remainder(self.t * self.motion_omega, 2.0 * math.pi) < (
+                    self.motion_duty * 2.0 * math.pi)
+                self.target_vel = torch.where(moving[:, None], self.target_vel,
+                                              torch.zeros_like(self.target_vel))
+            elif mode == "random_accel":
+                self.target_accel = 0.5 * self.target_accel + 2.0 * self._randn(self.num_envs, 3)
+                self.target_vel = self.target_vel + self.target_accel * dt
+                self.target_vel[:, 2] = 0.0
+                speed = self.target_vel.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+                cap = cfg.target_speed_mps[1]
+                self.target_vel = torch.where(speed > cap, self.target_vel / speed * cap,
+                                              self.target_vel)
+            else:
+                raise ValueError(f"unknown target_motion {mode!r}")
+            self.centre = self.centre + self.target_vel * dt
+            # keep the target inside the arena: reflect the velocity component that left the box
+            lat, dep = cfg.target_box_m
+            x_lo = (self.range_centre - dep).clamp_min(0.5)
+            x_hi = self.range_centre + dep
+            flip_y = (self.centre[:, 1].abs() > lat) & (
+                self.centre[:, 1] * self.target_vel[:, 1] > 0.0)
+            self.target_vel[:, 1] = torch.where(flip_y, -self.target_vel[:, 1],
+                                                self.target_vel[:, 1])
+            flip_x = ((self.centre[:, 0] < x_lo) & (self.target_vel[:, 0] < 0.0)) | (
+                (self.centre[:, 0] > x_hi) & (self.target_vel[:, 0] > 0.0))
+            self.target_vel[:, 0] = torch.where(flip_x, -self.target_vel[:, 0],
+                                                self.target_vel[:, 0])
+            self.centre[:, 1] = self.centre[:, 1].clamp(-lat - 0.5, lat + 0.5)
+            self.centre[:, 0] = torch.max(torch.min(self.centre[:, 0], x_hi + 0.5), x_lo - 0.5)
         self.phase = self.phase + self.spin * self.spin_dir * dt
         plates, normals = self._plates()
         frame = torch.cat((plates.reshape(self.num_envs, -1), normals.reshape(self.num_envs, -1)),

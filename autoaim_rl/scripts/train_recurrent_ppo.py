@@ -198,6 +198,9 @@ def main(argv=None) -> int:
                     help="fraction of targets carrying only 2 armor plates (goal 9)")
     ap.add_argument("--spin_accel_max", type=float, default=0.0,
                     help="|angular acceleration| cap in rad/s^2 (goal 9 spin accel/decel)")
+    ap.add_argument("--target_motion", default="static",
+                    choices=("static", "cv", "s_curve", "stop_and_go", "random_accel"),
+                    help="target translation mode (goal 9 stages 1-2); static keeps the old twin")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -218,7 +221,8 @@ def main(argv=None) -> int:
                                         else ChainVecCfg().joint_limit_mode),
                       dr_extra=bool(args.dr_extra),
                       two_plate_frac=float(args.two_plate_frac),
-                      spin_accel_max=float(args.spin_accel_max))
+                      spin_accel_max=float(args.spin_accel_max),
+                      target_motion=str(args.target_motion))
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),
