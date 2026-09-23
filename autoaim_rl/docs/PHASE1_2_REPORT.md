@@ -1,4 +1,4 @@
-# Phase 1–3 交付报告（TASK 3–9 + PID）
+# Phase 1–3 交付报告（TASK 3–9 + PID + 虚拟 PnP + 端到端 dry-run）
 
 按目标书 §32：本报告列出改动文件、执行命令、测试结果、当前指标与未完成项。
 **没有未经运行就声称"正常工作"的内容。**
@@ -56,6 +56,32 @@ cd autoaim_rl && python -m unittest discover -s tests
 # Ran 49 tests ... OK   （接口/坐标系 16 + 配置 9 + 弹道 12 + PID 12）
 ```
 
+### 追加（TASK 12：Virtual PnP；TASK 13：端到端 dry-run）
+
+| 文件 | 作用 |
+|---|---|
+| `perception/virtual_pnp.py` | 虚拟 PnP：相机投影 + **σ_depth 随距离**（5–8%）+ 像素→角噪声 + 每次运行固定的偏置 + **真实延迟队列** + 时间戳抖动 + 丢帧/连丢（`start_burst`）+ 离群点 |
+| `evaluation/projectile.py` | **独立评测弹道**（RK4，与训练侧 Euler 实现分离，§15） |
+| `evaluation/dry_run.py` | 链路：Simulator→VirtualPnP→ObservationBuilder→dummy policy(Baseline A)→Ballistic→PID/Gimbal |
+| `scripts/dry_run_chain.py` | CLI，输出 `evaluation/reports/*.json` |
+| `evaluation/reports/dry_run_static.json` | 已生成的实际报告（1 s 静止靶） |
+| `tests/test_phase5_virtual_pnp.py`、`tests/test_phase6_dry_run.py` | 17 项新测试 |
+
+`python -m unittest discover -s tests`（2026-09-23）：**66 项 OK**
+（接口 16 / 配置 9 / 弹道 12 / PID 12 / 虚拟 PnP 11 / dry-run 6）。
+
+dry-run 实测（3 s 控制 100 Hz、PID 1 kHz、5 m、弹速 25 m/s）：
+
+| 场景 | 射击数 | 命中率 | 说明 |
+|---|---|---|---|
+| 静止靶 + 理想传感器 | 28 | **86%** | 链路可命中 |
+| 静止靶 + 真实噪声/延迟（60 ms 龄期） | 27 | **81%** | 噪声只降 5 个点 |
+| 6 rad/s 自转 + 理想传感器 | 15 | **0%** | **Baseline A（匀速前推）的已知极限** |
+| 6 rad/s 自转 + 真实噪声 | 16 | 0% | 同上 |
+
+第 3/4 行不是 bug：目标书自己写明"匀速前推在 2–14 rad/s 环上提前量必然失效"，这正是
+后续 Baseline B（EKF/旋转模型）与 RL 要填的坑；dry-run 现在把这条基线固化成了回归测试。
+
 实测（1 kHz 控制周期、实车 PID 参数）：
 
 | 指标 | 仿真 | 实车台架记录 | 结论 |
@@ -85,11 +111,12 @@ cd autoaim_rl && python -m unittest discover -s tests
 |---|---|
 | TASK 10 最小 Isaac Lab（固定目标 + yaw/pitch gimbal，观测换成新 spec） | 未开始（现有 `isaac/autoaim/autoaim_env.py` 仍是旧 50 维观测，需改为调用 `ObservationBuilder` + `Gimbal` + `BallisticSolver`） |
 | TASK 11 PID step/sine 跟踪验证（`control/pid.py`） | **完成**：49 项测试通过，见上表 |
-| TASK 12 Virtual PnP Sensor（σ_depth=f(distance)、burst dropout、outlier） | 未开始 |
-| TASK 13 端到端 dry-run 链路 | 未开始 |
+| TASK 12 Virtual PnP Sensor（σ_depth=f(distance)、burst dropout、outlier） | **完成**：11 项测试，深度噪声随距离线性增长（8 m/1 m ≈ 8×，实测 8.0±2.5） |
+| TASK 13 端到端 dry-run 链路 | **完成**：6 项测试；静止靶 81–86% 命中，自转靶 0%（Baseline A 极限，已固化为回归） |
 | TASK 14 Recurrent PPO(GRU) + 非对称 Critic | 未开始（目标书要求 7–13 全绿后才开始） |
 | Actor 观测与现有 50 维环境的统一 | 现有 `autoaim_vec.py` 仍是旧的 50 维（含速度导出特征），需要改成调用 `ObservationBuilder` |
 | MuJoCo sim2sim、ONNX(hidden state)、报告产物 | 未开始 |
+| Baseline B（EKF/旋转模型） | 未开始（目标书 §19 要求，用来对照 RL 的增益） |
 
 **已知风险**：现有生产训练（v13/v14，50 维 MLP）与新 spec 的观测/动作定义不一致，
 目标书要求以新 spec 为准；在 TASK 10–13 通过前不应再用旧定义训练。
