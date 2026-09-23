@@ -1,45 +1,66 @@
-# FINAL VERDICT -- best_actor_v24_dist_s7
+# FINAL VERDICT -- best_actor_v38_track_s7
 
-checkpoint `checkpoints\best_actor_v24_dist_s7.pt`, onnx `exports\actor_v24_dist_s7.onnx`, base_lead `ring`, distance buckets 0.2/0.2.
+checkpoint `checkpoints\best_actor_v38_track_s7.pt`, onnx `exports\actor_v38_track_s7.onnx`, base_lead `ring_track`, distance buckets 0.0/0.0.
 
 ## 1. Goal 19 / 22 comparison (3 eval seeds x 128 envs x 200 steps)
 ```
 scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
-spin_0_rad_s      0.760  0.777  0.777  0.613   0.457   0.613         6.75        8.96       8.96
-spin_5_rad_s      0.318  0.330  0.330  0.361   0.409   0.361         4.45        3.46       3.46
-spin_10_rad_s     0.314  0.350  0.350  0.362   0.407   0.362         4.51        3.76       3.76
-spin_15_rad_s     0.335  0.401  0.401  0.378   0.408   0.378         4.20        3.67       3.67
-spin_20_rad_s     0.391  0.429  0.429  0.359   0.385   0.359         3.68        3.41       3.41
+spin_0_rad_s      0.850  0.853  0.853  0.762   0.591   0.762         8.33       10.44      10.45
+spin_5_rad_s      0.326  0.364  0.364  0.387   0.407   0.385         4.74        3.94       3.96
+spin_10_rad_s     0.356  0.377  0.377  0.423   0.451   0.424         5.18        4.53       4.52
+spin_15_rad_s     0.391  0.447  0.447  0.408   0.409   0.407         4.40        4.36       4.36
+spin_20_rad_s     0.389  0.465  0.465  0.406   0.411   0.406         4.02        3.93       3.94
 mujoco           learned  forced     d0
-spin_0_rad_s       0.500   0.500  0.458
-spin_10_rad_s      0.417   0.417  0.435
-spin_20_rad_s      0.545   0.545  0.455
-[eval] wrote evaluation\reports\eval_best_actor_v24_dist_s7.json
+spin_0_rad_s       0.500   0.400  0.720
+spin_10_rad_s      0.500   0.458  0.417
+spin_20_rad_s      0.467   0.417  0.417
+[eval] wrote evaluation\reports\eval_best_actor_v38_track_s7.json
 ```
 
 ## 2. Privileged-aim ceiling (analysis only)
 ```
 scenario           oracle oracle h/ep       B       E  policy
-spin_0_rad_s        0.698        9.85   0.699   0.699   0.559
-spin_5_rad_s        0.478        3.74   0.373   0.373   0.425
-spin_10_rad_s       0.399        3.89   0.410   0.410   0.449
-spin_15_rad_s       0.391        3.52   0.423   0.423   0.435
-spin_20_rad_s       0.373        3.11   0.391   0.391   0.408
-[oracle] wrote evaluation\reports\oracle_best_actor_v24_dist_s7.json
+spin_0_rad_s        0.551        5.40   0.762   0.762   0.591
+spin_5_rad_s        0.442        3.33   0.387   0.387   0.407
+spin_10_rad_s       0.437        3.34   0.423   0.423   0.451
+spin_15_rad_s       0.399        3.22   0.408   0.408   0.409
+spin_20_rad_s       0.440        3.34   0.406   0.406   0.411
+[oracle] wrote evaluation\reports\oracle_best_actor_v38_track_s7.json
 ```
 
 ## 3. Goal 23 OOD gate
 ```
-[ood] in-distribution hit=0.401  budget=relative drop <= 35%
+[ood] in-distribution hit=0.427  budget=relative drop <= 35%
 axis                        hit    drop  verdict
-omega_22                  0.323   19.3%  ok
-far_8_12m                 0.326   18.6%  ok
-omega_25                  0.373    7.0%  ok
-omega_30                  0.378    5.8%  ok
-near_0p8_1p2m             0.393    1.9%  ok
-delay_90ms                0.421    0.0%  ok
-delay_120ms               0.437    0.0%  ok
-depth_error_10pct         0.415    0.0%  ok
-depth_error_15pct         0.408    0.0%  ok
-[ood] all axes within budget
+far_8_12m                 0.262   38.7%  OUT OF BUDGET
+omega_25                  0.388    9.3%  ok
+delay_120ms               0.426    0.3%  ok
+delay_90ms                0.441    0.0%  ok
+omega_22                  0.431    0.0%  ok
+omega_30                  0.440    0.0%  ok
+depth_error_10pct         0.437    0.0%  ok
+depth_error_15pct         0.432    0.0%  ok
+near_0p8_1p2m             0.486    0.0%  ok
+[ood] 1 axis(es) outside budget: far_8_12m (39%)
+
+[stderr]
+```
+
+## 4. Goal 22 twelve-row twin vs MuJoCo table
+```
+| 场景 | twin 命中率 | twin Δ≡0 | twin 命中/回合 | MuJoCo 命中率 | MuJoCo Δ≡0 | 引擎差 |
+|---|---|---|---|---|---|---|
+| Static | 0.547 | 0.699 | 7.80 | 0.424 | 0.412 | +0.123 |
+| Translation | 0.142 | 0.264 | 1.53 | 0.148 | 0.212 | -0.006 |
+| 5 rad/s spin | 0.418 | 0.371 | 4.59 | 0.500 | 0.394 | -0.082 |
+| 10 rad/s spin | 0.442 | 0.409 | 5.18 | 0.391 | 0.273 | +0.051 |
+| 15 rad/s spin | 0.429 | 0.422 | 4.47 | 0.500 | 0.515 | -0.071 |
+| 20 rad/s spin | 0.419 | 0.396 | 3.93 | 0.478 | 0.394 | -0.060 |
+| Spin + move | 0.152 | 0.207 | 1.53 | 0.294 | 0.514 | -0.142 |
+| Spin reversal | 0.426 | 0.396 | 4.62 | 0.409 | 0.206 | +0.017 |
+| PnP dropout 10% | 0.445 | 0.409 | 4.34 | 0.056 | 0.185 | +0.389 |
+| High latency 120 ms | 0.452 | 0.344 | 5.17 | 0.273 | 0.344 | +0.180 |
+| Low bullet speed 18 m/s | 0.404 | 0.407 | 4.59 | 0.238 | 0.433 | +0.166 |
+| High inertia (0.7-1.3x, twin only) | 0.414 | 0.384 | 4.49 | - | - | - |
+[table] wrote evaluation\reports\sim2sim_acceptance_best_actor_v38_track_s7.md and evaluation\reports\sim2sim_acceptance_best_actor_v38_track_s7.json
 ```
