@@ -403,6 +403,12 @@ class ChainVecEnv:
         self.motion_omega = self._f(n)
         self.motion_duty = self._f(n)
         self.range_centre = self._f(n)
+        # goal 18 metrics that need per-episode bookkeeping
+        self.last_valid_t = self._f(n)
+        self.recovery_sum = self._f(n)
+        self.recovery_count = self._f(n)
+        self.waiting_first_frame = torch.ones(n, device=self.device, dtype=torch.bool)
+        self.valid_frames = self._f(n)
         self.aim_error_deg = self._f(n)
         self.tracking_error_deg = self._f(n)
         self.sensor_history: list[torch.Tensor] = []
@@ -510,6 +516,11 @@ class ChainVecEnv:
                      "rc_impact_shaping", "rc_aim_quality", "rc_correction", "rc_misaligned_fire"):
             getattr(self, name)[idx] = 0.0
         self.first_hit_time[idx] = float("nan")
+        self.last_valid_t[idx] = 0.0
+        self.recovery_sum[idx] = 0.0
+        self.recovery_count[idx] = 0.0
+        self.waiting_first_frame[idx] = True
+        self.valid_frames[idx] = 0.0
         self.proj_alive[idx] = False
         self.proj_age[idx] = 0.0
         # last aim direction we actually commanded, so a missing frame coasts instead of aiming at
@@ -803,6 +814,20 @@ class ChainVecEnv:
         # on the last commanded direction instead; the policy still sees target_valid=0 and a growing
         # measurement_age, so "no target" stays observable (goal 26/34).
         valid_now = self.meas_valid[:, None]
+        # PnP dropout recovery time (goal 18): measure how long a drop lasts before a valid frame
+        # returns.  The first ever frame is not a recovery, hence `waiting_first_frame`.
+        just_valid = self.meas_valid
+        self.valid_frames = self.valid_frames + self.meas_valid.float()
+        if bool(just_valid.any()):
+            first = just_valid & self.waiting_first_frame
+            recovered = just_valid & (~self.waiting_first_frame) & (self.t - self.last_valid_t > 1e-9)
+            gap = (self.t - self.last_valid_t)
+            self.recovery_sum = self.recovery_sum + torch.where(recovered, gap,
+                                                                torch.zeros_like(gap))
+            self.recovery_count = self.recovery_count + recovered.float()
+            self.waiting_first_frame = torch.where(first, torch.zeros_like(self.waiting_first_frame),
+                                                   self.waiting_first_frame)
+            self.last_valid_t = torch.where(just_valid, self.t, self.last_valid_t)
         # keep the whole vector (direction *and* range): the ballistic solution depends on the range,
         # so re-normalising to a fixed distance would aim as if the target were at that distance --
         # measured while developing this: normalising to 5 m dropped the 8-12 m hit rate to 0.002
@@ -943,6 +968,16 @@ class ChainVecEnv:
                 float(self.first_hit_time[~torch.isnan(self.first_hit_time)].mean())
                 if bool((~torch.isnan(self.first_hit_time)).any()) else float("nan")),
             "first_hit_fraction": float((~torch.isnan(self.first_hit_time)).float().mean()),
+            # goal 18: the rest of the metric list
+            # ratio of population means: envs that never hit would send a per-env ratio to infinity
+            "shots_per_hit": float(self.shots.mean() / max(self.hits.mean(), 1e-6)),
+            "damage_per_second": float(self.hits.mean() / max(self.cfg.episode_seconds, 1e-6)),
+            "saturation_rate": float(
+                (self.saturated / self.step_count.clamp_min(1).float()).mean()),
+            "dropout_recovery_s": float(
+                (self.recovery_sum / self.recovery_count.clamp_min(1e-6)).mean()),
+            "measurement_valid_rate": float(
+                (self.valid_frames / self.step_count.clamp_min(1).float()).mean()),
         }
         for name in ("rc_hit", "rc_center", "rc_miss", "rc_valid_fire", "rc_ammo", "rc_saturation",
                      "rc_joint_limit", "rc_jerk", "rc_impact_shaping", "rc_aim_quality",

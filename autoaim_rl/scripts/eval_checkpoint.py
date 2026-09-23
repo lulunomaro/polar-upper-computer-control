@@ -56,7 +56,38 @@ def rollout(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
     for _ in range(steps):
         _, _, _, _, _, info = env.step(fn(env))
     return {"hit_rate": float(info["hit_rate"]), "shots": float(info["shots"]),
-            "hits": float(info["hits"]), "aim_error_deg": float(info["aim_error_deg"])}
+            "hits": float(info["hits"]), "aim_error_deg": float(info["aim_error_deg"]),
+            # goal 18's metric set travels with every rollout
+            **{k: float(info[k]) for k in
+               ("shots_per_hit", "center_hit_rate", "damage_per_second", "time_to_first_hit_s",
+                "tracking_error_deg", "saturation_rate", "joint_limit_events", "fire_while_invalid",
+                "dropout_recovery_s", "measurement_valid_rate", "mean_episode_reward")
+               if k in info}}
+
+
+def instrumented_policy_fn(policy: RecurrentActorCritic, norm_log: list[float]):
+    """Same as ``rl_action_fn`` but records the GRU hidden-state norm (goal 35, debug only)."""
+
+    state: dict = {"hidden": None, "last_step": None}
+
+    def fn(env: ChainVecEnv):
+        obs = torch.as_tensor(env._obs(), dtype=torch.float32)
+        critic = torch.as_tensor(env._critic_obs(obs), dtype=torch.float32)
+        if state["hidden"] is None:
+            state["hidden"] = policy.initial_hidden(obs.shape[0], obs.device)
+        steps = env.step_count.detach().cpu()
+        masks = None
+        if state["last_step"] is not None:
+            masks = 1.0 - (steps < state["last_step"]).to(torch.float32)
+        state["last_step"] = steps
+        with torch.no_grad():
+            action, _, _, hidden = policy.act(obs, critic, state["hidden"], masks,
+                                              deterministic=True)
+        state["hidden"] = hidden
+        norm_log.append(float(hidden[0].norm(dim=-1).mean()))
+        return action.numpy()
+
+    return fn
 
 
 def zero_delta_fn(policy: RecurrentActorCritic):
@@ -80,6 +111,8 @@ def main(argv=None) -> int:
     ap.add_argument("--eval-seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--out", default=None)
     ap.add_argument("--skip_mujoco", action="store_true")
+    ap.add_argument("--hidden_stats", action="store_true",
+                    help="also record the GRU hidden-state norm (goal 35; debug only)")
     ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
                     help="analytic base the policy was trained to correct.  Must match training: a "
                          "ring-trained actor evaluated on the CV base (or the reverse) is scored "
@@ -105,6 +138,9 @@ def main(argv=None) -> int:
                                ("E_env_base", _straight, True),
                                ("policy", rl_action_fn(policy, memory=True), None),
                                ("policy_zero_delta", zero_delta_fn(policy), None)):
+            norm_log: list[float] = []
+            if name == "policy" and args.hidden_stats:
+                fn = instrumented_policy_fn(policy, norm_log)
             if name == "E_env_base":
                 runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=None)
                         for s in args.eval_seeds]
@@ -119,6 +155,10 @@ def main(argv=None) -> int:
                          # doing less damage.  The goal's objective is damage per time, so the
                          # absolute hit count per episode is reported next to it (goal 14/18).
                          "hits_per_episode": float(np.mean([r["hits"] for r in runs]))}
+            if norm_log:
+                row[name]["hidden_norm_mean"] = float(np.mean(norm_log))
+                row[name]["hidden_norm_p95"] = float(np.percentile(norm_log, 95))
+                row[name]["hidden_norm_max"] = float(np.max(norm_log))
         report["strict"][key] = {k: v for k, v in row.items()
                                  if k in ("A_cv", "B_ring", "Z_delta0", "E_env_base", "policy")}
         report["ablation_delta_zero"][key] = {"policy": row["policy"],

@@ -112,6 +112,31 @@ class ExtraDrAxesTests(unittest.TestCase):
 class TargetGeneratorTests(unittest.TestCase):
     """Goal 9: two-plate robots and spin acceleration/deceleration must exist in the twin."""
 
+    def test_goal18_metric_set_is_present_and_sane(self):
+        """Goal 18 lists a specific metric set; the environment must actually report all of it."""
+
+        env = ChainVecEnv(num_envs=64,
+                          cfg=ChainVecCfg(spin_rad_s=(10.0, 10.0), episode_seconds=2.0),
+                          seed=9, device="cpu")
+        env.reset()
+        action = np.zeros((64, 4), np.float32)
+        action[:, 3] = 1.0
+        info = {}
+        for _ in range(200):
+            _, _, _, _, _, info = env.step(action)
+        for key in ("hit_rate", "shots", "shots_per_hit", "center_hit_rate", "damage_per_second",
+                    "time_to_first_hit_s", "aim_error_deg", "tracking_error_deg",
+                    "saturation_rate", "joint_limit_events", "fire_while_invalid",
+                    "dropout_recovery_s", "measurement_valid_rate", "mean_episode_reward"):
+            self.assertIn(key, info)
+            self.assertTrue(np.isfinite(info[key]), msg=key)
+        self.assertGreater(info["shots"], 0.0)
+        self.assertGreater(info["shots_per_hit"], 1.0)
+        self.assertGreater(info["damage_per_second"], 0.0)
+        self.assertGreaterEqual(info["measurement_valid_rate"], 0.0)
+        self.assertLessEqual(info["measurement_valid_rate"], 1.0)
+        self.assertGreater(info["dropout_recovery_s"], 0.0)
+
     def test_two_plate_fraction_parks_the_inactive_plates(self):
         env = ChainVecEnv(num_envs=256,
                           cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0), two_plate_frac=0.5,
