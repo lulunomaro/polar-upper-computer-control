@@ -134,6 +134,11 @@ def main(argv=None) -> int:
     ap.add_argument("--aim_shaping_weight", type=float, default=0.0,
                     help="dense reward on the commanded impact point (goal 14); 0 keeps the v9 "
                          "behaviour, ~0.05 gives the head a per-step gradient while hits dominate")
+    ap.add_argument("--aim_shaping_tol", type=float, default=0.15,
+                    help="distance (m) at which the aim-quality term reaches zero.  v11 used 0.15 "
+                         "and the head still sat at |delta|~0.31 m: the reward is saturated inside "
+                         "that plateau, so it cannot price a 0.2 m offset.  Keep it below the plate "
+                         "half-width (0.0675 m) for the term to mean anything")
     ap.add_argument("--correction_penalty", type=float, default=0.0,
                     help="-w*|delta|^2, prices the hit-point correction (v2-v10 hand out ~0.2 m)")
     ap.add_argument("--max_correction", type=float, default=0.5,
@@ -149,6 +154,7 @@ def main(argv=None) -> int:
     cfg = ChainVecCfg(residual_on_analytic_lead=not args.absolute_action,
                       base_lead=args.base_lead,
                       aim_quality_weight=args.aim_shaping_weight,
+                      aim_quality_tol_m=args.aim_shaping_tol,
                       correction_penalty=args.correction_penalty,
                       max_hit_correction_m=args.max_correction)
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
