@@ -1,0 +1,142 @@
+{
+  "checkpoints": [
+    "checkpoints\\best_actor.pt",
+    "checkpoints\\best_actor_v46_warmfire_s7.pt",
+    "checkpoints\\best_actor_v46_warmfire_s11.pt"
+  ],
+  "base_lead": "ring_track",
+  "combine": "mean",
+  "spins": {
+    "spin_0_rad_s": {
+      "hit_rate": {
+        "incumbent": 0.5832100907961527,
+        "v46_warmfire_s7": 0.5868450005849203,
+        "v46_warmfire_s11": 0.6111544966697693,
+        "ensemble": 0.6194502115249634,
+        "E_env_base": 0.7616549332936605,
+        "B_ring": 0.8534749150276184
+      },
+      "hits_per_episode": {
+        "incumbent": 8.171875,
+        "v46_warmfire_s7": 8.4609375,
+        "v46_warmfire_s11": 8.895833333333334,
+        "ensemble": 8.9609375
+      }
+    },
+    "spin_5_rad_s": {
+      "hit_rate": {
+        "incumbent": 0.40658433238665265,
+        "v46_warmfire_s7": 0.41504013538360596,
+        "v46_warmfire_s11": 0.3510574698448181,
+        "ensemble": 0.39701520403226215,
+        "E_env_base": 0.386946181456248,
+        "B_ring": 0.36435945828755695
+      },
+      "hits_per_episode": {
+        "incumbent": 4.729166666666667,
+        "v46_warmfire_s7": 4.841145833333333,
+        "v46_warmfire_s11": 3.84375,
+        "ensemble": 4.614583333333333
+      }
+    },
+    "spin_10_rad_s": {
+      "hit_rate": {
+        "incumbent": 0.44681384166081745,
+        "v46_warmfire_s7": 0.43154077728589374,
+        "v46_warmfire_s11": 0.3978126446406047,
+        "ensemble": 0.4459264775117238,
+        "E_env_base": 0.4230963389078776,
+        "B_ring": 0.37663734952608746
+      },
+      "hits_per_episode": {
+        "incumbent": 5.151041666666667,
+        "v46_warmfire_s7": 5.231770833333333,
+        "v46_warmfire_s11": 4.692708333333333,
+        "ensemble": 5.3046875
+      }
+    },
+    "spin_15_rad_s": {
+      "hit_rate": {
+        "incumbent": 0.41038548946380615,
+        "v46_warmfire_s7": 0.4271189173062642,
+        "v46_warmfire_s11": 0.3775023619333903,
+        "ensemble": 0.42088356614112854,
+        "E_env_base": 0.40838204820950824,
+        "B_ring": 0.44697243968645733
+      },
+      "hits_per_episode": {
+        "incumbent": 4.390625,
+        "v46_warmfire_s7": 4.796875,
+        "v46_warmfire_s11": 4.177083333333333,
+        "ensemble": 4.768229166666667
+      }
+    },
+    "spin_20_rad_s": {
+      "hit_rate": {
+        "incumbent": 0.41434170802434284,
+        "v46_warmfire_s7": 0.4189427395661672,
+        "v46_warmfire_s11": 0.34080134828885394,
+        "ensemble": 0.41031543413798016,
+        "E_env_base": 0.40627215305964154,
+        "B_ring": 0.4649205406506856
+      },
+      "hits_per_episode": {
+        "incumbent": 4.020833333333333,
+        "v46_warmfire_s7": 4.395833333333333,
+        "v46_warmfire_s11": 3.5677083333333335,
+        "ensemble": 4.2890625
+      }
+    }
+  },
+  "totals": {
+    "incumbent": 26.463541666666668,
+    "v46_warmfire_s7": 27.726562499999996,
+    "v46_warmfire_s11": 25.177083333333332,
+    "ensemble": 27.9375
+  },
+  "ood": {
+    "budget": 0.35,
+    "cases": {
+      "in_distribution": {
+        "hit_rate": 0.4579531252384186,
+        "shots": 11.213541666666666
+      },
+      "delay_90ms": {
+        "hit_rate": 0.43961318333943683,
+        "shots": 11.2421875
+      },
+      "delay_120ms": {
+        "hit_rate": 0.4326056440671285,
+        "shots": 11.263020833333334
+      },
+      "omega_22": {
+        "hit_rate": 0.4305976629257202,
+        "shots": 8.927083333333334
+      },
+      "omega_25": {
+        "hit_rate": 0.44160111745198566,
+        "shots": 9.044270833333334
+      },
+      "omega_30": {
+        "hit_rate": 0.39602623383204144,
+        "shots": 9.041666666666666
+      },
+      "depth_error_10pct": {
+        "hit_rate": 0.4520769417285919,
+        "shots": 11.205729166666666
+      },
+      "depth_error_15pct": {
+        "hit_rate": 0.4549893339474996,
+        "shots": 11.216145833333334
+      },
+      "near_0p8_1p2m": {
+        "hit_rate": 0.5088670253753662,
+        "shots": 9.109375
+      },
+      "far_8_12m": {
+        "hit_rate": 0.28108638525009155,
+        "shots": 14.171875
+      }
+    }
+  }
+}

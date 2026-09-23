@@ -1,0 +1,5 @@
+[v46] v45 finished; starting warm-trigger run 03:13:54
+[v46] seed=7 start 03:13:54 -> evaluation\reports\rl_train_v46_warmfire_s7.json
+[v46] seed=7 exit=0 03:33:03
+[v46] seed=11 start 03:33:03 -> evaluation\reports\rl_train_v46_warmfire_s11.json
+[v46] seed=11 exit=0 03:52:04

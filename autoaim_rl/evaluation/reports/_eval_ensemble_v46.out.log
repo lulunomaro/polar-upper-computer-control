@@ -1,0 +1,19 @@
+scenario              incumbent v46_warmfire_s v46_warmfire_s       ensemble    E(base)        B
+spin_0                    0.583          0.587          0.611          0.619      0.762    0.853
+spin_5                    0.407          0.415          0.351          0.397      0.387    0.364
+spin_10                   0.447          0.432          0.398          0.446      0.423    0.377
+spin_15                   0.410          0.427          0.378          0.421      0.408    0.447
+spin_20                   0.414          0.419          0.341          0.410      0.406    0.465
+TOTAL hits/ep             26.46          27.73          25.18          27.94
+[ood] ensemble in-distribution 0.458, budget 35%
+      in_distribution      hit=0.458 drop=  0.0% ok
+      delay_90ms           hit=0.440 drop=  4.0% ok
+      delay_120ms          hit=0.433 drop=  5.5% ok
+      omega_22             hit=0.431 drop=  6.0% ok
+      omega_25             hit=0.442 drop=  3.6% ok
+      omega_30             hit=0.396 drop= 13.5% ok
+      depth_error_10pct    hit=0.452 drop=  1.3% ok
+      depth_error_15pct    hit=0.455 drop=  0.6% ok
+      near_0p8_1p2m        hit=0.509 drop=-11.1% ok
+      far_8_12m            hit=0.281 drop= 38.6% OUT
+[ensemble] wrote evaluation\reports\eval_ensemble_v46.json
