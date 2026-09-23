@@ -60,11 +60,14 @@ def twin_eval(policy: RecurrentActorCritic, cfg: ChainVecCfg, steps: int = 200,
             "aim_error_deg": info["aim_error_deg"]}
 
 
-def ood_sweep(policy: RecurrentActorCritic, base_lead: str = "cv") -> dict:
+def ood_sweep(policy: RecurrentActorCritic, base_lead: str = "cv", near_frac: float = 0.0,
+              far_frac: float = 0.0) -> dict:
     # ``base_lead`` must match the base the policy was trained on: the actor corrects the analytic
     # lead, so scoring a ring-trained policy on the CV base (or the reverse) measures a different task.
     # Same defect class as the eval bundle's --base_lead flag, found while reading v27's numbers.
-    base = ChainVecCfg(base_lead=base_lead)
+    # the distance buckets belong to the *training distribution*: a policy trained with them must be
+    # scored with them, otherwise the sweep measures a distribution shift rather than robustness
+    base = ChainVecCfg(base_lead=base_lead, near_frac=near_frac, far_frac=far_frac)
     cases = {
         "in_distribution": {},
         "delay_90ms": {"min_latency_s": 0.090, "max_latency_s": 0.090},
@@ -178,8 +181,9 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json") -> None:
     (REPORTS / "sim2sim_report.md").write_text("\n".join(lines) + "\n", encoding="utf8")
 
 
-def write_robustness_report(policy: RecurrentActorCritic, base_lead: str = "cv") -> dict:
-    sweep = ood_sweep(policy, base_lead)
+def write_robustness_report(policy: RecurrentActorCritic, base_lead: str = "cv",
+                            near_frac: float = 0.0, far_frac: float = 0.0) -> dict:
+    sweep = ood_sweep(policy, base_lead, near_frac, far_frac)
     (REPORTS / "robustness_report.json").parent.mkdir(parents=True, exist_ok=True)
     (REPORTS / "robustness_report.json").write_text(json.dumps(sweep, indent=2) + "\n",
                                                     encoding="utf8")
@@ -203,10 +207,13 @@ def main(argv=None) -> int:
                     help="training run whose before/after sweep fills the twin column")
     ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
                     help="analytic base the policy was trained to correct (see ood_sweep)")
+    ap.add_argument("--near_frac", type=float, default=0.0,
+                    help="distance-bucket fraction the policy was trained with (e.g. 0.2 for v24)")
+    ap.add_argument("--far_frac", type=float, default=0.0)
     args = ap.parse_args(argv)
     policy = load_policy(Path(args.checkpoint))
     write_sim2sim_report(args.train_json)
-    sweep = write_robustness_report(policy, args.base_lead)
+    sweep = write_robustness_report(policy, args.base_lead, args.near_frac, args.far_frac)
     for name, values in sweep.items():
         print(f"[report] {name:22s} hit={values['hit_rate']:.3f} shots={values['shots']:.1f}")
     return 0

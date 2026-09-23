@@ -38,7 +38,8 @@ def twin_run(policy, cfg_kwargs: dict, steps: int = 200, num_envs: int = 128, se
     out = []
     for seed in seeds:
         cfg = ChainVecCfg(episode_seconds=steps / ChainVecCfg().control_hz,
-                          base_lead="ring", **cfg_kwargs)
+                          base_lead="ring", near_frac=twin_run.near_frac,
+                          far_frac=twin_run.far_frac, **cfg_kwargs)
         env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device="cpu")
         env.reset()
         fn = rl_action_fn(policy, memory=True)
@@ -61,7 +62,8 @@ def twin_zero(policy, cfg_kwargs: dict, steps: int = 200, num_envs: int = 128, s
     out = []
     for seed in seeds:
         cfg = ChainVecCfg(episode_seconds=steps / ChainVecCfg().control_hz,
-                          base_lead="ring", **cfg_kwargs)
+                          base_lead="ring", near_frac=twin_zero.near_frac,
+                          far_frac=twin_zero.far_frac, **cfg_kwargs)
         env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device="cpu")
         env.reset()
         info = {}
@@ -77,7 +79,16 @@ def main(argv=None) -> int:
     ap.add_argument("--onnx", required=True)
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports"
                                          / "sim2sim_acceptance.md"))
+    ap.add_argument("--near_frac", type=float, default=0.0,
+                    help="distance-bucket fraction the policy was trained with (must match)")
+    ap.add_argument("--far_frac", type=float, default=0.0)
+    ap.add_argument("--mujoco_seconds", type=float, default=2.0,
+                    help="MuJoCo run length per row (6 s keeps the shot count ~50 per row)")
     args = ap.parse_args(argv)
+    twin_run.near_frac = args.near_frac
+    twin_run.far_frac = args.far_frac
+    twin_zero.near_frac = args.near_frac
+    twin_zero.far_frac = args.far_frac
     payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
     policy = RecurrentActorCritic(NetworkCfg(**payload["network"]))
     policy.load_state_dict(payload["policy"])
@@ -118,11 +129,13 @@ def main(argv=None) -> int:
         else:
             spin = float(mj_kwargs["spin_rad_s"])
             rest = {k: v for k, v in mj_kwargs.items() if k != "spin_rad_s"}
-            mj = run_scenario(spin, OnnxPolicy(args.onnx), seconds=2.0, camera_hz=30.0,
+            mj = run_scenario(spin, OnnxPolicy(args.onnx), seconds=args.mujoco_seconds,
+                              camera_hz=30.0,
                               base_lead="ring", **rest)
             # the MuJoCo delta=0 reference is the harness's own baseline policy (aim at the
             # measurement, fire whenever the gate allows)
-            mj_zero_run = run_scenario(spin, BaselinePolicy(), seconds=2.0, camera_hz=30.0,
+            mj_zero_run = run_scenario(spin, BaselinePolicy(), seconds=args.mujoco_seconds,
+                                       camera_hz=30.0,
                                        base_lead="ring", **rest)
             mj_hit, mj_zero = mj["hit_rate"], mj_zero_run["hit_rate"]
         fmt = lambda v: "-" if v is None else f"{v:.3f}"
