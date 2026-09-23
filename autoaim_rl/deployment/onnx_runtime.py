@@ -125,7 +125,10 @@ class RateDecoupledRunner:
             t = (k + 1) * dt_rl
             # a camera frame is "due" when the camera's own period boundary is crossed, not when
             # 1/hz has elapsed since the last one -- the latter drifts and over-counts
-            new_frame = int(t * camera_hz + 1e-9) > frames_due
+            # the very first tick must count as a frame: with `last_frame_t = -inf` the observation
+            # age reached its 0.25 s clip on tick 0, so `measurement_age` read 1.25 (normalised) before
+            # any camera frame had even been due
+            new_frame = frames_due == 0 or int(t * camera_hz + 1e-9) > frames_due
             if new_frame:
                 last_frame_t = t
                 frames_due += 1
