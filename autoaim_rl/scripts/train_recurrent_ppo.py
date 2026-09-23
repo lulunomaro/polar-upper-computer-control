@@ -201,6 +201,9 @@ def main(argv=None) -> int:
     ap.add_argument("--target_motion", default="static",
                     choices=("static", "cv", "s_curve", "stop_and_go", "random_accel"),
                     help="target translation mode (goal 9 stages 1-2); static keeps the old twin")
+    ap.add_argument("--motion_curriculum", action="store_true",
+                    help="raise the target motion with the stage instead of fixing it: stages 0-1 "
+                         "static, 2-4 constant velocity, 5+ complex translation (goal 16)")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -292,6 +295,10 @@ def main(argv=None) -> int:
                 stage += 1
                 stage_iters = 0
                 env.cfg.spin_rad_s = (0.0, ladder[stage][0])
+                if args.motion_curriculum:
+                    env.cfg.target_motion = ("static" if stage <= 1 else
+                                             ("cv" if stage <= 4 else "random_accel"))
+                    print(f"[rl] motion curriculum -> {env.cfg.target_motion}", flush=True)
                 if dr_scales:
                     env.cfg.dr_scale = dr_scales[min(stage, len(dr_scales) - 1)]
                 print(f"[rl] curriculum -> stage {stage}: spin<={ladder[stage][0]:.1f} "
