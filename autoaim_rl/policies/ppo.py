@@ -204,14 +204,19 @@ class RecurrentPPO:
             hidden = self.policy.initial_hidden(env.num_envs, self.device)
         else:
             obs, critic_obs, hidden = stream
+        new_stats: list[dict] = []
         for it in range(1, iterations + 1):
             buffer, last_values, hidden, obs, critic_obs = self.collect(env, hidden, obs, critic_obs)
             stats = self.update(buffer, last_values)
             stats["iteration"] = it
             stats["mean_reward"] = float(buffer.rewards.mean())
             self.history.append(stats)
+            new_stats.append(stats)
         self._stream = (obs, critic_obs, hidden)
-        return self.history
+        # only the entries this call produced: returning the whole history made the chunked
+        # training script append it again on every chunk (list grew quadratically and the logged
+        # iteration number exploded to 496 after a dozen chunks)
+        return new_stats
 
     def evaluate(self, env, steps: int = 200) -> dict:
         obs, critic_obs = env.reset()

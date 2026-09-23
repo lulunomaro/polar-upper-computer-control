@@ -84,6 +84,15 @@ class ChainVecCfg:
     # environment, the head only decides *when inside the allowed window*.
     fire_gate_enabled: bool = True
     fire_gate_tol_deg: float = 3.0
+    # The action is a *correction* on top of an analytic constant-velocity lead (goal §4: "future
+    # hit point, or an equivalent future hit-point correction").  Absolute corrections made the
+    # policy learn a near-constant 0.5 m offset -- the baselines beat it 0.87 to 0.31 on a static
+    # target -- so the well-conditioned residual form is the one trained here.
+    residual_on_analytic_lead: bool = True
+    # Plant-model DR: half the environments get a first-order closed loop (the measured
+    # 0.6-4.0 Hz lag), half get a second-order one (an extra rate lag), so "when the gate opens"
+    # is not tied to a single plant shape -- the sim2sim trigger collapse was exactly that tie.
+    second_order_fraction: float = 0.5
     max_projectiles: int = 4
     live_dr_axes: tuple[str, ...] = ("distance", "spin", "spin_reversal", "latency", "depth_noise",
                                      "lateral_noise", "yaw_noise", "dropout", "bullet_speed",
@@ -166,6 +175,14 @@ class ChainVecEnv:
         pitch_want = self.pitch + (pitch_want - self.pitch).clamp(-rate_cap, rate_cap)
         new_yaw_rate = (yaw_want - self.yaw) / dt
         new_pitch_rate = (pitch_want - self.pitch) / dt
+        if bool(self.second_order.any()):
+            # the inner (rate) loop has its own bandwidth: a real axis cannot change speed
+            # instantly, which is what makes the gate open at a different target phase
+            alpha2 = (1.0 - torch.exp(-2.0 * math.pi * self.rate_bandwidth_hz * dt)).clamp(0.0, 1.0)
+            inner_y = self.yaw_rate + (new_yaw_rate - self.yaw_rate) * alpha2
+            inner_p = self.pitch_rate + (new_pitch_rate - self.pitch_rate) * alpha2
+            new_yaw_rate = torch.where(self.second_order, inner_y, new_yaw_rate)
+            new_pitch_rate = torch.where(self.second_order, inner_p, new_pitch_rate)
         acc_cap = self.acc_max * dt
         self.yaw_rate = self.yaw_rate + (new_yaw_rate - self.yaw_rate).clamp(-acc_cap, acc_cap)
         self.pitch_rate = self.pitch_rate + (new_pitch_rate - self.pitch_rate).clamp(-acc_cap,
@@ -254,6 +271,8 @@ class ChainVecEnv:
         self.bandwidth_hz = self._f(n)
         self.rate_max = self._f(n)
         self.acc_max = self._f(n)
+        self.second_order = torch.zeros(n, dtype=torch.bool, device=dev)
+        self.rate_bandwidth_hz = self._f(n)
         # sensor
         self.latency_steps = torch.zeros(n, dtype=torch.long, device=dev)
         self.depth_sigma = self._f(n)
@@ -267,6 +286,9 @@ class ChainVecEnv:
         self.meas = self._f(n, 4)                 # x, y, z, armor_yaw
         self.meas_age = self._f(n)
         self.meas_valid = torch.zeros(n, dtype=torch.bool, device=dev)
+        self.meas_prev = self._f(n, 3)            # previous valid measurement (for the CV lead)
+        self.meas_prev_t = self._f(n)
+        self.meas_has_prev = torch.zeros(n, dtype=torch.bool, device=dev)
         self.bullet_speed = self._f(n)
         self.fire_delay = self._f(n)
         # actions / weapons
@@ -328,6 +350,8 @@ class ChainVecEnv:
         self.bandwidth_hz[idx] = u((0.6, 4.0), n)
         self.rate_max[idx] = u((1.6, 3.0), n)
         self.acc_max[idx] = u((60.0, 200.0), n)
+        self.second_order[idx] = self._rand(n) < cfg.second_order_fraction
+        self.rate_bandwidth_hz[idx] = u((2.0, 12.0), n)
         self.latency_steps[idx] = (u((cfg.min_latency_s, cfg.max_latency_s), n)
                                    / cfg.dt).round().long()
         self.depth_sigma[idx] = u(cfg.depth_sigma_frac, n)
@@ -341,6 +365,9 @@ class ChainVecEnv:
         self.meas[idx] = 0.0
         self.meas_age[idx] = cfg.max_latency_s
         self.meas_valid[idx] = False
+        self.meas_prev[idx] = 0.0
+        self.meas_prev_t[idx] = 0.0
+        self.meas_has_prev[idx] = False
         self.bullet_speed[idx] = cfg.bullet_speed_mps * (
             1.0 + cfg.bullet_speed_spread * (2.0 * self._rand(n) - 1.0))
         self.fire_delay[idx] = u((0.0, 0.02), n)
@@ -519,7 +546,23 @@ class ChainVecEnv:
         self._sample_measurement(delayed_plates, delayed_normals, late, due)
 
         muzzle = self._muzzle()
-        d = (self.meas[:, :3] + delta) - muzzle
+        if cfg.residual_on_analytic_lead:
+            # analytic constant-velocity lead from the environment's own measurement history -- the
+            # policy supplies the correction on top (goal §4)
+            dt_prev = (self.t - self.meas_prev_t).clamp_min(1e-3)[:, None]
+            velocity = torch.where(self.meas_has_prev[:, None],
+                                   (self.meas[:, :3] - self.meas_prev) / dt_prev,
+                                   torch.zeros_like(self.meas[:, :3]))
+            flight = ((self.meas[:, :3] - muzzle).norm(dim=-1, keepdim=True)
+                      / self.bullet_speed[:, None])
+            lead = velocity * flight
+        else:
+            lead = torch.zeros_like(self.meas[:, :3])
+        fresh_valid = self.meas_valid & due
+        self.meas_prev = torch.where(fresh_valid[:, None], self.meas[:, :3], self.meas_prev)
+        self.meas_prev_t = torch.where(fresh_valid, self.t, self.meas_prev_t)
+        self.meas_has_prev = self.meas_has_prev | fresh_valid
+        d = (self.meas[:, :3] + lead + delta) - muzzle
         rho = d[:, :2].norm(dim=-1).clamp_min(1e-3)
         dz = d[:, 2]
         yaw_ref = torch.atan2(d[:, 1], d[:, 0])

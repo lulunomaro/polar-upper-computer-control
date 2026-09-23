@@ -62,6 +62,11 @@ class RecurrentActorCritic(nn.Module):
         self.fire_head = _mlp((cfg.gru_hidden, *cfg.head_hidden, 1))
         self.critic_head = nn.Linear(cfg.gru_hidden, 1)
         self.log_std = nn.Parameter(torch.full((cfg.action_dim,), math.log(cfg.init_noise_std)))
+        # the aim head starts at exactly zero, so a residual policy begins at the analytic baseline
+        # instead of at a random offset (measured: a random head scored 0.12 where the baseline it
+        # is supposed to improve on scored 0.37-0.87 in the same harness)
+        nn.init.zeros_(self.aim_head[-2].weight)
+        nn.init.zeros_(self.aim_head[-2].bias)
 
     # -- helpers ---------------------------------------------------------------------------
     @property

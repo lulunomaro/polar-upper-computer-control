@@ -83,6 +83,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     fire_timer = 0.0
     aim_errors, track_errors = [], []
     prev_action = [0.0, 0.0, 0.0, -1.0]
+    prev_measurement = None            # for the analytic constant-velocity lead
+    prev_measurement_t = 0.0
     steps = int(round(seconds / dt))
     for k in range(steps):
         t = (k + 1) * dt
@@ -104,7 +106,16 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                             previous_action=prev_action, age_s=sensor.latency_s)
         delta, fire_req = policy(obs, best is not None)
         if best is not None:
-            hit_point = best.position() + delta
+            # same residual semantics as the training environment: analytic CV lead + the policy's
+            # correction on top (goal §4), so the correction means the same thing in both places
+            lead = np.zeros(3)
+            if prev_measurement is not None and t - prev_measurement_t > 1e-6:
+                velocity = (best.position() - prev_measurement) / (t - prev_measurement_t)
+                flight = float(np.linalg.norm(best.position() - muzzle)) / bullet_speed_mps
+                lead = velocity * flight
+            prev_measurement = best.position()
+            prev_measurement_t = t
+            hit_point = best.position() + lead + delta
             solution = solver.solve(hit_point, bullet_speed_mps, muzzle_position=muzzle)
             if solution.valid:
                 out = pid.step(solution.yaw, solution.pitch, state["yaw"], state["pitch"],
