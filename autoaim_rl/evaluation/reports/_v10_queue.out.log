@@ -2,3 +2,4 @@
 [v10] seed=7 start 13:01:41 -> evaluation\reports\rl_train_v10_ring_s7.json
 [v10] seed=7 exit=0 13:15:29
 [v10] seed=11 start 13:15:29 -> evaluation\reports\rl_train_v10_ring_s11.json
+[v10] seed=11 exit=0 13:30:36
