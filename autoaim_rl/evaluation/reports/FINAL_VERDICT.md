@@ -1,9 +1,10 @@
-# FINAL VERDICT -- best_actor_v38_track_s7
+# FINAL VERDICT -- best_actor
 
-checkpoint `checkpoints\best_actor_v38_track_s7.pt`, onnx `exports\actor_v38_track_s7.onnx`, base_lead `ring_track`, distance buckets 0.0/0.0.
+checkpoint `checkpoints\best_actor.pt`, onnx `exports\actor.onnx`, base_lead `ring_track`, distance buckets 0.0/0.0.
 
 ## 1. Goal 19 / 22 comparison (3 eval seeds x 128 envs x 200 steps)
 ```
+[eval] scored_with base_lead=ring_track dr_extra=False two_plate_frac=0 spin_accel_max=0 static_frac=0 target_motion=static near/far=0/0
 scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
 spin_0_rad_s      0.850  0.853  0.853  0.762   0.591   0.762         8.33       10.44      10.45
 spin_5_rad_s      0.326  0.364  0.364  0.387   0.407   0.385         4.74        3.94       3.96
@@ -11,10 +12,10 @@ spin_10_rad_s     0.356  0.377  0.377  0.423   0.451   0.424         5.18       
 spin_15_rad_s     0.391  0.447  0.447  0.408   0.409   0.407         4.40        4.36       4.36
 spin_20_rad_s     0.389  0.465  0.465  0.406   0.411   0.406         4.02        3.93       3.94
 mujoco           learned  forced     d0
-spin_0_rad_s       0.500   0.400  0.720
-spin_10_rad_s      0.500   0.458  0.417
-spin_20_rad_s      0.467   0.417  0.417
-[eval] wrote evaluation\reports\eval_best_actor_v38_track_s7.json
+spin_0_rad_s       0.511   0.438  0.652
+spin_10_rad_s      0.444   0.382  0.399
+spin_20_rad_s      0.515   0.444  0.389
+[eval] wrote evaluation\reports\eval_best_actor.json
 ```
 
 ## 2. Privileged-aim ceiling (analysis only)
@@ -25,7 +26,7 @@ spin_5_rad_s        0.442        3.33   0.387   0.387   0.407
 spin_10_rad_s       0.437        3.34   0.423   0.423   0.451
 spin_15_rad_s       0.399        3.22   0.408   0.408   0.409
 spin_20_rad_s       0.440        3.34   0.406   0.406   0.411
-[oracle] wrote evaluation\reports\oracle_best_actor_v38_track_s7.json
+[oracle] wrote evaluation\reports\oracle_best_actor.json
 ```
 
 ## 3. Goal 23 OOD gate
@@ -48,19 +49,21 @@ near_0p8_1p2m             0.486    0.0%  ok
 
 ## 4. Goal 22 twelve-row twin vs MuJoCo table
 ```
-| 场景 | twin 命中率 | twin Δ≡0 | twin 命中/回合 | MuJoCo 命中率 | MuJoCo Δ≡0 | 引擎差 |
+twin �� = 3 �������� x 128 ���� x 200 ����MuJoCo �� = 3 ������ x 6 s��ÿ�� ~30-50 ��������������Լ ��0.15����ȡ��ֵ����
+
+| ���� | twin ������ | twin ����0 | twin ����/�غ� | MuJoCo ������ | MuJoCo ����0 | ����� |
 |---|---|---|---|---|---|---|
-| Static | 0.547 | 0.699 | 7.80 | 0.424 | 0.412 | +0.123 |
-| Translation | 0.142 | 0.264 | 1.53 | 0.148 | 0.212 | -0.006 |
-| 5 rad/s spin | 0.418 | 0.371 | 4.59 | 0.500 | 0.394 | -0.082 |
-| 10 rad/s spin | 0.442 | 0.409 | 5.18 | 0.391 | 0.273 | +0.051 |
-| 15 rad/s spin | 0.429 | 0.422 | 4.47 | 0.500 | 0.515 | -0.071 |
-| 20 rad/s spin | 0.419 | 0.396 | 3.93 | 0.478 | 0.394 | -0.060 |
-| Spin + move | 0.152 | 0.207 | 1.53 | 0.294 | 0.514 | -0.142 |
-| Spin reversal | 0.426 | 0.396 | 4.62 | 0.409 | 0.206 | +0.017 |
-| PnP dropout 10% | 0.445 | 0.409 | 4.34 | 0.056 | 0.185 | +0.389 |
-| High latency 120 ms | 0.452 | 0.344 | 5.17 | 0.273 | 0.344 | +0.180 |
-| Low bullet speed 18 m/s | 0.404 | 0.407 | 4.59 | 0.238 | 0.433 | +0.166 |
+| Static | 0.547 | 0.699 | 7.80 | 0.509 | 0.516 | +0.039 |
+| Translation | 0.142 | 0.264 | 1.53 | 0.194 | 0.249 | -0.053 |
+| 5 rad/s spin | 0.418 | 0.371 | 4.59 | 0.477 | 0.463 | -0.059 |
+| 10 rad/s spin | 0.442 | 0.409 | 5.18 | 0.361 | 0.408 | +0.080 |
+| 15 rad/s spin | 0.429 | 0.422 | 4.47 | 0.538 | 0.457 | -0.109 |
+| 20 rad/s spin | 0.419 | 0.396 | 3.93 | 0.452 | 0.406 | -0.033 |
+| Spin + move | 0.152 | 0.207 | 1.53 | 0.323 | 0.446 | -0.171 |
+| Spin reversal | 0.426 | 0.396 | 4.62 | 0.336 | 0.378 | +0.090 |
+| PnP dropout 10% | 0.445 | 0.409 | 4.34 | 0.239 | 0.494 | +0.206 |
+| High latency 120 ms | 0.452 | 0.344 | 5.17 | 0.371 | 0.437 | +0.081 |
+| Low bullet speed 18 m/s | 0.404 | 0.407 | 4.59 | 0.287 | 0.430 | +0.117 |
 | High inertia (0.7-1.3x, twin only) | 0.414 | 0.384 | 4.49 | - | - | - |
-[table] wrote evaluation\reports\sim2sim_acceptance_best_actor_v38_track_s7.md and evaluation\reports\sim2sim_acceptance_best_actor_v38_track_s7.json
+[table] wrote evaluation\reports\sim2sim_acceptance_best_actor.md and evaluation\reports\sim2sim_acceptance_best_actor.json
 ```

@@ -55,5 +55,6 @@ OOD 门更全绿，但在 MuJoCo 里 **25 发 0 中**（修正量/瞄准通道�
 5. MuJoCo 的 Translation / Spin+move 两行仍差（v36 的平移课程在队列里验证）；
 6. **10% 丢帧下动作头会坏**（同 ONNX、同门控：修正量强制 0 → 0.409，带修正 → 0.091）——已定位为
    "训练里只有固定 2% 丢帧、而目标书 §12/§13 要求 0–10% 带"，`--dropout_p_max` 已接线、v42 排队补训；
-7. **MuJoCo 侧单行样本只有 ~12 发**（6 s/行），3 种子均值下静态行 spread 仍有 0.40：**行间差小于
-   ~0.15 不要当结论**，要看 `sim2sim_acceptance_best_actor.json` 里的 `mujoco_spread`。
+7. **MuJoCo 单行样本小**（6 s/行 ≈12-25 发，3 种子均值）：多数行 spread 0.05–0.17，**PnP dropout 行
+   spread 高达 0.583**（有的 seed 一发不中、有的 0.58）——**行间差小于 ~0.15 不要当结论**，必须看
+   `sim2sim_acceptance_best_actor.json` 里的 `mujoco_spread`；twin 侧同一 seed 也会因 CPU 线程数抖动 ~±0.05。

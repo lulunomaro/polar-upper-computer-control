@@ -40,16 +40,20 @@ environment does.  The MuJoCo engine keeps its own plant, sensor maths and proje
 | MuJoCo Δ≡0 (baseline), old | 10 % | 39 | 14 | 0.359 | 0.310 |
 | MuJoCo Δ≡0 (baseline), fixed | 10 % | 34 | 15 | **0.441** | 0.310 |
 
-Two conclusions:
+ Two conclusions:
 
-1. **The old "PnP dropout +0.389 engine gap" was mostly a harness defect.**  With the hold in place
-   the baseline row moves 0.359 -> 0.441 and the plain 2 % row moves 0.265 -> 0.579, i.e. the harness
-   had been under-commanding on every dropped tick in every row of the §22 table.
-2. **A real defect remains, and it is isolated to the learned correction.**  Same run, same trigger,
-   correction forced to zero (`ZeroDeltaOnnxPolicy`): **0.409**; with the learned correction:
-   **0.091**.  The trigger is fine (same 21-22 shots); the correction is what breaks at 10 % frame
-   loss.  The twin does not show it (0.451 -> 0.439), which is itself informative: the twin's frame
-   loss and the harness's are not the same event stream.
+ 1. **The old "PnP dropout +0.389 engine gap" was mostly a harness defect.**  With the hold in place
+    the baseline row moves 0.359 -> 0.441 and the plain 2 % row moves 0.265 -> 0.579, i.e. the harness
+    had been under-commanding on every dropped tick in every row of the §22 table.  The published
+    12-row table now reads **twin 0.445 / MuJoCo 0.239 (+0.206)** for that row (`FINAL_VERDICT.md`
+    §4), against `+0.389` before -- and with a **3-seed spread of 0.583**, i.e. the row swings from
+    "never hits" to "0.58" depending on the sensor stream.  A row that unstable is evidence about the
+    policy, not about the engine.
+ 2. **A real defect remains, and it is isolated to the learned correction.**  Same run, same trigger,
+    correction forced to zero (`ZeroDeltaOnnxPolicy`): **0.409**; with the learned correction:
+    **0.091**.  The trigger is fine (same 21-22 shots); the correction is what breaks at 10 % frame
+    loss.  The twin does not show it (0.451 -> 0.439), which is itself informative: the twin's frame
+    loss and the harness's are not the same event stream.
 
 ## Why the correction breaks there (and the fix that follows)
 
@@ -68,10 +72,15 @@ was therefore never trained in the regime the row measures.  That gap is now clo
 
 ## Second measurement defect fixed in the same pass
 
-Every MuJoCo row used to be **one** 3-6 s run (20-50 shots), so a row carried roughly ±0.15 of shot
-noise -- bigger than most of the gaps the table is used to argue about.  `sim2sim_acceptance_table.py`
-and the MuJoCo block of `eval_checkpoint.py` now average **three seeds** and record `mujoco_spread`
-next to the mean in the JSON.
+ Every MuJoCo row used to be **one** 3-6 s run (20-50 shots), so a row carried roughly ±0.15 of shot
+ noise -- bigger than most of the gaps the table is used to argue about.  `sim2sim_acceptance_table.py`
+ and the MuJoCo block of `eval_checkpoint.py` now average **three seeds** and record `mujoco_spread`
+ next to the mean in the JSON (measured spreads: 0.05-0.17 on most rows, 0.583 on the dropout row).
+
+ A second source of unreproducibility was found in the same pass: onnxruntime ran the actor
+ multi-threaded and the reduction order decided marginal fire decisions, so the same row with the same
+ seed read 0.091 in one process and 0.000 in another.  `OnnxPolicy` now builds a single-threaded
+ session and two independent processes agree digit for digit (verified on three rows).
 
 ## Reproduce
 
