@@ -1,0 +1,8 @@
+scenario         policy   delta0   gate0.5   gate1.0   gate2.0
+spin_0             9.70    10.45     10.45     10.45     10.45
+spin_5             4.48     3.96      4.48      4.48      4.48
+spin_10            5.17     4.52      5.17      5.17      5.17
+spin_15            4.72     4.36      4.72      4.72      4.72
+spin_20            4.22     3.94      4.22      4.22      4.22
+TOTAL             28.29    27.23     29.03     29.03     29.03
+[static_gate] wrote evaluation\reports\static_gate_v47_s5.json

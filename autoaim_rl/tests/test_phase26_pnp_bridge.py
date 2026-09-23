@@ -150,6 +150,42 @@ class EnsembleBridgeTest(unittest.TestCase):
         self.assertTrue(all(float(h.max()) == 0.0 for h in bridge.hidden))
 
 
+class StaticGateBridgeTest(unittest.TestCase):
+    """Goal §24 / `STATIC_GATE_20260924.md`: drop the correction while the target is not rotating."""
+
+    def _bridge(self, gate):
+        def pushy(obs, hidden):
+            return np.array([0.4, 0.0, 0.0]), 1.0, hidden
+
+        return PnpActorBridge(policy_fn=pushy, static_gate_omega=gate)
+
+    def test_static_target_keeps_the_base_aim(self):
+        bridge = self._bridge(1.5)
+        t = 0.0
+        for _ in range(6):                      # a stationary plate: omega estimate stays ~0
+            cmd = bridge.step(t, PlateSample(PLATE, math.pi, 0.7, t), yaw=0.0, pitch=0.03)
+            t += 0.03
+        self.assertAlmostEqual(float(np.abs(cmd.delta).max()), 0.0, places=9)
+
+    def test_spinning_target_keeps_the_correction(self):
+        bridge = self._bridge(1.5)
+        t = 0.0
+        for k in range(8):
+            angle = 6.0 * t                     # a fast ring: omega estimate well above the gate
+            pos = np.array([5.0 + 0.32 * math.cos(angle), 0.32 * math.sin(angle), 0.35])
+            cmd = bridge.step(t, PlateSample(pos, angle, 0.7, t), yaw=0.0, pitch=0.03)
+            t += 0.03
+        self.assertGreater(float(np.abs(cmd.delta).max()), 0.1)
+
+    def test_gate_off_by_default(self):
+        def pushy(obs, hidden):
+            return np.array([0.4, 0.0, 0.0]), 1.0, hidden
+
+        bridge = PnpActorBridge(policy_fn=pushy)
+        cmd = bridge.step(0.0, PlateSample(PLATE, math.pi, 0.7, 0.0), yaw=0.0, pitch=0.03)
+        self.assertGreater(float(np.abs(cmd.delta).max()), 0.1)
+
+
 class PipelineAdapterTest(unittest.TestCase):
     """The bridge has to be fed by the robot pipeline's own track objects (goal §26)."""
 

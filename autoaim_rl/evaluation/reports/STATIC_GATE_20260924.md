@@ -1,0 +1,80 @@
+# The static gate: the cheapest measured gain left (up to +2.1 hits per episode)
+
+Every arm in this workstream loses to its own Δ≡0 reference on a **stationary** target and beats it from
+5 rad/s up, i.e. the learned correction is pure noise exactly where the analytic base is already exact.
+`scripts/eval_static_gate.py` measures the upper bound of the obvious hybrid: keep the learned trigger,
+but drop the hit-point correction while the target is not rotating.
+
+## Main table (candidate `v47_warmfire_s5`, strict protocol, 3 seeds)
+
+| spin (rad/s) | policy | Δ≡0 | gated (< 1 rad/s) |
+|---|---|---|---|
+| 0 | 9.70 | 10.45 | **10.45** |
+| 5 | 4.48 | 3.96 | 4.48 |
+| 10 | 5.17 | 4.52 | 5.17 |
+| 15 | 4.72 | 4.36 | 4.72 |
+| 20 | 4.22 | 3.94 | 4.22 |
+| **total** | **28.29** | 27.23 | **29.03** |
+
+The same gate on the *incumbent*: 26.67 -> **28.78** (+2.11 hits/episode), because the incumbent's static
+row is the weaker one (8.33 against 10.45).
+
+## Where the crossover is (candidate, low-spin band)
+
+| spin | policy | Δ≡0 | gate 0.5 | gate 1.0 | gate 2.0 |
+|---|---|---|---|---|---|
+| 0.5 | 8.97 | 9.89 | 8.97 | **9.89** | 9.89 |
+| 1.0 | 8.21 | 8.72 | 8.21 | 8.21 | **8.72** |
+| 2.0 | 6.95 | 6.39 | 6.95 | 6.95 | 6.95 |
+| 3.0 | 5.48 | 4.68 | 5.48 | 5.48 | 5.48 |
+| **total** | 29.61 | 29.68 | 29.61 | **30.53** | 31.04 |
+
+The base wins up to ~1 rad/s and the policy wins from 2 rad/s up, so a threshold in the 1-1.5 rad/s
+region captures both regimes; the exact value matters only for targets that hover near it, which in a
+match are rare (near-stationary or spinning fast, not slowly drifting).
+
+ ## Measured with the *estimated* ω (the version a robot could run): a wash, so not adopted
+ 
+ The upper bound above gates on the simulator's spin.  The deployment has to gate on an estimate, and
+ both the harness (`--static_gate_omega`, its own smoothed dphase/dt) and the bridge
+ (`PnpBridge(static_gate_omega=...)`, the same smoothed estimate it uses for its ring_track lead) now
+ implement that.  Measured on the candidate, MuJoCo, 3 seeds x 6 s:
+ 
+ | spin | no gate | gate 1.5 | delta |
+ |---|---|---|---|
+ | 0 | 0.722 (spread 0.069) | 0.727 (0.036) | +0.005 |
+ | 10 | 0.537 (spread 0.301) | 0.501 | -0.036 |
+ | 20 | 0.439 (0.086) | 0.464 (0.109) | +0.025 |
+ 
+ Every row moves by less than its own seed spread, and the 10 rad/s row is the noisiest in the suite.
+ So **the gate is not adopted**: the twin-side prize (+0.74 on the candidate, +2.11 on the incumbent) is
+ real but it is paid for with a *truth* ω, and the estimate is not good enough to collect it.  The glitch
+ mode is visible in the code path -- the ring phase is derived from the measured plate normal, so a
+ single mis-associated plate can drop the estimate below the threshold mid-spin and silently switch the
+ aim to the base.
+ 
+ The follow-up this justifies is a proper **rotation-rate estimator** (windowed phase fit with outlier
+ rejection, the same construction the tracker needs anyway), not a lower threshold.  Until then the
+ gate stays off by default in both the harness and the bridge.
+ 
+ ## Deployment requirement and honest limits
+
+* The gate needs an **ω estimate on the robot**.  `deployment/pnp_bridge.py` already fits a smoothed ω
+  from consecutive PnP frames for its `ring_track` lead, so the same number is available; the harness
+  has an equivalent estimate in its tracker.
+* This experiment gates on the *simulator's* spin, so it is an **upper bound**, not a deployable
+  measurement.  The deployment version must gate on the estimate, and its noise near the threshold is
+  the thing to measure next.
+* It changes the closed loop the actor was trained in, so it is a *deployment rule* (like the fire
+  gate), not a policy change: `stale_hold_s` from goal §24 and this gate belong in the same wrapper and
+  should be validated together on the robot in shadow mode.
+
+## Reproduce
+
+```bash
+PY=.venv-isaaclab/Scripts/python.exe
+$PY scripts/eval_static_gate.py --checkpoint checkpoints/best_actor_v47_warmfire_s5.pt \
+    --base_lead ring_track --out evaluation/reports/static_gate_v47_s5.json
+$PY scripts/eval_static_gate.py --checkpoint checkpoints/best_actor_v47_warmfire_s5.pt \
+    --base_lead ring_track --spins 0.5 1.0 2.0 3.0 --out evaluation/reports/static_gate_v47_lowspin.json
+```

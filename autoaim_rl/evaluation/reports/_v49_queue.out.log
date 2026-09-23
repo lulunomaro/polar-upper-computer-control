@@ -1,0 +1,5 @@
+[v49] starting cold translation seed sweep 05:48:43
+[v49] seed=3 start 05:48:43 -> evaluation\reports\rl_train_v49_motion_s3.json
+[v49] seed=3 exit=0 06:07:41
+[v49] seed=5 start 06:07:41 -> evaluation\reports\rl_train_v49_motion_s5.json
+[v49] seed=5 exit=0 06:23:04

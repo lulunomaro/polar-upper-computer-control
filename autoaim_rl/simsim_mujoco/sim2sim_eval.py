@@ -104,7 +104,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  target_velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
                  spin_accel_rad_s2: float = 0.0, dropout_p: float | None = None,
                  max_age_s: float = 0.12, obs_log: list | None = None,
-                 stale_hold_s: float | None = None) -> dict:
+                 stale_hold_s: float | None = None,
+                 static_gate_omega: float | None = None) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s,
                            velocity_mps=target_velocity_mps,
@@ -278,6 +279,14 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 prev_measurement = best.position()
                 prev_measurement_t = t
                 prev_seen_ts = best.timestamp
+            # goal §24-style deployment rule (`STATIC_GATE_20260924.md`): while the *estimated* spin is
+            # below the threshold the analytic base is already exact and the learned correction only
+            # adds noise (it costs the delivered artefact 2.1 hits per episode in the twin).  The
+            # estimate used here is this harness's own smoothed dphase/dt -- the same number the
+            # deployment bridge computes from consecutive frames.
+            if (static_gate_omega is not None and base_lead in ("ring", "ring_track")
+                    and abs(float(track["omega"])) < float(static_gate_omega)):
+                delta = np.zeros_like(delta)
             hit_point = best.position() + lead + delta
             solution = solver.solve(hit_point, bullet_speed_mps, muzzle_position=muzzle)
             if solution.valid:

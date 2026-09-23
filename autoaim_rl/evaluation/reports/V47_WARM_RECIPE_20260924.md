@@ -50,7 +50,23 @@ sibling seed is dead in MuJoCo.)
  caught the second translation seed at 1.31 hits/episode against a 25.16 reference and exited 3.
  
  Practical consequence: a two-policy deployment (spin specialist + translation specialist) should pair
- `v47_warmfire_s5` with the **cold** `v36_motion_s7`, not with a warm translation arm.
+ `v47_warmfire_s5` with the **cold** translation arm, not with a warm one.
+ 
+ ## The cold translation arm is itself a lottery (four seeds now measured)
+ 
+ `v49` added seeds 3 and 5 to the cold translation recipe, scored under random-acceleration translation:
+ 
+ | seed | translation hits/episode | its Δ≡0 | plain-distribution health |
+ |---|---|---|---|
+ | 7 (v36) | **10.08** | 10.85 | 25.22 (strict eval) |
+ | 11 (v36) | **10.19** | 10.81 | 23.08 (strict eval) |
+ | 3 (v49) | 3.27 | 10.85 | 9.25 (ratio 0.37) |
+ | 5 (v49) | 4.95 | 10.78 | 8.90 (ratio 0.35) |
+ 
+ Two usable seeds and two near-collapses, i.e. the translation specialist needs the same seed selection
+ the spin recipe needed -- and its weak seeds sit just above the guard's 0.35 threshold, so the guard
+ reports them as weak rather than dead.  A two-policy deployment therefore ships `v36_s7` (or s11) with
+ the same "evaluated two seeds, shipped the survivor" caveat the incumbent carries.
  
  ## Best single candidate now
 

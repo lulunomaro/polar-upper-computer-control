@@ -77,7 +77,8 @@ class PnpActorBridge:
                  sessions: Sequence | None = None,
                  base_lead: str = "ring_track", bullet_speed_mps: float = 25.0,
                  safety: SafetyWrapper | None = None, ring_radius_m: float = RING_RADIUS_M,
-                 max_age_s: float = AGE_CEILING_S, dt: float = 0.01) -> None:
+                 max_age_s: float = AGE_CEILING_S, dt: float = 0.01,
+                 static_gate_omega: float | None = None) -> None:
         if base_lead not in ("ring_track", "ring", "cv"):
             raise ValueError(f"base_lead {base_lead!r} is not one the actor was trained with")
         self.base_lead = base_lead
@@ -85,6 +86,12 @@ class PnpActorBridge:
         self.ring_radius_m = float(ring_radius_m)
         self.max_age_s = float(max_age_s)
         self.dt = float(dt)
+        # goal §24-style deployment rule, measured in `evaluation/reports/STATIC_GATE_20260924.md`:
+        # while the target is not rotating, the analytic base is already exact and the learned
+        # correction is noise (it costs 0.75-2.1 hits per episode).  With `static_gate_omega` set, the
+        # correction is dropped when the *estimated* |omega| (the same smoothed estimate the ring_track
+        # lead uses) is below it; the learned trigger keeps running.
+        self.static_gate_omega = None if static_gate_omega is None else float(static_gate_omega)
         self.builder = ObservationBuilder(max_measurement_age_s=0.25)
         self.solver = BallisticSolver(muzzle_offset_m=0.0)
         self.safety = safety or SafetyWrapper()
@@ -208,6 +215,9 @@ class PnpActorBridge:
                        / max(float(bullet_speed_mps or self.bullet_speed_mps), 1e-6))
         lead = (self._lead(held, float(now), flight) if self.base_lead in ("ring", "ring_track")
                 else np.zeros(3))
+        if (self.static_gate_omega is not None
+                and abs(float(self._lead_state["omega"])) < self.static_gate_omega):
+            delta = np.array([0.0, 0.0, 0.0, delta[3]])      # keep the trigger, drop the correction
         hit_point = np.asarray(held.position, dtype=float) + lead + delta[:3]
         solution = self.solver.solve(hit_point, float(bullet_speed_mps or self.bullet_speed_mps))
         aim_error_deg = math.degrees(math.acos(float(np.clip(
