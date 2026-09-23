@@ -1,0 +1,4 @@
+[v45] starting far-bucket seed sweep 02:40:45
+[v45] seed=3 start 02:40:45 -> evaluation\reports\rl_train_v45_far_s3.json
+[v45] seed=3 exit=0 02:56:38
+[v45] seed=5 start 02:56:38 -> evaluation\reports\rl_train_v45_far_s5.json

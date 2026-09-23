@@ -1,0 +1,8 @@
+[eval] scored_with base_lead=ring_track dr_extra=False two_plate_frac=0 spin_accel_max=0 static_frac=0 target_motion=static near/far=0/0
+scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
+spin_0_rad_s      0.850  0.853  0.853  0.762   0.562   0.762         8.18       10.44      10.45
+spin_5_rad_s      0.326  0.364  0.364  0.387   0.343   0.385         3.86        3.94       3.96
+spin_10_rad_s     0.356  0.377  0.377  0.423   0.357   0.424         4.31        4.53       4.52
+spin_15_rad_s     0.391  0.447  0.447  0.408   0.352   0.407         3.96        4.36       4.36
+spin_20_rad_s     0.389  0.465  0.465  0.406   0.358   0.406         3.55        3.93       3.94
+[eval] wrote evaluation\reports\eval_v45_far_s3.json
