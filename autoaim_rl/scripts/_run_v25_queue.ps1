@@ -7,7 +7,7 @@
 # policy precisely at 10-20 rad/s (0.432/0.441/0.441 vs 0.383/0.266/0.256), which is where its
 # rotation model matters.
 #
-# Safety: starts only after the v24 queue printed "[v24] seed=11 exit=0".
+# Safety: starts only after the v23 queue printed "[v23] seed=11 exit=0" (this arm runs before v24).
 param(
     [string]$Python = 'D:\claude2\fangzhen\.venv-isaaclab\Scripts\python.exe',
     [int[]]$Seeds = @(7, 11),
@@ -21,8 +21,8 @@ $deadline = (Get-Date).AddMinutes($MaxWaitMin)
 $done = $false
 do {
     Start-Sleep -Seconds 30
-    $done = [bool](Select-String -Path 'evaluation\reports\_v24_queue.out.log' `
-                                  -Pattern '\[v24\] seed=11 exit=0' -Quiet -ErrorAction SilentlyContinue)
+    $done = [bool](Select-String -Path 'evaluation\reports\_v23_queue.out.log' `
+                                  -Pattern '\[v23\] seed=11 exit=0' -Quiet -ErrorAction SilentlyContinue)
 } while ((-not $done) -and ((Get-Date) -lt $deadline))
 if (-not $done) {
     Write-Output "[v25] v24 did not finish cleanly within $MaxWaitMin min; not starting v25"
