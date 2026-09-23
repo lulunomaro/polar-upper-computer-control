@@ -2,3 +2,4 @@
 [v30] seed=7 start 18:16:09 -> evaluation\reports\rl_train_v30_smooth_s7.json
 [v30] seed=7 exit=0 18:33:04
 [v30] seed=11 start 18:33:04 -> evaluation\reports\rl_train_v30_smooth_s11.json
+[v30] seed=11 exit=0 18:48:18
