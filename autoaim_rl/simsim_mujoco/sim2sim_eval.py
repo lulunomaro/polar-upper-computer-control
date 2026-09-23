@@ -110,6 +110,17 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 out = pid.step(solution.yaw, solution.pitch, state["yaw"], state["pitch"],
                                state["yaw_rate"], state["pitch_rate"], dt)
                 torque = (out["yaw_torque"], out["pitch_torque"])
+                # the deployment gate (configs/deployment.yaml): only fire when the bore is close
+                # to the commanded aim point -- the same gate the training environment applies
+                bore_now = np.array([math.cos(state["pitch"]) * math.cos(state["yaw"]),
+                                     math.cos(state["pitch"]) * math.sin(state["yaw"]),
+                                     math.sin(state["pitch"])])
+                aim_dir = np.array([math.cos(solution.pitch) * math.cos(solution.yaw),
+                                    math.cos(solution.pitch) * math.sin(solution.yaw),
+                                    math.sin(solution.pitch)])
+                on_target = math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir),
+                                                                 -1.0, 1.0)))) <= 3.0
+                fire_req = fire_req and on_target
             else:
                 torque = (0.0, 0.0)
             bore = np.array([math.cos(state["pitch"]) * math.cos(state["yaw"]),

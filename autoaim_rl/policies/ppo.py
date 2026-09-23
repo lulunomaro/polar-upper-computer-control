@@ -188,15 +188,29 @@ class RecurrentPPO:
         return stats
 
     # -- loops ----------------------------------------------------------------------------
-    def train(self, env, iterations: int, log_every: int = 1) -> list[dict]:
-        obs, critic_obs = env.reset()
-        hidden = self.policy.initial_hidden(env.num_envs, self.device)
+    def train(self, env, iterations: int, log_every: int = 1,
+              reset_env: bool = True) -> list[dict]:
+        """Run ``iterations`` PPO iterations.
+
+        ``reset_env=False`` continues from the previous call's environment state.  Chunked logging
+        (``train(env, 1)`` in a loop) *must* pass it, otherwise every chunk resets the environment
+        and episodes never reach their horizon -- measured: the training hit rate stayed at ~1% for
+        seven chunks because each chunk reset 256 environments every 12 s.
+        """
+
+        stream = None if reset_env else getattr(self, "_stream", None)
+        if stream is None:
+            obs, critic_obs = env.reset()
+            hidden = self.policy.initial_hidden(env.num_envs, self.device)
+        else:
+            obs, critic_obs, hidden = stream
         for it in range(1, iterations + 1):
             buffer, last_values, hidden, obs, critic_obs = self.collect(env, hidden, obs, critic_obs)
             stats = self.update(buffer, last_values)
             stats["iteration"] = it
             stats["mean_reward"] = float(buffer.rewards.mean())
             self.history.append(stats)
+        self._stream = (obs, critic_obs, hidden)
         return self.history
 
     def evaluate(self, env, steps: int = 200) -> dict:

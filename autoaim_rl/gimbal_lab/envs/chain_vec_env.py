@@ -73,6 +73,14 @@ class ChainVecCfg:
     impact_shaping: float = 0.05
     fire_when_misaligned_penalty: float = -0.5
     misaligned_fire_threshold_deg: float = 3.0
+    # The deployment chain already gates the trigger (fresh measurement + aim error inside a
+    # tolerance + cooldown, see configs/deployment.yaml).  Training the trigger *outside* that gate
+    # asked the head to choose among moments it will never be offered on the robot, and the learned
+    # logit then sat on the wrong side of zero when the engine changed (measured: 0 shots in
+    # MuJoCo with the same ONNX that fires ~15 shots/episode in the twin).  With the gate in the
+    # environment, the head only decides *when inside the allowed window*.
+    fire_gate_enabled: bool = True
+    fire_gate_tol_deg: float = 3.0
     max_projectiles: int = 4
     live_dr_axes: tuple[str, ...] = ("distance", "spin", "spin_reversal", "latency", "depth_noise",
                                      "lateral_noise", "yaw_noise", "dropout", "bullet_speed",
@@ -311,7 +319,10 @@ class ChainVecEnv:
         self.torque_limit_yaw[idx] = float(gim["yaw"]["torque_limit_nm"])
         self.torque_limit_pitch[idx] = float(gim["pitch"]["torque_limit_nm"])
         self.gravity_pitch[idx] = float(dyn["gravity_torque_pitch_nm"]) * u((0.8, 1.2), n)
-        self.bandwidth_hz[idx] = u((0.8, 1.9), n)
+        # Wider than the measured 0.8-1.9 Hz on purpose: the twin's first-order lag and a real
+        # PID-driven axis differ, and the sim2sim gap showed the policy must not depend on one
+        # particular closed-loop shape.
+        self.bandwidth_hz[idx] = u((0.6, 4.0), n)
         self.rate_max[idx] = u((1.6, 3.0), n)
         self.acc_max[idx] = u((60.0, 200.0), n)
         self.latency_steps[idx] = (u((cfg.min_latency_s, cfg.max_latency_s), n)
@@ -536,7 +547,10 @@ class ChainVecEnv:
         self.tracking_error_deg = torch.rad2deg(torch.acos(
             (bore * track_dir).sum(-1).clamp(-1.0, 1.0)))
 
-        fire_ok = fire_req & (self.fire_timer <= 0.0) & self.meas_valid
+        gate = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
+        if cfg.fire_gate_enabled:
+            gate = self.tracking_error_deg <= cfg.fire_gate_tol_deg
+        fire_ok = fire_req & (self.fire_timer <= 0.0) & self.meas_valid & gate
         self.fire_while_invalid = self.fire_while_invalid + (fire_req & (~self.meas_valid)).float()
         spawned = self._spawn_pending(fire_ok)
         self.fire_timer = torch.where(spawned, torch.full_like(self.fire_timer, 0.1),

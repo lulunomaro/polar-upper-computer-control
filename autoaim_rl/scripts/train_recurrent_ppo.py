@@ -84,7 +84,7 @@ def main(argv=None) -> int:
     log_path = Path(args.out).with_suffix(".history.jsonl")
     log_path.parent.mkdir(parents=True, exist_ok=True)
     for chunk in range(args.iterations):
-        history.extend(ppo.train(env, iterations=1))
+        history.extend(ppo.train(env, iterations=1, reset_env=(chunk == 0)))
         entry = history[-1]
         if chunk % 10 == 0 or chunk == args.iterations - 1:
             info = env._info()

@@ -1,0 +1,139 @@
+"""Baseline vs RL on the same scenarios (project goal §19).
+
+    python scripts/compare_baselines.py --checkpoint checkpoints/best_actor_v2.pt
+
+Baseline A = constant-velocity lead, Baseline B = causal ring-centre/rotation estimator, RL = the
+recurrent policy.  All three are driven through the *same* observation -> ballistic -> PID path in
+the same environment, and scored by the same reward, so the table is apples to apples.
+
+Known limitation of Baseline B (recorded, not hidden): with a plate-identity switch every ~5 frames
+at 10 rad/s, a nearest-neighbour association resets often and the estimate collapses towards
+Baseline A.  A full tracker needs the rotation model to associate across switches -- that is the
+"切板" problem the reference implementation solves with its EKF.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+import math
+from pathlib import Path
+import sys
+
+import numpy as np
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from evaluation.baselines import ConstantVelocityPolicy, RingEkfPolicy   # noqa: E402
+from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv      # noqa: E402
+from policies.networks import NetworkCfg, RecurrentActorCritic          # noqa: E402
+
+
+def _run_env(env: ChainVecEnv, step_fn, steps: int = 200) -> dict:
+    env.reset()
+    info = {}
+    for _ in range(steps):
+        action = step_fn(env)
+        _, _, _, _, _, info = env.step(action)
+    return info
+
+
+def _constant_velocity(env: ChainVecEnv):
+    """Baseline A driven from the environment's own measurement history (vectorised per env)."""
+
+    if not hasattr(env, "_cv_hist"):
+        env._cv_hist = []
+    env._cv_hist.append((env.meas[:, :3].clone(), env.t.clone()))
+    env._cv_hist = env._cv_hist[-4:]
+    delta = torch.zeros_like(env.meas[:, :3])
+    if len(env._cv_hist) >= 2:
+        p0, t0 = env._cv_hist[0]          # appended as (positions, time)
+        p1, t1 = env._cv_hist[-1]
+        dt = (t1 - t0).clamp_min(1e-6)[:, None]
+        velocity = (p1 - p0) / dt
+        rng = (env.meas[:, :3] - env._muzzle()).norm(dim=-1, keepdim=True)
+        delta = velocity * (rng / env.bullet_speed[:, None])
+    action = torch.zeros(env.num_envs, 4, device=env.device)
+    action[:, :3] = delta.clamp(-env.cfg.max_hit_correction_m, env.cfg.max_hit_correction_m)
+    # request the trigger continuously, exactly like a policy that always wants to shoot: the
+    # environment's gate (fresh measurement + aim error + cooldown) decides what actually leaves the
+    # barrel.  Asking only on the rare frame that carried a fresh measurement starved the baselines
+    # to zero shots and made the comparison meaningless.
+    action[:, 3] = 1.0
+    return action.cpu().numpy()
+
+
+def _ring_model(env: ChainVecEnv):
+    """Baseline B: per-env scalar estimator driven by the measured plate position."""
+
+    if not hasattr(env, "_ring_est"):
+        env._ring_est = [RingEkfPolicy(ring_radius_m=env.cfg.ring_radius_m) for _ in range(env.num_envs)]
+    delta = np.zeros((env.num_envs, 3), np.float32)
+    meas = env.meas.detach().cpu().numpy()
+    valid = env.meas_valid.detach().cpu().numpy()
+    speed = env.bullet_speed.detach().cpu().numpy()
+    t = float(env.t[0])
+    muzzle = np.array([0.0, 0.0, env.cfg.plate_height_m])
+    for i in range(env.num_envs):
+        if not valid[i]:
+            env._ring_est[i].reset()
+            continue
+        rng = float(np.linalg.norm(meas[i, :3] - muzzle))
+        delta[i] = env._ring_est[i](meas[i, :3], t, rng / max(float(speed[i]), 1e-3))
+    action = np.zeros((env.num_envs, 4), np.float32)
+    action[:, :3] = np.clip(delta, -env.cfg.max_hit_correction_m, env.cfg.max_hit_correction_m)
+    action[:, 3] = 1.0
+    return action
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--checkpoint", default=str(ROOT / "checkpoints" / "best_actor_v2.pt"))
+    ap.add_argument("--num-envs", type=int, default=128)
+    ap.add_argument("--steps", type=int, default=200)
+    ap.add_argument("--spins", type=float, nargs="+", default=[0.0, 5.0, 10.0, 15.0, 20.0])
+    ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "baselines.json"))
+    args = ap.parse_args(argv)
+    payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    policy = RecurrentActorCritic(NetworkCfg(**payload["network"]))
+    policy.load_state_dict(payload["policy"])
+    policy.eval()
+
+    def rl_fn(env: ChainVecEnv):
+        obs = torch.as_tensor(env._obs(), dtype=torch.float32)
+        critic = torch.as_tensor(env._critic_obs(obs), dtype=torch.float32)
+        with torch.no_grad():
+            action, _, _, _ = policy.act(obs, critic, deterministic=True)
+        return action.numpy()
+
+    results: dict[str, dict] = {}
+    for spin in args.spins:
+        cfg = ChainVecCfg(spin_rad_s=(spin, spin),
+                          episode_seconds=args.steps / ChainVecCfg().control_hz)
+        key = f"spin_{spin:g}_rad_s"
+        results[key] = {}
+        for name, fn in (("baseline_A_constant_velocity", _constant_velocity),
+                         ("baseline_B_ring_model", _ring_model), ("rl_policy", rl_fn)):
+            env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=7, device="cpu")
+            info = _run_env(env, fn, steps=args.steps)
+            results[key][name] = {"hit_rate": info["hit_rate"], "shots": info["shots"],
+                                  "hits": info["hits"]}
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"checkpoint": args.checkpoint, "scenarios": results}, indent=2)
+                   + "\n", encoding="utf8")
+    header = f"{'scenario':16s} {'A: CV':>10s} {'B: ring':>10s} {'RL':>10s}"
+    print(header)
+    for key, values in results.items():
+        print(f"{key:16s} {values['baseline_A_constant_velocity']['hit_rate']:10.3f} "
+              f"{values['baseline_B_ring_model']['hit_rate']:10.3f} "
+              f"{values['rl_policy']['hit_rate']:10.3f}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
