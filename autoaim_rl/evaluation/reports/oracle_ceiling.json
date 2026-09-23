@@ -1,0 +1,97 @@
+{
+  "checkpoint": "checkpoints\\best_actor_v27_spin25_s7.pt",
+  "num_envs": 128,
+  "steps": 200,
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "scenarios": {
+    "spin_0_rad_s": {
+      "oracle": {
+        "hit_rate": 0.6980520089467367,
+        "shots": 12.903645833333334,
+        "hits_per_episode": 9.8515625,
+        "misses": 2.1588541666666665
+      },
+      "baseline_B": {
+        "hit_rate": 0.6985145409901937
+      },
+      "E_env_base": {
+        "hit_rate": 0.6985145409901937
+      },
+      "policy": {
+        "hit_rate": 0.6798415184020996
+      }
+    },
+    "spin_5_rad_s": {
+      "oracle": {
+        "hit_rate": 0.47778964042663574,
+        "shots": 8.096354166666666,
+        "hits_per_episode": 3.7395833333333335,
+        "misses": 3.359375
+      },
+      "baseline_B": {
+        "hit_rate": 0.37268532315889996
+      },
+      "E_env_base": {
+        "hit_rate": 0.37268532315889996
+      },
+      "policy": {
+        "hit_rate": 0.36876219511032104
+      }
+    },
+    "spin_10_rad_s": {
+      "oracle": {
+        "hit_rate": 0.39874468247095746,
+        "shots": 8.559895833333334,
+        "hits_per_episode": 3.8854166666666665,
+        "misses": 3.6223958333333335
+      },
+      "baseline_B": {
+        "hit_rate": 0.4097517828146617
+      },
+      "E_env_base": {
+        "hit_rate": 0.4097517828146617
+      },
+      "policy": {
+        "hit_rate": 0.35898982485135394
+      }
+    },
+    "spin_15_rad_s": {
+      "oracle": {
+        "hit_rate": 0.3907887041568756,
+        "shots": 8.044270833333334,
+        "hits_per_episode": 3.515625,
+        "misses": 3.4921875
+      },
+      "baseline_B": {
+        "hit_rate": 0.42297905683517456
+      },
+      "E_env_base": {
+        "hit_rate": 0.42297905683517456
+      },
+      "policy": {
+        "hit_rate": 0.380563090244929
+      }
+    },
+    "spin_20_rad_s": {
+      "oracle": {
+        "hit_rate": 0.37262487411499023,
+        "shots": 7.203125,
+        "hits_per_episode": 3.1067708333333335,
+        "misses": 3.1380208333333335
+      },
+      "baseline_B": {
+        "hit_rate": 0.3906887272993724
+      },
+      "E_env_base": {
+        "hit_rate": 0.3906887272993724
+      },
+      "policy": {
+        "hit_rate": 0.35335808992385864
+      }
+    }
+  }
+}
