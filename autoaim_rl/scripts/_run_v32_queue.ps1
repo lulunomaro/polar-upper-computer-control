@@ -9,7 +9,7 @@
 # near regime is a trap, which is exactly the axis the OOD gate reports at -77%.  Goal 14's penalty is
 # meant to stop the policy driving the gimbal into its limits, not to punish an unreachable target.
 #
-# Safety: starts only after the v38 queue printed "[v38] seed=11 exit=0" (v38 was moved to the front).
+# Safety: starts only after the v37 queue printed "[v37] seed=11 exit=0".
 param(
     [string]$Python = 'D:\claude2\fangzhen\.venv-isaaclab\Scripts\python.exe',
     [int[]]$Seeds = @(7, 11),
@@ -23,8 +23,8 @@ $deadline = (Get-Date).AddMinutes($MaxWaitMin)
 $done = $false
 do {
     Start-Sleep -Seconds 30
-    $done = [bool](Select-String -Path 'evaluation\reports\_v38_queue.out.log' `
-                                  -Pattern '\[v38\] seed=11 exit=0' -Quiet -ErrorAction SilentlyContinue)
+    $done = [bool](Select-String -Path 'evaluation\reports\_v37_queue.out.log' `
+                                  -Pattern '\[v37\] seed=11 exit=0' -Quiet -ErrorAction SilentlyContinue)
 } while ((-not $done) -and ((Get-Date) -lt $deadline))
 if (-not $done) {
     Write-Output "[v32] v31 did not finish cleanly within $MaxWaitMin min; not starting v32"

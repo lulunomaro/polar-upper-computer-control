@@ -7,7 +7,8 @@
 # so by the last stage only ~5% of envs are below 1 rad/s.  This arm keeps a quarter of the envs slow at
 # every stage while retaining most of the distance coverage.
 #
-# Safety: starts only after the v36 queue printed "[v36] seed=11 exit=0".
+# Safety: starts only after the v38 queue printed "[v38] seed=11 exit=0" -- moved to the front after
+# v38 showed the only remaining loss is the stationary case.
 param(
     [string]$Python = 'D:\claude2\fangzhen\.venv-isaaclab\Scripts\python.exe',
     [int[]]$Seeds = @(7, 11),
@@ -21,8 +22,8 @@ $deadline = (Get-Date).AddMinutes($MaxWaitMin)
 $done = $false
 do {
     Start-Sleep -Seconds 30
-    $done = [bool](Select-String -Path 'evaluation\reports\_v36_queue.out.log' `
-                                  -Pattern '\[v36\] seed=11 exit=0' -Quiet -ErrorAction SilentlyContinue)
+    $done = [bool](Select-String -Path 'evaluation\reports\_v38_queue.out.log' `
+                                  -Pattern '\[v38\] seed=11 exit=0' -Quiet -ErrorAction SilentlyContinue)
 } while ((-not $done) -and ((Get-Date) -lt $deadline))
 if (-not $done) {
     Write-Output "[v37] v36 did not finish cleanly within $MaxWaitMin min; not starting v37"
