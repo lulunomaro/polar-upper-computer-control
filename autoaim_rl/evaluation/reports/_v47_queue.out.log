@@ -1,0 +1,5 @@
+[v47] starting warm-trigger seed sweep 04:13:40
+[v47] seed=3 start 04:13:40 -> evaluation\reports\rl_train_v47_warmfire_s3.json
+[v47] seed=3 exit=0 04:30:42
+[v47] seed=5 start 04:30:42 -> evaluation\reports\rl_train_v47_warmfire_s5.json
+[v47] seed=5 exit=0 04:47:52

@@ -1,0 +1,182 @@
+{
+  "Static": {
+    "twin_hit": 0.4542260368665059,
+    "twin_zero_delta": 0.5810180505116781,
+    "twin_hits_per_episode": 6.6875,
+    "mujoco_hit": 0.44867724867724873,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.2888888888888889
+  },
+  "Translation": {
+    "twin_hit": 0.10500279565652211,
+    "twin_zero_delta": 0.18732627232869467,
+    "twin_hits_per_episode": 1.1276041666666667,
+    "mujoco_hit": 0.29277544351073764,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.3753501400560224
+  },
+  "5 rad/s spin": {
+    "twin_hit": 0.4071669379870097,
+    "twin_zero_delta": 0.38784487048784894,
+    "twin_hits_per_episode": 4.6953125,
+    "mujoco_hit": 0.42658276125095346,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.3586956521739131
+  },
+  "10 rad/s spin": {
+    "twin_hit": 0.4032071729501088,
+    "twin_zero_delta": 0.3894822696844737,
+    "twin_hits_per_episode": 4.859375,
+    "mujoco_hit": 0.5132850241545893,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.1920289855072464
+  },
+  "15 rad/s spin": {
+    "twin_hit": 0.41728343566258747,
+    "twin_zero_delta": 0.4012599587440491,
+    "twin_hits_per_episode": 4.916666666666667,
+    "mujoco_hit": 0.39637681159420285,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.14565217391304347
+  },
+  "20 rad/s spin": {
+    "twin_hit": 0.39281147718429565,
+    "twin_zero_delta": 0.3795682688554128,
+    "twin_hits_per_episode": 4.216145833333333,
+    "mujoco_hit": 0.3993121693121693,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.3134920634920635
+  },
+  "Spin + move": {
+    "twin_hit": 0.11674149582783382,
+    "twin_zero_delta": 0.15441138545672098,
+    "twin_hits_per_episode": 1.2161458333333333,
+    "mujoco_hit": 0.4915824915824916,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.303030303030303
+  },
+  "Spin reversal": {
+    "twin_hit": 0.4108126759529114,
+    "twin_zero_delta": 0.38434704144795734,
+    "twin_hits_per_episode": 4.661458333333333,
+    "mujoco_hit": 0.4156641604010025,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.08157894736842108
+  },
+  "PnP dropout 10%": {
+    "twin_hit": 0.40113778909047443,
+    "twin_zero_delta": 0.384290079275767,
+    "twin_hits_per_episode": 4.205729166666667,
+    "mujoco_hit": 0.3646198830409357,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.256140350877193
+  },
+  "High latency 120 ms": {
+    "twin_hit": 0.45904730757077533,
+    "twin_zero_delta": 0.34783868988355,
+    "twin_hits_per_episode": 5.4765625,
+    "mujoco_hit": 0.47898550724637684,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.2586956521739131
+  },
+  "Low bullet speed 18 m/s": {
+    "twin_hit": 0.34613316257794696,
+    "twin_zero_delta": 0.359672208627065,
+    "twin_hits_per_episode": 3.9140625,
+    "mujoco_hit": 0.5029761904761905,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": 0.1339285714285714
+  },
+  "High inertia (0.7-1.3x, twin only)": {
+    "twin_hit": 0.3708321650822957,
+    "twin_zero_delta": 0.36560147007306415,
+    "twin_hits_per_episode": 4.458333333333333,
+    "mujoco_hit": null,
+    "mujoco_seeds": [
+      0,
+      1,
+      2
+    ],
+    "mujoco_distances": [
+      5.0
+    ],
+    "mujoco_spread": null
+  }
+}
