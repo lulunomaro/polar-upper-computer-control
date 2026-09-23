@@ -70,7 +70,7 @@ class BaselinePolicy:
 
 def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
                  seed: int = 0, distance_m: float = 5.0,
-                 bullet_speed_mps: float = 25.0) -> dict:
+                 bullet_speed_mps: float = 25.0, debug: bool = False) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s)
     sensor = VirtualPnPSensor(camera=CameraIntrinsics(), config=VirtualPnPConfig(), seed=seed)
@@ -120,6 +120,9 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                                     math.sin(solution.pitch)])
                 on_target = math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir),
                                                                  -1.0, 1.0)))) <= 3.0
+                if debug and k < 40 and k % 5 == 0:
+                    print(f"[debug] k={k:3d} ref_err={math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir), -1.0, 1.0)))):6.2f}deg "
+                          f"gate={on_target} fire_req={fire_req} delta={np.round(delta,3).tolist()}")
                 fire_req = fire_req and on_target
             else:
                 torque = (0.0, 0.0)
@@ -161,9 +164,11 @@ def main(argv=None) -> int:
     ap.add_argument("--seconds", type=float, default=3.0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "mujoco_eval.json"))
+    ap.add_argument("--debug", action="store_true")
     args = ap.parse_args(argv)
     policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
-    results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed)
+    results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed,
+                                                 debug=args.debug)
                for s in args.spins}
     report = {"engine": "mujoco", "policy": args.policy,
               "policy_path": args.onnx if args.policy == "onnx" else None,

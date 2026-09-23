@@ -72,6 +72,9 @@ class ChainVecCfg:
     jerk_penalty: float = -0.02
     impact_shaping: float = 0.05
     fire_when_misaligned_penalty: float = -0.5
+    valid_fire_reward: float = 0.2        # configs/reward.yaml; wiring it makes "fire inside the
+                                          # gate" a positive signal instead of only the negative
+                                          # one, which is what conditions the trigger
     misaligned_fire_threshold_deg: float = 3.0
     # The deployment chain already gates the trigger (fresh measurement + aim error inside a
     # tolerance + cooldown, see configs/deployment.yaml).  Training the trigger *outside* that gate
@@ -572,6 +575,7 @@ class ChainVecEnv:
         reward = (cfg.hit_reward * hit.float().sum(-1)
                   + cfg.center_hit_reward * centre_hit.float().sum(-1)
                   + cfg.miss_penalty * missed.float().sum(-1)
+                  + cfg.valid_fire_reward * spawned.float()
                   + cfg.ammo_penalty * spawned.float()
                   + cfg.saturation_penalty * saturated.float()
                   + cfg.joint_limit_penalty * over.float()
