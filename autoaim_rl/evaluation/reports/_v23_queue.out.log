@@ -1,0 +1,5 @@
+[v23] v22 finished; starting fire-prior run 15:22:21
+[v23] seed=7 start 15:22:21 -> evaluation\reports\rl_train_v23_firepri_s7.json
+[v23] seed=7 exit=0 15:35:10
+[v23] seed=11 start 15:35:10 -> evaluation\reports\rl_train_v23_firepri_s11.json
+[v23] seed=11 exit=0 15:48:10
