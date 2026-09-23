@@ -1,0 +1,125 @@
+{
+  "iterations": 500,
+  "num_envs": 256,
+  "seed": 7,
+  "device": "cuda",
+  "wall_s": 819.8753215000033,
+  "iterations_per_s": 0.6098488232152478,
+  "train_history_tail": [
+    {
+      "policy_loss": -0.0006311415927484632,
+      "value_loss": 0.039477283507585524,
+      "entropy": -4.97865104675293,
+      "kl": 0.007541749789379537,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": 0.040179893374443054
+    },
+    {
+      "policy_loss": -0.0009799930878216401,
+      "value_loss": 0.12078089714050293,
+      "entropy": -4.979133415222168,
+      "kl": 0.006392031360883265,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": 0.03801786154508591
+    },
+    {
+      "policy_loss": 5.6147854775190356e-05,
+      "value_loss": 0.0411500396206975,
+      "entropy": -4.979805755615234,
+      "kl": 0.005596724516362883,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": 0.04042603075504303
+    },
+    {
+      "policy_loss": -0.0007115189684554935,
+      "value_loss": 0.039394879899919036,
+      "entropy": -4.9825618982315065,
+      "kl": 0.0057846474422454715,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": 0.04099460691213608
+    },
+    {
+      "policy_loss": -0.001647132367361337,
+      "value_loss": 0.04006584193557501,
+      "entropy": -4.986346960067749,
+      "kl": 0.007186670232719417,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": 0.03976882994174957
+    }
+  ],
+  "scenarios_before_training": {
+    "spin_0_rad_s": {
+      "hit_rate": 0.769544780254364,
+      "shots": 13.875,
+      "hits": 11.78125,
+      "aim_error_deg": 9.753830909729004
+    },
+    "spin_5_rad_s": {
+      "hit_rate": 0.27591627836227417,
+      "shots": 8.75,
+      "hits": 2.4375,
+      "aim_error_deg": 12.380956649780273
+    },
+    "spin_10_rad_s": {
+      "hit_rate": 0.26708897948265076,
+      "shots": 7.5859375,
+      "hits": 1.8984375,
+      "aim_error_deg": 15.700901985168457
+    },
+    "spin_15_rad_s": {
+      "hit_rate": 0.2388952672481537,
+      "shots": 6.0078125,
+      "hits": 1.3515625,
+      "aim_error_deg": 15.835247039794922
+    },
+    "spin_20_rad_s": {
+      "hit_rate": 0.23006263375282288,
+      "shots": 3.828125,
+      "hits": 0.8203125,
+      "aim_error_deg": 17.063369750976562
+    }
+  },
+  "scenarios_after_training": {
+    "spin_0_rad_s": {
+      "hit_rate": 0.6006788015365601,
+      "shots": 13.625,
+      "hits": 9.140625,
+      "aim_error_deg": 13.66069221496582
+    },
+    "spin_5_rad_s": {
+      "hit_rate": 0.3044595718383789,
+      "shots": 10.6328125,
+      "hits": 3.234375,
+      "aim_error_deg": 12.288204193115234
+    },
+    "spin_10_rad_s": {
+      "hit_rate": 0.33862629532814026,
+      "shots": 9.53125,
+      "hits": 3.2265625,
+      "aim_error_deg": 14.43941879272461
+    },
+    "spin_15_rad_s": {
+      "hit_rate": 0.2800193428993225,
+      "shots": 6.5859375,
+      "hits": 1.828125,
+      "aim_error_deg": 14.391487121582031
+    },
+    "spin_20_rad_s": {
+      "hit_rate": 0.25987160205841064,
+      "shots": 4.171875,
+      "hits": 1.140625,
+      "aim_error_deg": 15.478291511535645
+    }
+  },
+  "network": {
+    "obs_dim": 21,
+    "critic_obs_dim": 39,
+    "gru_hidden": 128
+  },
+  "checkpoint": "checkpoints\\best_actor_v38_track_s7.pt"
+}
