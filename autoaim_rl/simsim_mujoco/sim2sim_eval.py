@@ -118,6 +118,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     prev_seen_ts = None                # capture stamp of the newest frame we have seen
     prev_phase = None                  # for the ring-model lead (the twin's base_lead="ring")
     prev_centre = None
+    track: dict = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0, "init": False}
     steps = int(round(seconds / dt))
     # Camera cadence.  The training environment only refreshes the measurement (and therefore the
     # analytic CV lead) on a new frame, 24-45 Hz against a 100 Hz control loop.  Feeding the Virtual
@@ -183,6 +184,32 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                             ahead[1] = centre[1] + ring_radius_m * math.sin(future)
                             lead = ahead - best.position()
                         prev_phase = phase
+                    elif base_lead == "ring_track":
+                        # same coasting/smoothed tracker as the twin's base_lead="ring_track": the
+                        # harness must use the base the policy was trained on (the fourth such
+                        # mismatch found on 2026-09-23)
+                        yaw = float(best.armor_yaw)
+                        normal = np.array([math.cos(yaw), math.sin(yaw), 0.0])
+                        centre = best.position() - ring_radius_m * normal
+                        centre[2] = best.position()[2]
+                        phase = math.atan2(best.position()[1] - centre[1],
+                                           best.position()[0] - centre[0])
+                        if track["phase"] is not None:
+                            dphase = (phase - track["phase"] + math.pi) % (2.0 * math.pi) - math.pi
+                            omega_meas = dphase / max(t - track["t"], 1e-6)
+                            track["omega"] = (0.5 * track["omega"] + 0.5 * omega_meas
+                                              if track["init"] else omega_meas)
+                        else:
+                            track["omega"] = 0.0
+                        track["phase"], track["centre"], track["t"] = phase, centre, t
+                        track["init"] = True
+                        # coast to now, then to impact
+                        track["phase"] += track["omega"] * max(t - track["t"], 0.0)
+                        future = track["phase"] + track["omega"] * flight
+                        ahead = track["centre"].copy()
+                        ahead[0] = track["centre"][0] + ring_radius_m * math.cos(future)
+                        ahead[1] = track["centre"][1] + ring_radius_m * math.sin(future)
+                        lead = ahead - best.position()
                     else:
                         velocity = (best.position() - prev_measurement) / (t - prev_measurement_t)
                         lead = velocity * flight
@@ -257,7 +284,7 @@ def main(argv=None) -> int:
     ap.add_argument("--latency_ms", type=float, default=None,
                     help="fixed vision latency in ms (goal 21 'latency sensitivity'); default keeps "
                          "the configured 5-70 ms draw")
-    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring"),
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "ring_track"),
                     help="analytic base the policy was trained to correct; must match training")
     ap.add_argument("--bullet_speed", type=float, default=25.0,
                     help="goal 22's 'low bullet speed' row (nominal is 25 m/s)")

@@ -117,7 +117,7 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--spins", type=float, nargs="+", default=[0.0, 5.0, 10.0, 15.0, 20.0])
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "baselines.json"))
-    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "ring_track", "none"),
                     help="analytic base the *policy* corrects; also used for the E baseline (the "
                          "environment's own lead with delta=0), so the RL's base can be compared "
                          "with baseline B's own tracker")

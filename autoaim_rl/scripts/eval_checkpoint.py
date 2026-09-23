@@ -113,7 +113,7 @@ def main(argv=None) -> int:
     ap.add_argument("--skip_mujoco", action="store_true")
     ap.add_argument("--hidden_stats", action="store_true",
                     help="also record the GRU hidden-state norm (goal 35; debug only)")
-    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "ring_track", "none"),
                     help="analytic base the policy was trained to correct.  Must match training: a "
                          "ring-trained actor evaluated on the CV base (or the reverse) is scored "
                          "against a different task.  Baselines are unaffected (they build their own "

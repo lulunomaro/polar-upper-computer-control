@@ -205,7 +205,7 @@ def main(argv=None) -> int:
     ap.add_argument("--checkpoint", default=str(ROOT / "checkpoints" / "best_actor.pt"))
     ap.add_argument("--train_json", default="rl_train_400.json",
                     help="training run whose before/after sweep fills the twin column")
-    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "ring_track", "none"),
                     help="analytic base the policy was trained to correct (see ood_sweep)")
     ap.add_argument("--near_frac", type=float, default=0.0,
                     help="distance-bucket fraction the policy was trained with (e.g. 0.2 for v24)")
