@@ -1,0 +1,222 @@
+"""Run the exported actor on a *real* PnP stream -- the missing half of shadow mode (goal §26/§27).
+
+The robot side already has a traditional pipeline (`sim2real/autoaim_pipeline.py`: YOLO -> PnP ->
+per-plate tracks -> gimbal rates) and a recorder for RL-vs-traditional comparisons
+(`deployment/shadow_mode.py`, goal §27).  What was missing is the piece in between: something that
+takes the same measurements the traditional controller sees, rebuilds the **exact** observation
+contract the actor was trained on, runs the ONNX with its hidden state carried across ticks, adds the
+analytic lead the actor corrects, solves the ballistic problem and hands the result to the safety
+wrapper.
+
+This module is that piece.  It actuates nothing: `step()` returns an :class:`RlCommand` and the caller
+decides whether to send it (stage 2/3) or only log it next to the traditional output (stage 1).
+
+Contract notes (the parts that must not drift):
+
+* observation = ``common.observations.builder.ObservationBuilder``, 21 numbers, the same builder the
+  training environment and the MuJoCo harness use;
+* ``target_valid`` = *a new frame arrived on this tick* (not "the held sample is still young") -- the
+  distinction that cost the MuJoCo harness 8 hits per row until it was fixed
+  (`evaluation/reports/OBS_CONTRACT_FIX_20260923.md`);
+* ``confidence`` = ``clip(1 - range/12, 0.05, 0.99)`` while fresh, ``0`` while holding;
+* ``measurement_age`` grows while holding and saturates at 0.12 s, the ceiling the actor trained with;
+* the actor outputs a *correction* on top of the environment's ``ring_track`` lead; the lead is
+  rebuilt here from the same measurements (centre = plate - R * normal, phase/omega from consecutive
+  frames), never from simulator truth.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+import math
+from pathlib import Path
+from typing import Callable, Sequence
+
+import numpy as np
+
+from ballistic.solver import BallisticSolver
+from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation
+from common.observations.builder import ObservationBuilder
+from deployment.safety import SafetyWrapper
+
+RING_RADIUS_M = 0.3205
+AGE_CEILING_S = 0.12              # must match ChainVecCfg.max_latency_s
+MAX_CORRECTION_M = 0.5
+
+
+@dataclass(frozen=True)
+class PlateSample:
+    """One PnP frame for one armour plate, world frame (muzzle at the origin, +z up), metres/rad."""
+
+    position: np.ndarray
+    armor_yaw: float
+    confidence: float
+    capture_t: float
+
+
+@dataclass(frozen=True)
+class RlCommand:
+    delta: np.ndarray            # the actor's hit-point correction, world frame
+    yaw_ref: float
+    pitch_ref: float
+    flight_time: float
+    fire: bool
+    tracking: bool
+    obs: np.ndarray
+    reason: str = "ok"
+
+
+class PnpActorBridge:
+    """Measurement stream in, gimbal reference + trigger out.  Holds no robot state of its own."""
+
+    def __init__(self, onnx_path: str | Path | None = None, *,
+                 policy_fn: Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, float, np.ndarray]]
+                 | None = None,
+                 base_lead: str = "ring_track", bullet_speed_mps: float = 25.0,
+                 safety: SafetyWrapper | None = None, ring_radius_m: float = RING_RADIUS_M,
+                 max_age_s: float = AGE_CEILING_S, dt: float = 0.01) -> None:
+        if base_lead not in ("ring_track", "ring", "cv"):
+            raise ValueError(f"base_lead {base_lead!r} is not one the actor was trained with")
+        self.base_lead = base_lead
+        self.bullet_speed_mps = float(bullet_speed_mps)
+        self.ring_radius_m = float(ring_radius_m)
+        self.max_age_s = float(max_age_s)
+        self.dt = float(dt)
+        self.builder = ObservationBuilder(max_measurement_age_s=0.25)
+        self.solver = BallisticSolver(muzzle_offset_m=0.0)
+        self.safety = safety or SafetyWrapper()
+        self.hidden_size = 128
+        self._policy_fn = policy_fn
+        self.session = None
+        if policy_fn is None:
+            if onnx_path is None:
+                raise ValueError("either onnx_path or policy_fn is required")
+            import onnxruntime as ort
+
+            options = ort.SessionOptions()
+            options.intra_op_num_threads = 1        # reproducible, and the actor is tiny
+            options.inter_op_num_threads = 1
+            self.session = ort.InferenceSession(str(onnx_path), sess_options=options,
+                                                providers=["CPUExecutionProvider"])
+            meta = Path(str(onnx_path)).with_suffix(".json")
+            if meta.exists():
+                self.hidden_size = int(json.loads(meta.read_text(encoding="utf8"))
+                                       .get("hidden_size", self.hidden_size))
+        self.obs_dim = int(self.builder.obs_dim)
+        self.reset()
+
+    # -- lifecycle ---------------------------------------------------------------------------
+    def reset(self) -> None:
+        self.hidden = np.zeros((1, 1, self.hidden_size), np.float32)
+        self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
+        self._held: PlateSample | None = None
+        self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0}
+        self.safety.reset()
+
+    # -- analytic lead the actor corrects ----------------------------------------------------
+    def _lead(self, sample: PlateSample, now: float, flight: float) -> np.ndarray:
+        """Reconstruction of the environment's ``ring_track`` base from measurements only."""
+
+        yaw = float(sample.armor_yaw)
+        normal = np.array([math.cos(yaw), math.sin(yaw), 0.0])
+        centre = np.asarray(sample.position, dtype=float) - self.ring_radius_m * normal
+        centre[2] = float(sample.position[2])
+        phase = math.atan2(float(sample.position[1] - centre[1]),
+                           float(sample.position[0] - centre[0]))
+        st = self._lead_state
+        if st["phase"] is not None and now > float(st["t"]):
+            d = (phase - float(st["phase"]) + math.pi) % (2.0 * math.pi) - math.pi
+            omega_meas = d / (now - float(st["t"]))
+            st["omega"] = 0.5 * float(st["omega"]) + 0.5 * omega_meas if st["init"] else omega_meas
+        else:
+            st["omega"] = 0.0
+        st["init"] = True
+        st["phase"], st["centre"], st["t"] = phase, centre, now
+        future = phase + float(st["omega"]) * flight
+        ahead = centre.copy()
+        ahead[0] = centre[0] + self.ring_radius_m * math.cos(future)
+        ahead[1] = centre[1] + self.ring_radius_m * math.sin(future)
+        return ahead - np.asarray(sample.position, dtype=float)
+
+    # -- policy ------------------------------------------------------------------------------
+    def _run_policy(self, obs: np.ndarray) -> tuple[np.ndarray, float]:
+        if self._policy_fn is not None:
+            mean, logit, self.hidden = self._policy_fn(obs, self.hidden)
+            return np.asarray(mean, dtype=float).reshape(3), float(logit)
+        mean, logit, self.hidden = self.session.run(
+            None, {"obs": obs.reshape(1, -1).astype(np.float32), "hidden_in": self.hidden})
+        return np.asarray(mean[0], dtype=float), float(logit[0])
+
+    # -- the tick ----------------------------------------------------------------------------
+    def step(self, now: float, sample: PlateSample | None, yaw: float, pitch: float,
+             yaw_rate: float = 0.0, pitch_rate: float = 0.0,
+             bullet_speed_mps: float | None = None) -> RlCommand:
+        """One control tick.  ``sample=None`` means "no new frame this tick" -- the bridge holds."""
+
+        fresh = sample is not None
+        if fresh:
+            self._held = sample
+        held = self._held
+        if held is None:
+            pnp = PnPObservation(timestamp=now - self.max_age_s, target_valid=False, target_id=0,
+                                 armor_id=0, x=0.0, y=0.0, z=0.0, armor_yaw=0.0, confidence=0.0)
+            raw_age = self.max_age_s
+        else:
+            raw_age = max(0.0, float(now) - float(held.capture_t))
+            rng_m = float(np.linalg.norm(np.asarray(held.position, dtype=float)))
+            conf = float(np.clip(1.0 - rng_m / 12.0, 0.05, 0.99)) if fresh else 0.0
+            pnp = PnPObservation(timestamp=float(held.capture_t), target_valid=bool(fresh),
+                                 target_id=0, armor_id=0,
+                                 x=float(held.position[0]), y=float(held.position[1]),
+                                 z=float(held.position[2]), armor_yaw=float(held.armor_yaw),
+                                 confidence=conf)
+        obs = self.builder.build(
+            pnp,
+            GimbalObservation(timestamp=float(now), yaw=float(yaw), pitch=float(pitch),
+                              yaw_velocity=float(yaw_rate), pitch_velocity=float(pitch_rate),
+                              imu_yaw_rate=float(yaw_rate), imu_pitch_rate=float(pitch_rate)),
+            ShooterObservation(float(bullet_speed_mps or self.bullet_speed_mps), 0.01),
+            now=float(now), dt=self.dt, previous_action=self.previous_action,
+            age_s=min(raw_age, self.max_age_s))
+        mean, logit = self._run_policy(obs)
+        delta, info = self.safety.filter_action(np.concatenate([mean, [logit]]))
+        tracking = held is not None
+        if not tracking or info["fallback"]:
+            self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
+            return RlCommand(np.zeros(3), float(yaw), float(pitch), 0.0, False, False, obs,
+                             "no_measurement" if not tracking else "fallback")
+        flight = float(np.linalg.norm(np.asarray(held.position, dtype=float))
+                       / max(float(bullet_speed_mps or self.bullet_speed_mps), 1e-6))
+        lead = (self._lead(held, float(now), flight) if self.base_lead in ("ring", "ring_track")
+                else np.zeros(3))
+        hit_point = np.asarray(held.position, dtype=float) + lead + delta[:3]
+        solution = self.solver.solve(hit_point, float(bullet_speed_mps or self.bullet_speed_mps))
+        aim_error_deg = math.degrees(math.acos(float(np.clip(
+            math.cos(pitch) * math.cos(solution.pitch) * math.cos(solution.yaw - yaw)
+            + math.sin(pitch) * math.sin(solution.pitch), -1.0, 1.0)))) if solution.valid else math.nan
+        fire = self.safety.filter_fire(bool(logit > 0.0), self.dt, tracking=tracking, fresh=fresh,
+                                       aim_error_deg=aim_error_deg)
+        self.previous_action = np.array([delta[0], delta[1], delta[2], 1.0 if fire else -1.0])
+        return RlCommand(delta[:3], float(solution.yaw), float(solution.pitch),
+                         float(solution.flight_time), bool(fire), True, obs,
+                         "ok" if solution.valid else solution.reason)
+
+
+def command_to_shadow_fields(now: float, sample: PlateSample | None, command: RlCommand,
+                             traditional_yaw: float, traditional_pitch: float,
+                             traditional_fire: bool) -> dict:
+    """Map one :class:`RlCommand` onto the fields `deployment.shadow_mode.ShadowRecord` wants (§27)."""
+
+    p = np.zeros(3) if sample is None else np.asarray(sample.position, dtype=float)
+    return {
+        "t": float(now), "pnp_x": float(p[0]), "pnp_y": float(p[1]), "pnp_z": float(p[2]),
+        "pnp_armor_yaw": 0.0 if sample is None else float(sample.armor_yaw),
+        "pnp_confidence": 0.0 if sample is None else float(sample.confidence),
+        "pnp_age_s": float(command.obs[7]) * 0.2,      # field 7 is age/0.2
+        "traditional_yaw": float(traditional_yaw), "traditional_pitch": float(traditional_pitch),
+        "rl_yaw": float(command.yaw_ref), "rl_pitch": float(command.pitch_ref),
+        "rl_dx": float(command.delta[0]), "rl_dy": float(command.delta[1]),
+        "rl_dz": float(command.delta[2]), "rl_fire": bool(command.fire),
+        "traditional_fire": bool(traditional_fire),
+    }

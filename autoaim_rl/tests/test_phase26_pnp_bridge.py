@@ -1,0 +1,140 @@
+"""Goal §26/§27: the exported actor driven by a real PnP stream, and the contract it must honour."""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+import sys
+import unittest
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+for path in (ROOT, ROOT / "scripts"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation  # noqa: E402
+from common.observations.builder import ObservationBuilder                          # noqa: E402
+from deployment.pnp_bridge import PlateSample, PnpActorBridge                       # noqa: E402
+
+PLATE = np.array([5.0, 0.0, 0.35])
+
+
+def zero_policy(obs, hidden):
+    """Deterministic stand-in for the ONNX actor: no correction, always wants to fire."""
+
+    return np.zeros(3), 1.0, hidden
+
+
+class ContractTests(unittest.TestCase):
+    def test_observation_matches_the_shared_builder_field_for_field(self):
+        bridge = PnpActorBridge(policy_fn=zero_policy)
+        sample = PlateSample(PLATE, armor_yaw=math.pi, confidence=0.75, capture_t=1.00)
+        cmd = bridge.step(1.02, sample, yaw=0.0, pitch=0.03)
+        expected = ObservationBuilder().build(
+            PnPObservation(timestamp=1.00, target_valid=True, target_id=0, armor_id=0,
+                           x=PLATE[0], y=PLATE[1], z=PLATE[2], armor_yaw=math.pi,
+                           confidence=float(np.clip(1.0 - np.linalg.norm(PLATE) / 12.0, 0.05, 0.99))),
+            GimbalObservation(timestamp=1.02, yaw=0.0, pitch=0.03, yaw_velocity=0.0,
+                              pitch_velocity=0.0, imu_yaw_rate=0.0, imu_pitch_rate=0.0),
+            ShooterObservation(25.0, 0.01), now=1.02, dt=0.01,
+            previous_action=np.array([0.0, 0.0, 0.0, -1.0]), age_s=0.02)
+        self.assertEqual(cmd.obs.shape, (21,))
+        np.testing.assert_allclose(cmd.obs, expected, atol=1e-9)
+
+    def test_held_frame_keeps_the_measurement_but_reports_invalid_and_zero_confidence(self):
+        bridge = PnpActorBridge(policy_fn=zero_policy)
+        bridge.step(1.00, PlateSample(PLATE, math.pi, 0.7, 1.00), yaw=0.0, pitch=0.03)
+        held = bridge.step(1.05, None, yaw=0.0, pitch=0.03)
+        self.assertAlmostEqual(float(held.obs[6]), 0.0)          # target_valid = 0
+        self.assertAlmostEqual(float(held.obs[5]), 0.0)          # confidence = 0
+        self.assertGreater(float(held.obs[7]), float(bridge.step(1.03, None, 0.0, 0.03).obs[7]) - 1.0)
+        self.assertFalse(held.fire)
+        np.testing.assert_allclose(held.obs[0:3], bridge.step(1.06, None, 0.0, 0.03).obs[0:3],
+                                   atol=1e-12)                   # the position is *held*, not zeroed
+
+    def test_without_any_measurement_the_bridge_holds_and_never_fires(self):
+        bridge = PnpActorBridge(policy_fn=zero_policy)
+        cmd = bridge.step(0.5, None, yaw=0.2, pitch=-0.1)
+        self.assertEqual(cmd.reason, "no_measurement")
+        self.assertFalse(cmd.fire)
+        self.assertAlmostEqual(cmd.yaw_ref, 0.2)
+        self.assertAlmostEqual(cmd.pitch_ref, -0.1)
+
+    def test_safety_clamps_a_runaway_correction(self):
+        bridge = PnpActorBridge(policy_fn=lambda obs, hidden: (np.array([9.0, -9.0, 9.0]), 1.0,
+                                                               hidden))
+        cmd = bridge.step(1.0, PlateSample(PLATE, math.pi, 0.7, 1.00), yaw=0.0, pitch=0.03)
+        self.assertLessEqual(float(np.abs(cmd.delta).max()), 0.5 + 1e-9)
+
+    def test_fire_needs_a_fresh_frame_and_an_aligned_bore(self):
+        bridge = PnpActorBridge(policy_fn=zero_policy)
+        # first tick: the bore is not yet on the ballistic solution, so the gate is closed
+        cmd = bridge.step(1.0, PlateSample(PLATE, math.pi, 0.7, 1.00), yaw=0.0, pitch=0.03)
+        self.assertTrue(cmd.tracking)
+        self.assertFalse(cmd.fire)
+        # second tick: the gimbal has slewed to the commanded reference -> the gate opens
+        settled = bridge.step(1.02, PlateSample(PLATE, math.pi, 0.7, 1.02),
+                              yaw=cmd.yaw_ref, pitch=cmd.pitch_ref)
+        self.assertTrue(settled.fire)
+        # and a held frame can never fire, even with the bore aligned
+        held = bridge.step(1.03, None, yaw=settled.yaw_ref, pitch=settled.pitch_ref)
+        self.assertFalse(held.fire)
+
+    def test_hidden_state_is_carried_between_ticks_and_cleared_on_reset(self):
+        def accumulate(obs, hidden):
+            return np.zeros(3), 1.0, hidden + 1.0
+
+        bridge = PnpActorBridge(policy_fn=accumulate)
+        bridge.step(1.0, PlateSample(PLATE, math.pi, 0.7, 1.00), yaw=0.0, pitch=0.03)
+        bridge.step(1.02, PlateSample(PLATE, math.pi, 0.7, 1.02), yaw=0.0, pitch=0.03)
+        self.assertAlmostEqual(float(bridge.hidden.max()), 2.0)
+        bridge.reset()
+        self.assertAlmostEqual(float(bridge.hidden.max()), 0.0)
+
+    def test_shadow_fields_are_produced_for_the_recorder(self):
+        from deployment.pnp_bridge import command_to_shadow_fields
+
+        bridge = PnpActorBridge(policy_fn=zero_policy)
+        cmd = bridge.step(1.0, PlateSample(PLATE, math.pi, 0.7, 1.00), yaw=0.0, pitch=0.03)
+        fields = command_to_shadow_fields(1.0, PlateSample(PLATE, math.pi, 0.7, 1.00), cmd, 0.1, 0.02,
+                                          True)
+        self.assertIn("rl_yaw", fields)
+        self.assertEqual(fields["rl_fire"], cmd.fire)
+        self.assertAlmostEqual(fields["pnp_x"], 5.0)
+
+
+class OnnxEndToEndTest(unittest.TestCase):
+    ONNX = ROOT / "exports" / "actor.onnx"
+
+    def setUp(self):
+        if not self.ONNX.exists():
+            self.skipTest("exported actor not present")
+        try:
+            import onnxruntime  # noqa: F401
+        except ImportError:
+            self.skipTest("onnxruntime not installed")
+
+    def test_real_onnx_runs_on_a_spinning_plate_stream(self):
+        bridge = PnpActorBridge(self.ONNX)
+        radius = 0.3205
+        fires = 0
+        yaw, pitch = 0.0, 0.03
+        for k in range(60):
+            t = k * 0.01
+            angle = 10.0 * t
+            pos = np.array([5.0 + radius * math.cos(angle), radius * math.sin(angle), 0.35])
+            sample = PlateSample(pos, angle, 0.7, t) if k % 3 == 0 else None
+            cmd = bridge.step(t, sample, yaw=yaw, pitch=pitch)
+            self.assertTrue(np.isfinite([cmd.yaw_ref, cmd.pitch_ref, cmd.flight_time]).all())
+            self.assertEqual(cmd.obs.shape, (21,))
+            fires += int(cmd.fire)
+            # simple closed loop: the gimbal follows the reference with one tick of lag, which is what
+            # the pipeline's PID does -- without it the bore is never within the 3 deg fire gate
+            yaw, pitch = cmd.yaw_ref, cmd.pitch_ref
+        self.assertGreater(fires, 0)      # the trigger must be able to open on a visible target
+
+
+if __name__ == "__main__":
+    unittest.main()
