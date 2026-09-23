@@ -297,6 +297,7 @@ k=35 时门控**已经打开**（炮口 vs 参考点 2.70° ≤ 3°）而同一�
 | Baseline A/B（§19） | **完成**：`evaluation/baselines.py`；B（环模型）是最强基线，10–20 rad/s 全面高于 RL |
 | ONNX 导出（§25） | **完成**：`scripts/export_actor.py` → `exports/actor.onnx`（`critic_included: false`，hidden in/out） |
 | Safety Wrapper（§24）/ Shadow Mode（§27） | **模块 + 单测完成**（7 + 3 项），**未接真机** |
+| Deployment runtime（§26/§37：ONNX runtime example + 解耦帧率） | **完成**：`deployment/onnx_runtime.py`（`(obs,hidden)→action` 保持隐藏态、相机/RL/PID 三速率解耦、没有新帧时 `measurement_age` 增长），3 项测试用**导出的 ONNX**对拍 PyTorch 逐步一致 |
 | Real-to-Sim 校准（§30） | **未开始**：需要实车日志（延迟分布 / PnP 噪声与偏置 / 电机响应 / 弹速 / 散布） |
 | §21 fine-tune 决策记录 | **未写**（当前结论：第一阶段不 fine-tune，先出差异报告） |
 
