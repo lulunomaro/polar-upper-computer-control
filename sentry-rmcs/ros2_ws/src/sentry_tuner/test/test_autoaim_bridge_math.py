@@ -303,3 +303,64 @@ def test_reacq_hold_does_not_fire():
     f.update(0.0, 0.0, False, 2, now=0.7)
     y, p, tracking, fire, kind = f.update(2.6, 0.0, True, 2, now=0.8, actual_yaw=0.0)
     assert kind == "hold_reacq" and tracking is True and fire == 0
+
+
+def test_near_reacq_follows_after_80ms_but_fire_waits_250ms():
+    f = CommandFilter()
+    def sample(t):
+        return f.update(.1, .1, True, 2, now=t, actual_yaw=0, actual_pitch=0)
+    assert sample(0)[4] == "hold_reacq"
+    assert sample(.04)[4] == "hold_reacq"
+    assert sample(.081) == (.1, .1, True, 0, "accept")
+    assert sample(.20)[3] == 0
+    assert sample(.251)[3] == 2
+
+
+def test_near_reacq_single_frame_pulses_never_follow():
+    f = CommandFilter()
+    for i in range(20):
+        t = i * .1
+        assert f.update(.1, .1, True, 2, now=t, actual_yaw=0, actual_pitch=0)[4] == "hold_reacq"
+        assert f.update(0, 0, False, 2, now=t+.02)[4] == "search"
+
+
+def test_near_reacq_requires_both_axes_and_finite_actual_pitch():
+    for actual_pitch in (None, float("nan"), -.8):
+        f = CommandFilter()
+        for t in (0, .04, .081):
+            assert f.update(.1, .1, True, 2, now=t, actual_yaw=0,
+                            actual_pitch=actual_pitch)[4] == "hold_reacq"
+
+
+def test_near_reacq_checks_wrapped_yaw():
+    f = CommandFilter()
+    assert f.update(-math.pi+.05, 0, True, 0, now=0,
+                    actual_yaw=math.pi-.05, actual_pitch=0)[4] == "hold_reacq"
+    assert f.update(-math.pi+.05, 0, True, 0, now=.081,
+                    actual_yaw=math.pi-.05, actual_pitch=0)[4] == "accept"
+
+
+def test_near_reacq_direction_flip_restarts_short_window():
+    f = CommandFilter()
+    f.update(.3, 0, True, 0, now=0, actual_yaw=0, actual_pitch=0)
+    assert f.update(-.3, 0, True, 0, now=.081, actual_yaw=0, actual_pitch=0)[4] == "hold_reacq"
+    assert f.update(-.3, 0, True, 0, now=.17, actual_yaw=0, actual_pitch=0)[4] == "accept"
+
+
+def test_near_reacq_loss_does_not_bypass_fire_confirmation():
+    f = CommandFilter()
+    f.update(.1, 0, True, 2, now=0, actual_yaw=0, actual_pitch=0)
+    f.update(.1, 0, True, 2, now=.081, actual_yaw=0, actual_pitch=0)
+    assert f.update(0, 0, False, 2, now=.10)[3] == 0
+    assert f.update(.1, 0, True, 2, now=.26)[3] == 0
+    assert f.update(.1, 0, True, 2, now=.36)[3] == 2
+
+
+def test_invalid_near_reacq_parameters_rejected():
+    for key in ("reacq_near_jump", "reacq_near_confirm_sec"):
+        for value in (-1, float("nan"), float("inf")):
+            try:
+                CommandFilter(**{key: value})
+            except ValueError:
+                continue
+            raise AssertionError(f"{key}={value} should fail")

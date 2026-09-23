@@ -1,0 +1,191 @@
+diff --git a/src/kernel/tracker.cpp b/src/kernel/tracker.cpp
+--- a/src/kernel/tracker.cpp
++++ b/src/kernel/tracker.cpp
+@@ -1,4 +1,5 @@
+ #include "tracker.hpp"
++#include "module/tracker/observation_guard.hpp"
+ 
+ #include "module/tracker/model/outpost.hpp"
+ #include "module/tracker/model/robot.hpp"
+@@ -22,7 +23,6 @@
+ // 这时直接把 PnP 得到的板中心作为瞄准点，抖动远小于强行拟合整车。
+ struct DirectArmorState {
+     rmcs::Point3d direction;
+-
+     auto get_aimpoints() const -> rmcs::AimPoints {
+         return rmcs::AimPoints { std::vector<rmcs::Point3d> { direction } };
+     }
+@@ -114,12 +114,19 @@
+     DeviceId track_genre    = DeviceId::UNKNOWN;
+     ArmorColor track_color  = ArmorColor::DARK;
+     CameraFeature camera;
+-
+-    // 单板直接跟踪的 PnP 板中心低通状态。实测大幅横移时 PnP z 有
+-    // 几十毫秒级的尖峰，直通给云台会让 pitch 追噪声；50ms 低通只引入
+-    // 约 1.5 帧延迟，却能把 pitch p95 从 ~10.6deg 压到 ~8deg。
++    int image_width = 0, image_height = 0;
++    std::vector<bool> accepted_armor2ds;
++    std::size_t rejected_color = 0, rejected_genre = 0, rejected_margin = 0, rejected_clipped = 0;
++    DeviceId last_rejected_genre = DeviceId::UNKNOWN;
++    Timestamp diagnostic_stamp { };
++    std::size_t frames_seen = 0, frames_empty = 0, frames_direct = 0;
++    std::size_t frames_raw_empty = 0, frames_filtered = 0, frames_pnp_missing = 0;
++
++    // Use 20 ms horizontal smoothing for motion, retaining 50 ms vertical noise rejection.
+     std::optional<rmcs::Point3d> direct_armor_direction_;
+     Timestamp direct_armor_stamp_ { };
++    DeviceId direct_armor_genre_ = DeviceId::UNKNOWN;
++    ArmorColor direct_armor_color_ = ArmorColor::DARK;
+ 
+     std::unordered_map<DeviceId, Timestamp> robot_stamps;
+     std::unordered_map<DeviceId, RobotModel> robot_models;
+@@ -169,6 +176,7 @@
+ 
+     auto clean() noexcept {
+         stored.armor2ds.clear();
++        accepted_armor2ds.clear();
+         stored.armor3ds.clear();
+         stored.lightbars.clear();
+         stored.icons.clear();
+@@ -176,26 +184,32 @@
+     }
+ 
+     auto store(std::span<const Armor2d> items) {
+-        const auto kWidth  = camera.camera_matrix[0][2] * 2.0;
+-        const auto kHeight = camera.camera_matrix[1][2] * 2.0;
+-
++        // PoseEstimator preserves the original 2D index in Armor3d::id.
+         for (const auto& item : items) {
+-            if (item.color == track_color && track_devices.contains(item.genre)) {
+-                const auto min_x = std::min({ item.tl.x, item.tr.x, item.bl.x, item.br.x });
+-                const auto max_x = std::max({ item.tl.x, item.tr.x, item.bl.x, item.br.x });
+-                const auto min_y = std::min({ item.tl.y, item.tr.y, item.bl.y, item.br.y });
+-                const auto max_y = std::max({ item.tl.y, item.tr.y, item.bl.y, item.br.y });
+-
+-                if (min_x < config.image_margin || max_x > kWidth - config.image_margin) continue;
+-                if (min_y < config.image_margin || max_y > kHeight - config.image_margin) continue;
+-
+-                stored.armor2ds.push_back(item);
+-            }
++            const auto corners = std::array { item.tl, item.tr, item.br, item.bl };
++            const bool color_ok = item.color == track_color;
++            const bool genre_ok = track_devices.contains(item.genre);
++            const bool bounds_ok = armor_inside_image(corners,
++                image_width, image_height, config.image_margin);
++            const bool accepted = color_ok && genre_ok && bounds_ok;
++            if (!color_ok) ++rejected_color;
++            else if (!genre_ok) {
++                ++rejected_genre;
++                last_rejected_genre = item.genre;
++            } else if (!bounds_ok) {
++                if (armor_inside_image(corners, image_width, image_height, 0.0)) ++rejected_margin;
++                else ++rejected_clipped;
++            }
++            accepted_armor2ds.push_back(accepted);
++            if (accepted) stored.armor2ds.push_back(item);
+         }
+     }
+     auto store(std::span<const Armor3d> items) {
+         for (const auto& item : items) {
+-            if (item.color == track_color && track_devices.contains(item.genre)) {
++            if (item.color == track_color && track_devices.contains(item.genre)
++                && accepted_armor_id(item.id, accepted_armor2ds)
++                && std::isfinite(item.translation.x) && std::isfinite(item.translation.y)
++                && std::isfinite(item.translation.z)) {
+                 stored.armor3ds.push_back(item);
+             }
+         }
+@@ -223,6 +237,25 @@
+         addition.rune_features.clear();
+         addition.rune_polygon.reset();
+         addition.infos.clear();
++        ++frames_seen;
++        frames_empty += stored.armor2ds.empty();
++        frames_raw_empty += accepted_armor2ds.empty();
++        frames_filtered += !accepted_armor2ds.empty() && stored.armor2ds.empty();
++        frames_pnp_missing += !stored.armor2ds.empty() && stored.armor3ds.empty();
++        frames_direct += stored.armor2ds.size() == 1 && stored.armor3ds.size() == 1;
++        if (std::chrono::duration<double> { timestamp - diagnostic_stamp }.count() >= 1.0) {
++            logging.info("observations frames={} empty2d={} single={} no_detection={} filtered={} pnp_missing={} last_raw2d={} kept2d={} kept3d={}",
++                frames_seen, frames_empty, frames_direct, frames_raw_empty, frames_filtered,
++                frames_pnp_missing, accepted_armor2ds.size(),
++                stored.armor2ds.size(), stored.armor3ds.size());
++            logging.info("rejected color={} genre={} margin_band={} clipped={} last_genre={}",
++                rejected_color, rejected_genre, rejected_margin, rejected_clipped,
++                rmcs::to_string(last_rejected_genre));
++            rejected_color = rejected_genre = rejected_margin = rejected_clipped = 0;
++            diagnostic_stamp = timestamp;
++            frames_seen = frames_empty = frames_direct = 0;
++            frames_raw_empty = frames_filtered = frames_pnp_missing = 0;
++        }
+ 
+         // 单板降级：只看到一块 3D 装甲板时，直接跟踪板中心。
+         // 这避免了 4 个像素测量约束 11 状态 RobotModel 的结构性弱观测问题，
+@@ -233,22 +266,23 @@
+                 armor.translation.x, armor.translation.y, armor.translation.z,
+             };
+ 
+-            auto direction = direct_armor_direction_.value_or(raw_direction);
+-            constexpr double kDirectFilterTauSec = 0.05;
++            auto direction = raw_direction;
+             if (direct_armor_direction_) {
+                 const double dt = std::chrono::duration<double> {
+                     timestamp - direct_armor_stamp_,
+                 }.count();
+-                if (std::isfinite(dt) && dt > 0.0 && dt < 0.2) {
+-                    const double alpha = std::clamp(
+-                        dt / (kDirectFilterTauSec + dt), 0.0, 1.0);
+-                    direction.x += alpha * (raw_direction.x - direction.x);
+-                    direction.y += alpha * (raw_direction.y - direction.y);
+-                    direction.z += alpha * (raw_direction.z - direction.z);
+-                }
++                const bool same = armor.genre == direct_armor_genre_ && armor.color == direct_armor_color_;
++                const double alpha_xy = direct_armor_alpha(dt, same, 0.02);
++                const double alpha_z = direct_armor_alpha(dt, same, 0.05);
++                const auto& previous = *direct_armor_direction_;
++                direction.x = previous.x + alpha_xy * (raw_direction.x - previous.x);
++                direction.y = previous.y + alpha_xy * (raw_direction.y - previous.y);
++                direction.z = previous.z + alpha_z * (raw_direction.z - previous.z);
+             }
+             direct_armor_direction_ = direction;
+             direct_armor_stamp_     = timestamp;
++            direct_armor_genre_     = armor.genre;
++            direct_armor_color_     = armor.color;
+ 
+             track_genre = armor.genre;
+             addition.tracked3d.push_back(armor);
+@@ -601,6 +635,11 @@
+     pimpl->camera.from(param);
+ }
+ 
++auto Tracker::update_image_size(int width, int height) noexcept -> void {
++    pimpl->image_width = width;
++    pimpl->image_height = height;
++}
++
+ auto Tracker::clean() noexcept -> void { pimpl->clean(); }
+ 
+ auto Tracker::store(std::span<const Armor2d> item) -> void { pimpl->store(item); }
+diff --git a/src/kernel/tracker.hpp b/src/kernel/tracker.hpp
+--- a/src/kernel/tracker.hpp
++++ b/src/kernel/tracker.hpp
+@@ -66,6 +66,8 @@
+     auto update_camera(const std::array<double, 9>&) noexcept -> void;
+     auto update_camera(const std::array<double, 5>&) noexcept -> void;
+ 
++    auto update_image_size(int width, int height) noexcept -> void;
++
+     auto clean() noexcept -> void;
+ 
+     auto store(std::span<const Armor2d>) -> void;
+diff --git a/src/kernel/auto_aim.cpp b/src/kernel/auto_aim.cpp
+--- a/src/kernel/auto_aim.cpp
++++ b/src/kernel/auto_aim.cpp
+@@ -282,6 +282,7 @@
+             tracker->update_track_genre(context.track_ids);
+             tracker->update_camera(iso);
+ 
++            tracker->update_image_size(image_mat.cols, image_mat.rows);
+             tracker->clean();
+             tracker->store(armor2ds);
+             tracker->store(armor3ds);

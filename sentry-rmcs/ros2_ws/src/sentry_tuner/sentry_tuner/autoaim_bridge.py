@@ -63,6 +63,11 @@ DEFAULT_PITCH_LIMIT = 1.30           # gate 默认 1.40
 # 方向向量退化阈值（水平分量），小于它 atan2 没有意义
 MIN_HORIZ = 1e-6
 
+# Read-only diagnostics; these codes are not consumed by the controller.
+DIAGNOSTIC_STATE = {"search": 0, "accept": 1, "hold_loss": 2,
+                    "hold_glitch": 3, "hold_reacq": 4, "bad_frame": 5,
+                    "stale_feedback": 6}
+
 
 def wrap_pi(angle):
     """把角度规整到 [-pi, pi]。非有限值原样返回，由调用方判定丢弃。"""
@@ -119,12 +124,14 @@ class CommandFilter:
 
     def __init__(self, glitch_jump=1.2, glitch_hold_sec=0.25, loss_hold_sec=0.30,
                  reacq_jump=1.2, reacq_confirm_sec=0.25, reacq_max_hold_sec=1.0,
-                 clock=time.monotonic):
+                 clock=time.monotonic, reacq_near_jump=0.35, reacq_near_confirm_sec=0.08):
         if not math.isfinite(glitch_jump) or glitch_jump <= 0.0:
             raise ValueError("glitch_jump must be a finite positive number")
         for name, v in (("glitch_hold_sec", glitch_hold_sec), ("loss_hold_sec", loss_hold_sec),
                         ("reacq_jump", reacq_jump), ("reacq_confirm_sec", reacq_confirm_sec),
-                        ("reacq_max_hold_sec", reacq_max_hold_sec)):
+                        ("reacq_max_hold_sec", reacq_max_hold_sec),
+                        ("reacq_near_jump", reacq_near_jump),
+                        ("reacq_near_confirm_sec", reacq_near_confirm_sec)):
             if not math.isfinite(v) or v < 0.0:
                 raise ValueError(f"{name} must be a finite non-negative number")
         self.glitch_jump = float(glitch_jump)
@@ -133,6 +140,8 @@ class CommandFilter:
         self.reacq_jump = float(reacq_jump)
         self.reacq_confirm_sec = float(reacq_confirm_sec)
         self.reacq_max_hold_sec = float(reacq_max_hold_sec)
+        self.reacq_near_jump = float(reacq_near_jump)
+        self.reacq_near_confirm_sec = min(float(reacq_near_confirm_sec), self.reacq_confirm_sec)
         self.clock = clock
         self.reset()
 
@@ -143,16 +152,23 @@ class CommandFilter:
         self.reacq_since = None     # 可疑重捕"方向未变"的起始时间
         self.reacq_yaw = None       # 可疑重捕的方向（用于判断是否同一个新目标）
         self.reacq_hard_since = None  # 进入保持的绝对起点（不随方向变化重置 -> 有界）
+        self.reacq_near_since = None
+        self.reacq_near_point = None
+        self.fire_confirm_until = 0.0
 
     def update(self, cmd_yaw, cmd_pitch, control, fire, now=None,
                actual_yaw=None, actual_pitch=None):
         now = self.clock() if now is None else now
 
         if not control:
+            if now < self.fire_confirm_until:
+                self.fire_confirm_until = now + self.reacq_confirm_sec
             self.glitch_since = None
             self.reacq_since = None
             self.reacq_yaw = None
             self.reacq_hard_since = None
+            self.reacq_near_since = None
+            self.reacq_near_point = None
             if self.last_track is not None:
                 if self.loss_since is None:
                     self.loss_since = now
@@ -177,11 +193,8 @@ class CommandFilter:
         # 就先原地保持，必须连续 reacq_confirm_sec 秒都指向同一个新方向才跟随。
         if self.last_track is None and actual_yaw is not None:
             d = wrap_pi(cmd_yaw - actual_yaw)
-            # ⚠️ 2026-09-22 关键修复：**任何**"从丢靶状态恢复"的目标都要先确认，
-            #    不只是远处的。原因（用户实测序列：自转 -> 甩头 -> 停顿 -> 继续自转）：
-            #    360° 自转途中只要"瞟到"一两帧目标，旧逻辑就立刻全速追过去
-            #    （aim_max_slew 6rad/s 的参考 + 3rad/s 的实际转速）= 甩头，
-            #    而那一两帧往往目标已经不在/本来就是误检 -> 目标被甩掉。
+            # 视野附近的小误差也要确认，但不应与远处可疑方向一样冻结 250ms。
+            # 连续 80ms 且 yaw/pitch 均邻近时允许开始跟随；开火仍等满原确认窗。
             if math.isfinite(d):
                 same = (self.reacq_yaw is not None
                         and abs(wrap_pi(cmd_yaw - self.reacq_yaw)) <= self.reacq_jump)
@@ -192,19 +205,39 @@ class CommandFilter:
                     self.reacq_hard_since = now
                 held_hard = now - self.reacq_hard_since
                 held_same = 0.0 if self.reacq_since is None else now - self.reacq_since
+                near = (actual_pitch is not None and math.isfinite(actual_pitch)
+                        and math.isfinite(cmd_pitch) and abs(d) <= self.reacq_near_jump
+                        and abs(cmd_pitch - actual_pitch) <= self.reacq_near_jump)
+                if near:
+                    previous = self.reacq_near_point
+                    if (previous is None
+                            or abs(wrap_pi(cmd_yaw - previous[0])) > self.reacq_near_jump / 2
+                            or abs(cmd_pitch - previous[1]) > self.reacq_near_jump / 2):
+                        self.reacq_near_since = now
+                        self.reacq_near_point = (cmd_yaw, cmd_pitch)
+                else:
+                    self.reacq_near_since = None
+                    self.reacq_near_point = None
+                near_ready = (self.reacq_near_since is not None
+                              and now - self.reacq_near_since >= self.reacq_near_confirm_sec)
                 # 保持条件：方向还没连续稳定 reacq_confirm_sec（且没超过硬上界）。
                 #   * 一两帧的假目标/瞟一眼 -> 一直保持，云台不动（不甩头）
                 #   * 真目标 -> 连续稳定 confirm_sec(0.25s) 后放行
                 #   * 方向一直乱变 -> 硬上界 reacq_max_hold_sec(1.0s) 后强制放行（防卡死）
-                if held_same < self.reacq_confirm_sec and held_hard < self.reacq_max_hold_sec:
+                if (not near_ready and held_same < self.reacq_confirm_sec
+                        and held_hard < self.reacq_max_hold_sec):
                     hold_y = actual_yaw
                     hold_p = actual_pitch if actual_pitch is not None else cmd_pitch
                     if math.isfinite(hold_y):
                         # fire 清 0：这一帧并没有对准新目标
                         return float(hold_y), float(hold_p), True, 0, "hold_reacq"
+                if near_ready and held_same < self.reacq_confirm_sec:
+                    self.fire_confirm_until = now + self.reacq_confirm_sec - held_same
         self.reacq_since = None
         self.reacq_yaw = None
         self.reacq_hard_since = None
+        self.reacq_near_since = None
+        self.reacq_near_point = None
 
         if self.last_track is not None:
             jump = wrap_pi(cmd_yaw - self.last_track[0])
@@ -218,6 +251,8 @@ class CommandFilter:
                 self.glitch_since = None
 
         self.glitch_since = None
+        if now < self.fire_confirm_until:
+            fire = 0
         self.last_track = (cmd_yaw, cmd_pitch, fire)
         return cmd_yaw, cmd_pitch, True, fire, "accept"
 
@@ -238,11 +273,21 @@ class Bridge(Node):
         self.a = args
         self.att = None
         self.state = None
+        self.att_t = None
+        self.state_t = None
+        self.feedback_timeout = getattr(args, "feedback_timeout_sec", 0.30)
+        self.ff_timeout = getattr(args, "ff_timeout_sec", 0.30)
+        for name, value in (("feedback_timeout_sec", self.feedback_timeout),
+                            ("ff_timeout_sec", self.ff_timeout)):
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{name} must be finite and positive")
         self.last_cmd = None
         self.last_cmd_t = 0.0
         self.filt = CommandFilter(args.glitch_jump, args.glitch_hold_sec,
                                   args.loss_hold_sec, args.reacq_jump,
-                                  args.reacq_confirm_sec, args.reacq_max_hold_sec)
+                                  args.reacq_confirm_sec, args.reacq_max_hold_sec,
+                                  reacq_near_jump=getattr(args, "reacq_near_jump", 0.35),
+                                  reacq_near_confirm_sec=getattr(args, "reacq_near_confirm_sec", 0.08))
         self.n_frames = 0
         self.n_glitch = 0
         self.n_loss_hold = 0
@@ -255,6 +300,7 @@ class Bridge(Node):
         # 相机 40fps 下相邻差分会变成"0 与大值交替"的方波，实测会把检测抖动
         # 放大成云台摆动），斜率再经一阶低通。
         self.ff_v = None
+        self.ff_v_t = None
         self.ff_active = False
         self.ff_dir = None
         self.ff_hist = deque(maxlen=128)   # (t, cmd_yaw, cmd_pitch)
@@ -283,9 +329,12 @@ class Bridge(Node):
         self.create_subscription(RefereeStatus, "/sentry/referee/status",
                                  self.on_referee, qos_profile_sensor_data)
         self.last_ref_id = None
-        # best_effort 发布对 RELIABLE/BEST_EFFORT 订阅都兼容
+        # BEST_EFFORT 发布要求订阅端也使用 BEST_EFFORT。
         self.cmd_pub = self.create_publisher(SentryCommand, "/sentry/command",
                                              QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
+        self.diagnostic_pub = self.create_publisher(
+            Float64MultiArray, "/sentry/autoaim_bridge_diagnostics",
+            QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))
         self.get_logger().info(
             f"autoaim_bridge 就绪: yaw_sign={args.yaw_sign} yaw_offset={args.yaw_offset} "
             f"pitch_sign={args.pitch_sign} pitch_offset={args.pitch_offset} "
@@ -295,12 +344,34 @@ class Bridge(Node):
             f"reacq_confirm_sec={args.reacq_confirm_sec} reacq_max_hold_sec={args.reacq_max_hold_sec}")
 
     def on_state(self, m):
+        if not all(math.isfinite(v) for v in (m.yaw, m.pitch)):
+            self.state = None
+            self.state_t = None
+            self.clear_ff()
+            return
         self.state = m
+        self.state_t = time.monotonic()
+
+    def feedback_fresh(self, now):
+        return (self.att is not None and self.state is not None
+                and all(t is not None and 0.0 <= now - t <= self.feedback_timeout
+                        for t in (self.att_t, self.state_t)))
+
+    def clear_ff(self):
+        self.ff_active = False
+        self.ff_dir = None
+        self.ff_hist.clear()
+        self.ff_lp_yaw = self.ff_lp_pitch = 0.0
+        self.ff_lp_t = 0.0
 
     def on_ff(self, m):
         """上游视线角速度（当前只对大符非零）。"""
-        if len(m.data) >= 3:
+        if len(m.data) >= 3 and all(math.isfinite(v) for v in m.data[:3]):
             self.ff_v = (float(m.data[0]), float(m.data[1]), float(m.data[2]))
+            self.ff_v_t = time.monotonic()
+        else:
+            self.ff_v = None
+            self.ff_v_t = None
 
     @staticmethod
     def _slope(hist, idx):
@@ -333,8 +404,13 @@ class Bridge(Node):
         out = Float64MultiArray()
         vals = (0.0, 0.0)
         upstream_used = False
+        now = time.monotonic()
+        if (not self.feedback_fresh(now)
+                or not 0.0 <= now - self.last_cmd_t <= self.ff_timeout):
+            self.clear_ff()
 
         if self.ff_active and self.ff_v is not None and self.ff_dir is not None \
+                and self.ff_v_t is not None and 0.0 <= now - self.ff_v_t <= self.ff_timeout \
                 and any(abs(v) > 1e-6 for v in self.ff_v):
             fx, fy, fz = self.ff_v
             dx, dy, dz = self.ff_dir
@@ -352,7 +428,6 @@ class Bridge(Node):
 
         if not upstream_used:
             if self.ff_active and len(self.ff_hist) >= 6:
-                now = time.monotonic()
                 win = self.a.ff_window_sec
                 hist = [h for h in self.ff_hist if now - h[0] <= win]
                 if len(hist) >= 6:
@@ -368,6 +443,9 @@ class Bridge(Node):
                         self.ff_lp_yaw, self.ff_lp_pitch = sy, sp
                     self.ff_lp_t = now
                     vals = (self.ff_lp_yaw, self.ff_lp_pitch)
+                else:
+                    self.ff_lp_yaw = self.ff_lp_pitch = 0.0
+                    self.ff_lp_t = 0.0
             else:
                 self.ff_hist.clear()
                 self.ff_lp_yaw = self.ff_lp_pitch = 0.0
@@ -387,7 +465,13 @@ class Bridge(Node):
         self.get_logger().info(f"转发裁判系统 robot_id={rid} 给自瞄 (/sentry/referee_id)")
 
     def on_att(self, m):
+        if not all(math.isfinite(v) for v in (m.yaw, m.pitch, m.roll, *m.gyro)):
+            self.att = None
+            self.att_t = None
+            self.clear_ff()
+            return
         self.att = m
+        self.att_t = time.monotonic()
         qx, qy, qz, qw = euler_to_quat(m.yaw, m.pitch, m.roll)
         out = Float64MultiArray()
         # 第 8 项是 C 板陀螺仪采样时间戳（0.25us/LSB），给硬件同步缓冲做同源匹配。
@@ -398,13 +482,22 @@ class Bridge(Node):
 
     def on_cmd(self, m):
         if len(m.data) < 5:
+            self.n_bad += 1
+            self.clear_ff()
+            self.publish_diagnostic("bad_frame")
             return
         dx, dy, dz, control, shoot = m.data[:5]
         kind = classify_frame(dx, dy, dz, control, shoot)
         if kind == "drop":
             self.n_bad += 1
+            self.clear_ff()
+            self.publish_diagnostic("bad_frame")
             return
-        if self.att is None or self.state is None:
+        now = time.monotonic()
+        if not self.feedback_fresh(now):
+            self.filt.reset()
+            self.clear_ff()
+            self.publish_diagnostic("stale_feedback", now=now)
             return
 
         tracking_req = control > 0.5
@@ -430,15 +523,21 @@ class Bridge(Node):
                 self.a.pitch_sign, self.a.pitch_offset)
             cmd_yaw, cmd_pitch = self.clamp(cmd_yaw, cmd_pitch)
 
+        if not all(math.isfinite(v) for v in (cmd_yaw, cmd_pitch)):
+            self.n_bad += 1
+            self.clear_ff()
+            self.publish_diagnostic("bad_frame", now=now)
+            return
         yaw, pitch, tracking, fire_out, act = self.filt.update(
-            cmd_yaw, cmd_pitch, tracking_req, fire,
+            cmd_yaw, cmd_pitch, tracking_req, fire, now=now,
             actual_yaw=float(self.state.yaw), actual_pitch=float(self.state.pitch))
-        # 前馈状态：只有真正在跟踪（accept/hold_*）时才发前馈，搜索时发 0
-        self.ff_active = bool(tracking) and act in ("accept", "hold_loss", "hold_glitch")
-        if all(math.isfinite(v) for v in (dx, dy, dz)) and math.hypot(dx, dy) >= MIN_HORIZ:
+        # 被拒绝/保持的角度不能经前馈绕过 CommandFilter。
+        self.ff_active = bool(tracking) and act == "accept"
+        if self.ff_active:
             self.ff_dir = (dx, dy, dz)
-        if tracking_req and math.isfinite(cmd_yaw) and math.isfinite(cmd_pitch):
-            self.ff_hist.append((time.monotonic(), cmd_yaw, cmd_pitch))
+            self.ff_hist.append((now, yaw, pitch))
+        else:
+            self.clear_ff()
 
         if act == "hold_glitch":
             self.n_glitch += 1
@@ -451,11 +550,29 @@ class Bridge(Node):
 
         self.n_frames += 1
         self.last_cmd = (yaw, pitch, 1 if tracking_req else 0, shoot, dx, dy, dz, act)
-        self.last_cmd_t = time.monotonic()
+        self.last_cmd_t = now
         self.send(yaw, pitch, tracking=tracking, fire=fire_out)
+        self.publish_diagnostic(act, cmd_yaw, cmd_pitch, control, now)
+
+    def publish_diagnostic(self, state, requested_yaw=math.nan, requested_pitch=math.nan,
+                           control=math.nan, now=None):
+        """Report the actual filter branch, never infer it from a held command.
+
+        Layout: host monotonic seconds, state code, requested yaw/pitch, upstream
+        control, attitude/state receipt ages. Timestamp is not an exposure time.
+        """
+        now = time.monotonic() if now is None else now
+        out = Float64MultiArray()
+        out.data = [float(now), float(DIAGNOSTIC_STATE[state]), float(requested_yaw),
+                    float(requested_pitch), float(control),
+                    now - self.att_t if self.att_t is not None else math.nan,
+                    now - self.state_t if self.state_t is not None else math.nan]
+        self.diagnostic_pub.publish(out)
 
     def clamp(self, yaw, pitch):
         """a)/b) 范围钳制：保证一定过云台侧 TargetGate。"""
+        if not all(math.isfinite(v) for v in (yaw, pitch)):
+            return yaw, pitch  # min(limit, NaN) 会变成 limit；保留给调用方拒绝。
         raw_yaw, raw_pitch = yaw, pitch
         yaw = max(-self.a.yaw_limit, min(self.a.yaw_limit, wrap_pi(yaw)))
         pitch = max(-self.a.pitch_limit, min(self.a.pitch_limit, pitch))
@@ -497,12 +614,20 @@ def main():
                          "仿真 s4：与 confirm 的比值决定「能不能跟上」，1.2/0.25 -> 临界 4.8rad/s")
     ap.add_argument("--reacq-confirm-sec", type=float, default=0.25,
                     help="可疑重捕必须连续指向同一方向这么久才承认 [s]（假目标实测只有 0.13~0.44s）")
+    ap.add_argument("--reacq-near-jump", type=float, default=0.35,
+                    help="允许较快重捕的 yaw/pitch 误差上限 [rad]")
+    ap.add_argument("--reacq-near-confirm-sec", type=float, default=0.08,
+                    help="近处连续重捕确认时长 [s]；开火仍使用完整确认窗")
     ap.add_argument("--ff-window-sec", type=float, default=0.12,
                     help="桥侧参考角速度估计的回归窗口 [s]（越长越平滑、延迟越大）")
     ap.add_argument("--ff-filter-sec", type=float, default=0.08,
                     help="前馈一阶低通时间常数 [s]（0=不滤波；太小会放大检测抖动）")
     ap.add_argument("--reacq-max-hold-sec", type=float, default=1.0,
                     help="重捕保持的上界 [s]；超时按「持续存在的真目标」放行（防无界卡死）")
+    ap.add_argument("--feedback-timeout-sec", type=float, default=0.30,
+                    help="姿态和云台反馈的最大接收年龄 [s]；过期后不再生成新命令")
+    ap.add_argument("--ff-timeout-sec", type=float, default=0.30,
+                    help="命令/上游前馈的最大接收年龄 [s]；过期前馈清零")
     args = ap.parse_args()
     rclpy.init()
     n = Bridge(args)
@@ -513,7 +638,7 @@ def main():
             now = time.monotonic()
             if now - last_log > 1.0:
                 last_log = now
-                if n.last_cmd:
+                if n.last_cmd and n.att is not None and n.state is not None:
                     y, p, c, s, dx, dy, dz, act = n.last_cmd
                     n.get_logger().info(
                         f"[autoaim] dir=({dx:+.3f},{dy:+.3f},{dz:+.3f}) ctrl={c} shoot={int(s)} act={act}"

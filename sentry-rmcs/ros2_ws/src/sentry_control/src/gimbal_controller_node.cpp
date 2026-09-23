@@ -1121,13 +1121,12 @@ private:
                 //    （原 C 板 gimbal_yaw_pitch_direct.c:380 直接把上位机角度当 setpoint）。
                 //    这里改成按 aim_max_slew_rad_s 爬过去。
                 target_yaw_ = static_cast<double>(command_.gimbal_yaw);
-                // 同 MODE_IMU：限位扩展成"包含当前角"，避免云台已在限位
-                // 之外时目标被夹回限位而产生回夹阶跃。
-                const double imu_pitch_now = current_pitch();
+                // 目标始终落在配置的机械软限位内。参考角在下面按速率爬回，
+                // 所以上电在限位外也不会发生参考角阶跃。不能把实际角度作为
+                // 新上限：一次超调会抬高下一拍的限位，反复追踪时不断向外漂移。
                 target_pitch_ =
                     std::clamp(static_cast<double>(command_.gimbal_pitch),
-                               std::min(pitch_lower_, imu_pitch_now),
-                               std::max(pitch_upper_, imu_pitch_now));
+                               pitch_lower_, pitch_upper_);
                 // 慢速逼近：参考角用更小的限速爬向目标（到位/超时后恢复 aim_max_slew）
                 const double slew =
                     reacq_approach_ ? aim_reacq_slew_rad_s_

@@ -37,6 +37,10 @@ COPY autaim/autoaim_config.yaml /ws/src/rmcs_auto_aim_v2/config/config.yaml
 # 反复 Init，桥收到 NaN -> 云台追丢。补丁同时记录发散时的完整状态。
 COPY autaim/patches/tracker_velocity_divergence_fix.patch /tmp/
 RUN cd /ws/src/rmcs_auto_aim_v2 && git apply /tmp/tracker_velocity_divergence_fix.patch
+# Use actual frame bounds, retain 2D/PnP correspondence, reset stale single-armor filters.
+COPY autaim/include/observation_guard.hpp /ws/src/rmcs_auto_aim_v2/src/module/tracker/
+COPY autaim/patches/tracker_observation_continuity.patch /tmp/
+RUN cd /ws/src/rmcs_auto_aim_v2 && git apply /tmp/tracker_observation_continuity.patch
 # 与我们的哨兵栈同款 RMW（CycloneDDS），否则两个容器互相看不见话题
 RUN apt-get update && apt-get install -y --no-install-recommends ros-${ROS_DISTRO}-rmw-cyclonedds-cpp && apt-get clean && rm -rf /var/lib/apt/lists/*
 # 自瞄的额外依赖：boost(loclfree 队列)、gstreamer(视频流)、nlohmann-json
