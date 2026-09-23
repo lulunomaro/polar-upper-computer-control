@@ -34,7 +34,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
     ap.add_argument("--onnx", required=True)
-    ap.add_argument("--base_lead", default="ring", choices=("cv", "ring", "none"))
+    ap.add_argument("--base_lead", default="ring", choices=("cv", "ring", "ring_track", "none"))
     ap.add_argument("--near_frac", type=float, default=0.0)
     ap.add_argument("--far_frac", type=float, default=0.0)
     ap.add_argument("--mujoco_seconds", type=float, default=6.0)
