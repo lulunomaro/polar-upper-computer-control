@@ -101,6 +101,15 @@ class RecurrentActorCritic(nn.Module):
         value = self.critic_head(c_out.squeeze(0)).squeeze(-1)
         return mean, fire_logit, value, (a_h, c_h)
 
+    def actor_forward(self, obs: torch.Tensor, actor_hidden: torch.Tensor):
+        """Actor-only path: what the deployed ONNX contains (no critic anywhere in it, goal §5)."""
+
+        if obs.dim() == 1:
+            obs = obs.unsqueeze(0)
+        out, new_hidden = self.actor_gru(self.actor_encoder(obs).unsqueeze(0), actor_hidden)
+        latent = out.squeeze(0)
+        return self.aim_head(latent), self.fire_head(latent).squeeze(-1), new_hidden
+
     def distribution(self, mean: torch.Tensor, fire_logit: torch.Tensor,
                      std: torch.Tensor | None = None):
         """Action distribution.  ``std`` defaults to the learned (clamped) noise."""

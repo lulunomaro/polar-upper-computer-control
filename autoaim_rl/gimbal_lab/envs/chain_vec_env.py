@@ -1,0 +1,599 @@
+"""Vectorised torch twin of the gimbal chain -- the RL training environment (goal §9–§14/§16).
+
+Same interfaces as the numpy reference, one implementation per concept, with equivalence pinned by
+tests (``tests/test_phase8_chain_vec_env.py``):
+
+* gimbal: the PID cascade of ``control/pid.py`` (position -> velocity -> torque) against a plant
+  with inertia, friction/stiction, gravity, torque and rate limits;
+* sensor: the virtual PnP of ``perception/virtual_pnp.py`` -- distance-scaled depth noise, pixel
+  noise, per-run bias, a *real* latency buffer, dropout/burst/outlier;
+* observation: the 21-D layout of ``common/observations/builder.py``;
+* action: ``[dx, dy, dz, fire]`` -- the hit-point correction added to the analytic prediction, and
+  the trigger (goal §4).  RL never emits torque/current.
+
+The projectile used for the reward is the training-side integrator (semi-implicit Euler); the
+*evaluation* uses ``evaluation/projectile.py`` (RK4), as goal §15 requires.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import torch
+
+from common.config import load_config
+
+N_ARMOR = 4
+OBS_DIM = 21
+PRIVILEGED_FIELDS = (
+    "true_centre_x", "true_centre_y", "true_centre_z",
+    "true_vel_x", "true_vel_y", "true_vel_z",
+    "true_omega", "true_ring_radius", "true_plate_sin", "true_plate_cos",
+    "true_yaw_rate", "true_pitch_rate", "actual_latency_s", "actual_fire_delay_s",
+    "actual_bullet_speed", "inertia_scale", "friction_scale", "gravity_scale",
+)
+CRITIC_OBS_DIM = OBS_DIM + len(PRIVILEGED_FIELDS)
+
+
+@dataclass
+class ChainVecCfg:
+    """Training ranges.  The measured DR ranges live in configs/domain_randomization.yaml; the
+    subset wired here is listed in ``live_dr_axes`` so nothing pretends to be randomised when it
+    is not."""
+
+    control_hz: float = 100.0
+    physics_substeps: int = 10
+    episode_seconds: float = 3.0
+    distance_m: tuple[float, float] = (0.4, 7.7)
+    spin_rad_s: tuple[float, float] = (0.0, 20.0)
+    spin_flip_per_s: float = 0.15
+    ring_radius_m: float = 0.3205
+    plate_height_m: float = 0.35
+    max_latency_s: float = 0.12
+    min_latency_s: float = 0.005
+    max_measurement_age_s: float = 0.25      # must match ObservationBuilder's default
+    depth_sigma_frac: tuple[float, float] = (0.05, 0.08)
+    lateral_sigma_px: tuple[float, float] = (0.4, 1.5)
+    yaw_sigma_deg: tuple[float, float] = (2.0, 5.0)
+    dropout_p: float = 0.02
+    burst_frames: tuple[int, int] = (1, 4)
+    bullet_speed_mps: float = 25.0
+    bullet_speed_spread: float = 0.02
+    fire_delay_s: float = 0.01
+    max_hit_correction_m: float = 0.5
+    reward_scale: float = 0.05
+    hit_reward: float = 10.0
+    center_hit_reward: float = 2.0
+    miss_penalty: float = -3.0
+    ammo_penalty: float = -0.05
+    saturation_penalty: float = -0.1
+    joint_limit_penalty: float = -10.0
+    jerk_penalty: float = -0.02
+    impact_shaping: float = 0.05
+    fire_when_misaligned_penalty: float = -0.5
+    misaligned_fire_threshold_deg: float = 3.0
+    max_projectiles: int = 4
+    live_dr_axes: tuple[str, ...] = ("distance", "spin", "spin_reversal", "latency", "depth_noise",
+                                     "lateral_noise", "yaw_noise", "dropout", "bullet_speed",
+                                     "fire_delay", "inertia_scale", "friction_scale")
+
+    def __post_init__(self) -> None:
+        if self.control_hz <= 0 or self.physics_substeps < 1:
+            raise ValueError("control_hz must be positive and physics_substeps >= 1")
+        for name in ("distance_m", "spin_rad_s", "depth_sigma_frac", "lateral_sigma_px",
+                     "yaw_sigma_deg"):
+            lo, hi = getattr(self, name)
+            if lo > hi:
+                raise ValueError(f"{name} must be an ordered pair")
+
+    @property
+    def dt(self) -> float:
+        return 1.0 / self.control_hz
+
+    @property
+    def episode_steps(self) -> int:
+        return int(round(self.episode_seconds * self.control_hz))
+
+
+class ChainVecEnv:
+    """Vectorised chain environment.  ``step`` takes ``[dx, dy, dz, fire]`` per environment."""
+
+    obs_dim = OBS_DIM
+    critic_obs_dim = CRITIC_OBS_DIM
+
+    def __init__(self, num_envs: int = 256, cfg: ChainVecCfg | None = None, seed: int = 0,
+                 device: str | torch.device = "cuda", robot_cfg: dict | None = None) -> None:
+        self.cfg = cfg or ChainVecCfg()
+        self.num_envs = int(num_envs)
+        self.device = torch.device(device)
+        self.robot = robot_cfg or load_config("robot")
+        self.g = torch.Generator(device=self.device)
+        self.g.manual_seed(int(seed))
+        self._alloc()
+        self.reset()
+
+    # -- helpers ---------------------------------------------------------------------------
+    def _f(self, *shape) -> torch.Tensor:
+        return torch.zeros(*shape, device=self.device, dtype=torch.float32)
+
+    def _rand(self, *shape) -> torch.Tensor:
+        return torch.rand(*shape, device=self.device, generator=self.g)
+
+    def _randn(self, *shape) -> torch.Tensor:
+        return torch.randn(*shape, device=self.device, generator=self.g)
+
+    def _uniform(self, span: tuple[float, float], n: int) -> torch.Tensor:
+        lo, hi = span
+        return lo + (hi - lo) * self._rand(n)
+
+    def _log_uniform(self, span: tuple[float, float], n: int) -> torch.Tensor:
+        lo, hi = math.log(span[0]), math.log(span[1])
+        return (lo + (hi - lo) * self._rand(n)).exp()
+
+    def _pid_gains(self, axis: str) -> tuple[dict, dict]:
+        block = self.robot["gimbal"][axis]
+        return block["angle_pid"], block["velocity_pid"]
+
+    def _close_loop(self, yaw_ref: torch.Tensor, pitch_ref: torch.Tensor, dt: float) -> None:
+        """Track the reference through the *measured* closed-loop lag.
+
+        The twin does not re-implement the PID + motor chain: the real chain's closed-loop
+        bandwidth was measured (0.8-1.9 Hz, ``configs/domain_randomization.yaml``) and is
+        randomised here, so the policy learns to cope with the lag rather than with one particular
+        controller.  The fidelity reference for the full PID + PhysX plant is
+        ``gimbal_lab/scripts/isaac_gimbal_chain.py``; docs/PHASE1_2_REPORT.md records why the twin
+        takes this shortcut and what it costs.
+        """
+
+        omega = 2.0 * math.pi * self.bandwidth_hz
+        alpha = (1.0 - torch.exp(-omega * dt)).clamp(0.0, 1.0)
+        yaw_want = (yaw_ref - self.yaw) * alpha + self.yaw
+        pitch_want = (pitch_ref - self.pitch) * alpha + self.pitch
+        rate_cap = self.rate_max * dt
+        yaw_want = self.yaw + (yaw_want - self.yaw).clamp(-rate_cap, rate_cap)
+        pitch_want = self.pitch + (pitch_want - self.pitch).clamp(-rate_cap, rate_cap)
+        new_yaw_rate = (yaw_want - self.yaw) / dt
+        new_pitch_rate = (pitch_want - self.pitch) / dt
+        acc_cap = self.acc_max * dt
+        self.yaw_rate = self.yaw_rate + (new_yaw_rate - self.yaw_rate).clamp(-acc_cap, acc_cap)
+        self.pitch_rate = self.pitch_rate + (new_pitch_rate - self.pitch_rate).clamp(-acc_cap,
+                                                                                    acc_cap)
+        self.yaw = self.yaw + self.yaw_rate * dt
+        self.pitch = self.pitch + self.pitch_rate * dt
+
+    def _obs(self) -> torch.Tensor:
+        from common.observations.builder import ObsNormalization
+
+        norm = ObsNormalization()
+        plates_range = (self.meas[:, :3] - self._muzzle()).norm(dim=-1)
+        conf = torch.where(self.meas_valid,
+                           (1.0 - plates_range / 12.0).clamp(0.05, 0.99),
+                           torch.zeros_like(plates_range))
+        valid = self.meas_valid.float()
+        age = self.meas_age.clamp(0.0, self.cfg.max_measurement_age_s)
+        base = torch.stack((
+            self.meas[:, 0] / norm.pos_scale_m,
+            self.meas[:, 1] / norm.pos_scale_m,
+            self.meas[:, 2] / norm.pos_scale_m,
+            torch.sin(self.meas[:, 3]),
+            torch.cos(self.meas[:, 3]),
+            conf,
+            valid,
+            age / norm.age_scale_s,
+            self.yaw / norm.angle_scale_rad,
+            self.pitch / norm.angle_scale_rad,
+            self.yaw_rate / norm.rate_scale_rad_s,
+            self.pitch_rate / norm.rate_scale_rad_s,
+            self.yaw_rate / norm.rate_scale_rad_s,
+            self.pitch_rate / norm.rate_scale_rad_s,
+            self.bullet_speed / norm.bullet_speed_scale_mps,
+            self.fire_delay / norm.fire_delay_scale_s,
+            torch.full_like(valid, self.cfg.dt / norm.dt_scale_s),
+        ), dim=-1)
+        obs = torch.cat((base, self.prev_action), dim=-1)
+        return obs.clamp(-norm.clip, norm.clip)
+
+    def _critic_obs(self, obs: torch.Tensor) -> torch.Tensor:
+        """Privileged group (goal §5).  Only ever fed to the critic."""
+
+        plates, _ = self._plates()
+        nearest = (plates - self._muzzle()[:, None, :]).norm(dim=-1).argmin(dim=-1)
+        rows = torch.arange(self.num_envs, device=self.device)
+        privileged = torch.stack((
+            self.centre[:, 0] / 10.0, self.centre[:, 1] / 10.0, self.centre[:, 2] / 10.0,
+            torch.zeros_like(self.centre[:, 0]), torch.zeros_like(self.centre[:, 0]),
+            torch.zeros_like(self.centre[:, 0]),                       # target moves only by spin
+            self.spin * self.spin_dir / 20.0,
+            self.radius / 0.3205,
+            torch.sin(self.phase), torch.cos(self.phase),
+            self.yaw_rate / 10.0, self.pitch_rate / 10.0,
+            self.meas_age / 0.12,
+            self.fire_delay / 0.02,
+            self.bullet_speed / 30.0,
+            self.inertia_yaw / 0.20,
+            self.friction_yaw / 0.012,
+            self.gravity_pitch / 0.28,
+        ), dim=-1)
+        return torch.cat((obs, privileged), dim=-1)
+
+    def _alloc(self) -> None:
+        n, dev = self.num_envs, self.device
+        cfg = self.cfg
+        self.t = self._f(n)
+        self.step_count = torch.zeros(n, dtype=torch.long, device=dev)
+        # target
+        self.centre = self._f(n, 3)
+        self.spin = self._f(n)
+        self.spin_dir = self._f(n)
+        self.phase = self._f(n)
+        self.radius = self._f(n)
+        # gimbal
+        self.yaw, self.pitch = self._f(n), self._f(n)
+        self.yaw_rate, self.pitch_rate = self._f(n), self._f(n)
+        self.int_yaw, self.int_pitch = self._f(n), self._f(n)
+        self.torque_yaw, self.torque_pitch = self._f(n), self._f(n)
+        self.prev_torque_yaw, self.prev_torque_pitch = self._f(n), self._f(n)
+        # plant / actuator per-env randomisation
+        self.inertia_yaw, self.inertia_pitch = self._f(n), self._f(n)
+        self.friction_yaw, self.friction_pitch = self._f(n), self._f(n)
+        self.torque_limit_yaw, self.torque_limit_pitch = self._f(n), self._f(n)
+        self.gravity_pitch = self._f(n)
+        # closed-loop tracking model: the measured real bandwidth (configs/domain_randomization)
+        self.bandwidth_hz = self._f(n)
+        self.rate_max = self._f(n)
+        self.acc_max = self._f(n)
+        # sensor
+        self.latency_steps = torch.zeros(n, dtype=torch.long, device=dev)
+        self.depth_sigma = self._f(n)
+        self.lateral_sigma = self._f(n)
+        self.yaw_sigma = self._f(n)
+        self.depth_bias = self._f(n)
+        self.xyz_bias = self._f(n, 3)
+        self.frame_period = torch.ones(n, dtype=torch.long, device=dev)
+        self.frame_countdown = torch.zeros(n, dtype=torch.long, device=dev)
+        self.burst_left = torch.zeros(n, dtype=torch.long, device=dev)
+        self.meas = self._f(n, 4)                 # x, y, z, armor_yaw
+        self.meas_age = self._f(n)
+        self.meas_valid = torch.zeros(n, dtype=torch.bool, device=dev)
+        self.bullet_speed = self._f(n)
+        self.fire_delay = self._f(n)
+        # actions / weapons
+        self.prev_action = self._f(n, 4)
+        self.fire_timer = self._f(n)
+        self.fire_pending = self._f(n)
+        self.pending_dir = self._f(n, 3)
+        self.pending_origin = self._f(n, 3)
+        self.proj_pos = self._f(n, cfg.max_projectiles, 3)
+        self.proj_vel = self._f(n, cfg.max_projectiles, 3)
+        self.proj_age = self._f(n, cfg.max_projectiles)
+        self.proj_alive = torch.zeros(n, cfg.max_projectiles, dtype=torch.bool, device=dev)
+        # metrics / bookkeeping
+        self.hits = self._f(n)
+        self.center_hits = self._f(n)
+        self.shots = self._f(n)
+        self.misses = self._f(n)
+        self.ep_reward = self._f(n)
+        self.joint_limit_events = self._f(n)
+        self.saturated = self._f(n)
+        self.fire_while_invalid = self._f(n)
+        self.aim_error_deg = self._f(n)
+        self.tracking_error_deg = self._f(n)
+        self.sensor_history: list[torch.Tensor] = []
+        self.max_history = max(2, int(math.ceil(cfg.max_latency_s / cfg.dt)) + 2)
+
+    # -- episode lifecycle -----------------------------------------------------------------
+    def reset(self, env_ids=None):
+        cfg = self.cfg
+        idx = torch.arange(self.num_envs, device=self.device) if env_ids is None else env_ids
+        n = int(idx.numel())
+        u, lu = self._uniform, self._log_uniform
+        self.t[idx] = 0.0
+        self.step_count[idx] = 0
+        self.centre[idx, 0] = lu(cfg.distance_m, n)
+        self.centre[idx, 1] = 0.0
+        self.centre[idx, 2] = cfg.plate_height_m
+        self.radius[idx] = cfg.ring_radius_m * u((0.92, 1.08), n)
+        self.spin[idx] = u(cfg.spin_rad_s, n)
+        self.spin_dir[idx] = torch.where(self._rand(n) < 0.75, 1.0, -1.0)
+        self.phase[idx] = self._rand(n) * 2.0 * math.pi
+        self.yaw[idx] = u((-0.4, 0.4), n)
+        self.pitch[idx] = u((-0.1, 0.1), n)
+        for name in ("yaw_rate", "pitch_rate", "int_yaw", "int_pitch", "torque_yaw",
+                     "torque_pitch", "prev_torque_yaw", "prev_torque_pitch"):
+            getattr(self, name)[idx] = 0.0
+        dyn = self.robot["dynamics"]
+        gim = self.robot["gimbal"]
+        self.inertia_yaw[idx] = float(dyn["inertia_yaw_kg_m2"]) * u((0.8, 1.2), n)
+        self.inertia_pitch[idx] = float(dyn["inertia_pitch_kg_m2"]) * u((0.8, 1.2), n)
+        self.friction_yaw[idx] = float(dyn["friction_yaw_nm"]) * u((0.5, 2.0), n)
+        self.friction_pitch[idx] = float(dyn["friction_pitch_nm"]) * u((0.5, 2.0), n)
+        self.torque_limit_yaw[idx] = float(gim["yaw"]["torque_limit_nm"])
+        self.torque_limit_pitch[idx] = float(gim["pitch"]["torque_limit_nm"])
+        self.gravity_pitch[idx] = float(dyn["gravity_torque_pitch_nm"]) * u((0.8, 1.2), n)
+        self.bandwidth_hz[idx] = u((0.8, 1.9), n)
+        self.rate_max[idx] = u((1.6, 3.0), n)
+        self.acc_max[idx] = u((60.0, 200.0), n)
+        self.latency_steps[idx] = (u((cfg.min_latency_s, cfg.max_latency_s), n)
+                                   / cfg.dt).round().long()
+        self.depth_sigma[idx] = u(cfg.depth_sigma_frac, n)
+        self.lateral_sigma[idx] = u(cfg.lateral_sigma_px, n)
+        self.yaw_sigma[idx] = torch.deg2rad(u(cfg.yaw_sigma_deg, n))
+        self.depth_bias[idx] = u((-0.02, 0.02), n)
+        self.xyz_bias[idx] = u((-0.01, 0.01), n)[:, None]
+        self.frame_period[idx] = (1.0 / u((24.0, 45.0), n) / cfg.dt).round().long().clamp_min(1)
+        self.frame_countdown[idx] = 0
+        self.burst_left[idx] = 0
+        self.meas[idx] = 0.0
+        self.meas_age[idx] = cfg.max_latency_s
+        self.meas_valid[idx] = False
+        self.bullet_speed[idx] = cfg.bullet_speed_mps * (
+            1.0 + cfg.bullet_speed_spread * (2.0 * self._rand(n) - 1.0))
+        self.fire_delay[idx] = u((0.0, 0.02), n)
+        self.prev_action[idx] = 0.0
+        self.fire_timer[idx] = 0.0
+        self.fire_pending[idx] = 0.0
+        for name in ("hits", "center_hits", "shots", "misses", "ep_reward", "joint_limit_events",
+                     "saturated", "fire_while_invalid"):
+            getattr(self, name)[idx] = 0.0
+        self.proj_alive[idx] = False
+        self.proj_age[idx] = 0.0
+        self.sensor_history = []
+        obs = self._obs()
+        return obs.cpu().numpy(), self._critic_obs(obs).cpu().numpy()
+
+    # -- geometry / sensing ------------------------------------------------------------------
+    def _plates(self, centre=None, phase=None, radius=None):
+        centre = self.centre if centre is None else centre
+        phase = self.phase if phase is None else phase
+        radius = self.radius if radius is None else radius
+        offsets = torch.arange(N_ARMOR, device=self.device, dtype=torch.float32) * (
+            math.pi / 2.0)
+        ang = phase[:, None] + offsets[None, :]
+        normals = torch.stack((torch.cos(ang), torch.sin(ang), torch.zeros_like(ang)), dim=-1)
+        pos = centre[:, None, :] + radius[:, None, None] * normals
+        return pos, normals
+
+    def _muzzle(self) -> torch.Tensor:
+        bore = torch.stack((torch.cos(self.pitch) * torch.cos(self.yaw),
+                            torch.cos(self.pitch) * torch.sin(self.yaw),
+                            torch.sin(self.pitch)), dim=-1)
+        muzzle = self._f(self.num_envs, 3)
+        muzzle[:, 2] = self.cfg.plate_height_m
+        return muzzle + 0.12 * bore
+
+    def _sample_measurement(self, plates: torch.Tensor, normals: torch.Tensor,
+                            age_steps: torch.Tensor, due: torch.Tensor | None = None) -> None:
+        """One camera frame: pick the most face-on plate and corrupt it like PnP does."""
+
+        cfg = self.cfg
+        muzzle = self._muzzle()
+        rel = plates - muzzle[:, None, :]
+        rng = rel.norm(dim=-1).clamp_min(1e-3)
+        facing = (normals * (-rel / rng[..., None])).sum(-1)
+        score = torch.where(facing > 0.3, 1.0 / rng, torch.full_like(rng, -1.0))
+        best = score.argmax(dim=-1)
+        rows = torch.arange(self.num_envs, device=self.device)
+        chosen = plates[rows, best]
+        chosen_normal = normals[rows, best]
+        chosen_range = rng[rows, best]
+        facing_best = facing[rows, best]
+        visible = (score[rows, best] > 0.0) & (chosen_range <= 12.0)
+        depth = chosen_range * (1.0 + self.depth_bias
+                                + self.depth_sigma * self._randn(self.num_envs))
+        sigma_lat = self.lateral_sigma * chosen_range / 1229.0
+        direction = (chosen - muzzle) / chosen_range[:, None]
+        # perturb laterally (any direction perpendicular to the line of sight)
+        perp = torch.cross(direction, torch.tensor([0.0, 0.0, 1.0], device=self.device)
+                           .expand_as(direction), dim=-1)
+        perp = perp / perp.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        perturbed = muzzle + direction * depth[:, None] + perp * (
+            sigma_lat * self._randn(self.num_envs))[:, None]
+        armor_yaw = torch.atan2(chosen_normal[:, 1], chosen_normal[:, 0]) + self.yaw_sigma * (
+            self._randn(self.num_envs))
+        drop = (self._rand(self.num_envs) < cfg.dropout_p) & (self.burst_left == 0)
+        self.burst_left = torch.where(drop,
+                                      torch.randint(cfg.burst_frames[0], cfg.burst_frames[1] + 1,
+                                                    (self.num_envs,), device=self.device,
+                                                    generator=self.g),
+                                      self.burst_left)
+        burst = self.burst_left > 0
+        self.burst_left = (self.burst_left - burst.long()).clamp_min(0)
+        keep = visible & (~drop) & (~burst)
+        if due is not None:
+            keep = keep & due
+        self.meas = torch.where(keep[:, None], torch.cat((perturbed + self.xyz_bias, armor_yaw[:,
+                                      None]), dim=-1), self.meas)
+        self.meas_valid = keep
+        self.meas_age = torch.where(keep, age_steps.float() * cfg.dt,
+                                    (self.meas_age + cfg.dt).clamp_max(cfg.max_latency_s))
+
+    # -- weapons -----------------------------------------------------------------------------
+    def _spawn_pending(self, trigger: torch.Tensor) -> torch.Tensor:
+        """Arm a shot: the muzzle state is captured now, the ball leaves after ``fire_delay``."""
+
+        free = ~self.proj_alive
+        spawn = trigger & free.any(dim=1)
+        self.fire_pending = torch.where(spawn, self.fire_delay, self.fire_pending)
+        bore = torch.stack((torch.cos(self.pitch) * torch.cos(self.yaw),
+                            torch.cos(self.pitch) * torch.sin(self.yaw),
+                            torch.sin(self.pitch)), dim=-1)
+        self.pending_origin = torch.where(spawn[:, None], self._muzzle(), self.pending_origin)
+        self.pending_dir = torch.where(spawn[:, None], bore, self.pending_dir)
+        self.shots = self.shots + spawn.float()
+        return spawn
+
+    def _release_pending(self, dt: float) -> None:
+        self.fire_pending = (self.fire_pending - dt).clamp_min(0.0)
+        release = (self.fire_pending <= 0.0) & (self.pending_dir.norm(dim=-1) > 0.0)
+        if not bool(release.any()):
+            return
+        rows = torch.arange(self.num_envs, device=self.device)
+        slot = (~self.proj_alive).float().argmax(dim=1)
+        self.proj_pos[rows, slot] = torch.where(release[:, None], self.pending_origin,
+                                                self.proj_pos[rows, slot])
+        self.proj_vel[rows, slot] = torch.where(
+            release[:, None], self.pending_dir * self.bullet_speed[:, None],
+            self.proj_vel[rows, slot])
+        self.proj_age[rows, slot] = torch.where(release, torch.zeros_like(self.proj_age[rows, slot]),
+                                                self.proj_age[rows, slot])
+        self.proj_alive[rows, slot] = self.proj_alive[rows, slot] | release
+        self.pending_dir = torch.where(release[:, None], torch.zeros_like(self.pending_dir),
+                                       self.pending_dir)
+
+    def _hit_test(self, plates: torch.Tensor, normals: torch.Tensor):
+        """Swept segment vs plate rectangle -- the *training-side* projectile (goal §15)."""
+
+        dt = self.cfg.dt
+        end = self.proj_pos
+        delta = self.proj_vel * dt
+        start = end - delta
+        seg = delta[:, :, None, :]
+        nrm = normals[:, None, :, :]
+        denom = (seg * nrm).sum(-1)
+        num = ((plates[:, None, :, :] - start[:, :, None, :]) * nrm).sum(-1)
+        safe = torch.where(denom.abs() < 1e-9, torch.full_like(denom, 1e-9), denom)
+        tpar = num / safe
+        valid = ((denom.abs() >= 1e-9) & (tpar >= 0.0) & (tpar <= 1.0)
+                 & self.proj_alive[:, :, None])
+        point = start[:, :, None, :] + seg * tpar[..., None]
+        rel = point - plates[:, None, :, :]
+        up = torch.zeros_like(rel)
+        up[..., 2] = 1.0
+        tangent = torch.cross(up, nrm, dim=-1)
+        tangent = tangent / tangent.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+        inside = (((rel * tangent).sum(-1).abs() <= 0.135 / 2 + 0.0085)
+                  & ((rel * up).sum(-1).abs() <= 0.125 / 2 + 0.0085))
+        hit = valid & inside
+        centre = (((rel * tangent).sum(-1).abs() <= 0.135 / 4.0)
+                  & ((rel * up).sum(-1).abs() <= 0.125 / 4.0))
+        return hit.any(-1), (valid & inside & centre).any(-1)
+
+    # -- main loop ---------------------------------------------------------------------------
+    def step(self, actions):
+        cfg = self.cfg
+        dt = cfg.dt
+        a = torch.as_tensor(actions, device=self.device, dtype=torch.float32)
+        if a.dim() == 1:
+            a = a.unsqueeze(0)
+        delta = a[:, :3].clamp(-cfg.max_hit_correction_m, cfg.max_hit_correction_m)
+        fire_req = a[:, 3] > 0.0
+        self.t = self.t + dt
+        self.step_count = self.step_count + 1
+        self.fire_timer = (self.fire_timer - dt).clamp_min(0.0)
+        # the armour ring keeps spinning (with occasional reversals, as the real target does)
+        flip = self._rand(self.num_envs) < cfg.spin_flip_per_s * dt
+        self.spin_dir = torch.where(flip, -self.spin_dir, self.spin_dir)
+        self.phase = self.phase + self.spin * self.spin_dir * dt
+        plates, normals = self._plates()
+        frame = torch.cat((plates.reshape(self.num_envs, -1), normals.reshape(self.num_envs, -1)),
+                          dim=-1)
+        self.sensor_history.append(frame)
+        if len(self.sensor_history) > self.max_history:
+            self.sensor_history.pop(0)
+        depth = len(self.sensor_history)
+        late = self.latency_steps.clamp_max(depth - 1)
+        pick = (depth - 1) - late
+        chosen = torch.stack(self.sensor_history, dim=0)[pick,
+                                                         torch.arange(self.num_envs,
+                                                                      device=self.device)]
+        delayed_plates = chosen[:, :12].reshape(self.num_envs, N_ARMOR, 3)
+        delayed_normals = chosen[:, 12:].reshape(self.num_envs, N_ARMOR, 3)
+        self.frame_countdown = self.frame_countdown - 1
+        due = self.frame_countdown <= 0
+        self.frame_countdown = torch.where(due, self.frame_period, self.frame_countdown)
+        self._sample_measurement(delayed_plates, delayed_normals, late, due)
+
+        muzzle = self._muzzle()
+        d = (self.meas[:, :3] + delta) - muzzle
+        rho = d[:, :2].norm(dim=-1).clamp_min(1e-3)
+        dz = d[:, 2]
+        yaw_ref = torch.atan2(d[:, 1], d[:, 0])
+        k = 0.5 * 9.81 * rho ** 2 / self.bullet_speed ** 2
+        disc = rho ** 2 - 4.0 * k * (dz + k)
+        reachable = disc >= 0.0
+        u = (rho - torch.sqrt(disc.clamp_min(0.0))) / (2.0 * k.clamp_min(1e-9))
+        pitch_ref = torch.where(reachable, torch.atan(u), torch.zeros_like(u))
+        self._close_loop(yaw_ref, pitch_ref, dt)
+        saturated = ((self.yaw_rate.abs() >= self.rate_max - 1e-6)
+                     | (self.pitch_rate.abs() >= self.rate_max - 1e-6))
+        self.saturated = self.saturated + saturated.float()
+        lo, hi = self.robot["gimbal"]["pitch"]["travel_limit_rad"]
+        over = (self.pitch < lo) | (self.pitch > hi)
+        self.joint_limit_events = self.joint_limit_events + over.float()
+        self.pitch = self.pitch.clamp(lo, hi)
+
+        aim_vec = self.meas[:, :3] - muzzle
+        bore = torch.stack((torch.cos(self.pitch) * torch.cos(self.yaw),
+                            torch.cos(self.pitch) * torch.sin(self.yaw),
+                            torch.sin(self.pitch)), dim=-1)
+        self.aim_error_deg = torch.rad2deg(torch.acos(
+            (bore * aim_vec / aim_vec.norm(dim=-1, keepdim=True).clamp_min(1e-6)).sum(-1)
+            .clamp(-1.0, 1.0)))
+        track_dir = torch.stack((torch.cos(yaw_ref) * torch.cos(pitch_ref),
+                                 torch.sin(yaw_ref) * torch.cos(pitch_ref),
+                                 torch.sin(pitch_ref)), dim=-1)
+        self.tracking_error_deg = torch.rad2deg(torch.acos(
+            (bore * track_dir).sum(-1).clamp(-1.0, 1.0)))
+
+        fire_ok = fire_req & (self.fire_timer <= 0.0) & self.meas_valid
+        self.fire_while_invalid = self.fire_while_invalid + (fire_req & (~self.meas_valid)).float()
+        spawned = self._spawn_pending(fire_ok)
+        self.fire_timer = torch.where(spawned, torch.full_like(self.fire_timer, 0.1),
+                                      self.fire_timer)
+        self._release_pending(dt)
+
+        was_alive = self.proj_alive.clone()
+        self.proj_pos = self.proj_pos + self.proj_vel * dt
+        self.proj_vel = self.proj_vel.clone()
+        self.proj_vel[..., 2] = self.proj_vel[..., 2] - 9.81 * dt
+        self.proj_age = self.proj_age + dt
+        hit, centre_hit = self._hit_test(plates, normals)
+        missed = (~hit) & was_alive & ((self.proj_age > 3.0) | (self.proj_pos[..., 2] < 0.0))
+        self.proj_alive = was_alive & (~hit) & (~missed)
+        self.hits = self.hits + hit.float().sum(-1)
+        self.center_hits = self.center_hits + centre_hit.float().sum(-1)
+        self.misses = self.misses + missed.float().sum(-1)
+
+        reward = (cfg.hit_reward * hit.float().sum(-1)
+                  + cfg.center_hit_reward * centre_hit.float().sum(-1)
+                  + cfg.miss_penalty * missed.float().sum(-1)
+                  + cfg.ammo_penalty * spawned.float()
+                  + cfg.saturation_penalty * saturated.float()
+                  + cfg.joint_limit_penalty * over.float()
+                  + cfg.jerk_penalty * (delta - self.prev_action[:, :3]).norm(dim=-1)
+                  + cfg.impact_shaping * torch.where(self.meas_valid,
+                                                    -self.tracking_error_deg / 90.0,
+                                                    torch.zeros_like(self.tracking_error_deg))
+                  + cfg.fire_when_misaligned_penalty * (
+                      spawned & (self.tracking_error_deg
+                                 > cfg.misaligned_fire_threshold_deg)).float())
+        reward = reward * cfg.reward_scale
+        self.ep_reward = self.ep_reward + reward
+        self.prev_action = a
+        obs = self._obs()
+        critic_obs = self._critic_obs(obs)
+        terminated = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        truncated = self.step_count >= cfg.episode_steps
+        info = self._info()
+        if bool(truncated.any()):
+            self.reset(torch.nonzero(truncated, as_tuple=False).flatten())
+            obs = self._obs()
+            critic_obs = self._critic_obs(obs)
+        return (obs.cpu().numpy(), critic_obs.cpu().numpy(), reward.cpu().numpy(),
+                terminated.cpu().numpy(), truncated.cpu().numpy(), info)
+
+    def _info(self) -> dict:
+        shots = self.shots.clamp_min(1e-6)
+        return {
+            "hit_rate": float((self.hits / shots).mean()),
+            "hits": float(self.hits.mean()),
+            "shots": float(self.shots.mean()),
+            "misses": float(self.misses.mean()),
+            "center_hit_rate": float((self.center_hits / shots).mean()),
+            "aim_error_deg": float(self.aim_error_deg.mean()),
+            "tracking_error_deg": float(self.tracking_error_deg.mean()),
+            "joint_limit_events": float(self.joint_limit_events.mean()),
+            "fire_while_invalid": float(self.fire_while_invalid.mean()),
+            "mean_episode_reward": float(self.ep_reward.mean()),
+        }

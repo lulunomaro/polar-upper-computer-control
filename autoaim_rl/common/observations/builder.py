@@ -111,7 +111,8 @@ class ObservationBuilder:
 
     # -- the actual maths -------------------------------------------------------------------
     def build(self, pnp: PnPObservation, gimbal: GimbalObservation, shooter: ShooterObservation,
-              now: float, dt: float, previous_action) -> np.ndarray:
+              now: float, dt: float, previous_action,
+              age_s: float | None = None) -> np.ndarray:
         """One actor observation, normalised and clipped.
 
         Raises on non-finite sensor input rather than emitting a NaN action: a NaN here becomes a
@@ -127,7 +128,15 @@ class ObservationBuilder:
                 else HitPointAction.from_vector(previous_action))
 
         usable = pnp.is_usable(now, self.max_measurement_age_s)
-        age = min(pnp.age(now), self.max_measurement_age_s) if usable else self.max_measurement_age_s
+        # ``age_s`` lets a caller that tracks its own staleness (e.g. "seconds since the last valid
+        # frame", which a timestamp cannot express for an *invalid* sample) supply it explicitly.
+        # Without it the age comes from the measurement timestamp, and an unusable sample is
+        # reported as maximally stale.
+        if age_s is None:
+            age = (min(pnp.age(now), self.max_measurement_age_s) if usable
+                   else self.max_measurement_age_s)
+        else:
+            age = float(np.clip(age_s, 0.0, self.max_measurement_age_s))
         valid = 1.0 if usable else 0.0
         n = self.norm
         vec = np.array([

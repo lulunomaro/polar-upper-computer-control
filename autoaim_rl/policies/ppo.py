@@ -176,9 +176,11 @@ class RecurrentPPO:
                 self.optimizer.step()
                 with torch.no_grad():
                     kl = (old_log_prob - new_log_prob).mean().item()
-                stats["policy_loss"] += float(policy_loss)
-                stats["value_loss"] += float(value_loss)
-                stats["entropy"] += float(entropy)
+                # detach: these are bookkeeping numbers, and touching them as graph tensors both
+                # warns and keeps the whole graph alive for no reason
+                stats["policy_loss"] += float(policy_loss.detach())
+                stats["value_loss"] += float(value_loss.detach())
+                stats["entropy"] += float(entropy.detach())
                 stats["kl"] += kl
                 stats["updates"] += 1
         for key in ("policy_loss", "value_loss", "entropy", "kl"):

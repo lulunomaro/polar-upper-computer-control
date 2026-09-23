@@ -1,0 +1,140 @@
+"""TASK 14 (part 2): the vectorised training environment.
+
+The two tests that matter most: the torch twin's observation must equal the numpy
+``ObservationBuilder``'s output for the same inputs (goal §3: one observation definition), and a
+correctly aimed shot must actually register as a hit (otherwise the reward is measuring nothing).
+"""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation  # noqa: E402
+from common.observations.builder import ObservationBuilder  # noqa: E402
+from gimbal_lab.envs.chain_vec_env import (  # noqa: E402
+    CRITIC_OBS_DIM, OBS_DIM, ChainVecCfg, ChainVecEnv)
+
+
+def _env(**kw) -> ChainVecEnv:
+    cfg = ChainVecCfg(**kw)
+    return ChainVecEnv(num_envs=16, cfg=cfg, seed=3, device="cpu")
+
+
+class ContractTests(unittest.TestCase):
+    def test_reset_shapes_and_finiteness(self):
+        env = _env()
+        obs, critic = env.reset()
+        self.assertEqual(obs.shape, (16, OBS_DIM))
+        self.assertEqual(critic.shape, (16, CRITIC_OBS_DIM))
+        self.assertTrue(np.isfinite(obs).all() and np.isfinite(critic).all())
+
+    def test_step_contract(self):
+        env = _env(episode_seconds=0.1)
+        env.reset()
+        obs, critic, reward, terminated, truncated, info = env.step(np.zeros((16, 4), np.float32))
+        self.assertEqual(obs.shape, (16, OBS_DIM))
+        self.assertEqual(reward.shape, (16,))
+        self.assertTrue(np.isfinite(reward).all())
+        self.assertTrue(set(info) >= {"hit_rate", "hits", "shots", "aim_error_deg",
+                                      "tracking_error_deg", "joint_limit_events"})
+
+    def test_episode_truncates_and_resets(self):
+        env = _env(episode_seconds=0.05)          # 5 control steps
+        env.reset()
+        truncated_any = False
+        for _ in range(8):
+            _, _, _, _, truncated, _ = env.step(np.zeros((16, 4), np.float32))
+            truncated_any = truncated_any or bool(truncated.any())
+        self.assertTrue(truncated_any)
+        self.assertLessEqual(int(env.step_count.max()), env.cfg.episode_steps)
+
+    def test_observation_matches_the_numpy_builder(self):
+        """One observation definition: the twin must reproduce the shared builder exactly."""
+
+        env = _env()
+        env.reset()
+        for _ in range(3):
+            env.step(np.zeros((16, 4), np.float32))
+        builder = ObservationBuilder()
+        for i in range(16):
+            pnp = PnPObservation(timestamp=0.0, target_valid=bool(env.meas_valid[i]),
+                                 target_id=1, armor_id=0, x=float(env.meas[i, 0]),
+                                 y=float(env.meas[i, 1]), z=float(env.meas[i, 2]),
+                                 armor_yaw=float(env.meas[i, 3]),
+                                 confidence=float(env._obs()[i, 5] * 1.0))
+            gimbal = GimbalObservation(timestamp=0.0, yaw=float(env.yaw[i]),
+                                       pitch=float(env.pitch[i]),
+                                       yaw_velocity=float(env.yaw_rate[i]),
+                                       pitch_velocity=float(env.pitch_rate[i]),
+                                       imu_yaw_rate=float(env.yaw_rate[i]),
+                                       imu_pitch_rate=float(env.pitch_rate[i]))
+            shooter = ShooterObservation(float(env.bullet_speed[i]), float(env.fire_delay[i]))
+            now = 0.0                              # the timestamp-derived age is overridden below
+            expected = builder.build(pnp, gimbal, shooter, now=now, dt=env.cfg.dt,
+                                     previous_action=env.prev_action[i].numpy(),
+                                     age_s=float(env.meas_age[i]))
+            twin = env._obs()[i].numpy()
+            # confidence is derived from range inside the env; compare everything else
+            mask = np.ones(OBS_DIM, dtype=bool)
+            mask[5] = False
+            np.testing.assert_allclose(twin[mask], expected[mask], atol=2e-5)
+
+    def test_dr_axes_are_live(self):
+        env = _env()
+        env.reset()
+        for _ in range(5):
+            env.step(np.zeros((16, 4), np.float32))       # let the camera deliver frames
+        self.assertGreater(float(env.centre[:, 0].std()), 0.5)          # distance
+        self.assertGreater(float(env.spin.std()), 1.0)                  # spin
+        self.assertGreater(float(env.latency_steps.float().std()), 0.5)  # latency
+        self.assertGreater(float(env.meas_valid.float().mean()), 0.0)
+
+    def test_critic_sees_privileged_information_the_actor_does_not(self):
+        env = _env()
+        obs, critic = env.reset()
+        self.assertEqual(critic.shape[1] - obs.shape[1], CRITIC_OBS_DIM - OBS_DIM)
+        # the privileged tail must change when the true spin changes, while the actor vector does not
+        before = critic.copy()
+        env.spin = env.spin + 5.0
+        after = env._critic_obs(env._obs()).numpy()
+        np.testing.assert_allclose(env._obs().numpy(), obs, atol=1e-6)
+        self.assertFalse(np.allclose(before[:, OBS_DIM:], after[:, OBS_DIM:]))
+
+
+class BallisticsTests(unittest.TestCase):
+    def test_aiming_at_a_static_target_lands_hits(self):
+        env = _env(episode_seconds=1.0, spin_rad_s=(0.0, 0.0), dropout_p=0.0,
+                   depth_sigma_frac=(0.0, 0.0), lateral_sigma_px=(0.0, 0.0),
+                   yaw_sigma_deg=(0.0, 0.0), min_latency_s=0.0, max_latency_s=0.0)
+        env.reset()
+        # aim straight at the measured plate and keep the trigger down; noise is off, so this is
+        # the "does the projectile/reward path actually work" check
+        for _ in range(60):
+            action = np.zeros((16, 4), np.float32)
+            action[:, 3] = 1.0
+            _, _, _, _, _, info = env.step(action)
+        self.assertGreater(info["shots"], 0.0)
+        self.assertGreater(info["hit_rate"], 0.3, info)
+
+    def test_reward_punishes_firing_while_blind(self):
+        env = _env(episode_seconds=0.5, dropout_p=1.0)
+        env.reset()
+        action = np.zeros((16, 4), np.float32)
+        action[:, 3] = 1.0
+        _, _, reward, _, _, info = env.step(action)
+        self.assertEqual(info["shots"], 0.0)          # nothing fired without a measurement
+        self.assertGreater(info["fire_while_invalid"], 0.0)
+        self.assertTrue((reward <= 0).all())
+
+
+if __name__ == "__main__":
+    unittest.main()
