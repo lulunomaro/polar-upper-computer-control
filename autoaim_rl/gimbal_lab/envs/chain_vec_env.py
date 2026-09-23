@@ -89,10 +89,14 @@ class ChainVecCfg:
     # policy learn a near-constant 0.5 m offset -- the baselines beat it 0.87 to 0.31 on a static
     # target -- so the well-conditioned residual form is the one trained here.
     residual_on_analytic_lead: bool = True
-    # Plant-model DR: half the environments get a first-order closed loop (the measured
-    # 0.6-4.0 Hz lag), half get a second-order one (an extra rate lag), so "when the gate opens"
-    # is not tied to a single plant shape -- the sim2sim trigger collapse was exactly that tie.
-    second_order_fraction: float = 0.5
+    # Plant-model DR.  The second-order variant exists because the sim2sim trigger collapse is a
+    # plant-shape sensitivity, but switching it on at 50% with a 2-12 Hz inner loop was *too* harsh
+    # and cost real performance: with it, the policy scored 0.06-0.19 where the first-order model
+    # scored 0.32-0.47, and loosening the fire gate from 3 to 10 deg only recovered to 0.12-0.20 --
+    # i.e. the *aim* degraded, not the trigger.  Keep it available and off by default until it is
+    # calibrated against a measured axis response.
+    second_order_fraction: float = 0.0
+    rate_bandwidth_hz: tuple[float, float] = (2.0, 12.0)
     max_projectiles: int = 4
     live_dr_axes: tuple[str, ...] = ("distance", "spin", "spin_reversal", "latency", "depth_noise",
                                      "lateral_noise", "yaw_noise", "dropout", "bullet_speed",
@@ -351,7 +355,7 @@ class ChainVecEnv:
         self.rate_max[idx] = u((1.6, 3.0), n)
         self.acc_max[idx] = u((60.0, 200.0), n)
         self.second_order[idx] = self._rand(n) < cfg.second_order_fraction
-        self.rate_bandwidth_hz[idx] = u((2.0, 12.0), n)
+        self.rate_bandwidth_hz[idx] = u(cfg.rate_bandwidth_hz, n)
         self.latency_steps[idx] = (u((cfg.min_latency_s, cfg.max_latency_s), n)
                                    / cfg.dt).round().long()
         self.depth_sigma[idx] = u(cfg.depth_sigma_frac, n)

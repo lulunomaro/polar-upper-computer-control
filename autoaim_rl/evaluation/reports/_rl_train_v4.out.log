@@ -1,0 +1,51 @@
+[rl] iter    1 reward=-0.0041 hit=0.004 kl=+0.0010 t=1s
+[rl] iter    1 reward=-0.0025 hit=0.103 kl=+0.0031 t=13s
+[rl] iter    1 reward=-0.0018 hit=0.045 kl=+0.0017 t=26s
+[rl] iter    1 reward=-0.0018 hit=0.036 kl=+0.0048 t=38s
+[rl] iter    1 reward=-0.0016 hit=0.020 kl=+0.0035 t=50s
+[rl] iter    1 reward=-0.0020 hit=0.008 kl=+0.0058 t=64s
+[rl] iter    1 reward=-0.0019 hit=0.081 kl=+0.0026 t=78s
+[rl] iter    1 reward=-0.0019 hit=0.055 kl=+0.0054 t=91s
+[rl] iter    1 reward=-0.0019 hit=0.061 kl=+0.0034 t=103s
+[rl] iter    1 reward=-0.0025 hit=0.048 kl=+0.0020 t=115s
+[rl] iter    1 reward=-0.0015 hit=0.010 kl=+0.0046 t=127s
+[rl] iter    1 reward=-0.0018 hit=0.104 kl=+0.0031 t=139s
+[rl] iter    1 reward=-0.0009 hit=0.193 kl=+0.0038 t=151s
+[rl] iter    1 reward=-0.0012 hit=0.163 kl=+0.0051 t=164s
+[rl] iter    1 reward=-0.0001 hit=0.115 kl=+0.0050 t=176s
+[rl] iter    1 reward=-0.0009 hit=0.025 kl=+0.0049 t=188s
+[rl] iter    1 reward=-0.0011 hit=0.201 kl=+0.0056 t=200s
+[rl] iter    1 reward=-0.0009 hit=0.191 kl=+0.0059 t=212s
+[rl] iter    1 reward=-0.0012 hit=0.132 kl=+0.0046 t=224s
+[rl] iter    1 reward=-0.0015 hit=0.099 kl=+0.0040 t=237s
+[rl] iter    1 reward=-0.0008 hit=0.023 kl=+0.0051 t=249s
+[rl] iter    1 reward=-0.0010 hit=0.194 kl=+0.0047 t=261s
+[rl] iter    1 reward=-0.0004 hit=0.161 kl=+0.0023 t=273s
+[rl] iter    1 reward=-0.0009 hit=0.164 kl=+0.0060 t=285s
+[rl] iter    1 reward=-0.0002 hit=0.149 kl=+0.0043 t=298s
+[rl] iter    1 reward=-0.0007 hit=0.023 kl=+0.0044 t=310s
+[rl] iter    1 reward=-0.0007 hit=0.232 kl=+0.0068 t=322s
+[rl] iter    1 reward=+0.0008 hit=0.218 kl=+0.0038 t=334s
+[rl] iter    1 reward=-0.0007 hit=0.182 kl=+0.0021 t=346s
+[rl] iter    1 reward=-0.0025 hit=0.163 kl=+0.0019 t=358s
+[rl] iter    1 reward=-0.0007 hit=0.035 kl=+0.0015 t=371s
+[rl] iter    1 reward=+0.0001 hit=0.233 kl=+0.0020 t=383s
+[rl] iter    1 reward=-0.0000 hit=0.263 kl=+0.0047 t=395s
+[rl] iter    1 reward=-0.0002 hit=0.207 kl=+0.0092 t=407s
+[rl] iter    1 reward=+0.0007 hit=0.199 kl=+0.0067 t=419s
+[rl] iter    1 reward=-0.0005 hit=0.031 kl=+0.0044 t=431s
+[rl] iter    1 reward=+0.0014 hit=0.281 kl=+0.0042 t=444s
+[rl] iter    1 reward=+0.0004 hit=0.220 kl=+0.0091 t=456s
+[rl] iter    1 reward=-0.0002 hit=0.194 kl=+0.0073 t=468s
+[rl] iter    1 reward=-0.0009 hit=0.126 kl=+0.0050 t=480s
+[rl] iter    1 reward=-0.0000 hit=0.000 kl=+0.0046 t=491s
+[rl] {
+  "iterations": 400,
+  "wall_s": 491.00100599997677,
+  "iterations_per_s": 0.814662281975078
+}
+[rl] spin_0_rad_s     before=0.000 after=0.132 shots=11.8
+[rl] spin_5_rad_s     before=0.000 after=0.107 shots=10.6
+[rl] spin_10_rad_s    before=0.000 after=0.093 shots=5.1
+[rl] spin_15_rad_s    before=0.000 after=0.186 shots=2.0
+[rl] spin_20_rad_s    before=0.000 after=0.059 shots=1.2
