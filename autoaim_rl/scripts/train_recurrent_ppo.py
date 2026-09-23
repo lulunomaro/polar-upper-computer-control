@@ -88,7 +88,8 @@ def main(argv=None) -> int:
         entry = history[-1]
         if chunk % 10 == 0 or chunk == args.iterations - 1:
             info = env._info()
-            line = {"iteration": entry["iteration"], "mean_reward": entry["mean_reward"],
+            # the chunk's own counter restarts at 1, so log the *global* iteration
+            line = {"iteration": len(history), "mean_reward": entry["mean_reward"],
                     "policy_loss": entry["policy_loss"], "value_loss": entry["value_loss"],
                     "kl": entry["kl"], "train_hit_rate": info["hit_rate"],
                     "wall_s": time.perf_counter() - t0}
