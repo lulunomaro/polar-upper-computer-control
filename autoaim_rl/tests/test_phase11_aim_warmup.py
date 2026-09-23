@@ -22,6 +22,17 @@ def _policy(seed: int = 0) -> RecurrentActorCritic:
 
 
 class AimWarmupTests(unittest.TestCase):
+    def test_fire_prior_starts_the_trigger_on_the_fire_side(self):
+        policy = RecurrentActorCritic(NetworkCfg(obs_dim=21, critic_obs_dim=39, gru_hidden=16,
+                                                 head_hidden=(8,), init_fire_logit=1.5))
+        obs = torch.randn(4, 21)
+        critic = torch.randn(4, 39)
+        with torch.no_grad():
+            mean, logit, _, _ = policy(obs, critic)
+        self.assertEqual(float(mean.abs().max()), 0.0)          # aim still starts at the base
+        self.assertAlmostEqual(float(logit.mean()), 1.5, places=6)
+        self.assertGreater(float(torch.sigmoid(logit).min()), 0.5)
+
     def test_noise_std_is_configurable_and_clamped(self):
         """The aim dims live in metres: 0.3 m of exploration is 4x the plate half-width."""
 

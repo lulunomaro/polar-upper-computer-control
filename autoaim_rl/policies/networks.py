@@ -33,6 +33,7 @@ class NetworkCfg:
     init_noise_std: float = 0.3
     min_noise_std: float = 0.02
     max_noise_std: float = 1.0
+    init_fire_logit: float = 0.0      # >0 starts the trigger on the "fire when allowed" side
 
     def validate(self) -> None:
         for name in ("obs_dim", "critic_obs_dim", "gru_hidden", "action_dim"):
@@ -62,6 +63,15 @@ class RecurrentActorCritic(nn.Module):
         self.fire_head = _mlp((cfg.gru_hidden, *cfg.head_hidden, 1))
         self.critic_head = nn.Linear(cfg.gru_hidden, 1)
         self.log_std = nn.Parameter(torch.full((cfg.action_dim,), math.log(cfg.init_noise_std)))
+        # Prior on the trigger.  The environment already gates the shot (fresh measurement + the bore
+        # within a few degrees of the commanded aim), so "fire whenever the gate is open" is a strong
+        # baseline: measured on the v21 policy, that behaviour takes 4.3-4.7 hits per episode at
+        # 15-20 rad/s where the learned (timid) trigger takes 0.4-0.8 -- the trigger, not the aim, is
+        # the remaining loss at high spin.  A positive bias starts the head on the right side of zero
+        # so PPO has to *argue* the policy out of firing rather than discover firing from scratch.
+        if cfg.init_fire_logit != 0.0:
+            nn.init.constant_(self.fire_head[-2].bias, float(cfg.init_fire_logit))
+            nn.init.zeros_(self.fire_head[-2].weight)
         # the aim head starts at exactly zero, so a residual policy begins at the analytic baseline
         # instead of at a random offset (measured: a random head scored 0.12 where the baseline it
         # is supposed to improve on scored 0.37-0.87 in the same harness)

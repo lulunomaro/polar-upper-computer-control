@@ -157,6 +157,10 @@ def main(argv=None) -> int:
                          "v12 also showed that a cap below the std biases the whole update")
     ap.add_argument("--max_noise_std", type=float, default=None,
                     help="upper clamp for the learned std (defaults to NetworkCfg's 1.0)")
+    ap.add_argument("--init_fire_logit", type=float, default=0.0,
+                    help="bias the trigger at init; >0 = 'fire whenever the gate allows'.  Measured on "
+                         "v21: that behaviour takes 4.3-4.7 hits/episode at 15-20 rad/s where the "
+                         "learned timid trigger takes 0.4-0.8, so the trigger is the remaining loss")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -180,6 +184,8 @@ def main(argv=None) -> int:
                             else net_cfg.init_noise_std),
             max_noise_std=(args.max_noise_std if args.max_noise_std is not None
                            else net_cfg.max_noise_std))
+    if args.init_fire_logit != 0.0:
+        net_cfg = dataclasses.replace(net_cfg, init_fire_logit=float(args.init_fire_logit))
     policy = RecurrentActorCritic(net_cfg, zero_init_aim=not args.random_init_aim)
     ppo = RecurrentPPO(policy, PpoCfg(learning_rate=float(rl["learning_rate"]),
                                       gamma=float(rl["gamma"]),
