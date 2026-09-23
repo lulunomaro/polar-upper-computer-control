@@ -1,0 +1,52 @@
+{
+  "file": "actor_v23_firepri_s7.onnx",
+  "obs_dim": 21,
+  "obs_fields": [
+    "target_x",
+    "target_y",
+    "target_z",
+    "sin_armor_yaw",
+    "cos_armor_yaw",
+    "confidence",
+    "target_valid",
+    "measurement_age",
+    "gimbal_yaw",
+    "gimbal_pitch",
+    "gimbal_yaw_velocity",
+    "gimbal_pitch_velocity",
+    "imu_yaw_rate",
+    "imu_pitch_rate",
+    "bullet_speed",
+    "estimated_fire_delay",
+    "dt",
+    "prev_dx",
+    "prev_dy",
+    "prev_dz",
+    "prev_fire_logit"
+  ],
+  "normalization": {
+    "pos_scale_m": 10.0,
+    "angle_scale_rad": 3.141592653589793,
+    "rate_scale_rad_s": 10.0,
+    "age_scale_s": 0.2,
+    "bullet_speed_scale_mps": 30.0,
+    "fire_delay_scale_s": 0.05,
+    "dt_scale_s": 0.01,
+    "clip": 5.0
+  },
+  "hidden_size": 128,
+  "action_layout": [
+    "mean_dx_m",
+    "mean_dy_m",
+    "mean_dz_m",
+    "fire_logit"
+  ],
+  "action_note": "aim mean is a hit-point correction in metres, clamped to +/-0.5 m by the safety layer; fire = logit > 0",
+  "deterministic_use": "take aim_mean directly (it is the distribution mean)",
+  "critic_included": false,
+  "aim_mean_max_abs_error": 1.862645149230957e-08,
+  "fire_logit_max_abs_error": 9.5367431640625e-07,
+  "hidden_max_abs_error": 2.2351741790771484e-07,
+  "within_tolerance": true,
+  "checkpoint": "checkpoints\\best_actor_v23_firepri_s7.pt"
+}
