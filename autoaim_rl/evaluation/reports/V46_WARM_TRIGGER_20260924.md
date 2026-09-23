@@ -35,7 +35,25 @@ plain range is the reference (OUT), and the same family reads -29 % when the far
 is (`ENSEMBLE_20260924.md`).  So the ensemble is the strongest *score*; the single `v46_s7` is the
 strongest *gate* result.
 
-## Recommendation, ready for a decision
+ ## Candidate vs incumbent, all the checks the incumbent has been through
+ 
+ | check | incumbent `v38_s7` | **candidate `v46_warmfire_s7`** |
+ |---|---|---|
+ | twin hits/episode, plain distribution | 26.67 | **27.74** |
+ | twin hits/episode, far-inclusive distribution | - | 26.29 (head +0.08) |
+ | goal-23 far axis | -38.7 % (8/9) | **-15.5 % (9/9)** |
+ | fire logit, MuJoCo median / `frac>0` at 10 rad/s | +0.03 / **0.50** | +5.27 / **0.83** |
+ | MuJoCo drop-out row (10 % frame loss) | **0.375** | 0.250 (correction 0.412, baseline 0.441) |
+ | sibling seed | dead in MuJoCo (0 shots) | healthy (25.18 hits/episode) |
+ 
+ The trigger transfer is the striking one: the same channel that sat *on* zero in MuJoCo for the
+ incumbent now opens on 83 % of frames, which is what the warm initialisation was for.  The one check
+ that goes the other way is the 10 %-dropout row, where the candidate's correction costs more
+ (0.250 vs the zero-correction 0.412); the incumbent's contract-fixed value was 0.375.  That row is
+ also the noisiest in the suite (3-seed spread 0.583), so it is a caveat rather than a disqualifier --
+ but it is the reason the swap is a decision and not a formality.
+ 
+ ## Recommendation, ready for a decision
 
 Two defensible swaps, both prepared as artefacts (checkpoints, exports, strict evals, gate verdicts):
 
