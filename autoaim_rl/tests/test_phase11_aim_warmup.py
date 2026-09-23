@@ -22,6 +22,19 @@ def _policy(seed: int = 0) -> RecurrentActorCritic:
 
 
 class AimWarmupTests(unittest.TestCase):
+    def test_noise_std_is_configurable_and_clamped(self):
+        """The aim dims live in metres: 0.3 m of exploration is 4x the plate half-width."""
+
+        policy = RecurrentActorCritic(NetworkCfg(obs_dim=21, critic_obs_dim=39, gru_hidden=16,
+                                                 head_hidden=(8,), init_noise_std=0.05,
+                                                 max_noise_std=0.10))
+        std = policy._std()
+        self.assertAlmostEqual(float(std.min()), 0.05, places=6)
+        with torch.no_grad():
+            policy.log_std.fill_(5.0)          # try to blow the exploration up
+        self.assertLessEqual(float(policy._std().max()), 0.10 + 1e-6)
+        self.assertGreaterEqual(float(policy._std().min()), 0.02 - 1e-6)
+
     def test_zero_mask_silences_the_correction(self):
         policy = _policy()
         obs = torch.randn(4, 21)
