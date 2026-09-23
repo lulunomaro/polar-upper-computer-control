@@ -55,7 +55,15 @@ def main(argv=None) -> int:
                    "--base_lead", args.base_lead,
                    "--near_frac", str(args.near_frac), "--far_frac", str(args.far_frac),
                    "--out", f"evaluation/reports/oracle_{tag}.json"]).strip(), "```", ""]
+    # Regenerate the sweep for *this* checkpoint first.  The gate reads
+    # evaluation/reports/robustness_report.json, and until 2026-09-24 the verdict took whatever report
+    # happened to be on disk -- the v47_s5 verdict printed v47_s3's numbers (-46.3 % instead of
+    # -19.9 %) because make_reports.py had last been run for the other arm.  Judging an artefact means
+    # measuring that artefact (the same rule that fixed the eval bundle and the MuJoCo table).
     parts += ["## 3. Goal 23 OOD gate", "```",
+              run([PY, "scripts/make_reports.py", "--checkpoint", args.checkpoint,
+                   "--base_lead", args.base_lead, "--near_frac", str(args.near_frac),
+                   "--far_frac", str(args.far_frac)]).strip(),
               run([PY, "scripts/check_ood_budget.py"]).strip(), "```", ""]
     if not args.skip_sim2sim:
         parts += ["## 4. Goal 22 twelve-row twin vs MuJoCo table", "```",
