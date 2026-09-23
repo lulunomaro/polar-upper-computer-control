@@ -1,0 +1,5 @@
+[v28] v27 finished; starting frozen-trigger run 17:14:53
+[v28] seed=7 start 17:14:53 -> evaluation\reports\rl_train_v28_frzfire_s7.json
+[v28] seed=7 exit=0 17:28:15
+[v28] seed=11 start 17:28:15 -> evaluation\reports\rl_train_v28_frzfire_s11.json
+[v28] seed=11 exit=0 17:43:26

@@ -1,0 +1,5 @@
+[v26] v25 finished; starting correction-cost run 16:14:08
+[v26] seed=7 start 16:14:08 -> evaluation\reports\rl_train_v26_cost_s7.json
+[v26] seed=7 exit=0 16:34:40
+[v26] seed=11 start 16:34:40 -> evaluation\reports\rl_train_v26_cost_s11.json
+[v26] seed=11 exit=0 16:47:41

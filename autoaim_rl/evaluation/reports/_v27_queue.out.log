@@ -1,0 +1,5 @@
+[v27] v26 finished; starting extended-spin run 16:47:44
+[v27] seed=7 start 16:47:44 -> evaluation\reports\rl_train_v27_spin25_s7.json
+[v27] seed=7 exit=0 17:00:44
+[v27] seed=11 start 17:00:44 -> evaluation\reports\rl_train_v27_spin25_s11.json
+[v27] seed=11 exit=0 17:14:41
