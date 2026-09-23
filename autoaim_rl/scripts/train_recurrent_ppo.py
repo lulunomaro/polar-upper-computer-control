@@ -122,6 +122,8 @@ def main(argv=None) -> int:
                          "behaviour, ~0.05 gives the head a per-step gradient while hits dominate")
     ap.add_argument("--correction_penalty", type=float, default=0.0,
                     help="-w*|delta|^2, prices the hit-point correction (v2-v10 hand out ~0.2 m)")
+    ap.add_argument("--max_correction", type=float, default=0.5,
+                    help="hard cap on |delta| in metres (ChainVecCfg.max_hit_correction_m)")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -130,7 +132,8 @@ def main(argv=None) -> int:
     cfg = ChainVecCfg(residual_on_analytic_lead=not args.absolute_action,
                       base_lead=args.base_lead,
                       aim_quality_weight=args.aim_shaping_weight,
-                      correction_penalty=args.correction_penalty)
+                      correction_penalty=args.correction_penalty,
+                      max_hit_correction_m=args.max_correction)
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),
