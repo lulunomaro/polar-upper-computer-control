@@ -68,6 +68,25 @@ class BaselinePolicy:
         return np.zeros(3), bool(valid)
 
 
+class ForceFirePolicy:
+    """Ablation wrapper: keep the learned aim, replace the learned trigger with "always request".
+
+    The deployment gate (bore within 3 deg of the commanded aim) and the 0.1 s cooldown still
+    apply, so this measures the *aim* channel on its own -- the comparison the sim2sim report needs
+    to separate "the trigger did not transfer" from "the aim did not transfer" (goal 21).
+    """
+
+    def __init__(self, inner) -> None:
+        self.inner = inner
+
+    def reset(self) -> None:
+        self.inner.reset()
+
+    def __call__(self, obs: np.ndarray, valid: bool) -> tuple[np.ndarray, bool]:
+        delta, _ = self.inner(obs, valid)
+        return delta, bool(valid)
+
+
 def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
                  seed: int = 0, distance_m: float = 5.0,
                  bullet_speed_mps: float = 25.0, debug: bool = False) -> dict:
@@ -85,6 +104,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     prev_action = [0.0, 0.0, 0.0, -1.0]
     prev_measurement = None            # for the analytic constant-velocity lead
     prev_measurement_t = 0.0
+    prev_seen_ts = None                # capture stamp of the newest frame we have seen
     steps = int(round(seconds / dt))
     for k in range(steps):
         t = (k + 1) * dt
@@ -109,12 +129,20 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             # same residual semantics as the training environment: analytic CV lead + the policy's
             # correction on top (goal §4), so the correction means the same thing in both places
             lead = np.zeros(3)
-            if prev_measurement is not None and t - prev_measurement_t > 1e-6:
-                velocity = (best.position() - prev_measurement) / (t - prev_measurement_t)
-                flight = float(np.linalg.norm(best.position() - muzzle)) / bullet_speed_mps
-                lead = velocity * flight
-            prev_measurement = best.position()
-            prev_measurement_t = t
+            # The twin only refreshes its CV base when a *new* frame arrives (frames arrive at
+            # 24-45 Hz, the control loop runs at 100 Hz), and it divides by the arrival gap.  Doing
+            # the two-point difference on every control step instead divides PnP noise by 10 ms and
+            # inflates the lead by ~3x -- measured: the commanded aim then ran 20-112 deg away from
+            # the bore and the same ONNX scored 0/19 in MuJoCo.  Keep the cadence identical.
+            new_frame = prev_seen_ts is None or best.timestamp > prev_seen_ts + 1e-9
+            if new_frame:
+                if prev_measurement is not None and t - prev_measurement_t > 1e-6:
+                    velocity = (best.position() - prev_measurement) / (t - prev_measurement_t)
+                    flight = float(np.linalg.norm(best.position() - muzzle)) / bullet_speed_mps
+                    lead = velocity * flight
+                prev_measurement = best.position()
+                prev_measurement_t = t
+                prev_seen_ts = best.timestamp
             hit_point = best.position() + lead + delta
             solution = solver.solve(hit_point, bullet_speed_mps, muzzle_position=muzzle)
             if solution.valid:
@@ -176,14 +204,19 @@ def main(argv=None) -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "mujoco_eval.json"))
     ap.add_argument("--debug", action="store_true")
+    ap.add_argument("--force_fire", action="store_true",
+                    help="ablation: ignore the learned trigger, fire whenever the gate allows")
     args = ap.parse_args(argv)
     policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
+    if args.force_fire:
+        policy = ForceFirePolicy(policy)
     results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed,
                                                  debug=args.debug)
                for s in args.spins}
     report = {"engine": "mujoco", "policy": args.policy,
               "policy_path": args.onnx if args.policy == "onnx" else None,
               "asset": "gimbal_lab/assets/gimbal.xml", "seconds": args.seconds,
+              "force_fire": bool(args.force_fire),
               "scenarios": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

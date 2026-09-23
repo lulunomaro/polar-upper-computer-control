@@ -284,21 +284,99 @@ k=35 时门控**已经打开**（炮口 vs 参考点 2.70° ≤ 3°）而同一�
 | 实车 PID 一致性 | yaw/pitch 角度环与速度环 7 个增益逐位一致 | 与 `sentry_bringup/config/sentry.yaml` 对比 |
 | PID 双环结构 | 位置环(→1.5 rad/s)→速度环(→1.0 N·m)→惯量/摩擦/静摩擦/重力 | 与固件同构，力矩限幅是真的限幅 |
 
-## 4. 仍未完成（诚实列出，按目标书顺序）
+## 4. 目标书任务清单（2026-09-23 复测后的状态）
 
 | 任务 | 状态 |
 |---|---|
-| TASK 10 最小 Isaac Lab（固定目标 + yaw/pitch gimbal，观测换成新 spec） | **完成**：`gimbal_lab/scripts/isaac_gimbal_chain.py` → `PASS_RUNTIME_BOUNDED`，7 项资产测试 |
-| TASK 11 PID step/sine 跟踪验证（`control/pid.py`） | **完成**：49 项测试通过，见上表 |
+| TASK 10 最小 Isaac Lab（固定目标 + yaw/pitch gimbal） | **完成**：`gimbal_lab/scripts/isaac_gimbal_chain.py` → `PASS_RUNTIME_BOUNDED`，7 项资产测试 |
+| TASK 11 PID step/sine 跟踪验证（`control/pid.py`） | **完成**：见上表，49 项测试 |
 | TASK 12 Virtual PnP Sensor（σ_depth=f(distance)、burst dropout、outlier） | **完成**：11 项测试，深度噪声随距离线性增长（8 m/1 m ≈ 8×，实测 8.0±2.5） |
 | TASK 13 端到端 dry-run 链路 | **完成**：6 项测试；静止靶 81–86% 命中，自转靶 0%（Baseline A 极限，已固化为回归） |
-| TASK 14 Recurrent PPO(GRU) + 非对称 Critic | **进行中**：网络与训练器完成并单测通过（9 项）；还差向量化训练环境 + 实跑 + 含 hidden 的 ONNX |
-| Actor 观测与现有 50 维环境的统一 | 现有 `autoaim_vec.py` 仍是旧的 50 维（含速度导出特征），需要改成调用 `ObservationBuilder` |
-| MuJoCo sim2sim、ONNX(hidden state)、报告产物 | 未开始 |
-| Baseline B（EKF/旋转模型） | 未开始（目标书 §19 要求，用来对照 RL 的增益） |
+| TASK 14 Recurrent PPO(GRU) + 非对称 Critic | **完成**：`policies/{networks,ppo,export}.py` + `gimbal_lab/envs/chain_vec_env.py`；含 hidden 的 ONNX 由 `tests/test_phase9_onnx_export.py` 验证（逐步传播 + PyTorch≈ORT，≤1e-5） |
+| MuJoCo Sim2Sim（§20–22） | **实现完成，gap 未收敛**：`simsim_mujoco/`、`evaluation/reports/sim2sim_report.md`；同一 ONNX 在 MuJoCo 里出 0 发（触发器不迁移），强制开火时瞄准部分可迁移（7–30%）——见 §5 |
+| Baseline A/B（§19） | **完成**：`evaluation/baselines.py`；B（环模型）是最强基线，10–20 rad/s 全面高于 RL |
+| ONNX 导出（§25） | **完成**：`scripts/export_actor.py` → `exports/actor.onnx`（`critic_included: false`，hidden in/out） |
+| Safety Wrapper（§24）/ Shadow Mode（§27） | **模块 + 单测完成**（7 + 3 项），**未接真机** |
+| Real-to-Sim 校准（§30） | **未开始**：需要实车日志（延迟分布 / PnP 噪声与偏置 / 电机响应 / 弹速 / 散布） |
+| §21 fine-tune 决策记录 | **未写**（当前结论：第一阶段不 fine-tune，先出差异报告） |
 
-**已知风险**：现有生产训练（v13/v14，50 维 MLP）与新 spec 的观测/动作定义不一致，
-目标书要求以新 spec 为准；在 TASK 10–13 通过前不应再用旧定义训练。
+**已知风险**：工作区里另有一条 `isaac/autoaim` 线（v13/v14，250 维观测、动作是
+`yaw_rate/pitch_rate/fire`），它是"神经网络 PID"，与目标书 §4/§14 相冲突；本报告只描述
+`autoaim_rl` 这条符合目标书的线。
+
+## 5. 2026-09-23 复测：对照台缺陷 + 失败分解（全部实测）
+
+**5.1 对照台把 GRU 当无记忆 MLP 打分。** `final_comparison.py` 与
+`train_recurrent_ppo.py::scenario_sweep` 调 `act(obs, critic)` 时不传 hidden，`forward` 每步
+回落到 `initial_hidden`，而 Baseline B 保留自己的滤波器——这不是目标书 §19 要求的"完全相同
+scenario"。已修（默认 thread hidden + 截断时清记忆），旧行为保留为 `--no_memory` 消融。
+
+配对消融（3 评估种子 × 128 环境 × 200 步，`evaluation/reports/final_comparison_{memory,
+nomemory}.json`）：
+
+| 场景 | A 匀速 | B 环模型 | v2 无记忆 | v2 带记忆 | v8_s7 带记忆 |
+|---|---|---|---|---|---|
+| 静止 | 0.835 | 0.784 | 0.442 | 0.263 | 0.349 |
+| 5 rad/s | 0.370 | 0.377 | 0.476 | 0.454 | 0.404 |
+| 10 | 0.292 | **0.409** | 0.321 | 0.364 | 0.331 |
+| 15 | 0.251 | **0.313** | 0.249 | 0.226 | 0.259 |
+| 20 | 0.346 | **0.300** | 0.205 | 0.232 | 0.213 |
+
+带记忆在 5–10 rad/s 值 +0.03~0.06，在静止反而掉 0.10：**缺陷是真的，但不是落后的原因**，
+"B 在 10–20 rad/s 领先"这个结论不变。
+
+**5.2 失败分解（`scripts/_diag_fire_gate.py`，静止，128 环境 × 200 步）。** 不是"不开火"：
+
+| | 开火请求 | 被门控拦 | 实际弹数 | 命中 | p90 跟踪误差 | 平均修正量 |
+|---|---|---|---|---|---|---|
+| v2 带记忆 | 188 | 41 | 13.1 | 4.0 | 6.75° | 0.258 m |
+| v9_s7 | 170 | 35 | 13.2 | 7.6 | 5.01° | 0.207 m |
+| B 环模型 | 200 | 60 | 13.8 | 11.7 | 5.31° | 0.034 m |
+
+弹数与门控开放比例和基线同级，差距在**命中精度**：策略平均要求 0.21–0.26 m 的修正量，而
+环模型只需 0.034 m（v8_s7 的 x 偏置达 +0.33 m，见
+`evaluation/reports/AIM_BIAS_DIAG_20260923.md`）。
+
+**5.3 v9（成功阈值 ×0.65、cap 60）的严格口径结果**（`final_comparison_v9_s7_memory.json`）：
+0.534 / 0.489 / 0.356 / 0.250 / 0.243 —— 静止与 5 rad/s 是历史最好，10–20 rad/s 仍落后 B。
+对策 v10（同一配方 + `--base_lead ring`，让 Actor 在环模型基座上做残差）已排队，只有 v9
+干净跑完才启动。
+
+**5.4 两个种子的完整口径**（带记忆，3 评估种子 × 128 环境 × 200 步）：
+
+| 场景 | A 匀速 | B 环模型 | v2 | v8_s7 | v9_s7 | v9_s11 | v9 均值 |
+|---|---|---|---|---|---|---|---|
+| 静止 | 0.835 | 0.784 | 0.263 | 0.349 | **0.534** | 0.280 | 0.407 |
+| 5 rad/s | 0.370 | 0.377 | 0.454 | 0.404 | **0.489** | 0.343 | 0.416 |
+| 10 | 0.292 | **0.409** | 0.364 | 0.331 | 0.356 | 0.337 | 0.347 |
+| 15 | 0.251 | **0.313** | 0.226 | 0.259 | 0.250 | 0.271 | 0.261 |
+| 20 | 0.346 | **0.300** | 0.232 | 0.213 | 0.243 | 0.251 | 0.247 |
+
+v9 把最差的一端（静止）抬起来了，但**种子间极差 0.13 > 5–20 rad/s 的多数提升**：只有
+"静止不再崩" 这一条是稳的，10–20 rad/s 仍落后 B。报告里不许把它写成全面超过基线。
+
+**5.5 v9 在 MuJoCo 里的迁移反而变差（§21 差异报告的新数据）。** 同一冻结 ONNX、同一场景表：
+学习开火 72 发 0 中、强制开火 87 发 0 中（v9_s7），而 v2 的 ONNX 在同样条件下是
+0.105/0.118/0.000/0.133/0.000（2–3 中/场景）。两件事同时发生：
+
+* v9 的学习开火通道**在 MuJoCo 里能触发**了（7–19 发/场景，旧报告里是 0 发），说明触发器本身
+  不是死结；
+* 但**命中为 0**，且 `ref_err`（炮口 vs 指令方向）会跑飞（22°→112°），指向 MuJoCo 侧
+  提前量/闭环与 twin 不一致（不是策略在 twin 里的表现）。
+
+因此 §21 的决策记录维持"**第一阶段不 fine-tune**"：先把 MuJoCo 侧的门控/时基/提前量口径
+对齐再做结论。相关产物：`evaluation/reports/{mujoco_eval.json, mujoco_forced_fire.json,
+sim2sim_report.md}`。
+
+## 6. 仍未解决的技术问题
+
+1. **MuJoCo 触发器不迁移**：同一 ONNX 在孪生里每回合 ~15 发，在 MuJoCo 里 0 发；门控能开但
+   同一时刻 logit ≤0（时序相关性不迁移）。强制开火后瞄准可迁移。属于 §22 gap，需在 v10/v11
+   一起复查。
+2. **动作头偏置**：即便 v9 把静止从 0.442 拉到 0.534，修正量仍在 0.2 m 量级；要么换基座
+   （v10），要么给修正量加正则。
+3. **20 rad/s 的物理上限**：门控开放率仅 0.7–1.4% 的时间，弹数 1.1–2.0/2 s，属物理约束，
+   不是策略问题，报告里不能写成"策略差"。
 
 **新增未决项（需要实车日志才能定）**：
 

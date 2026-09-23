@@ -110,11 +110,25 @@ def main(argv=None) -> int:
     policy.load_state_dict(payload["policy"])
     policy.eval()
 
+    # The GRU hidden state is part of the policy (goal 4/26): carry it, and clear it for the envs
+    # that just truncated.  Without this the recurrent policy is scored as a memoryless MLP while
+    # the two baselines keep their own estimators -- not the "identical scenario" of goal 19.
+    memory: dict[str, object] = {"hidden": None, "last_step": None}
+
     def rl_fn(env: ChainVecEnv):
         obs = torch.as_tensor(env._obs(), dtype=torch.float32)
         critic = torch.as_tensor(env._critic_obs(obs), dtype=torch.float32)
+        if memory["hidden"] is None:
+            memory["hidden"] = policy.initial_hidden(obs.shape[0], obs.device)
+        steps = env.step_count.detach().cpu()
+        masks = None
+        if memory["last_step"] is not None:
+            masks = 1.0 - (steps < memory["last_step"]).to(torch.float32)
+        memory["last_step"] = steps
         with torch.no_grad():
-            action, _, _, _ = policy.act(obs, critic, deterministic=True)
+            action, _, _, hidden = policy.act(obs, critic, memory["hidden"], masks,
+                                              deterministic=True)
+        memory["hidden"] = hidden
         return action.numpy()
 
     results: dict[str, dict] = {}

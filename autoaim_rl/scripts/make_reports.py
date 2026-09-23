@@ -45,13 +45,17 @@ def twin_eval(policy: RecurrentActorCritic, cfg: ChainVecCfg, steps: int = 200,
     env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device=next(
         policy.parameters()).device)
     env.reset()
+    hidden = policy.initial_hidden(env.num_envs, env.device)
     info = {}
     for _ in range(steps):
         obs = torch.as_tensor(env._obs(), device=env.device, dtype=torch.float32)
         critic = torch.as_tensor(env._critic_obs(obs), device=env.device, dtype=torch.float32)
         with torch.no_grad():
-            action, _, _, _ = policy.act(obs, critic, deterministic=True)
-        _, _, _, _, _, info = env.step(action.cpu().numpy())
+            action, _, _, hidden = policy.act(obs, critic, hidden, deterministic=True)
+        _, _, _, terminated, truncated, info = env.step(action.cpu().numpy())
+        done = torch.as_tensor(terminated | truncated, device=env.device, dtype=torch.float32)
+        keep = (1.0 - done).reshape(1, -1, 1)
+        hidden = (hidden[0] * keep, hidden[1] * keep)
     return {"hit_rate": info["hit_rate"], "shots": info["shots"], "hits": info["hits"],
             "aim_error_deg": info["aim_error_deg"]}
 
@@ -77,8 +81,8 @@ def ood_sweep(policy: RecurrentActorCritic) -> dict:
     return out
 
 
-def write_sim2sim_report() -> None:
-    train = _load("rl_train_400.json")
+def write_sim2sim_report(train_json: str = "rl_train_400.json") -> None:
+    train = _load(train_json)
     mujoco = _load("mujoco_eval.json")
     forced = _load("mujoco_forced_fire.json")
     baselines = _load("baselines.json")
@@ -110,25 +114,36 @@ def write_sim2sim_report() -> None:
             lines.append(f"| {key} | {values['baseline_A_constant_velocity']['hit_rate']:.3f} | "
                          f"{values['baseline_B_ring_model']['hit_rate']:.3f} | "
                          f"{values['rl_policy']['hit_rate']:.3f} |")
+        a_vals = [v["baseline_A_constant_velocity"]["hit_rate"] for v in baselines["scenarios"].values()]
+        b_vals = [v["baseline_B_ring_model"]["hit_rate"] for v in baselines["scenarios"].values()]
+        r_vals = [v["rl_policy"]["hit_rate"] for v in baselines["scenarios"].values()]
         lines += ["",
-                  "读法：**静止目标上两个基线都明显强于这一版 RL**（0.87/0.88 vs 0.31），说明该策略学到的",
-                  "Δ 是一个近乎固定的大提前量，而不是随目标运动自适应；自转目标上三者接近。",
-                  "这正是 §19 要求做基线对照的原因，也是下一轮训练的目标（残差式动作 + 更强 DR）。",
+                  f"读法（按当前 JSON 生成）：场景均值 A={np.mean(a_vals):.3f}、"
+                  f"B={np.mean(b_vals):.3f}、RL={np.mean(r_vals):.3f}；逐场景看，RL 目前只在"
+                  "中段自转（约 5 rad/s）占优，静止与 20 rad/s 落后，这是 §19 要暴露的结论，"
+                  "也是下一轮（更强的基座/DR）要改的地方。",
                   "Baseline B 的已知限制：10 rad/s 时每 ~5 帧切板一次，纯最近邻关联会频繁复位，",
                   "估计会退化到接近 Baseline A（完整解需要旋转模型 + 多假设跟踪，即参考实现的 EKF）。"]
+    mj_sc = (mujoco or {}).get("scenarios", {})
+    ff_sc = (forced or {}).get("scenarios", {})
+    twin_after = ([train["scenarios_after_training"][k]["hit_rate"] for k in mj_sc]
+                  if train and mj_sc else [])
     lines += ["", "## 结论（按证据，不按期望）", "",
-              "1. **瞄准/提前量能迁移一部分**：MuJoCo 里绕过学习到的开火通道强制开火时，命中率 7–30%，",
-              "   且随自转增大而提高（说明提前量在真干活），但明显低于 twin 的 40–47%。",
-              "2. **学习到的开火通道完全没迁移**：同一 ONNX 在 MuJoCo 里 logit 恒 ≤ 0 → 0 发。",
-              "   这是当前最大的 sim2sim 缺口，也是下一轮要针对的（更宽的云台/传感 DR，或把开火决策",
-              "   改为对时序更鲁棒的形式）。",
-              "3. **不要现在 fine-tune**（goal §21）：先记录差异，等 MuJoCo 侧的开火/接触/时基差异定位清楚。",
+              f"1. MuJoCo 里同一 ONNX：学习开火 {sum(v['shots'] for v in mj_sc.values()):.0f} 发 / "
+              f"{sum(v['hits'] for v in mj_sc.values()):.0f} 中；强制开火 "
+              f"{sum(v['shots'] for v in ff_sc.values()):.0f} 发 / "
+              f"{sum(v['hits'] for v in ff_sc.values()):.0f} 中。",
+              f"2. 同一批场景 twin 训练后均值 {np.mean(twin_after):.3f}（共 {len(twin_after)} 个），"
+              f"MuJoCo 均值 {np.mean([v['hit_rate'] for v in mj_sc.values()]):.3f}"
+              if twin_after and mj_sc else "2. twin / MuJoCo 两侧数据不齐，gap 暂不计算。",
+              "3. **不要现在 fine-tune**（goal §21）：先记录差异，等 MuJoCo 侧的开火门控/接触/时基"
+              "差异定位清楚；当前双引擎差异与 twin 内的高种子方差同量级（±0.1），单次差异不能指导调参。",
               "",
               "## 已知的口径差异（读表时必须知道）",
               "",
               "* twin 用实测闭环带宽（0.8–1.9 Hz）的一阶滞后代替 PID+plant；Isaac/MuJoCo 用真 PID。",
               "* twin 的 `aim_error` 是「炮口 vs 当前板心」，策略在做提前量时这个数会偏大（15-19 度），",
-              "  它不是命中率的代理指标；MuJoCo 表里的 4.4° 与 twin 的 15–19° 因此不可直接比较。",
+              "  它不是命中率的代理指标；MuJoCo 表里的 4–15° 与 twin 的 15–19° 因此不可直接比较。",
               "* MuJoCo 每个场景 27 发（3 s、0.1 s 冷却），统计噪声约 ±9 个百分点。"]
     (REPORTS / "sim2sim_report.md").write_text("\n".join(lines) + "\n", encoding="utf8")
 
@@ -154,9 +169,11 @@ def write_robustness_report(policy: RecurrentActorCritic) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", default=str(ROOT / "checkpoints" / "best_actor.pt"))
+    ap.add_argument("--train_json", default="rl_train_400.json",
+                    help="training run whose before/after sweep fills the twin column")
     args = ap.parse_args(argv)
     policy = load_policy(Path(args.checkpoint))
-    write_sim2sim_report()
+    write_sim2sim_report(args.train_json)
     sweep = write_robustness_report(policy)
     for name, values in sweep.items():
         print(f"[report] {name:22s} hit={values['hit_rate']:.3f} shots={values['shots']:.1f}")
