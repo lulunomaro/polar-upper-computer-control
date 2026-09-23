@@ -1,0 +1,44 @@
+[
+  {
+    "model": "shenzhen-0526.onnx",
+    "frame": "hit_00075.npy",
+    "detections": 0,
+    "max_score": 0,
+    "ms": 41.651
+  },
+  {
+    "model": "shenzhen-0526.onnx",
+    "frame": "hit_00095.npy",
+    "detections": 0,
+    "max_score": 0,
+    "ms": 28.556
+  },
+  {
+    "model": "shenzhen-0526.onnx",
+    "frame": "hit_00115.npy",
+    "detections": 0,
+    "max_score": 0,
+    "ms": 21.51
+  },
+  {
+    "model": "shenzhen-0708.onnx",
+    "frame": "hit_00075.npy",
+    "detections": 0,
+    "max_score": 0,
+    "ms": 26.75
+  },
+  {
+    "model": "shenzhen-0708.onnx",
+    "frame": "hit_00095.npy",
+    "detections": 0,
+    "max_score": 0,
+    "ms": 24.939
+  },
+  {
+    "model": "shenzhen-0708.onnx",
+    "frame": "hit_00115.npy",
+    "detections": 0,
+    "max_score": 0,
+    "ms": 21.893
+  }
+]

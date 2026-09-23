@@ -1,0 +1,35 @@
+# ⚠️ 这是**摘录**，不是完整日志。
+# 完整 /tmp/rl_aa/node.log 与 trace.csv 留在 NUC 容器里，机器关机前没能取回，
+# 容器 /tmp 已随重启丢失。下面是现场实时读到的原文（时间戳为原值）。
+
+# ---- v1：控制环跟着 RTSP 帧率（~19Hz）----
+[INFO] [1790094069.807408832] [rl_autoaim]: RL sessions: detector=GPU policy=GPU
+[INFO] [1790094071.409956015] [rl_autoaim]: RTSP opened
+[INFO] [1790094071.549384410] [rl_autoaim]: frames=1    track= 0.0% det=0 slots=0 yr=+0.00 pr=+0.02 tgt_yaw=-2.451 tgt_pitch=-0.022
+[INFO] [1790094076.550567645] [rl_autoaim]: frames=98   track=17.3% det=0 slots=0 yr=+0.01 pr=+0.05 tgt_yaw=-0.195 tgt_pitch=+0.046
+[INFO] [1790094081.592216250] [rl_autoaim]: frames=198  track=42.9% det=0 slots=1 yr=+1.50 pr=-0.56 tgt_yaw=+0.693 tgt_pitch=+0.111
+[INFO] [1790094086.620927115] [rl_autoaim]: frames=299  track=42.5% det=0 slots=0 yr=+0.02 pr=+0.08 tgt_yaw=-3.129 tgt_pitch=+0.099
+[INFO] [1790094096.661503885] [rl_autoaim]: frames=498  track=37.8% det=0 slots=1 yr=+1.50 pr=+0.18 tgt_yaw=+0.991 tgt_pitch=+0.169
+[INFO] [1790094106.702903912] [rl_autoaim]: frames=695  track=40.1% det=1 slots=2 yr=+0.74 pr=+0.02 tgt_yaw=-1.126 tgt_pitch=+0.163
+[INFO] [1790094116.780788412] [rl_autoaim]: frames=892  track=46.6% det=1 slots=2 yr=+0.63 pr=-0.90 tgt_yaw=-0.072 tgt_pitch=-0.007
+[INFO] [1790094192.137312610] [rl_autoaim]: frames=2390 track=45.3% det=0 slots=0 yr=+0.09 pr=+0.40 tgt_yaw=+3.929 tgt_pitch=+0.195
+[INFO] [1790094312.812295759] [rl_autoaim]: frames=4773 track=38.5% det=0 slots=1 yr=+1.50 pr=-0.80 tgt_yaw=+4.417 tgt_pitch=+0.198
+[INFO] [1790094317.825221066] [rl_autoaim]: frames=4872 track=38.3% det=0 slots=1 yr=-1.50 pr=+0.89 tgt_yaw=-1.356 tgt_pitch=+0.186
+[INFO] [1790094332.888924201] [rl_autoaim]: frames=5167 track=38.3% det=0 slots=1 yr=-0.69 pr=+0.90 tgt_yaw=-3.236 tgt_pitch=+0.381
+
+# ---- v2：感知独立线程 + 新鲜检测门（控制环仍 20Hz）----
+[INFO] [1790094524.134421819] [rl_autoaim]: RL sessions: detector=GPU policy=GPU
+[INFO] [1790094526.220251034] [rl_autoaim]: RTSP opened; control 100Hz; trace /tmp/rl_aa/trace.csv
+[INFO] [1790094526.433433096] [rl_autoaim]: ctrl=1    ( 7Hz) track= 0.0% fresh_dets=  0 det=0 slots=0 age=6307.22 yr=+0.00 pr=+0.03
+[INFO] [1790094531.447081833] [rl_autoaim]: ctrl=98   (19Hz) track=95.9% fresh_dets= 18 det=1 slots=1 age=   0.14 yr=-1.50 pr=+0.53
+[INFO] [1790094536.486322482] [rl_autoaim]: ctrl=197  (19Hz) track=72.6% fresh_dets= 20 det=0 slots=0 age=   2.63 yr=+0.01 pr=+0.06
+[INFO] [1790094541.512064971] [rl_autoaim]: ctrl=297  (19Hz) track=77.8% fresh_dets= 54 det=1 slots=1 age=   0.41 yr=+1.50 pr=-0.35
+[INFO] [1790094576.666293534] [rl_autoaim]: ctrl=998  (20Hz) track=59.9% fresh_dets= 95 det=0 slots=0 age=   1.74 yr=+0.04 pr=+0.18
+[INFO] [1790094586.739734864] [rl_autoaim]: ctrl=1199 (20Hz) track=58.1% fresh_dets=114 det=1 slots=1 age=   0.20 yr=+1.50 pr=-0.62
+[INFO] [1790094606.847501656] [rl_autoaim]: ctrl=1595 (20Hz) track=54.5% fresh_dets=128 det=1 slots=1 age=   0.00 yr=+1.50 pr=-0.17
+
+# ---- 云台侧（RL 节点驱动时，从 sentry-rmcs 容器读到）----
+# /sentry/command  average rate: 19.364
+# mode: 4 (AUTO_AIM)   aim_mode: 1 (TRACKING)   output_active: true
+# yaw_velocity: -1.28 rad/s
+# /sentry/shoot/motor_commands  Publisher count: 0     <- 红线安全

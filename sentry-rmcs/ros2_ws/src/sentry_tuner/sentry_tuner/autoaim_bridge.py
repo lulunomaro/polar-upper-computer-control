@@ -238,6 +238,14 @@ class Bridge(Node):
         self.a = args
         self.att = None
         self.state = None
+        self.att_t = None
+        self.state_t = None
+        self.feedback_timeout = getattr(args, "feedback_timeout_sec", 0.30)
+        self.ff_timeout = getattr(args, "ff_timeout_sec", 0.30)
+        for name, value in (("feedback_timeout_sec", self.feedback_timeout),
+                            ("ff_timeout_sec", self.ff_timeout)):
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{name} must be finite and positive")
         self.last_cmd = None
         self.last_cmd_t = 0.0
         self.filt = CommandFilter(args.glitch_jump, args.glitch_hold_sec,
@@ -255,6 +263,7 @@ class Bridge(Node):
         # 相机 40fps 下相邻差分会变成"0 与大值交替"的方波，实测会把检测抖动
         # 放大成云台摆动），斜率再经一阶低通。
         self.ff_v = None
+        self.ff_v_t = None
         self.ff_active = False
         self.ff_dir = None
         self.ff_hist = deque(maxlen=128)   # (t, cmd_yaw, cmd_pitch)
@@ -283,7 +292,7 @@ class Bridge(Node):
         self.create_subscription(RefereeStatus, "/sentry/referee/status",
                                  self.on_referee, qos_profile_sensor_data)
         self.last_ref_id = None
-        # best_effort 发布对 RELIABLE/BEST_EFFORT 订阅都兼容
+        # BEST_EFFORT 发布要求订阅端也使用 BEST_EFFORT。
         self.cmd_pub = self.create_publisher(SentryCommand, "/sentry/command",
                                              QoSProfile(depth=10, reliability=ReliabilityPolicy.BEST_EFFORT))
         self.get_logger().info(
@@ -295,12 +304,34 @@ class Bridge(Node):
             f"reacq_confirm_sec={args.reacq_confirm_sec} reacq_max_hold_sec={args.reacq_max_hold_sec}")
 
     def on_state(self, m):
+        if not all(math.isfinite(v) for v in (m.yaw, m.pitch)):
+            self.state = None
+            self.state_t = None
+            self.clear_ff()
+            return
         self.state = m
+        self.state_t = time.monotonic()
+
+    def feedback_fresh(self, now):
+        return (self.att is not None and self.state is not None
+                and all(t is not None and 0.0 <= now - t <= self.feedback_timeout
+                        for t in (self.att_t, self.state_t)))
+
+    def clear_ff(self):
+        self.ff_active = False
+        self.ff_dir = None
+        self.ff_hist.clear()
+        self.ff_lp_yaw = self.ff_lp_pitch = 0.0
+        self.ff_lp_t = 0.0
 
     def on_ff(self, m):
         """上游视线角速度（当前只对大符非零）。"""
-        if len(m.data) >= 3:
+        if len(m.data) >= 3 and all(math.isfinite(v) for v in m.data[:3]):
             self.ff_v = (float(m.data[0]), float(m.data[1]), float(m.data[2]))
+            self.ff_v_t = time.monotonic()
+        else:
+            self.ff_v = None
+            self.ff_v_t = None
 
     @staticmethod
     def _slope(hist, idx):
@@ -333,8 +364,13 @@ class Bridge(Node):
         out = Float64MultiArray()
         vals = (0.0, 0.0)
         upstream_used = False
+        now = time.monotonic()
+        if (not self.feedback_fresh(now)
+                or not 0.0 <= now - self.last_cmd_t <= self.ff_timeout):
+            self.clear_ff()
 
         if self.ff_active and self.ff_v is not None and self.ff_dir is not None \
+                and self.ff_v_t is not None and 0.0 <= now - self.ff_v_t <= self.ff_timeout \
                 and any(abs(v) > 1e-6 for v in self.ff_v):
             fx, fy, fz = self.ff_v
             dx, dy, dz = self.ff_dir
@@ -352,7 +388,6 @@ class Bridge(Node):
 
         if not upstream_used:
             if self.ff_active and len(self.ff_hist) >= 6:
-                now = time.monotonic()
                 win = self.a.ff_window_sec
                 hist = [h for h in self.ff_hist if now - h[0] <= win]
                 if len(hist) >= 6:
@@ -368,6 +403,9 @@ class Bridge(Node):
                         self.ff_lp_yaw, self.ff_lp_pitch = sy, sp
                     self.ff_lp_t = now
                     vals = (self.ff_lp_yaw, self.ff_lp_pitch)
+                else:
+                    self.ff_lp_yaw = self.ff_lp_pitch = 0.0
+                    self.ff_lp_t = 0.0
             else:
                 self.ff_hist.clear()
                 self.ff_lp_yaw = self.ff_lp_pitch = 0.0
@@ -387,7 +425,13 @@ class Bridge(Node):
         self.get_logger().info(f"转发裁判系统 robot_id={rid} 给自瞄 (/sentry/referee_id)")
 
     def on_att(self, m):
+        if not all(math.isfinite(v) for v in (m.yaw, m.pitch, m.roll, *m.gyro)):
+            self.att = None
+            self.att_t = None
+            self.clear_ff()
+            return
         self.att = m
+        self.att_t = time.monotonic()
         qx, qy, qz, qw = euler_to_quat(m.yaw, m.pitch, m.roll)
         out = Float64MultiArray()
         out.data = [qx, qy, qz, qw, m.gyro[2], m.gyro[1], m.gyro[0]]
@@ -395,13 +439,19 @@ class Bridge(Node):
 
     def on_cmd(self, m):
         if len(m.data) < 5:
+            self.n_bad += 1
+            self.clear_ff()
             return
         dx, dy, dz, control, shoot = m.data[:5]
         kind = classify_frame(dx, dy, dz, control, shoot)
         if kind == "drop":
             self.n_bad += 1
+            self.clear_ff()
             return
-        if self.att is None or self.state is None:
+        now = time.monotonic()
+        if not self.feedback_fresh(now):
+            self.filt.reset()
+            self.clear_ff()
             return
 
         tracking_req = control > 0.5
@@ -427,15 +477,20 @@ class Bridge(Node):
                 self.a.pitch_sign, self.a.pitch_offset)
             cmd_yaw, cmd_pitch = self.clamp(cmd_yaw, cmd_pitch)
 
+        if not all(math.isfinite(v) for v in (cmd_yaw, cmd_pitch)):
+            self.n_bad += 1
+            self.clear_ff()
+            return
         yaw, pitch, tracking, fire_out, act = self.filt.update(
-            cmd_yaw, cmd_pitch, tracking_req, fire,
+            cmd_yaw, cmd_pitch, tracking_req, fire, now=now,
             actual_yaw=float(self.state.yaw), actual_pitch=float(self.state.pitch))
-        # 前馈状态：只有真正在跟踪（accept/hold_*）时才发前馈，搜索时发 0
-        self.ff_active = bool(tracking) and act in ("accept", "hold_loss", "hold_glitch")
-        if all(math.isfinite(v) for v in (dx, dy, dz)) and math.hypot(dx, dy) >= MIN_HORIZ:
+        # 被拒绝/保持的角度不能经前馈绕过 CommandFilter。
+        self.ff_active = bool(tracking) and act == "accept"
+        if self.ff_active:
             self.ff_dir = (dx, dy, dz)
-        if tracking_req and math.isfinite(cmd_yaw) and math.isfinite(cmd_pitch):
-            self.ff_hist.append((time.monotonic(), cmd_yaw, cmd_pitch))
+            self.ff_hist.append((now, yaw, pitch))
+        else:
+            self.clear_ff()
 
         if act == "hold_glitch":
             self.n_glitch += 1
@@ -448,11 +503,13 @@ class Bridge(Node):
 
         self.n_frames += 1
         self.last_cmd = (yaw, pitch, 1 if tracking_req else 0, shoot, dx, dy, dz, act)
-        self.last_cmd_t = time.monotonic()
+        self.last_cmd_t = now
         self.send(yaw, pitch, tracking=tracking, fire=fire_out)
 
     def clamp(self, yaw, pitch):
         """a)/b) 范围钳制：保证一定过云台侧 TargetGate。"""
+        if not all(math.isfinite(v) for v in (yaw, pitch)):
+            return yaw, pitch  # min(limit, NaN) 会变成 limit；保留给调用方拒绝。
         raw_yaw, raw_pitch = yaw, pitch
         yaw = max(-self.a.yaw_limit, min(self.a.yaw_limit, wrap_pi(yaw)))
         pitch = max(-self.a.pitch_limit, min(self.a.pitch_limit, pitch))
@@ -500,6 +557,10 @@ def main():
                     help="前馈一阶低通时间常数 [s]（0=不滤波；太小会放大检测抖动）")
     ap.add_argument("--reacq-max-hold-sec", type=float, default=1.0,
                     help="重捕保持的上界 [s]；超时按「持续存在的真目标」放行（防无界卡死）")
+    ap.add_argument("--feedback-timeout-sec", type=float, default=0.30,
+                    help="姿态和云台反馈的最大接收年龄 [s]；过期后不再生成新命令")
+    ap.add_argument("--ff-timeout-sec", type=float, default=0.30,
+                    help="命令/上游前馈的最大接收年龄 [s]；过期前馈清零")
     args = ap.parse_args()
     rclpy.init()
     n = Bridge(args)
@@ -510,7 +571,7 @@ def main():
             now = time.monotonic()
             if now - last_log > 1.0:
                 last_log = now
-                if n.last_cmd:
+                if n.last_cmd and n.att is not None and n.state is not None:
                     y, p, c, s, dx, dy, dz, act = n.last_cmd
                     n.get_logger().info(
                         f"[autoaim] dir=({dx:+.3f},{dy:+.3f},{dz:+.3f}) ctrl={c} shoot={int(s)} act={act}"

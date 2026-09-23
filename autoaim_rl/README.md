@@ -1,5 +1,49 @@
 # RL auto-aim for the RoboMaster sentry (Isaac Lab)
 
+## Local audit update — 2026-09-23
+
+The results below are historical simulation results, not deployment acceptance.
+The latest shipped policy is v13; v10 remains a historical comparison. The local audit
+fixed detector RGB/dtype handling, tracker timestamps/association, frame coordinates,
+FIFO growth, normalized time, and nonfinite/stale-output handling. See
+[`docs/AUDIT_20260923.md`](docs/AUDIT_20260923.md) for evidence and remaining gaps.
+
+The deployment pipeline now separates `observe_positions()` (one new capture) from
+`command()` (one policy tick). This permits reuse of C++ PnP geometry without running
+a second YOLO detector. The C++ publisher and ROS deployment adapter are **not yet
+connected or verified**. Do not replay cached detections through `update()`.
+
+Portable local checks (NumPy, OpenCV and onnxruntime; no torch/Isaac required):
+
+```powershell
+python -m unittest discover -s autoaim_rl/isaac/autoaim/tests -p '*pipeline*.py'
+python -m unittest discover -s autoaim_rl/isaac/autoaim/tests -p test_autoaim_core.py
+python autoaim_rl/isaac/autoaim/bench_pipeline_inference.py
+```
+
+Perception and control integration contract:
+
+```python
+pipe = AutoAimPipeline(None, "autoaim_rl/deploy/autoaim_actor_isaac_rl_v13.onnx")
+# Exactly once per NEW image, using its synchronized capture pose and timestamp:
+pipe.observe_positions(positions_in_bore_metres, capture_t, capture_yaw, capture_pitch_up)
+# Separately, at the control-loop rate (same monotonic clock):
+cmd = pipe.command(now, yaw, pitch_up, yaw_rate, pitch_rate_up)
+```
+
+Pitch is positive **up** in the policy; RMCS feedback/commands in this project use
+positive **down**, so its adapter must convert pitch and pitch rate in both directions.
+The capture pose and control pose must share one zero reference. This interface models
+yaw/pitch only and a fixed muzzle origin; moving-base translation, roll and camera-to-muzzle
+translation still need an explicit synchronized transform. Tracks use world coordinates
+internally; the low-level `update_tracks()` therefore accepts world positions.
+Call these stateful methods on one consumer thread; pass immutable timestamped frames
+from the perception worker, rather than modifying the pipeline concurrently.
+
+Commands expire after `fresh_s` (default 0.2 s) without a new measurement even while
+the track remains retained for `hold_s`. Neither method publishes motor or firing commands.
+The local test suite is a deployment-logic check, not a full training regression.
+
 Reinforcement-learning auto-aim trained **in Isaac Lab on this machine**, referenced against the
 Nanjing University of Science and Technology open-source stack
 ([`Alliance-Algorithm/rmcs_auto_aim_v2`](https://github.com/Alliance-Algorithm/rmcs_auto_aim_v2)).

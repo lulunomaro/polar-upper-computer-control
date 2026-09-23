@@ -1,0 +1,20 @@
+{
+  "policy": "autoaim_actor_isaac_rl_v13.onnx",
+  "sha256": "cbe71a11fdbe12b4cb5abb9aef55499abdd1f0a9c32835f20b7de355559a1c09",
+  "control_ticks": 1000,
+  "perception_frames": 600,
+  "simulated_control_hz": 100.0,
+  "simulated_perception_hz": 60.0,
+  "control_ms_median": 0.10580000525806099,
+  "control_ms_p95": 0.19322000152897087,
+  "control_ms_max": 0.9257999918190762,
+  "first_tick_ms": 0.6018999993102625,
+  "ticks_over_10ms": 0,
+  "fifo_frames": 5,
+  "stale_gate_passed": true,
+  "max_abs_rates_rad_s": [
+    0.21131921410560608,
+    0.7835286036133766
+  ],
+  "scope": "Desktop offline latency only; excludes ROS, detector, capture and plant."
+}

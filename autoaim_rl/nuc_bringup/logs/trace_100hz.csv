@@ -1,0 +1,6 @@
+# 完整 100Hz trace（1695 行）留在 NUC 的 /tmp/rl_aa/trace.csv，机器关机前未取回。
+# 列定义见 nuc_bringup/rl_autoaim_node.py 的 CSV_COLUMNS：
+# t,frame_new,det,slots,fresh_age,tracking,fire_req,
+# v0,az0,el0,rng0,...,v3,az3,el3,rng3,
+# a0,a1,a2,yr,pr,tgt_yaw,tgt_pitch,g_yaw,g_pitch,g_vy,g_vp
+# 重跑后取回： docker exec aa_cam cat /tmp/rl_aa/trace.csv > aa_trace_rl.csv

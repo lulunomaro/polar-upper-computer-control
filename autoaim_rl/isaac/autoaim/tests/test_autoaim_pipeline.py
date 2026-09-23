@@ -7,7 +7,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import torch
 import unittest
 
 REPO = Path(__file__).resolve().parents[3]
@@ -106,9 +105,13 @@ class ShippedPolicyTests(unittest.TestCase):
     """The real deployment artefact must accept the 250-dim packet and answer with 3 numbers."""
 
     def test_shipped_onnx_accepts_the_pipeline_packet(self):
-        onnx = REPO / "deploy" / "autoaim_actor_isaac_rl_v10.onnx"
-        if not onnx.is_file():
-            self.skipTest("shipped ONNX not present")
+        for version in (10, 13):
+            with self.subTest(version=version):
+                self._check_policy(version)
+
+    def _check_policy(self, version):
+        onnx = REPO / "deploy" / f"autoaim_actor_isaac_rl_v{version}.onnx"
+        self.assertTrue(onnx.is_file(), f"missing shipped policy: {onnx}")
         pipe = AutoAimPipeline(None, str(onnx), camera=CameraModel())
         cmd = pipe.update(None, t=0.02, yaw=0.05, pitch=0.0,
                           detections=[Detection(_corners_of(np.array([5.0, 0.1, 0.35]),

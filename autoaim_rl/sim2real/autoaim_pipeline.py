@@ -2,7 +2,7 @@ r"""YOLO + RL auto-aim inference chain (camera -> detector -> PnP -> tracker -> 
 
 This is the deployment half of the auto-aim work: an existing (pretrained, *not* retrained) armour
 detector supplies the detections, and the RL policy trained in Isaac Lab turns them into gimbal rate
-commands plus a trigger.  Everything here mirrors the training-time semantics in
+commands plus a trigger.  The observation layout follows
 ``isaac/autoaim/autoaim_vec.py`` -- if a number or a frame convention drifts, the policy silently
 sees a different task, so the constants below are duplicated *deliberately* and checked by
 ``isaac/autoaim/tests/test_autoaim_pipeline.py``.
@@ -12,9 +12,11 @@ Frame conventions
   * policy/bore frame: +x forward, +y left, +z up, origin at the muzzle, aligned with the bore
     (the camera is assumed rigidly bore-aligned; a fixed mount rotation can be supplied).
 
-Detector I/O follows the reference implementation exactly (refs/rmcs_auto_aim_v2
-src/module/detector/models/shenzhen.hpp): the tensor handed to onnxruntime is NHWC uint8 **BGR**
-(the model itself converts BGR->RGB and scales by 1/255) and the output is (1, 25200, 22) =
+Tracks are stored in a fixed world frame, with +z up and the muzzle as origin.
+The caller supplies capture-time yaw/pitch (positive pitch points UP, as in training).
+Raw ONNX inputs differ from the C++ OpenVINO preprocessing wrapper in shenzhen.hpp:
+onnxruntime takes NCHW RGB / 255, float16 for 0526 and float32 for 0708.
+The output is (1, 25200, 22) =
 8 corner coords + 1 confidence (sigmoid) + 4 colour + 9 genre.
 """
 
@@ -59,13 +61,15 @@ class Detection:
 
 @dataclass
 class PlateTrack:
-    """One armour plate as the policy's observation slot (bore frame, metres)."""
+    """One armour plate in a fixed world frame, metres."""
 
     position: np.ndarray         # +x fwd, +y left, +z up
     velocity: np.ndarray
     stamp: float
     age: float = 0.0             # seconds since the last real detection
     seen: bool = False
+    measurement: np.ndarray | None = None
+    measurement_stamp: float | None = None
 
 
 @dataclass
@@ -79,7 +83,7 @@ class Command:
 
 
 def sigmoid(x: np.ndarray) -> np.ndarray:
-    return 1.0 / (1.0 + np.exp(-x))
+    return np.exp(-np.logaddexp(0.0, -np.asarray(x, dtype=np.float64)))
 
 
 def nms(boxes: np.ndarray, scores: np.ndarray, thr: float) -> list[int]:
@@ -107,8 +111,11 @@ def decode_detections(out: np.ndarray, conf_thr: float = SCORE_THRESHOLD,
                       nms_thr: float = NMS_THRESHOLD) -> list[Detection]:
     """(25200, 22) raw output -> detections (corners in the 640x640 input space)."""
 
+    out = np.asarray(out)
+    if out.ndim != 2 or out.shape[1] != 22:
+        raise ValueError("detector output must have shape (N, 22)")
     conf = sigmoid(out[:, 8])
-    cand = np.where(conf > conf_thr)[0]
+    cand = np.where((conf > conf_thr) & np.isfinite(out).all(axis=1))[0]
     if cand.size == 0:
         return []
     corners = out[cand][:, :8].reshape(-1, 4, 2)
@@ -133,8 +140,19 @@ class AutoAimPipeline:
                  camera: CameraModel | None = None, bullet_speed: float = 25.0,
                  yaw_rate_max: float = 2.4, pitch_rate_max: float = 1.75,
                  latency_s: float = 0.06, hold_s: float = 0.8,
-                 tracker_gain: float = 0.5, mount_rotation: np.ndarray | None = None) -> None:
-        import onnxruntime as ort
+                 tracker_gain: float = 0.5, mount_rotation: np.ndarray | None = None,
+                 episode_seconds: float = 6.0, fresh_s: float = 0.2) -> None:
+        for name, value in (("bullet_speed", bullet_speed), ("yaw_rate_max", yaw_rate_max),
+                            ("pitch_rate_max", pitch_rate_max), ("hold_s", hold_s),
+                            ("episode_seconds", episode_seconds), ("fresh_s", fresh_s)):
+            if not math.isfinite(value) or value <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+        if not math.isfinite(latency_s) or latency_s < 0:
+            raise ValueError("latency_s must be finite and nonnegative")
+        if not math.isfinite(tracker_gain) or not 0 < tracker_gain <= 1:
+            raise ValueError("tracker_gain must be in (0, 1]")
+        if detector_onnx or policy_onnx:
+            import onnxruntime as ort
 
         self.camera = camera or CameraModel()
         self.detector = (ort.InferenceSession(detector_onnx, providers=["CPUExecutionProvider"])
@@ -144,6 +162,7 @@ class AutoAimPipeline:
         self.bullet_speed = bullet_speed
         self.yaw_rate_max, self.pitch_rate_max = yaw_rate_max, pitch_rate_max
         self.latency_s, self.hold_s, self.gain = latency_s, hold_s, tracker_gain
+        self.episode_seconds, self.fresh_s = episode_seconds, fresh_s
         # mount rotation: detector/camera frame (x right, y down, z fwd) -> bore frame
         self.mount = mount_rotation if mount_rotation is not None else np.array(
             [[0.0, 0.0, 1.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]])
@@ -159,18 +178,31 @@ class AutoAimPipeline:
         self.fire_timer = 0.0
         self.last_action = np.zeros(3)
         self.t0 = None
+        self._last_t = None
+        self._tracks_t = None
+        self._frame_t = None
 
     # -- detector ------------------------------------------------------------------------
     def detect(self, image_bgr: np.ndarray) -> list[Detection]:
-        if self.detector is None:
+        if self.detector is None or image_bgr is None:
             return []
+        if image_bgr.ndim != 3 or image_bgr.shape[2] != 3 or image_bgr.dtype != np.uint8:
+            raise ValueError("detector image must be HWC uint8 BGR")
         h, w = image_bgr.shape[:2]
+        if min(h, w) == 0:
+            raise ValueError("detector image cannot be empty")
         scale = 640.0 / max(h, w)
         resized = cv2.resize(image_bgr, (int(round(w * scale)), int(round(h * scale))))
         canvas = np.zeros((640, 640, 3), dtype=np.uint8)
         canvas[:resized.shape[0], :resized.shape[1]] = resized
-        tensor = np.transpose(canvas.astype(np.float32) / 255.0, (2, 0, 1))[None]
-        out = self.detector.run(None, {self.detector.get_inputs()[0].name: tensor})[0][0]
+        meta = self.detector.get_inputs()[0]
+        dtype = {"tensor(float)": np.float32, "tensor(float16)": np.float16}.get(meta.type)
+        if dtype is None or list(meta.shape) != [1, 3, 640, 640]:
+            raise ValueError("expected raw Shenzhen NCHW 640 float/float16 detector")
+        tensor = np.ascontiguousarray(
+            np.transpose(canvas[..., ::-1].astype(np.float32) / 255.0, (2, 0, 1))[None],
+            dtype=dtype)
+        out = self.detector.run(None, {meta.name: tensor})[0][0]
         dets = decode_detections(out)
         for d in dets:                       # letterbox -> original pixels
             d.corners = d.corners / scale
@@ -180,24 +212,43 @@ class AutoAimPipeline:
     def solve_plate(self, det: Detection) -> np.ndarray:
         """PnP a detection into the bore frame (metres)."""
 
-        ok, rvec, tvec = cv2.solvePnP(self.model_points, det.corners.astype(np.float64),
+        corners = np.asarray(det.corners, dtype=np.float64)
+        if corners.shape != (4, 2) or not np.isfinite(corners).all():
+            return np.full(3, np.nan)
+        if abs(cv2.contourArea(corners.astype(np.float32))) < 1e-6:
+            return np.full(3, np.nan)
+        ok, rvec, tvec = cv2.solvePnP(self.model_points, corners,
                                       np.array([[self.camera.fx, 0, self.camera.cx],
                                                 [0, self.camera.fy, self.camera.cy],
                                                 [0, 0, 1.0]]), self.camera.distortion,
                                       flags=cv2.SOLVEPNP_IPPE)
-        if not ok:
+        if not ok or not np.isfinite(tvec).all() or tvec[2, 0] <= 0:
             return np.full(3, np.nan)
         return self.mount @ tvec.flatten()
 
     # -- tracker -------------------------------------------------------------------------
     def update_tracks(self, positions: Sequence[np.ndarray], t: float) -> None:
+        """Consume a NEW set of world-frame positions at its capture timestamp.
+
+        Repeated/out-of-order frames never refresh track age. Control ticks must use
+        command(), not re-submit the previous detection as a new measurement.
+        """
+        if not math.isfinite(t):
+            raise ValueError("measurement timestamp must be finite")
+        if self._tracks_t is not None and t <= self._tracks_t:
+            return
+        self._tracks_t = t
         for tr in self.tracks:
-            tr.age += (t - tr.stamp) if tr.stamp else 0.0
+            dt = max(t - tr.stamp, 0.0) if tr.seen else 0.0
+            tr.age += dt
+            tr.position = tr.position + tr.velocity * dt
             tr.stamp = t
-            tr.position = tr.position + tr.velocity * max(t - tr.stamp, 0.0)
+            if tr.age >= self.hold_s:
+                tr.seen = False
         used = set()
         for pos in positions:
-            if not np.all(np.isfinite(pos)):
+            pos = np.asarray(pos, dtype=np.float64)
+            if pos.shape != (3,) or not np.all(np.isfinite(pos)):
                 continue
             best, best_d = -1, 0.25                      # 25 cm association gate
             for i, tr in enumerate(self.tracks):
@@ -207,24 +258,29 @@ class AutoAimPipeline:
                 if d < best_d:
                     best, best_d = i, d
             if best < 0:                                 # new plate -> first free slot
-                free = [i for i in range(N_ARMOR) if i not in used]
+                free = [i for i in range(N_ARMOR) if i not in used and not self.tracks[i].seen]
                 if not free:
                     continue
                 best = free[0]
-                self.tracks[best].position = pos
+                self.tracks[best].position = pos.copy()
                 self.tracks[best].velocity = np.zeros(3)
                 self.tracks[best].age = 0.0
                 self.tracks[best].seen = True
             else:
                 tr = self.tracks[best]
-                prev, dt = tr.position.copy(), max(t - tr.stamp, 1e-3)
                 tr.position = tr.position + self.gain * (pos - tr.position)
-                tr.velocity = tr.velocity + self.gain * ((tr.position - prev) / dt - tr.velocity)
+                if tr.measurement_stamp is not None:
+                    dt = t - tr.measurement_stamp
+                    measured_velocity = (pos - tr.measurement) / dt
+                    tr.velocity += self.gain * (measured_velocity - tr.velocity)
                 tr.age = 0.0
                 tr.seen = True
+            self.tracks[best].measurement = pos.copy()
+            self.tracks[best].measurement_stamp = t
             used.add(best)
         # ring rotation rate from the tangential motion about the plate centroid
         seen = [tr for tr in self.tracks if tr.seen and tr.age < self.hold_s]
+        self.omega = 0.0
         if len(seen) >= 2:
             centre = np.mean([tr.position for tr in seen], axis=0)
             rates = []
@@ -239,43 +295,48 @@ class AutoAimPipeline:
     # -- observation ---------------------------------------------------------------------
     def build_obs(self, t: float, yaw: float, pitch: float, yaw_rate: float = 0.0,
                   pitch_rate: float = 0.0) -> np.ndarray:
+        elapsed = t - (self.t0 if self.t0 is not None else t)
         base = np.array([yaw, pitch, yaw_rate, pitch_rate, self.fire_timer,
-                         (t - (self.t0 if self.t0 is not None else t)), float(self.tracking)])
+                         np.clip(elapsed / self.episode_seconds, 0., 1.),
+                         float(self.tracking_at(t))])
         feats = np.zeros((N_ARMOR, PLATE_FEATURE_DIM))
+        cy, sy = math.cos(yaw), math.sin(yaw)
+        world_to_yaw = np.array([[cy, sy, 0.], [-sy, cy, 0.], [0., 0., 1.]])
         for i, tr in enumerate(self.tracks):
-            visible = tr.seen and tr.age < self.hold_s
+            age = tr.age + max(t - tr.stamp, 0.)
+            visible = tr.seen and age < self.hold_s
             if not visible:
                 continue
-            rng = float(np.linalg.norm(tr.position))
+            position = tr.position + tr.velocity * max(t - tr.stamp, 0.)
+            p = world_to_yaw @ position
+            rng = float(np.linalg.norm(p))
             if rng < 1e-3:
                 continue
-            rho = math.hypot(tr.position[0], tr.position[1])
-            az = math.atan2(tr.position[1], tr.position[0])
-            el = math.atan2(tr.position[2], rho) - pitch
+            rho = math.hypot(p[0], p[1])
+            az = math.atan2(p[1], p[0])
+            el = math.atan2(p[2], rho) - pitch
             flight = rng / max(self.bullet_speed, 1e-3) + self.latency_s
-            lead = self.lead_point(tr.position, tr.velocity, flight)
+            lead = world_to_yaw @ self.lead_point(position, tr.velocity, flight)
             lead_az = math.atan2(lead[1], lead[0])
             lead_el = math.atan2(lead[2], math.hypot(lead[0], lead[1])) - pitch
-            v = tr.velocity
-            range_rate = float(np.dot(v, tr.position) / rng)
-            az_rate = (tr.position[0] * v[1] - tr.position[1] * v[0]) / max(rho ** 2, 1e-6) - yaw_rate
-            el_rate = ((v[2] * rho ** 2 - tr.position[2] * (v[0] * tr.position[0]
-                       + v[1] * tr.position[1]) / max(rho, 1e-6))
-                       / max(rho ** 2 + tr.position[2] ** 2, 1e-6) - pitch_rate)
+            v = world_to_yaw @ tr.velocity
+            range_rate = float(np.dot(v, p) / rng)
+            az_rate = (p[0] * v[1] - p[1] * v[0]) / max(rho ** 2, 1e-6) - yaw_rate
+            el_rate = ((v[2] * rho ** 2 - p[2] * (v[0] * p[0] + v[1] * p[1]))
+                       / max(rho * (rho ** 2 + p[2] ** 2), 1e-6) - pitch_rate)
             feats[i] = [1.0, az, el, rng * 0.1, range_rate * 0.1,
                         float(np.clip(az_rate, -20, 20)), float(np.clip(el_rate, -20, 20)),
-                        min(tr.age, 1.0), lead_az, lead_el]
+                        min(age, 1.0), lead_az, lead_el]
         return np.concatenate([base, feats.reshape(-1), self.last_action])
 
     def lead_point(self, position: np.ndarray, velocity: np.ndarray, flight: float) -> np.ndarray:
-        """Ballistic lead: rotate the plate about the ring's vertical axis, then add the drop."""
+        """Constant-velocity lead plus gravity; NOT the simulator's ring oracle.
 
-        centre = np.array([position[0], position[1], 0.0])
-        r = position - centre
-        ang = self.omega * flight
-        c, s = math.cos(ang), math.sin(ang)
-        rotated = np.array([r[0] * c - r[1] * s, r[0] * s + r[1] * c, r[2]])
-        lead = centre + rotated + velocity * flight
+        A single plate does not identify the robot centre. The old code rotated
+        (0, 0, z) about z, doing nothing while claiming ring compensation. A causal
+        centre/rotation estimator is still required before claiming sim2real parity.
+        """
+        lead = position + velocity * flight
         lead[2] += 0.5 * GRAVITY * flight * flight
         return lead
 
@@ -283,35 +344,87 @@ class AutoAimPipeline:
     def tracking(self) -> bool:
         return any(tr.seen and tr.age < self.hold_s for tr in self.tracks)
 
+    def tracking_at(self, t: float) -> bool:
+        return any(tr.seen and tr.age + max(t - tr.stamp, 0.) < self.hold_s
+                   for tr in self.tracks)
+
+    def observe_positions(self, positions: Sequence[np.ndarray], t: float,
+                          yaw: float, pitch: float) -> None:
+        """Accept one capture-time PnP frame in bore coordinates, without a detector.
+
+        Capture pose is required: reusing today's gimbal pose for yesterday's frame
+        fabricates target motion. Positions use metres; pitch is positive UP.
+        """
+        if not all(math.isfinite(v) for v in (t, yaw, pitch)):
+            raise ValueError("capture timestamp and pose must be finite")
+        cy, sy, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
+        bore_to_world = np.array([[cy*cp, -sy, -cy*sp], [sy*cp, cy, -sy*sp], [sp, 0., cp]])
+        if self._frame_t is not None and t <= self._frame_t:
+            return
+        self.update_tracks([bore_to_world @ np.asarray(p) for p in positions], t)
+        self._frame_t = t
+
     # -- policy --------------------------------------------------------------------------
     def update(self, image_bgr: np.ndarray | None, t: float, yaw: float, pitch: float,
                yaw_rate: float = 0.0, pitch_rate: float = 0.0,
                detections: Sequence[Detection] | None = None) -> Command:
+        """Synchronous convenience path: one new image per invocation.
+
+        For asynchronous perception call observe_positions once per new frame and
+        command once per control tick; never replay cached detections through update.
+        """
+        if not all(math.isfinite(v) for v in (t, yaw, pitch, yaw_rate, pitch_rate)):
+            return self.command(t, yaw, pitch, yaw_rate, pitch_rate)
+        dets = list(detections) if detections is not None else self.detect(image_bgr)
+        self.observe_positions([self.solve_plate(d) for d in dets], t, yaw, pitch)
+        cmd = self.command(t, yaw, pitch, yaw_rate, pitch_rate)
+        cmd.debug["detections"] = len(dets)
+        return cmd
+
+    def command(self, t: float, yaw: float, pitch: float, yaw_rate: float = 0.0,
+                pitch_rate: float = 0.0) -> Command:
+        """Run only the policy. No capture, detector, or ROS/hardware I/O here."""
+        if (not all(math.isfinite(v) for v in (t, yaw, pitch, yaw_rate, pitch_rate))
+                or (self._last_t is not None and t <= self._last_t)
+                or (self._tracks_t is not None and t < self._tracks_t)):
+            self.last_action = np.zeros(3)
+            self.fifo.clear()
+            return Command(0., 0., False, False, 0, {"reason": "invalid_feedback_or_time"})
         if self.t0 is None:
             self.t0 = t
-        dt = max(t - self._last_t, 1e-3) if getattr(self, "_last_t", None) else 0.01
+        dt = t - self._last_t if self._last_t is not None else 0.0
         self._last_t = t
         self.fire_timer = max(0.0, self.fire_timer - dt)
-        dets = list(detections) if detections is not None else self.detect(image_bgr)
-        self.update_tracks([self.solve_plate(d) for d in dets], t)
         obs = self.build_obs(t, yaw, pitch, yaw_rate, pitch_rate)
+        if not np.isfinite(obs).all():
+            self.fifo.clear()
+            self.last_action = np.zeros(3)
+            return Command(0., 0., False, False, 0, {"reason": "invalid_observation"})
         self.fifo.append(obs)
         while len(self.fifo) < OBS_FIFO:
             self.fifo.insert(0, obs.copy())
-        packet = np.concatenate(self.fifo[-OBS_FIFO:])[None].astype(np.float32)
+        self.fifo = self.fifo[-OBS_FIFO:]
+        packet = np.concatenate(self.fifo)[None].astype(np.float32)
         if self.policy is None:                       # detector/tracker-only mode (tests, dry runs)
             action = np.zeros(3)
         else:
-            action = self.policy.run(None, {self.policy.get_inputs()[0].name: packet})[0][0]
-            action = np.clip(np.asarray(action, dtype=np.float64), -1.0, 1.0)
-        if not np.all(np.isfinite(action)):
+            action = np.asarray(self.policy.run(
+                None, {self.policy.get_inputs()[0].name: packet})[0][0], dtype=np.float64)
+        valid_action = action.shape == (3,) and np.isfinite(action).all()
+        tracking = self.tracking_at(t)
+        fresh = any(tr.seen and tr.age + max(t - tr.stamp, 0.) < self.fresh_s
+                    for tr in self.tracks)
+        if not valid_action or not tracking or not fresh:
             action = np.zeros(3)
+        else:
+            action = np.clip(action, -1., 1.)
         yaw_cmd = float(action[0]) * self.yaw_rate_max
         pitch_cmd = float(action[1]) * self.pitch_rate_max
-        fire = bool(action[2] > 0.0) and self.tracking and self.fire_timer <= 0.0
+        fire = bool(action[2] > 0.0) and tracking and fresh and self.fire_timer <= 0.0
         if fire:
             self.fire_timer = FIRE_COOLDOWN_S
         self.last_action = action
-        return Command(yaw_cmd, pitch_cmd, fire, self.tracking,
-                       sum(1 for tr in self.tracks if tr.seen and tr.age < self.hold_s),
-                       {"omega": self.omega, "detections": len(dets)})
+        return Command(yaw_cmd, pitch_cmd, fire, tracking,
+                       sum(1 for tr in self.tracks
+                           if tr.seen and tr.age + max(t - tr.stamp, 0.) < self.hold_s),
+                       {"omega": self.omega, "fresh": fresh, "valid_action": bool(valid_action)})
