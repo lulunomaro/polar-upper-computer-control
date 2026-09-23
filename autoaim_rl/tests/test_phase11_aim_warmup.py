@@ -22,6 +22,20 @@ def _policy(seed: int = 0) -> RecurrentActorCritic:
 
 
 class AimWarmupTests(unittest.TestCase):
+    def test_fire_override_pins_the_logit_and_releases_it(self):
+        policy = _policy()
+        obs = torch.randn(4, 21)
+        critic = torch.randn(4, 39)
+        policy.set_fire_override(1.5)
+        with torch.no_grad():
+            _, logit, _, _ = policy(obs, critic)
+        self.assertAlmostEqual(float(logit.min()), 1.5, places=6)
+        self.assertAlmostEqual(float(logit.max()), 1.5, places=6)
+        policy.set_fire_override(None)
+        with torch.no_grad():
+            _, logit2, _, _ = policy(obs, critic)
+        self.assertGreater(float(logit2.std()), 0.0)
+
     def test_fire_prior_starts_the_trigger_on_the_fire_side(self):
         policy = RecurrentActorCritic(NetworkCfg(obs_dim=21, critic_obs_dim=39, gru_hidden=16,
                                                  head_hidden=(8,), init_fire_logit=1.5))

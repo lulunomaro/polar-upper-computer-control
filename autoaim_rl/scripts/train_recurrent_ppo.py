@@ -170,6 +170,10 @@ def main(argv=None) -> int:
     ap.add_argument("--spin_max", type=float, default=None,
                     help="cap the curriculum's top spin (goal 16 stage 9 allows extending the range; "
                          "the OOD gate tests 22/25/30 rad/s against a 20 rad/s training ceiling)")
+    ap.add_argument("--fire_freeze_iters", type=int, default=0,
+                    help="pin the fire logit at --init_fire_logit for the first N iterations, then "
+                         "release the head.  Measured: the trained trigger fires 6.8-7.3 of the 9.1-9.6 "
+                         "shots the gate allows, and each extra gated shot is worth about +2.9 raw reward")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -226,7 +230,14 @@ def main(argv=None) -> int:
         ppo.policy.set_aim_mask(0.0)
         print(f"[rl] aim warm-up: the policy emits no correction for the first "
               f"{args.aim_warmup_iters} iterations", flush=True)
+    if args.fire_freeze_iters > 0:
+        ppo.policy.set_fire_override(args.init_fire_logit or 1.5)
+        print(f"[rl] fire freeze: logit pinned at {args.init_fire_logit or 1.5} for the first "
+              f"{args.fire_freeze_iters} iterations", flush=True)
     for chunk in range(args.iterations):
+        if args.fire_freeze_iters > 0 and chunk == args.fire_freeze_iters:
+            ppo.policy.set_fire_override(None)
+            print("[rl] fire freeze done: the trigger head decides again", flush=True)
         if args.aim_warmup_iters > 0 and chunk == args.aim_warmup_iters:
             ppo.policy.set_aim_mask(None)
             ppo.policy.rezero_aim_head()

@@ -86,6 +86,12 @@ class RecurrentActorCritic(nn.Module):
         # the analytic base first, then open the residual (measured: the un-warmed head settles on a
         # ~0.2-0.3 m offset that costs 0.3 hit rate on a stationary target).
         self.aim_mask: torch.Tensor | None = None
+        # Optional override of the fire logit.  Same idea as the aim warm-up, for the trigger: measured
+        # on v21/v25 the trained trigger fires 6.8-7.3 of the ~9.1-9.6 shots the gate would allow, and
+        # every extra gated shot is worth ~+0.45*10 - 0.55*3 = +2.9 raw reward.  Freezing the logit for
+        # the first part of a run lets the value function and the aim be learnt under "fire whenever
+        # allowed" (baseline B's behaviour) before the head is allowed to argue for holding fire.
+        self.fire_override: float | None = None
 
     # -- helpers ---------------------------------------------------------------------------
     @property
@@ -124,6 +130,8 @@ class RecurrentActorCritic(nn.Module):
         if self.aim_mask is not None:
             mean = mean * self.aim_mask.to(mean.device)
         fire_logit = self.fire_head(latent).squeeze(-1)
+        if self.fire_override is not None:
+            fire_logit = torch.full_like(fire_logit, float(self.fire_override))
         value = self.critic_head(c_out.squeeze(0)).squeeze(-1)
         return mean, fire_logit, value, (a_h, c_h)
 
@@ -149,6 +157,11 @@ class RecurrentActorCritic(nn.Module):
 
         nn.init.zeros_(self.aim_head[-2].weight)
         nn.init.zeros_(self.aim_head[-2].bias)
+
+    def set_fire_override(self, value: float | None) -> None:
+        """Pin the fire logit to a constant (``None`` = let the head decide again)."""
+
+        self.fire_override = None if value is None else float(value)
 
     def distribution(self, mean: torch.Tensor, fire_logit: torch.Tensor,
                      std: torch.Tensor | None = None):
