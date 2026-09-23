@@ -35,6 +35,7 @@ def load_rows(paths) -> list[dict]:
             mj = mujoco.get(key, {})
             rows.append({
                 "checkpoint": payload.get("checkpoint", path.stem),
+                "report": path.stem,
                 "scenario": key,
                 "policy_hit": row.get("policy", {}).get("mean"),
                 "policy_hits_ep": row.get("policy", {}).get("hits_per_episode"),
@@ -70,7 +71,9 @@ def main(argv=None) -> int:
             f"{_fmt(row['zero_hits_ep'], 2)} | {_fmt(row['B_ring_hit'])} | {_fmt(row['Z_hit'])} | "
             f"{_fmt(row['mujoco_learned'])} | {_fmt(row['mujoco_forced'])} | "
             f"{_fmt(row['mujoco_delta0'])} |")
-        acc = totals.setdefault(Path(row["checkpoint"]).stem, {"rl": 0.0, "zero": 0.0})
+        # key by *report file*, not by checkpoint: several reports can exist for one checkpoint
+        # (different base/distribution), and summing across them would double-count
+        acc = totals.setdefault(row["report"], {"rl": 0.0, "zero": 0.0})
         acc["rl"] += float(row["policy_hits_ep"] or 0.0)
         acc["zero"] += float(row["zero_hits_ep"] or 0.0)
     lines += ["", "## 五场景合计（命中/回合，越大约好）", "",
