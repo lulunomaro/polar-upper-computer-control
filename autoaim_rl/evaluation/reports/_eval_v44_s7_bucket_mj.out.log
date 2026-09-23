@@ -1,0 +1,12 @@
+[eval] scored_with base_lead=ring_track dr_extra=False two_plate_frac=0 spin_accel_max=0 static_frac=0 target_motion=static near/far=0/0.25
+scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
+spin_0_rad_s      0.765  0.782  0.782  0.636   0.522   0.636         7.64        8.89       8.89
+spin_5_rad_s      0.334  0.352  0.352  0.380   0.389   0.380         4.74        4.10       4.10
+spin_10_rad_s     0.319  0.354  0.354  0.393   0.403   0.393         4.97        4.50       4.50
+spin_15_rad_s     0.339  0.407  0.407  0.388   0.404   0.388         4.68        4.53       4.53
+spin_20_rad_s     0.384  0.433  0.433  0.393   0.400   0.393         4.24        4.19       4.19
+mujoco           learned  forced     d0
+spin_0_rad_s       0.525   0.527  0.596
+spin_10_rad_s      0.283   0.336  0.317
+spin_20_rad_s      0.369   0.382  0.428
+[eval] wrote evaluation\reports\eval_v44_far_s7_bucket_mj.json

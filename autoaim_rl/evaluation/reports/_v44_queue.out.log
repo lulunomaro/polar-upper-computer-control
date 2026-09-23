@@ -1,0 +1,5 @@
+[v44] v43 finished; starting far-bucket run 01:47:53
+[v44] seed=7 start 01:47:53 -> evaluation\reports\rl_train_v44_far_s7.json
+[v44] seed=7 exit=0 02:04:06
+[v44] seed=11 start 02:04:06 -> evaluation\reports\rl_train_v44_far_s11.json
+[v44] seed=11 exit=0 02:23:55

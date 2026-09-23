@@ -145,6 +145,10 @@ def main(argv=None) -> int:
     ap.add_argument("--target_motion", default="static",
                     choices=("static", "cv", "constant_accel", "random_accel"),
                     help="target translation mode (goal 9); match the arm's training value")
+    ap.add_argument("--mujoco_distances", type=float, nargs="+", default=[5.0],
+                    help="distances the MuJoCo block is scored at (mean over them).  The twin side "
+                         "samples whatever distance distribution the arm trained on, so an arm with "
+                         "--near_frac/--far_frac buckets must be scored at more than one distance.")
     args = ap.parse_args(argv)
     policy = load_policy(args.checkpoint)
     report: dict = {"checkpoint": args.checkpoint, "num_envs": args.num_envs,
@@ -218,8 +222,9 @@ def main(argv=None) -> int:
             # a few seconds of MuJoCo is 20-50 shots, so one seed carries ~+-0.15 of shot noise;
             # average three seeds and keep the spread next to the number
             def _runs(factory, seeds=(0, 1, 2)):
-                return [run_scenario(spin, factory(), seconds=3.0, camera_hz=30.0,
-                                     seed=int(s), base_lead=args.base_lead) for s in seeds]
+                return [run_scenario(spin, factory(), seconds=3.0, camera_hz=30.0, seed=int(s),
+                                     base_lead=args.base_lead, distance_m=float(d))
+                        for s in seeds for d in args.mujoco_distances]
 
             learned = _runs(lambda: OnnxPolicy(args.onnx))
             forced = _runs(lambda: ForceFirePolicy(OnnxPolicy(args.onnx)))
