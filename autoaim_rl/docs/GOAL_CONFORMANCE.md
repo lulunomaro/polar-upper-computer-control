@@ -9,6 +9,25 @@
 
 更新时间 2026-09-23。总测试数 **123**（`cd autoaim_rl; python -m unittest discover -s tests`）。
 
+## 复现（三条命令，任何第三方都能核对）
+
+```bash
+# 1) 全量单测（当前 139 项）
+cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m unittest discover -s tests
+
+# 2) 交付件的完整验收（§19 对照 + oracle + §23 门 + §22 十二行表）
+python scripts/final_verdict.py --checkpoint checkpoints/best_actor.pt \
+    --onnx exports/actor.onnx --base_lead ring_track --mujoco_seconds 6
+
+# 3) 重新冻结交付名（best_actor.pt / actor.onnx / 两份报告）并打印 OOD 判定
+python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_track_s7.pt \
+    --base_lead ring_track --train_json rl_train_v38_track_s7.json
+```
+
+**口径铁律**（今天踩了 6 次同类坑，全部已在代码里修掉）：基座（`--base_lead`）与距离分布
+（`--near_frac/--far_frac`）必须**训练=评估=harness**一致；必须同时报"命中率、每回合命中数、
+Δ≡0 消融"；oracle 不是上界。
+
 | 目标书 | 要求 | 状态 | 证据 |
 |---|---|---|---|
 | §1 | 目录结构 `perception/ common/ ballistic/ control/ policies/ evaluation/ configs/ scripts/ tests/ docs/` | **部分** | 全部就位；`isaaclab/` 与 `mujoco/` 改名 `gimbal_lab/`、`simsim_mujoco/`——因为这两个名字会把已安装的 `isaaclab`/`mujoco` 包遮蔽（Python 同名包冲突），决策与代价写在 `docs/PHASE1_2_REPORT.md` §3/§9 |
