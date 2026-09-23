@@ -1,0 +1,8 @@
+scenario              incumbent     v44_far_s7     v45_far_s5       ensemble    E(base)        B
+spin_0                    0.583          0.635          0.613          0.615      0.762    0.853
+spin_5                    0.407          0.407          0.360          0.404      0.387    0.364
+spin_10                   0.447          0.452          0.394          0.445      0.423    0.377
+spin_15                   0.410          0.430          0.370          0.428      0.408    0.447
+spin_20                   0.414          0.426          0.375          0.428      0.406    0.465
+TOTAL hits/ep             26.46          28.42          25.41          27.68
+[ensemble] wrote evaluation\reports\eval_ensemble_track.json

@@ -1,0 +1,19 @@
+scenario              incumbent     v44_far_s7     v45_far_s5       ensemble    E(base)        B
+spin_0                    0.457          0.522          0.495          0.504      0.636    0.782
+spin_5                    0.399          0.391          0.334          0.378      0.380    0.352
+spin_10                   0.377          0.403          0.359          0.386      0.393    0.354
+spin_15                   0.361          0.404          0.354          0.411      0.388    0.407
+spin_20                   0.364          0.397          0.333          0.379      0.393    0.433
+TOTAL hits/ep             23.41          26.26          22.95          25.34
+[ood] ensemble in-distribution 0.403, budget 35%
+      in_distribution      hit=0.403 drop=  0.0% ok
+      delay_90ms           hit=0.393 drop=  2.4% ok
+      delay_120ms          hit=0.399 drop=  1.0% ok
+      omega_22             hit=0.369 drop=  8.4% ok
+      omega_25             hit=0.373 drop=  7.5% ok
+      omega_30             hit=0.366 drop=  9.1% ok
+      depth_error_10pct    hit=0.403 drop= -0.1% ok
+      depth_error_15pct    hit=0.401 drop=  0.5% ok
+      near_0p8_1p2m        hit=0.458 drop=-13.6% ok
+      far_8_12m            hit=0.285 drop= 29.3% ok
+[ensemble] wrote evaluation\reports\eval_ensemble_ood.json
