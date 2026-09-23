@@ -99,6 +99,13 @@ class ChainVecCfg:
     #                    then ramps during the episode (goal 9 "spin acceleration / deceleration").
     two_plate_frac: float = 0.0
     spin_accel_max: float = 0.0
+    # Fraction of envs whose spin is drawn from the *slow* band (0-1 rad/s) regardless of the stage.
+    # The curriculum's stage sets `spin_rad_s = (0, spin_max)`, so by the last stage only ~5% of envs
+    # are below 1 rad/s and the policy forgets the stationary case: measured on v24_s7, the
+    # stationary hit rate fell from 0.770 (its own base) to 0.576 during the run.  Keeping a floor of
+    # slow envs is cheap insurance against that forgetting.
+    static_frac: float = 0.0
+    static_spin_max_rad_s: float = 1.0
     # Target *translation* (goal 9 stages 1-2: straight / lateral / diagonal / S curve / stop-and-go /
     # random acceleration).  The twin had none -- the ring only spun in place -- which also made
     # Baseline A ("constant velocity prediction") untestable.  Default "static" keeps every existing
@@ -466,6 +473,10 @@ class ChainVecEnv:
             self.motion_duty[idx] = u((0.4, 0.6), n)
         self.radius[idx] = cfg.ring_radius_m * u((0.92, 1.08), n)
         self.spin[idx] = u(cfg.spin_rad_s, n)
+        if cfg.static_frac > 0.0:
+            slow = self._rand(n) < cfg.static_frac
+            slow_spin = u((0.0, cfg.static_spin_max_rad_s), n)
+            self.spin[idx] = torch.where(slow, slow_spin, self.spin[idx])
         if cfg.two_plate_frac > 0.0:
             two = self._rand(n) < cfg.two_plate_frac
             self.plate_active[idx, 1] = ~two          # keep plates 0 and 2 (opposite each other)

@@ -134,6 +134,20 @@ class ExtraDrAxesTests(unittest.TestCase):
 class TargetGeneratorTests(unittest.TestCase):
     """Goal 9: two-plate robots and spin acceleration/deceleration must exist in the twin."""
 
+    def test_static_band_floor_keeps_slow_targets_at_every_stage(self):
+        """The curriculum must not let the policy forget the stationary case (goal 16 + §19 statics)."""
+
+        def share(frac: float) -> float:
+            env = ChainVecEnv(num_envs=512,
+                              cfg=ChainVecCfg(spin_rad_s=(0.0, 20.0), static_frac=frac,
+                                              episode_seconds=1.0),
+                              seed=3, device="cpu")
+            env.reset()
+            return float((env.spin < 1.0).float().mean())
+
+        self.assertLess(share(0.0), 0.10)
+        self.assertAlmostEqual(share(0.25), 0.28, delta=0.06)
+
     def test_goal18_metric_set_is_present_and_sane(self):
         """Goal 18 lists a specific metric set; the environment must actually report all of it."""
 
