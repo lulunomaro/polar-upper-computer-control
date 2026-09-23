@@ -1,4 +1,12 @@
-# Fire-channel transfer: measured logits in both engines (2026-09-23)
+ # Fire-channel transfer: measured logits in both engines (2026-09-23)
+ 
+ > **更新（同夜稍后）**：这份报告里 MuJoCo 侧的数字是在**修复第三个 harness 缺陷之前**测的。`scripts/diag_obs_channels.py`
+ > 随后发现 harness 把 `target_valid` 当成"量测还没太旧"（≈0.97）而训练契约是"这一拍有新帧"（≈0.33），
+ > `confidence` 也是两套公式——这正是 logit 漂移的机制。修好后（`OBS_CONTRACT_FIX_20260923.md`）：
+ > s7 的 MuJoCo 静态行 13/29 → **21/30（0.700）**、10 rad/s 8/22 → **16/31（0.516）**，
+ > logit 中位数 +1.60/+0.03 → **+2.53/+0.88**；s11 则从"开 23-25 发全脱靶"变成
+ > **只开 1-3 发**（正确契约下它的触发器几乎不开）。下面表格里的 MuJoCo 列仍然成立，
+ > 但请以 `OBS_CONTRACT_FIX_20260923.md` 与最新 `FINAL_VERDICT.md` 为准。
 
 `DELIVERY_NOTE_20260923.md` has carried "fire transfer is seed dependent (v38_s11 fires 0 shots in
 MuJoCo)" as an open defect.  `scripts/diag_fire_logit.py` drives the **same ONNX** through both

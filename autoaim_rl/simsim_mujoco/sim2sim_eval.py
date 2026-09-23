@@ -103,7 +103,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  base_lead: str = "cv", ring_radius_m: float = 0.3205,
                  target_velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
                  spin_accel_rad_s2: float = 0.0, dropout_p: float | None = None,
-                 max_age_s: float = 0.12) -> dict:
+                 max_age_s: float = 0.12, obs_log: list | None = None) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s,
                            velocity_mps=target_velocity_mps,
@@ -159,9 +159,22 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             if emitted is not None:
                 held = emitted
         best = emitted if emitted is not None else held
-        pnp = best if best is not None else PnPObservation(
-            timestamp=t - builder.max_measurement_age_s, target_valid=False, target_id=0, armor_id=0,
-            x=0.0, y=0.0, z=0.0, armor_yaw=0.0, confidence=0.0)
+        if best is None:
+            pnp = PnPObservation(
+                timestamp=t - builder.max_measurement_age_s, target_valid=False, target_id=0,
+                armor_id=0, x=0.0, y=0.0, z=0.0, armor_yaw=0.0, confidence=0.0)
+        else:
+            # The observation contract the actor was trained on (its own `_obs()`):
+            #   target_valid = "a *new* frame arrived on this control step" (the training twin sees a
+            #   frame on ~1/3 of its 100 Hz steps because the camera runs at 24-45 Hz), and
+            #   confidence   = clamp(1 - range/12, 0.05, 0.99) while fresh, 0 once held.
+            # Measured before this fix (scripts/diag_obs_channels.py): the harness fed valid=0.97 and
+            # confidence 0.562 against the twin's 0.33 / 0.222 -- the same channel carrying two
+            # different meanings, which is what pushed the fire logit from +8.8 (twin) to +0.03.
+            is_fresh = emitted is not None
+            rng_m = float(np.linalg.norm(best.position() - muzzle))
+            conf = float(np.clip(1.0 - rng_m / 12.0, 0.05, 0.99)) if is_fresh else 0.0
+            pnp = dataclasses.replace(best, target_valid=bool(is_fresh), confidence=conf)
         # the twin's `meas_age`: time since the measurement was captured (equals the transport
         # latency right after a fresh frame, grows while frames are missing) and saturating at the
         # same ceiling the environment uses (`ChainVecCfg.max_latency_s`): the actor was never shown
@@ -176,6 +189,10 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                                               imu_pitch_rate=state["pitch_rate"]),
                             ShooterObservation(bullet_speed_mps, 0.01), now=t, dt=dt,
                             previous_action=prev_action, age_s=age_s)
+        if obs_log is not None:
+            # goal 22 debugging: the observation the actor is actually handed, so the twin and the
+            # harness can be compared channel by channel (scripts/diag_obs_channels.py)
+            obs_log.append(np.array(obs, dtype=float))
         # the trigger still needs a *fresh* frame (the twin's gate requires `meas_valid`), while the
         # aim path runs on the held measurement, exactly as the environment does
         delta, fire_req = policy(obs, emitted is not None)
