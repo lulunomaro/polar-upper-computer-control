@@ -78,14 +78,18 @@ def deterministic_hit_rate(ppo: RecurrentPPO, env: ChainVecEnv, steps: int = 50)
 
 
 def scenario_sweep(ppo: RecurrentPPO, spins=(0.0, 5.0, 10.0, 15.0, 20.0),
-                   steps: int = 200, num_envs: int = 128, seed: int = 11) -> dict:
+                   steps: int = 200, num_envs: int = 128, seed: int = 11,
+                   base_lead: str = "cv") -> dict:
     """Per-scenario hit rate.  The GRU hidden state is threaded exactly like the training rollout
     (goal 4/26): an earlier version zeroed it every step, which scored a *memoryless* policy and
     disagreed with the curriculum gate, which did thread it."""
 
     out = {}
     for spin in spins:
-        cfg = ChainVecCfg(spin_rad_s=(spin, spin), episode_seconds=steps / 100.0)
+        # the sweep must use the *training* base: a ring-trained actor scored on the CV base is
+        # measured on a different task (the same class of mismatch found four times today)
+        cfg = ChainVecCfg(spin_rad_s=(spin, spin), episode_seconds=steps / 100.0,
+                          base_lead=base_lead)
         env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device=ppo.device)
         obs, critic = env.reset()
         hidden = ppo.policy.initial_hidden(env.num_envs, ppo.device)
@@ -257,7 +261,7 @@ def main(argv=None) -> int:
                                       normalize_advantage=bool(rl["normalize_advantage"]),
                                       fire_bc_weight=float(args.fire_bc_weight)),
                           device=args.device)
-    before = scenario_sweep(ppo)
+    before = scenario_sweep(ppo, base_lead=args.base_lead)
     t0 = time.perf_counter()
     history = []
     log_path = Path(args.out).with_suffix(".history.jsonl")
@@ -322,7 +326,7 @@ def main(argv=None) -> int:
                   f"hit={info['hit_rate']:.3f} kl={entry['kl']:+.4f} "
                   f"t={line['wall_s']:.0f}s", flush=True)
     wall = time.perf_counter() - t0
-    after = scenario_sweep(ppo)
+    after = scenario_sweep(ppo, base_lead=args.base_lead)
     ppo.save(args.checkpoint, net_cfg)
     report = {
         "iterations": args.iterations,
