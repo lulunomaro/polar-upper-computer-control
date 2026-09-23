@@ -1,0 +1,7 @@
+onnx=actor.onnx  base_lead=ring_track
+twin   spin=0              n= 1600 mean=+8.822 p05=+6.705 p50=+9.028 p95=+11.063 frac>0=0.988
+mujoco spin=0              n=  600 mean=+1.648 p05=-0.996 p50=+1.595 p95=+5.875 frac>0=0.790
+                           shots=29 hits=13 rate=0.448
+twin   spin=10             n= 1600 mean=+8.577 p05=+6.344 p50=+8.800 p95=+11.099 frac>0=0.991
+mujoco spin=10             n=  600 mean=+0.814 p05=-0.998 p50=+0.032 p95=+4.808 frac>0=0.500
+                           shots=22 hits=8 rate=0.364

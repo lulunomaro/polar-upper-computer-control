@@ -1,0 +1,5 @@
+[v36] v35 finished; starting motion-curriculum run 23:04:25
+[v36] seed=7 start 23:04:25 -> evaluation\reports\rl_train_v36_motion_s7.json
+[v36] seed=7 exit=0 23:22:42
+[v36] seed=11 start 23:22:42 -> evaluation\reports\rl_train_v36_motion_s11.json
+[v36] seed=11 exit=0 23:39:00
