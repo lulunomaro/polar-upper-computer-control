@@ -89,7 +89,8 @@ class ForceFirePolicy:
 
 def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
                  seed: int = 0, distance_m: float = 5.0,
-                 bullet_speed_mps: float = 25.0, debug: bool = False) -> dict:
+                 bullet_speed_mps: float = 25.0, debug: bool = False,
+                 camera_hz: float = 30.0) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s)
     sensor = VirtualPnPSensor(camera=CameraIntrinsics(), config=VirtualPnPConfig(), seed=seed)
@@ -106,12 +107,22 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     prev_measurement_t = 0.0
     prev_seen_ts = None                # capture stamp of the newest frame we have seen
     steps = int(round(seconds / dt))
+    # Camera cadence.  The training environment only refreshes the measurement (and therefore the
+    # analytic CV lead) on a new frame, 24-45 Hz against a 100 Hz control loop.  Feeding the Virtual
+    # PnP sensor every control step makes it a 100 Hz camera: identical per-frame noise divided by a
+    # 10 ms gap inflates the two-point velocity by ~2-4x.  Measured with the old wiring: even the
+    # delta=0 policy scored 0/19 on a stationary target with a 4.7 deg aim error.  Hold the frame.
+    frame_period = 1.0 / max(camera_hz, 1e-6)
+    last_frame_t = -1e9
+    dets: list = []
     for k in range(steps):
         t = (k + 1) * dt
         state = gimbal.state
         plates, normals = ring.state(t)
-        dets = sensor.step(t, plates, [math.atan2(n[1], n[0]) for n in normals],
-                           state["yaw"], state["pitch"], muzzle_world=muzzle)
+        if t - last_frame_t >= frame_period - 1e-9:
+            last_frame_t = t
+            dets = sensor.step(t, plates, [math.atan2(n[1], n[0]) for n in normals],
+                               state["yaw"], state["pitch"], muzzle_world=muzzle)
         best = max(dets, key=lambda d: d.confidence, default=None)
         pnp = best or PnPObservation(timestamp=t - builder.max_measurement_age_s,
                                      target_valid=False, target_id=0, armor_id=0, x=0.0, y=0.0,
@@ -206,17 +217,20 @@ def main(argv=None) -> int:
     ap.add_argument("--debug", action="store_true")
     ap.add_argument("--force_fire", action="store_true",
                     help="ablation: ignore the learned trigger, fire whenever the gate allows")
+    ap.add_argument("--camera_hz", type=float, default=30.0,
+                    help="camera cadence of the harness; the twin runs 24-45 Hz")
     args = ap.parse_args(argv)
     policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
     if args.force_fire:
         policy = ForceFirePolicy(policy)
     results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed,
-                                                 debug=args.debug)
+                                                 debug=args.debug, camera_hz=args.camera_hz)
                for s in args.spins}
     report = {"engine": "mujoco", "policy": args.policy,
               "policy_path": args.onnx if args.policy == "onnx" else None,
               "asset": "gimbal_lab/assets/gimbal.xml", "seconds": args.seconds,
               "force_fire": bool(args.force_fire),
+              "camera_hz": args.camera_hz,
               "scenarios": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

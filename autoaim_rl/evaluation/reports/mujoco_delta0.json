@@ -1,0 +1,56 @@
+{
+  "engine": "mujoco",
+  "policy": "baseline",
+  "policy_path": null,
+  "asset": "gimbal_lab/assets/gimbal.xml",
+  "seconds": 3.0,
+  "force_fire": false,
+  "camera_hz": 30.0,
+  "scenarios": {
+    "spin_0_rad_s": {
+      "spin_rad_s": 0.0,
+      "shots": 24,
+      "hits": 11,
+      "hit_rate": 0.4583333333333333,
+      "mean_aim_error_deg": 2.8224367506135497,
+      "frames_seen": 73,
+      "frames_dropped": 0
+    },
+    "spin_5_rad_s": {
+      "spin_rad_s": 5.0,
+      "shots": 22,
+      "hits": 5,
+      "hit_rate": 0.22727272727272727,
+      "mean_aim_error_deg": 3.3806840631031543,
+      "frames_seen": 73,
+      "frames_dropped": 0
+    },
+    "spin_10_rad_s": {
+      "spin_rad_s": 10.0,
+      "shots": 23,
+      "hits": 10,
+      "hit_rate": 0.43478260869565216,
+      "mean_aim_error_deg": 3.3384971229089455,
+      "frames_seen": 73,
+      "frames_dropped": 0
+    },
+    "spin_15_rad_s": {
+      "spin_rad_s": 15.0,
+      "shots": 23,
+      "hits": 8,
+      "hit_rate": 0.34782608695652173,
+      "mean_aim_error_deg": 3.0461418268847,
+      "frames_seen": 73,
+      "frames_dropped": 0
+    },
+    "spin_20_rad_s": {
+      "spin_rad_s": 20.0,
+      "shots": 22,
+      "hits": 10,
+      "hit_rate": 0.45454545454545453,
+      "mean_aim_error_deg": 3.6148565284306797,
+      "frames_seen": 73,
+      "frames_dropped": 0
+    }
+  }
+}

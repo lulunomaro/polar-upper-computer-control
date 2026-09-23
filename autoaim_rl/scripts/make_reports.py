@@ -85,13 +85,15 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json") -> None:
     train = _load(train_json)
     mujoco = _load("mujoco_eval.json")
     forced = _load("mujoco_forced_fire.json")
+    delta0 = _load("mujoco_delta0.json")
     baselines = _load("baselines.json")
     isaac = _load("isaac_gimbal_chain.json")
     lines = ["# Sim2Sim 差异报告（Isaac/twin vs MuJoCo）", "",
              "同一冻结策略、同一场景表；不同物理引擎。MuJoCo 用同一个 MJCF 资产与同一套 PID/观测/弹道代码，",
              "只换引擎，因此表里的差就是**引擎/模型差**，不是两套玩具模型之差。", "",
-             "| 场景 | twin 训练前 | twin 训练后 | MuJoCo(ONNX, 学习开火) | MuJoCo(强制开火) |",
-             "|---|---|---|---|---|"]
+             "| 场景 | twin 训练前 | twin 训练后 | MuJoCo(ONNX, 学习开火) | MuJoCo(强制开火) |"
+             " MuJoCo(Δ=0) |",
+             "|---|---|---|---|---|---|"]
     keys = ["spin_0_rad_s", "spin_5_rad_s", "spin_10_rad_s", "spin_15_rad_s", "spin_20_rad_s"]
     for key in keys:
         before = train["scenarios_before_training"][key]["hit_rate"] if train else None
@@ -99,8 +101,11 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json") -> None:
         mj = mujoco["scenarios"][key]["hit_rate"] if mujoco and key in mujoco["scenarios"] else None
         ff = (forced["scenarios"][key]["hit_rate"]
               if forced and key in forced["scenarios"] else None)
+        d0 = (delta0["scenarios"][key]["hit_rate"]
+              if delta0 and key in delta0["scenarios"] else None)
         fmt = lambda v: "-" if v is None else f"{v:.3f}"     # noqa: E731
-        lines.append(f"| {key} | {fmt(before)} | {fmt(after)} | {fmt(mj)} | {fmt(ff)} |")
+        lines.append(f"| {key} | {fmt(before)} | {fmt(after)} | {fmt(mj)} | {fmt(ff)} | "
+                     f"{fmt(d0)} |")
     if isaac:
         lines += ["", "Isaac Lab 执行链验收（`isaac_gimbal_chain.json`）：",
                   f"- 力矩探针：{isaac['torque_probe_acc_rad_s2']:.2f} rad/s²（0.5 N·m）",
@@ -136,7 +141,14 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json") -> None:
               f"2. 同一批场景 twin 训练后均值 {np.mean(twin_after):.3f}（共 {len(twin_after)} 个），"
               f"MuJoCo 均值 {np.mean([v['hit_rate'] for v in mj_sc.values()]):.3f}"
               if twin_after and mj_sc else "2. twin / MuJoCo 两侧数据不齐，gap 暂不计算。",
-              "3. **不要现在 fine-tune**（goal §21）：先记录差异，等 MuJoCo 侧的开火门控/接触/时基"
+              (f"3. MuJoCo 里 Δ=0（只打测量点、不加修正）反而是最强的：均值 "
+               f"{np.mean([v['hit_rate'] for v in delta0['scenarios'].values()]):.3f}，"
+               f"高于学习开火 {np.mean([v['hit_rate'] for v in mj_sc.values()]):.3f} 与强制开火 "
+               f"{np.mean([v['hit_rate'] for v in ff_sc.values()]):.3f}。" if delta0 and mj_sc and ff_sc
+               else "3. 缺 Δ=0 对照的 JSON，MuJoCo 侧强弱暂不判断。"),
+              "4. 与 twin 侧同一现象（静止：A/B 0.77–0.82 vs RL 0.26–0.53）合起来看，当前动作头"
+              "学到的是一块**系统性偏置**而不是有用的提前量；下一轮应从零修正或环模型基座出发。",
+              "5. **不要现在 fine-tune**（goal §21）：先记录差异，等 MuJoCo 侧的开火门控/接触/时基"
               "差异定位清楚；当前双引擎差异与 twin 内的高种子方差同量级（±0.1），单次差异不能指导调参。",
               "",
               "## 已知的口径差异（读表时必须知道）",
