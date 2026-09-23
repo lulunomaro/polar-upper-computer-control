@@ -32,7 +32,8 @@ from compare_baselines import _constant_velocity, _ring_model               # no
 from final_comparison import rl_action_fn                                   # noqa: E402
 
 
-def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int) -> dict:
+def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
+             zero_delta: bool = False) -> dict:
     env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device="cpu")
     env.reset()
     req = blocked_gate = blocked_invalid = blocked_timer = spawned = 0
@@ -41,6 +42,9 @@ def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int) -> dict
     delta_hist: list[float] = []
     for _ in range(steps):
         action = np.asarray(fn(env))
+        if zero_delta:
+            action = action.copy()
+            action[:, :3] = 0.0        # keep the learned trigger, throw the aim correction away
         fire_req = action[:, 3] > 0.0
         track = env.tracking_error_deg.detach().cpu().numpy()
         valid = env.meas_valid.detach().cpu().numpy()
@@ -86,6 +90,8 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--no_memory", action="store_true")
+    ap.add_argument("--zero_delta", action="store_true",
+                    help="ablation: keep the learned trigger, force the hit-point correction to 0")
     args = ap.parse_args(argv)
     if (args.checkpoint is None) == (args.baseline is None):
         ap.error("pass exactly one of --checkpoint / --baseline")
@@ -106,7 +112,8 @@ def main(argv=None) -> int:
     for spin in args.spins:
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
                           episode_seconds=args.steps / ChainVecCfg().control_hz)
-        r = evaluate(cfg, make_fn(), args.num_envs, args.steps, args.seed)
+        r = evaluate(cfg, make_fn(), args.num_envs, args.steps, args.seed,
+                     zero_delta=args.zero_delta)
         print(f"{spin:6.0f} {r['hit_rate']:6.3f} {r['shots']:6.2f} {r['hits']:6.2f} "
               f"{r['fire_requests']:7.1f} {r['spawned']:7.1f} {r['blocked_gate']:9.1f} "
               f"{r['blocked_invalid']:8.1f} {r['blocked_timer']:8.1f} {r['gate_open_frac']:10.3f} "
