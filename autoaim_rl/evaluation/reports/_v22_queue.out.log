@@ -1,0 +1,5 @@
+[v22] v21 finished; starting zero-init + default-std run 14:54:28
+[v22] seed=7 start 14:54:28 -> evaluation\reports\rl_train_v22_zeroBigStd_s7.json
+[v22] seed=7 exit=0 15:08:09
+[v22] seed=11 start 15:08:09 -> evaluation\reports\rl_train_v22_zeroBigStd_s11.json
+[v22] seed=11 exit=0 15:21:54
