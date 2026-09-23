@@ -1,5 +1,5 @@
 {
-  "checkpoint": "checkpoints\\best_actor_v9_s7.pt",
+  "checkpoint": "checkpoints\\best_actor_v21_zero_s7.pt",
   "scenarios": {
     "spin_0_rad_s": {
       "baseline_A_constant_velocity": {
@@ -18,9 +18,9 @@
         "hits": 12.984375
       },
       "rl_policy": {
-        "hit_rate": 0.48463180661201477,
-        "shots": 13.3046875,
-        "hits": 7.171875
+        "hit_rate": 0.7876690626144409,
+        "shots": 13.890625,
+        "hits": 12.15625
       }
     },
     "spin_5_rad_s": {
@@ -40,9 +40,9 @@
         "hits": 3.859375
       },
       "rl_policy": {
-        "hit_rate": 0.4560050368309021,
-        "shots": 10.0546875,
-        "hits": 4.4453125
+        "hit_rate": 0.5204176902770996,
+        "shots": 6.9375,
+        "hits": 3.453125
       }
     },
     "spin_10_rad_s": {
@@ -62,9 +62,9 @@
         "hits": 3.7890625
       },
       "rl_policy": {
-        "hit_rate": 0.28196024894714355,
-        "shots": 3.9609375,
-        "hits": 1.4765625
+        "hit_rate": 0.3469640910625458,
+        "shots": 4.6328125,
+        "hits": 2.1171875
       }
     },
     "spin_15_rad_s": {
@@ -84,9 +84,9 @@
         "hits": 4.7578125
       },
       "rl_policy": {
-        "hit_rate": 0.2246093899011612,
-        "shots": 1.1484375,
-        "hits": 0.375
+        "hit_rate": 0.2918805778026581,
+        "shots": 1.78125,
+        "hits": 0.9140625
       }
     },
     "spin_20_rad_s": {
@@ -106,9 +106,9 @@
         "hits": 4.34375
       },
       "rl_policy": {
-        "hit_rate": 0.27330729365348816,
-        "shots": 1.1015625,
-        "hits": 0.46875
+        "hit_rate": 0.2083333432674408,
+        "shots": 0.96875,
+        "hits": 0.3828125
       }
     }
   }
