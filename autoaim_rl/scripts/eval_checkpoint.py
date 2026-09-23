@@ -118,6 +118,10 @@ def main(argv=None) -> int:
                          "ring-trained actor evaluated on the CV base (or the reverse) is scored "
                          "against a different task.  Baselines are unaffected (they build their own "
                          "aim point with the environment's lead switched off).")
+    ap.add_argument("--near_frac", type=float, default=0.0,
+                    help="distance-bucket fractions the policy was *trained* with; pass them so the "
+                         "evaluation uses the same distance distribution (v24 trains with 0.2/0.2)")
+    ap.add_argument("--far_frac", type=float, default=0.0)
     args = ap.parse_args(argv)
     policy = load_policy(args.checkpoint)
     report: dict = {"checkpoint": args.checkpoint, "num_envs": args.num_envs,
@@ -127,7 +131,9 @@ def main(argv=None) -> int:
         key = f"spin_{spin:g}_rad_s"
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
                           episode_seconds=args.steps / ChainVecCfg().control_hz,
-                          base_lead=args.base_lead)
+                          base_lead=args.base_lead,
+                          near_frac=args.near_frac,
+                          far_frac=args.far_frac)
         row: dict = {}
         for name, fn, base in (("A_cv", _constant_velocity, False),
                                ("B_ring", _ring_model, False),
