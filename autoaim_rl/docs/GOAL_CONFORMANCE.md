@@ -29,7 +29,7 @@
 | §16 | 课程按成功率升级，不许按固定步数 | **完成** | `configs/curriculum.yaml` + `train_recurrent_ppo.py::curriculum_ladder`；实测：v21 第一次靠判据（0.611 ≥ 0.59）升级，其余版本被安全阀推动（记录在报告 §10.1） |
 | §17 | Recurrent PPO 配置项（num_envs/lr/gamma/gae/clip/entropy/value_coef/rollout/batch/epochs/gru/max_grad） | **完成** | `configs/rl.yaml`；CLI 覆盖 `--iterations/--num-envs/--seed/...` + 本轮新增 `--base_lead/--init_noise_std/--init_fire_logit/--dr_curriculum/--spin_max/--near_frac/--far_frac/--aim_shaping_weight/--correction_penalty/--jerk_penalty` |
 | §18 | 指标：命中/脱靶/中心命中/开火数/首发时间/瞄准误差/饱和/限位/无效开火/丢帧恢复 + 按场景分类 | **部分** | twin `_info()` + `rl_train_*.json` + `scripts/eval_checkpoint.py`（命中率、每回合命中数、开火数、Δ≡0 消融、MuJoCo 三列）；**首发时间/伤害-时间曲线未实现** |
-| §19 | Baseline A/B + 同场景对比 | **完成** | `evaluation/baselines.py` + `scripts/compare_baselines.py` + `scripts/final_comparison.py`；新增 **E 基线**（环境解析基座 + Δ≡0）与 Z（CV Δ≡0）；纠正了"基线被加两次提前量"的对照台缺陷（报告 §6） |
+| §19 | Baseline A/B + 同场景对比 | **完成（含天花板测量）** | `evaluation/baselines.py` + `compare_baselines.py` + `final_comparison.py`；新增 **E 基线**（环境解析基座 + Δ≡0）、Z（CV Δ≡0）与 **oracle 天花板**（特权瞄准，仅分析用）。纠正了"基线被加两次提前量"的对照台缺陷（报告 §6）。天花板实测：**连特权瞄准都只拿 24.1 命中/回合，低于 B 的 ~28.9**（只在 5 rad/s 领先），说明本 twin 里 B 已接近上限（报告 §10.8） |
 | §20 | MuJoCo Sim2Sim，只共享 spec/policy，不复制 Isaac 实现 | **完成** | `simsim_mujoco/gimbal_model.py` + `sim2sim_eval.py`（共享 ObservationBuilder/Ballistic/PID/场景表，引擎独立） |
 | §21 | 第一阶段禁止 fine-tune，先出差异报告 | **完成** | 决策记录：**不 fine-tune**（`evaluation/reports/sim2sim_report.md` 结论段）；差异报告含逐场景表 + 延迟敏感度（`mujoco_latency_sensitivity.json`） |
 | §22 | Sim2Sim 验收表 + gap | **部分** | `evaluation/reports/sim2sim_report.md` 有 5 列（twin 前/后、MuJoCo 学习开火/强制开火/Δ=0）；gap 仍大：v25_s11 学习开火 0.391/0.250/0.167 vs Δ=0 0.458/0.435/0.455。**并修掉了 MuJoCo 侧"100 Hz 相机"缺陷**（报告 §5 前身） |
@@ -52,10 +52,11 @@
 
 ## 仍未达标的核心项（不粉饰）
 
-1. **§19/§22 的核心目标"RL ≥ 传统基线"还没有在同一基座上达成**。当前最好：v25_s11 26.19、
-   v26_s7 24.08 命中/回合；它的**自己的基座 E 是 26.61**，基线 B 约 28.9。
-   已定位到两处剩余损失：动作头对基座仍 −0.4~−2.5（v26 把修正量压到 2.5 cm 后主要是**抖动**
-   关闭门控，v30 用 `--jerk_penalty 1.0` 打），触发器相对"门控允许就打"少打 20–25%（v28 打）。
+1. **§19/§22 的核心目标"RL ≥ 传统基线"还没有在同一基座上达成**，但天花板测量（§10.8）说明
+   **本 twin 里 B 已接近上限**：连读真值、按飞行时间前推、还在 4 板里挑正面的 oracle 也只有
+   24.1 命中/回合（B ~28.9、E 26.3、最好 RL v25_s11 26.19）。已定位的两处剩余损失：
+   动作头对基座仍 −0.4~−2.5（**抖动**关闭门控，v30 用 `--jerk_penalty 1.0` 打），
+   触发器相对"门控允许就打"少打 20–25% 且挑的时刻更差（v28 冻结触发器 / v33 开火 BC 打）。
 2. **§22 Sim2Sim gap**：MuJoCo 侧学习开火仍低于 Δ=0（0.391/0.250/0.167 vs 0.458/0.435/0.455）。
 3. **§23 OOD**：近距/远距/ω22 三条超预算（v24/v27 在打）。
 4. **§12 DR 的 9 条轴未接线**（清单见上）。
