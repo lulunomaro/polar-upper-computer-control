@@ -1,0 +1,63 @@
+# 目标书逐条对照（RM 自瞄 RL）
+
+这份索引把目标书（`pasted-text-1.txt`，2117 行）每一个编号要求映射到**可复核的证据**：
+文件、命令、产物。状态只有三种写法：
+
+* **完成** —— 有跑过的测试/实测数字；
+* **部分** —— 有实现，但验收数字未达目标书的口径或仍有缺口（缺什么写在证据里）；
+* **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
+
+更新时间 2026-09-23。总测试数 **123**（`cd autoaim_rl; python -m unittest discover -s tests`）。
+
+| 目标书 | 要求 | 状态 | 证据 |
+|---|---|---|---|
+| §1 | 目录结构 `perception/ common/ ballistic/ control/ policies/ evaluation/ configs/ scripts/ tests/ docs/` | **部分** | 全部就位；`isaaclab/` 与 `mujoco/` 改名 `gimbal_lab/`、`simsim_mujoco/`——因为这两个名字会把已安装的 `isaaclab`/`mujoco` 包遮蔽（Python 同名包冲突），决策与代价写在 `docs/PHASE1_2_REPORT.md` §3/§9 |
+| §2 | 统一数据结构 `PnPObservation` / `GimbalObservation` / `ShooterObservation` | **完成** | `common/interfaces.py`；`tests/test_phase1_interfaces.py` |
+| §3 | ObservationBuilder + 训练/部署同一实现 + 禁速度/角速度真值 | **完成** | `common/observations/builder.py`（21 维 = 17 标量 + 4 上一动作，含 `measurement_age`）；`tests/test_phase8_chain_vec_env.py::test_observation_matches_the_numpy_builder`（twin 与 builder 逐位一致）；禁字段断言在 phase1/phase5/phase8 测试 |
+| §4 | Recurrent PPO：MLP→GRU→Aim head/Fire head，输出命中点修正 + 开火，禁 torque/current | **完成** | `policies/networks.py`；导出契约 `exports/actor_*.json` 的 `action_layout`；`policies/export.py`（`critic_included: false`） |
+| §5 | 非对称 Actor-Critic，Critic 可用特权信息，部署只导 Actor | **完成** | `NetworkCfg(critic_obs_dim=39)`；`tests/test_phase8_chain_vec_env.py::test_critic_sees_privileged_information_the_actor_does_not`；ONNX 只含 obs+hidden |
+| §6 | Isaac Lab 云台模型（质量/惯量/限位/阻尼/摩擦/力矩/速度/加速度） | **完成** | `gimbal_lab/assets/gimbal.xml` + `gimbal_lab/scripts/isaac_gimbal_chain.py` → `PASS_RUNTIME_BOUNDED`；产物 `evaluation/reports/isaac_gimbal_chain.json`（力矩探针 2.47 rad/s²、常数参考 p95 yaw 0.054°） |
+| §7 | PID 双环 + 真实参数迁移 + 可 DR | **完成** | `control/pid.py`（位置环→速度环→惯量/摩擦/重力，力矩限幅真实）；与固件 7 个增益逐位一致（`configs/robot.yaml`）；PID 增益 DR 轴**未接线**（列在 §12 行） |
+| §8 | Ballistic Solver + 数值迭代 + 单测 | **完成** | `ballistic/solver.py`（闭式 + Newton polish）；用**独立 RK4** 验证 5 m/10 m 处 < 5 mm；`tests/test_phase2_ballistic.py` |
+| §9 | 目标运动/自转生成器（含 S 曲线、stop-and-go、随机加速、自转反转换向） | **部分** | twin：常量/随机自转、自转反转（`spin_flip_per_s`）、距离/仰角随机；**S 曲线/stop-and-go/随机加速度模式未接线**（当前是自转为主） |
+| §10 | Virtual PnP：距离相关深度噪声、偏置、置信度、延迟、抖动、丢帧/连丢、离群 | **完成** | `perception/virtual_pnp.py`（σ_depth=f(distance) 实测 8 m/1 m ≈ 8×，8.0±2.5）；`tests/test_phase5_virtual_pnp.py` 11 项 |
+| §11 | 真实延迟队列（不是加随机数）+ `measurement_age` 进观测 | **完成** | `perception/virtual_pnp.py` 的 `_queue`；`builder.build(..., age_s=...)`；`deployment/onnx_runtime.py` 里无新帧时 age 增长（`tests/test_phase10_deployment_runtime.py`） |
+| §12 | Strong DR 清单 | **部分** | twin 已接线 12 轴（距离/自转/反转/延迟/深度/横向/yaw/丢帧/弹速/火力延迟/惯量/摩擦）；**未接线**：PID 增益、质量、阻尼、回齿、散布、离群、时间戳抖动、枪口偏移/枪管安装误差、2/4 板切换、自转加/减速——取值与出处已在 `configs/domain_randomization.yaml`（`spec_only_not_wired`），缺口清单在 `docs/PHASE1_2_REPORT.md` §9 |
+| §13 | DR 强度课程 DR0→DR7，不许一上来全开 | **完成**（代码） | `ChainVecCfg.dr_scale`（0 = 全部塌到中点，任务轴不动）+ `--dr_curriculum` 按 `configs/curriculum.yaml` 的 DRx.scale 逐级升；`tests/test_phase8_chain_vec_env.py::DrCurriculumTests` 2 项 |
+| §14 | 奖励：命中/中心命中/伤害/有效开火 − 脱靶/弹药/饱和/限位/抖动 + 稠密 shaping，且 hit ≫ shaping | **完成** | `gimbal_lab/envs/chain_vec_env.py` 奖励项；新增 `aim_quality_weight`（命中点质量，goal §14 的 `impact_point_distance_reward`）；`tests/...::AimQualityShapingTests` |
+| §15 | 训练用弹道与评测用弹道**互相独立** | **完成** | 训练侧 = twin 的扫掠线段判定；评测侧 = `evaluation/projectile.py`（独立 RK4），MuJoCo 用它打分 |
+| §16 | 课程按成功率升级，不许按固定步数 | **完成** | `configs/curriculum.yaml` + `train_recurrent_ppo.py::curriculum_ladder`；实测：v21 第一次靠判据（0.611 ≥ 0.59）升级，其余版本被安全阀推动（记录在报告 §10.1） |
+| §17 | Recurrent PPO 配置项（num_envs/lr/gamma/gae/clip/entropy/value_coef/rollout/batch/epochs/gru/max_grad） | **完成** | `configs/rl.yaml`；CLI 覆盖 `--iterations/--num-envs/--seed/...` + 本轮新增 `--base_lead/--init_noise_std/--init_fire_logit/--dr_curriculum/--spin_max/--near_frac/--far_frac/--aim_shaping_weight/--correction_penalty/--jerk_penalty` |
+| §18 | 指标：命中/脱靶/中心命中/开火数/首发时间/瞄准误差/饱和/限位/无效开火/丢帧恢复 + 按场景分类 | **部分** | twin `_info()` + `rl_train_*.json` + `scripts/eval_checkpoint.py`（命中率、每回合命中数、开火数、Δ≡0 消融、MuJoCo 三列）；**首发时间/伤害-时间曲线未实现** |
+| §19 | Baseline A/B + 同场景对比 | **完成** | `evaluation/baselines.py` + `scripts/compare_baselines.py` + `scripts/final_comparison.py`；新增 **E 基线**（环境解析基座 + Δ≡0）与 Z（CV Δ≡0）；纠正了"基线被加两次提前量"的对照台缺陷（报告 §6） |
+| §20 | MuJoCo Sim2Sim，只共享 spec/policy，不复制 Isaac 实现 | **完成** | `simsim_mujoco/gimbal_model.py` + `sim2sim_eval.py`（共享 ObservationBuilder/Ballistic/PID/场景表，引擎独立） |
+| §21 | 第一阶段禁止 fine-tune，先出差异报告 | **完成** | 决策记录：**不 fine-tune**（`evaluation/reports/sim2sim_report.md` 结论段）；差异报告含逐场景表 + 延迟敏感度（`mujoco_latency_sensitivity.json`） |
+| §22 | Sim2Sim 验收表 + gap | **部分** | `evaluation/reports/sim2sim_report.md` 有 5 列（twin 前/后、MuJoCo 学习开火/强制开火/Δ=0）；gap 仍大：v25_s11 学习开火 0.391/0.250/0.167 vs Δ=0 0.458/0.435/0.455。**并修掉了 MuJoCo 侧"100 Hz 相机"缺陷**（报告 §5 前身） |
+| §23 | OOD 测试 + 渐进退化曲线 + 预算 | **部分** | `evaluation/reports/robustness_report.md`（延迟 90/120 ms、ω22/25/30、深度 10/15%、近距、远距）+ **可执行门** `scripts/check_ood_budget.py`（预算 35%）；当前仍超预算：近距 −77%、远距 −70%、ω22 −48% |
+| §24 | Safety Wrapper（NaN/Inf/限幅/限位/参考速度加速度/开火许可/fallback） | **完成** | `deployment/safety.py`；7 项测试 |
+| §25 | ONNX 含 hidden，PyTorch≈ORT | **完成** | `policies/export.py` + `scripts/export_actor.py`；`tests/test_phase9_onnx_export.py`（两步传播 + ≤1e-5）；每份导出都有 `*_max_abs_error` 记录（实测 ~1e-7） |
+| §26 | 部署运行时：RL 与视觉解耦、无新帧时 age 增长、GRU 保持 | **完成** | `deployment/onnx_runtime.py`；`tests/test_phase10_deployment_runtime.py`（100 Hz RL / 30 Hz 相机 / 1000 Hz PID，stale 帧下 age 增长） |
+| §27 | Shadow Mode（只记录、不下发） | **部分** | `deployment/shadow_mode.py` + 3 项测试（结构上无下发接口）；**未接真机** |
+| §28 | 实车不发射测试 | **未做（外部依赖）** | 需要真机与操作者 |
+| §29 | 实车低射频实测 | **未做（外部依赖）** | 需要真机、弹药与场地 |
+| §30 | Real-to-Sim 校准（用实车日志更新 DR 分布，而不是直接过拟合） | **未做（外部依赖）** | 需要日志：延迟分布、PnP 噪声/偏置、电机响应、yaw/pitch 加速度、弹速、火力延迟、散布。脚本侧的接口是 `configs/domain_randomization.yaml` |
+| §31/§32 | 阶段顺序 + 每阶段验收与产物 | **完成** | `docs/PHASE1_2_REPORT.md`（§1–§10.6，含每个负结果）与本文件；每阶段都有命令、产物路径、测试数 |
+| §33 | 统一坐标系与转换模块 | **完成** | `common/transforms/`；`tests/test_phase1_interfaces.py` 覆盖四元数/欧拉/坐标轴约定 |
+| §34 | 单调时钟 + 三种时间戳 + measurement_age | **完成** | `common/interfaces.py` 时间戳字段；`builder` 的 `age_s`；`tests/test_phase1_interfaces.py` |
+| §35 | Debug 日志（obs/hidden 统计/action/PnP/命中点/弹道/实际角/PID/开火/奖励/命中） | **部分** | `scripts/_diag_fire_gate.py`（开火分解 + gate 开放率 + 修正量有符号均值）、`scripts/diag_memory_eval.py`、`sim2sim_eval.py --debug`；**GRU hidden 统计与"奖励分量逐项记录"未做** |
+| §36 | 配置文件（robot/camera/ballistic/rl/reward/curriculum/domain_randomization/evaluation/mujoco/deployment） | **完成** | `configs/` 共 10 个 yaml；`tests/test_phase1_configs.py` 检查与代码字段一致 |
+| §37 | 产物：Isaac 环境/Recurrent PPO/DR/课程/Ballistic/PID/虚拟 PnP/目标生成器/Baseline/评测脚本/MuJoCo/OOD/ONNX/runtime/文档 + `checkpoints/best_actor.pt`、`exports/actor.onnx`、`reports/{isaac_eval,mujoco_eval,sim2sim_report,robustness_report}` | **完成** | 全部存在；本轮新增 `scripts/eval_checkpoint.py`（一键验收包）与 `scripts/summarize_evals.py`（汇总表 `evaluation/reports/EVAL_TABLE.md`） |
+| §38 | 不虚构结果、每个结论有 benchmark | **完成** | 所有负结果（v4/v5/v10/v12/v17/v22/v23）与正结果都带 JSON 产物；本文件即"证据索引" |
+| §39 | TASK 1–14 顺序 | **完成** | TASK 1–6 仓库扫描/架构（报告 §1）；TASK 7–8 接口/配置；TASK 9 弹道；TASK 10 Isaac 最小环境；TASK 11 PID 跟踪；TASK 12 虚拟 PnP；TASK 13 端到端 dry-run；TASK 14 Recurrent PPO |
+
+## 仍未达标的核心项（不粉饰）
+
+1. **§19/§22 的核心目标"RL ≥ 传统基线"还没有在同一基座上达成**。当前最好：v25_s11 26.19、
+   v26_s7 24.08 命中/回合；它的**自己的基座 E 是 26.61**，基线 B 约 28.9。
+   已定位到两处剩余损失：动作头对基座仍 −0.4~−2.5（v26 把修正量压到 2.5 cm 后主要是**抖动**
+   关闭门控，v30 用 `--jerk_penalty 1.0` 打），触发器相对"门控允许就打"少打 20–25%（v28 打）。
+2. **§22 Sim2Sim gap**：MuJoCo 侧学习开火仍低于 Δ=0（0.391/0.250/0.167 vs 0.458/0.435/0.455）。
+3. **§23 OOD**：近距/远距/ω22 三条超预算（v24/v27 在打）。
+4. **§12 DR 的 9 条轴未接线**（清单见上）。
+5. **§18/§35 的部分指标与日志**未实现（首发时间、伤害-时间、GRU hidden 统计、奖励分量逐项）。
+6. **§27–§30 需要真机/实车日志**（外部依赖，等用户提供）。
