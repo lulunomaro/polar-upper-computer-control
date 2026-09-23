@@ -115,6 +115,24 @@ match are rare (near-stationary or spinning fast, not slowly drifting).
     seeds.  That is the lever this report expects to work: it prices the pathology directly instead of
     re-weighting the data.
  
+ ## The diagnostic that explains all three failures: the head is regime-*blind*
+ 
+ Instrumented rollouts (128 envs x 200 steps, base `ring_track`) log the correction magnitude the policy
+ actually commands:
+ 
+ | arm | mean |delta| at 0 rad/s | at 10 rad/s | static hits/episode | 10 rad/s hits/episode |
+ |---|---|---|---|---|
+ | candidate `v47_warmfire_s5` | 0.159 | 0.158 | 9.44 | 5.27 |
+ | `v51` (price 1.0) | 0.156 | 0.157 | 7.85 | 5.42 |
+ 
+ The correction is the *same size* whether the target spins or not, and a price of w=1.0 does not move it
+ at all: with `reward_scale = 0.05`, `w=1.0` accumulates to ~4 % of an episode's hit reward, so the
+ policy never feels it.  That is why the soft lever failed; a price that bites has to be an order of
+ magnitude larger, which is what `v52` (`--static_correction_penalty 10.0`, ~40 % of the hit reward, on
+ static environments only) tests.  If *that* does not move the static row either, the honest conclusion
+ is that the correction regime cannot be learned from this observation within this reward design, and the
+ deployment gate (now safe thanks to the robust estimator) is the only mitigation worth shipping.
+ 
  ## Reproduce
 
 ```bash
