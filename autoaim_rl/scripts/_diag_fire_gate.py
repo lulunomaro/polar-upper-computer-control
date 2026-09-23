@@ -61,7 +61,9 @@ def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
         delta_hist.append(float(np.abs(action[:, :3]).mean()))
         before = float(env.shots.sum())
         _, _, _, _, _, info = env.step(action)
-        spawned += int(env.shots.sum() - before)
+        # step() resets the truncated envs at the end of the episode, which zeroes the whole shots
+        # counter; clamp so the episode-ending reset cannot cancel the spawns counted earlier.
+        spawned += int(max(0.0, float(env.shots.sum()) - before))
     track = np.concatenate(track_hist) if track_hist else np.zeros(1, dtype=np.float32)
     return {
         "hit_rate": float(info["hit_rate"]),
