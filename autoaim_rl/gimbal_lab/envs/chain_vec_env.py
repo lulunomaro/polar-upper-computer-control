@@ -260,6 +260,17 @@ class ChainVecEnv:
         self.yaw_rate = self.yaw_rate + (new_yaw_rate - self.yaw_rate).clamp(-acc_cap, acc_cap)
         self.pitch_rate = self.pitch_rate + (new_pitch_rate - self.pitch_rate).clamp(-acc_cap,
                                                                                     acc_cap)
+        if self.cfg.dr_extra:
+            # viscous damping (goal 12) and gear backlash (goal 12): damping bleeds rate, backlash
+            # swallows motion requests smaller than the lash
+            damp = (1.0 - 0.15 * self.damping_scale * dt * 100.0).clamp_min(0.0)
+            self.yaw_rate = self.yaw_rate * damp
+            self.pitch_rate = self.pitch_rate * damp
+            small_y = self.yaw_rate.abs() * dt < self.backlash_rad
+            small_p = self.pitch_rate.abs() * dt < self.backlash_rad
+            self.yaw_rate = torch.where(small_y, torch.zeros_like(self.yaw_rate), self.yaw_rate)
+            self.pitch_rate = torch.where(small_p, torch.zeros_like(self.pitch_rate),
+                                          self.pitch_rate)
         self.yaw = self.yaw + self.yaw_rate * dt
         self.pitch = self.pitch + self.pitch_rate * dt
 
@@ -409,6 +420,14 @@ class ChainVecEnv:
         self.recovery_count = self._f(n)
         self.waiting_first_frame = torch.ones(n, device=self.device, dtype=torch.bool)
         self.valid_frames = self._f(n)
+        # extra DR axes (goal 12, only live with dr_extra): mass / damping / backlash / muzzle offset.
+        # The ranges are engineering assumptions from configs/domain_randomization.yaml's
+        # `spec_only_not_wired` block -- they are *not* bench-calibrated, which the report says.
+        self.mass_frac = torch.ones(n, device=self.device)      # neutral unless dr_extra draws them
+        self.damping_scale = torch.ones(n, device=self.device)
+        self.backlash_rad = self._f(n)
+        self.muzzle_offset = self._f(n, 3)
+        self.bore_tilt = self._f(n, 2)
         self.aim_error_deg = self._f(n)
         self.tracking_error_deg = self._f(n)
         self.sensor_history: list[torch.Tensor] = []
@@ -483,6 +502,17 @@ class ChainVecEnv:
             self.bandwidth_hz[idx] = self.bandwidth_hz[idx] * self.pid_gain_scale[idx]
             self.acc_max[idx] = self.acc_max[idx] * self.pid_gain_scale[idx]
             self.dispersion_rad[idx] = torch.deg2rad(s((0.0, 0.17), n))   # 0-3 mrad
+            # the four remaining configured axes (assumed ranges, pending bench data)
+            self.mass_frac[idx] = s((0.7, 1.3), n)
+            self.damping_scale[idx] = s((0.4, 2.0), n)
+            self.backlash_rad[idx] = s((0.0, 0.002), n)                   # 0-2 mrad gear backlash
+            self.muzzle_offset[idx] = s((-0.005, 0.005), n)[:, None]      # +-5 mm muzzle mount error
+            self.bore_tilt[idx] = torch.deg2rad(s((-0.2, 0.2), n))[
+                :, None]                                                  # +-0.2 deg alignment
+            # heavier robot -> more gravity torque and inertia
+            self.inertia_yaw[idx] = self.inertia_yaw[idx] * self.mass_frac[idx]
+            self.inertia_pitch[idx] = self.inertia_pitch[idx] * self.mass_frac[idx]
+            self.gravity_pitch[idx] = self.gravity_pitch[idx] * self.mass_frac[idx]
         self.second_order[idx] = self._rand(n) < cfg.second_order_fraction * float(cfg.dr_scale)
         self.rate_bandwidth_hz[idx] = s(cfg.rate_bandwidth_hz, n)
         self.latency_steps[idx] = (s((cfg.min_latency_s, cfg.max_latency_s), n)
@@ -549,9 +579,19 @@ class ChainVecEnv:
         bore = torch.stack((torch.cos(self.pitch) * torch.cos(self.yaw),
                             torch.cos(self.pitch) * torch.sin(self.yaw),
                             torch.sin(self.pitch)), dim=-1)
+        if self.cfg.dr_extra:
+            # barrel alignment error (goal 12): tilt the bore by up to +-0.2 deg in yaw/pitch
+            ty, tp = self.bore_tilt[:, 0], self.bore_tilt[:, 1]     # keep them 1-D: adding a column
+            tilted = torch.stack((torch.cos(self.pitch) * torch.cos(self.yaw + ty),
+                                  torch.cos(self.pitch) * torch.sin(self.yaw + ty),
+                                  torch.sin(self.pitch + tp)), dim=-1)  # vector would broadcast to NxN
+            bore = tilted / tilted.norm(dim=-1, keepdim=True).clamp_min(1e-6)
         muzzle = self._f(self.num_envs, 3)
         muzzle[:, 2] = self.cfg.plate_height_m
-        return muzzle + 0.12 * bore
+        muzzle = muzzle + 0.12 * bore
+        if self.cfg.dr_extra:
+            muzzle = muzzle + self.muzzle_offset            # +-5 mm mount error
+        return muzzle
 
     def _sample_measurement(self, plates: torch.Tensor, normals: torch.Tensor,
                             age_steps: torch.Tensor, due: torch.Tensor | None = None) -> None:

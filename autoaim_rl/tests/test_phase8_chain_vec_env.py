@@ -108,6 +108,28 @@ class ExtraDrAxesTests(unittest.TestCase):
         self.assertTrue(np.isfinite(info["hit_rate"]))
         self.assertTrue(np.isfinite(info["aim_error_deg"]))
 
+    def test_mass_damping_backlash_and_barrel_alignment_are_live(self):
+        env = self._env(True)
+        self.assertAlmostEqual(float(env.mass_frac.mean()), 1.0, delta=0.06)
+        self.assertGreater(float(env.mass_frac.std()), 0.05)
+        self.assertGreaterEqual(float(env.mass_frac.min()), 0.7 - 1e-6)
+        self.assertLessEqual(float(env.mass_frac.max()), 1.3 + 1e-6)
+        self.assertGreater(float(env.damping_scale.std()), 0.1)
+        self.assertGreaterEqual(float(env.damping_scale.min()), 0.4 - 1e-6)
+        self.assertLessEqual(float(env.damping_scale.max()), 2.0 + 1e-6)
+        self.assertGreater(float(env.backlash_rad.max()), 0.0)
+        self.assertLessEqual(float(env.backlash_rad.max()), 0.002 + 1e-6)
+        self.assertGreater(float(env.bore_tilt.abs().max()), 0.0)
+        self.assertLessEqual(float(env.bore_tilt.abs().max()), np.deg2rad(0.2) + 1e-6)
+
+    def test_extra_axes_stay_neutral_when_disabled(self):
+        env = self._env(False)
+        self.assertEqual(float(env.mass_frac.min()), 1.0)
+        self.assertEqual(float(env.damping_scale.max()), 1.0)
+        self.assertEqual(float(env.backlash_rad.max()), 0.0)
+        self.assertEqual(float(env.bore_tilt.abs().max()), 0.0)
+        self.assertEqual(float(env.muzzle_offset.abs().max()), 0.0)
+
 
 class TargetGeneratorTests(unittest.TestCase):
     """Goal 9: two-plate robots and spin acceleration/deceleration must exist in the twin."""
