@@ -1,0 +1,5 @@
+[v12] v11 finished; starting correction-cost run 13:57:53
+[v12] seed=7 start 13:57:53 -> evaluation\reports\rl_train_v12_cost_s7.json
+[v12] seed=7 exit=0 14:12:09
+[v12] seed=11 start 14:12:09 -> evaluation\reports\rl_train_v12_cost_s11.json
+[v12] seed=11 exit=0 14:24:47
