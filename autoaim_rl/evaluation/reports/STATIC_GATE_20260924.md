@@ -95,7 +95,27 @@ match are rare (near-stationary or spinning fast, not slowly drifting).
   gate), not a policy change: `stale_hold_s` from goal §24 and this gate belong in the same wrapper and
   should be validated together on the robot in shadow mode.
 
-## Reproduce
+ ## Two ways to fix it that did *not* work (both measured)
+ 
+ 1. **Train more slow-band environments** (`--static_frac 0.25`; v37 alone looked fine, v39's combination
+    failed).  v50 applied it to the current best recipe, on the same seeds:
+ 
+    | arm | spin 0 | 5 | 10 | 15 | 20 | total hits/episode |
+    |---|---|---|---|---|---|---|
+    | candidate `v47_warmfire_s5` | 9.70 | 4.48 | 5.17 | 4.72 | 4.22 | 28.29 |
+    | v50_s7 (`--static_frac`) | 5.87 | 2.32 | 2.79 | 2.66 | 2.35 | **15.99** |
+    | v50_s11 (`--static_frac`) | 7.43 | 3.72 | 3.90 | 3.24 | 3.28 | **21.57** |
+ 
+    Both seeds land far below the candidate *and* their static row is worse than the unmodified recipe's
+    -- the lever changes the data distribution, but the pathology is "the correction is worthless when
+    the target does not move", which more slow environments do not teach.
+ 
+ 2. **A regime-specific price** (`--static_correction_penalty`, `-w*|delta|^2` charged only while the
+    target is not spinning) is implemented and tested (3 tests), and `v51` measures it on the same two
+    seeds.  That is the lever this report expects to work: it prices the pathology directly instead of
+    re-weighting the data.
+ 
+ ## Reproduce
 
 ```bash
 PY=.venv-isaaclab/Scripts/python.exe

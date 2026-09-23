@@ -1,0 +1,5 @@
+[v50] starting static-band arm 06:55:59
+[v50] seed=7 start 06:55:59 -> evaluation\reports\rl_train_v50_static_s7.json
+[v50] seed=7 exit=0 07:11:42
+[v50] seed=11 start 07:11:42 -> evaluation\reports\rl_train_v50_static_s11.json
+[v50] seed=11 exit=0 07:28:46
