@@ -1,0 +1,38 @@
+{
+  "policy": "baseline_delta0",
+  "engine": "mujoco",
+  "seconds": 6,
+  "camera_hz": 30,
+  "results": {
+    "0ms": {
+      "spin_0": 0.646,
+      "shots_0": 48,
+      "spin_10": 0.444,
+      "shots_10": 45
+    },
+    "30ms": {
+      "spin_0": 0.625,
+      "shots_0": 48,
+      "spin_10": 0.341,
+      "shots_10": 44
+    },
+    "60ms": {
+      "spin_0": 0.646,
+      "shots_0": 48,
+      "spin_10": 0.409,
+      "shots_10": 44
+    },
+    "90ms": {
+      "spin_0": 0.596,
+      "shots_0": 47,
+      "spin_10": 0.318,
+      "shots_10": 44
+    },
+    "120ms": {
+      "spin_0": 0.426,
+      "shots_0": 47,
+      "spin_10": 0.317,
+      "shots_10": 41
+    }
+  }
+}

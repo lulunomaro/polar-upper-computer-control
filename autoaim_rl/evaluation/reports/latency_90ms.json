@@ -1,0 +1,30 @@
+{
+  "engine": "mujoco",
+  "policy": "baseline",
+  "policy_path": null,
+  "asset": "gimbal_lab/assets/gimbal.xml",
+  "seconds": 6.0,
+  "force_fire": false,
+  "camera_hz": 30.0,
+  "latency_ms": 90.0,
+  "scenarios": {
+    "spin_0_rad_s": {
+      "spin_rad_s": 0.0,
+      "shots": 47,
+      "hits": 28,
+      "hit_rate": 0.5957446808510638,
+      "mean_aim_error_deg": 2.7133427280523486,
+      "frames_seen": 147,
+      "frames_dropped": 0
+    },
+    "spin_10_rad_s": {
+      "spin_rad_s": 10.0,
+      "shots": 44,
+      "hits": 14,
+      "hit_rate": 0.3181818181818182,
+      "mean_aim_error_deg": 3.686278522094239,
+      "frames_seen": 147,
+      "frames_dropped": 0
+    }
+  }
+}

@@ -90,10 +90,12 @@ class ForceFirePolicy:
 def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
                  seed: int = 0, distance_m: float = 5.0,
                  bullet_speed_mps: float = 25.0, debug: bool = False,
-                 camera_hz: float = 30.0) -> dict:
+                 camera_hz: float = 30.0, latency_ms: float | None = None) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s)
-    sensor = VirtualPnPSensor(camera=CameraIntrinsics(), config=VirtualPnPConfig(), seed=seed)
+    sensor_cfg = (VirtualPnPConfig(latency_s=(latency_ms / 1000.0, latency_ms / 1000.0))
+                  if latency_ms is not None else VirtualPnPConfig())
+    sensor = VirtualPnPSensor(camera=CameraIntrinsics(), config=sensor_cfg, seed=seed)
     builder = ObservationBuilder()
     solver = BallisticSolver(muzzle_offset_m=0.0)
     pid = GimbalPid.from_config(load_config("robot"))
@@ -219,18 +221,23 @@ def main(argv=None) -> int:
                     help="ablation: ignore the learned trigger, fire whenever the gate allows")
     ap.add_argument("--camera_hz", type=float, default=30.0,
                     help="camera cadence of the harness; the twin runs 24-45 Hz")
+    ap.add_argument("--latency_ms", type=float, default=None,
+                    help="fixed vision latency in ms (goal 21 'latency sensitivity'); default keeps "
+                         "the configured 5-70 ms draw")
     args = ap.parse_args(argv)
     policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
     if args.force_fire:
         policy = ForceFirePolicy(policy)
     results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed,
-                                                 debug=args.debug, camera_hz=args.camera_hz)
+                                                 debug=args.debug, camera_hz=args.camera_hz,
+                                                 latency_ms=args.latency_ms)
                for s in args.spins}
     report = {"engine": "mujoco", "policy": args.policy,
               "policy_path": args.onnx if args.policy == "onnx" else None,
               "asset": "gimbal_lab/assets/gimbal.xml", "seconds": args.seconds,
               "force_fire": bool(args.force_fire),
               "camera_hz": args.camera_hz,
+              "latency_ms": args.latency_ms,
               "scenarios": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
