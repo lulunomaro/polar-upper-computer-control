@@ -103,7 +103,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  base_lead: str = "cv", ring_radius_m: float = 0.3205,
                  target_velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
                  spin_accel_rad_s2: float = 0.0, dropout_p: float | None = None,
-                 max_age_s: float = 0.12, obs_log: list | None = None) -> dict:
+                 max_age_s: float = 0.12, obs_log: list | None = None,
+                 stale_hold_s: float | None = None) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s,
                            velocity_mps=target_velocity_mps,
@@ -179,8 +180,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         # latency right after a fresh frame, grows while frames are missing) and saturating at the
         # same ceiling the environment uses (`ChainVecCfg.max_latency_s`): the actor was never shown
         # an age above it, so a harness that keeps counting would be feeding it OOD input.
-        age_s = (min(float(t - best.timestamp), max_age_s) if best is not None
-                 else float(max_age_s))
+        raw_age_s = (float(t - best.timestamp) if best is not None else float(max_age_s))
+        age_s = min(raw_age_s, max_age_s)      # what the actor sees (clipped to the training ceiling)
         obs = builder.build(pnp,
                             GimbalObservation(timestamp=t, yaw=state["yaw"], pitch=state["pitch"],
                                               yaw_velocity=state["yaw_rate"],
@@ -196,7 +197,21 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         # the trigger still needs a *fresh* frame (the twin's gate requires `meas_valid`), while the
         # aim path runs on the held measurement, exactly as the environment does
         delta, fire_req = policy(obs, emitted is not None)
-        if best is not None:
+        # goal §24's fallback, as a deployment rule: once the newest frame is older than
+        # `stale_hold_s`, stop feeding the stale measurement into the ballistic solve and hold the
+        # current joint position with the trigger disabled, instead of chasing a target that has
+        # moved since the frame was captured.  Measured motivation: with 31 % of frames lost the
+        # delivered correction costs -0.32 hit rate (`diag_dropout_row.py`); `stale_hold_s` is the
+        # rule that keeps the correction out of the regime it was never trained in.
+        # the *unclipped* age decides: the observation saturates at 0.12 s, so a rule that compared
+        # against the clipped value could never fire (measured: identical numbers for 0.12/0.15/off)
+        stale = stale_hold_s is not None and raw_age_s > float(stale_hold_s)
+        if stale:
+            out = pid.step(state["yaw"], state["pitch"], state["yaw"], state["pitch"],
+                           state["yaw_rate"], state["pitch_rate"], dt)
+            torque = (out["yaw_torque"], out["pitch_torque"])
+            fire_req = False
+        elif best is not None:
             # same residual semantics as the training environment: analytic CV lead + the policy's
             # correction on top (goal §4), so the correction means the same thing in both places
             lead = np.zeros(3)

@@ -73,6 +73,9 @@ def main(argv=None) -> int:
     ap.add_argument("--base_lead", default="ring_track")
     ap.add_argument("--spin", type=float, default=10.0)
     ap.add_argument("--seconds", type=float, default=6.0)
+    ap.add_argument("--stale_hold_s", type=float, default=None,
+                    help="goal 24 fallback: hold the current aim and disable fire once the newest "
+                         "frame is older than this (seconds); off when omitted")
     args = ap.parse_args(argv)
     policy = load_policy(args.checkpoint)
     print(f"spin={args.spin:g} rad/s  base_lead={args.base_lead}  mujoco_seconds={args.seconds:g}")
@@ -88,7 +91,8 @@ def main(argv=None) -> int:
                            ("mujoco-zd0", ZeroDeltaOnnxPolicy(args.onnx)),
                            ("mujoco-d0", BaselinePolicy())):
             r = run_scenario(args.spin, pol, seconds=args.seconds, camera_hz=30.0,
-                             base_lead=args.base_lead, dropout_p=dropout)
+                             base_lead=args.base_lead, dropout_p=dropout,
+                             stale_hold_s=args.stale_hold_s)
             seen, dropped = r["frames_seen"], r["frames_dropped"]
             frac = dropped / seen if seen else 0.0
             print(f"{label:8s} {dropout:8.2f} {r['shots']:7d} {r['hits']:6d} "

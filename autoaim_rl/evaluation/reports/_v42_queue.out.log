@@ -1,0 +1,5 @@
+[v42] v40 finished; starting dropout-band run 00:16:32
+[v42] seed=7 start 00:16:32 -> evaluation\reports\rl_train_v42_dropband_s7.json
+[v42] seed=7 exit=0 00:32:49
+[v42] seed=11 start 00:32:50 -> evaluation\reports\rl_train_v42_dropband_s11.json
+[v42] seed=11 exit=0 00:49:34

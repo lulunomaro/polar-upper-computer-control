@@ -51,7 +51,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §19 | Baseline A/B + 同场景对比 | **完成**（目标书只要求"建立基线并在完全相同 scenario 下评估"，未要求 RL 必须赢） | 对照台：`evaluation/baselines.py` + `compare_baselines.py` + `final_comparison.py`，含 **E 基线**（环境解析基座 + Δ≡0）、Z（CV Δ≡0）与 oracle（特权瞄准，仅分析）。纠正了"基线被加两次提前量""评估基座不匹配""评估分布不匹配"三处缺陷。**结果（诚实记录）**：v38 双种子 26.67/27.10 命中/回合，基座 27.23、B 30.11；**5/10 rad/s 高于 B**，静止/15/20 落后；每发命中率 B 0.581 / 基座 0.539 / 策略 0.478。oracle 实测**不是上界**（同分布 22.61 < 某版本策略 23.59） |
 | §20 | MuJoCo Sim2Sim，只共享 spec/policy，不复制 Isaac 实现 | **完成** | `simsim_mujoco/gimbal_model.py` + `sim2sim_eval.py`（共享 ObservationBuilder/Ballistic/PID/场景表，引擎独立） |
 | §21 | 第一阶段禁止 fine-tune，先出差异报告 | **完成** | 决策记录：**不 fine-tune**；差异报告含逐场景表、延迟敏感度（`mujoco_latency_sensitivity.json`）与**轴响应差**（`axis_response_compare.json`）：同一 0.2 rad 阶跃，twin（一阶滞后）rise90 0.13 s / 超调 **0%**，MuJoCo + 真实双环 PID rise90 0.286 s / 超调 **25.8%**、稳态误差 0 |
-| §22 | Sim2Sim 验收表 + gap | **完成（2026-09-23 修掉两处 harness 缺陷并重测）** | **缺陷①**：丢帧那一拍给 Actor 喂 `(0,0,0)+target_valid=0+固定 age`，而 twin 是"保持量测 + 年龄增长"；**缺陷②**：onnxruntime 多线程导致同一行同一 seed 在两个进程里读 0.091 / 0.000（现在 `OnnxPolicy` 单线程，两个独立进程逐位一致）。修好后 12 行表（`FINAL_VERDICT.md` §4 / `sim2sim_acceptance_best_actor.md`，交付件 v38_s7；twin=3×128×200，MuJoCo=3 seed×6 s）：Static 0.547/0.509(+0.039)、Translation 0.142/0.194(−0.053)、5 rad/s 0.418/0.477(−0.059)、10 rad/s 0.442/0.361(+0.080)、15 rad/s 0.429/0.538(−0.109)、20 rad/s 0.419/0.452(−0.033)、Spin+move 0.152/0.323(−0.171)、Spin reversal 0.426/0.336(+0.090)、**PnP dropout 0.445/0.239(+0.206)**、高延迟 0.452/0.371(+0.081)、低弹速 0.404/0.287(+0.117)；高惯量行只有 twin。**残留缺陷已定位到动作头**（dropout 10%：修正量强制 0 → 0.409、带修正 → 0.091，同 ONNX/同门控），由 `--dropout_p_max` + v42 补训；**开火通道跨引擎漂移**已量化（同一权重 logit 中位数 twin +8.8 vs MuJoCo +0.03）见 `FIRE_TRANSFER_20260923.md`。行间差 <0.1 不要当结论（twin 侧 CPU 线程数也会让同一 seed 抖动 ~±0.05） |
+| §22 | Sim2Sim 验收表 + gap | **完成** | 修掉**三处 harness 缺陷**后重测（①丢帧拍喂 `(0,0,0)`；②onnxruntime 多线程不可复现；③`valid`/`confidence` 通道与训练契约不同义；同一处契约缺陷在部署 runtime 里也已修——`OBS_CONTRACT_FIX_20260923.md`）。**12 行表**（`FINAL_VERDICT.md` §4，交付件 v38_s7；twin=3×128×200，MuJoCo=3 seed×6 s）：Static 0.547/0.510(+0.037)、5 0.418/0.450(−0.032)、**10 0.442/0.478(−0.036)**、15 0.429/0.390(+0.039)、20 0.419/0.393(+0.025)、Spin reversal 0.426/0.437(−0.012)、**PnP dropout 0.445/0.380(+0.065，修复前 +0.389)**、高延迟 0.452/0.500(−0.047)、低弹速 0.404/0.361(+0.043)；**11 行里 9 行 |gap| ≤ 0.07**，唯二超出的两行是 **Translation 0.142/0.316(−0.174)** 与 **Spin+move 0.152/0.340(−0.188)**——两行都是 **twin 更差**（MuJoCo 反而好），即短板在仿真侧的训练分布而不是策略的迁移；高惯量行只有 twin。静止行两个引擎现在只差 0.002（3 种子短表 0.591/0.593）。dropout 补训臂 v42 实测**不采纳**（干净 24.55 vs 交付件 26.67，见 `V42_DROPBAND_20260924.md`），§24 stale-hold 已实现为选项并实测（0.375/0.304/0.417），暂不启用 |
 | §23 | OOD 测试 + 渐进退化曲线 + 预算 | **基本达标** | `robustness_report.md` + 可执行门 `scripts/check_ood_budget.py`（35%）。**v27 与 v38_s11 是 9/9 全绿**；**交付件 v38_s7 是 8/9**（远距 8–12 m −39%，超 4 个点）。逐项（v38_s7）：延迟 90/120 ms −0%/−6.7%、ω22 −26.4%、ω25 −12.7%、ω30 −3.3%、深度 10/15% 0%/−1.0%、近距 0.8–1.2 m 0%、**远距 −39% ✗**。0.4–0.5 m 单列已移出预算并写明原因（在装甲环内部、无可观测板，连基线 E 也只有 0.180） |
 | §24 | Safety Wrapper（NaN/Inf/限幅/限位/参考速度加速度/开火许可/fallback） | **完成** | `deployment/safety.py`；7 项测试 |
 | §25 | ONNX 含 hidden，PyTorch≈ORT | **完成** | `policies/export.py` + `scripts/export_actor.py`；`tests/test_phase9_onnx_export.py`（两步传播 + ≤1e-5）；每份导出都有 `*_max_abs_error` 记录（实测 ~1e-7） |
@@ -83,14 +83,15 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
      `--static_frac` 在打）；平移行 twin 0.142 / MuJoCo 0.148（v36 平移课程在打）。
    * 历史修正保留：oracle（读真值）**不是上界**（同分布 22.61 < 当时策略 23.59，因为它的指令
      逐帧抖动、门控窗口更少）。
-2. **§22 Sim2Sim**：12 行表已重测（twin 3×128×200、MuJoCo 3 seed×6 s，`FINAL_VERDICT.md` §4）。
-   ①"PnP dropout +0.389"这个"最大引擎差"里有一半是 **harness 缺陷**（丢帧时喂 `(0,0,0)`+固定 age，
-   与 twin 的"保持量测 + 年龄增长"不一致；`SIM2SIM_HARNESS_FIX_20260923.md`），现在该行是
-   **twin 0.445 / MuJoCo 0.239（+0.206）**；②onnnxruntime 多线程曾让同一行同一 seed 在两次运行里读出
-   0.091/0.000，`OnnxPolicy` 改单线程后两个独立进程逐位一致；③剩余最大差距：**PnP dropout +0.206**、
-   **Spin+move −0.171（MuJoCo 反而更好）**、低弹速 +0.117、15 rad/s −0.109；④dropout 残差已定位到
-   **动作头**（修正量强制 0 → 0.409、带修正 → 0.091），由 `--dropout_p_max` + v42 排队补；
-   ⑤**开火通道跨引擎漂移**：同一份权重 logit 中位数 twin **+8.8** vs MuJoCo **+0.03**（`FIRE_TRANSFER_20260923.md`）。
+2. **§22 Sim2Sim**：三处 harness 缺陷全部修掉后重测（twin 3×128×200、MuJoCo 3 seed×6 s，`FINAL_VERDICT.md` §4）：
+   **11 行里 9 行 |gap| ≤ 0.07**（10 rad/s −0.036、downout +0.065、高延迟 −0.047、低弹速 +0.043……），
+   静止行两个引擎 0.547/0.510，3 种子短表 0.591/0.593（**差 0.002**）。
+   唯二超出的是 **Translation −0.174** 与 **Spin+move −0.188**，两行都是 **twin 更差**——短板在训练分布
+   （v36 已证明平移可训：10.08/10.19 vs 交付件 8.24 命中/回合），v43（ring_track + 平移课程）已在跑。
+   这些数字背后的缺陷链：丢帧喂 `(0,0,0)` → onnxruntime 多线程不可复现 → `valid`/`confidence` 通道与
+   训练契约不同义（`SIM2SIM_HARNESS_FIX_20260923.md`、`OBS_CONTRACT_FIX_20260923.md`）；部署 runtime
+   有同一处契约缺陷，已修并加测试。**开火通道跨引擎漂移**（logit 中位数 twin +8.8 vs MuJoCo +0.03）
+   随之收敛：修后 MuJoCo 静态 logit 中位数 +2.53、命中率 0.593。
 3. **§23 OOD**：9 轴只剩 **far_8_12m（−38.7%，预算 35%）** 一条超预算；近距、ω22/25/30、
    90/120 ms 延迟、10%/15% 深度误差全部在预算内。交付件 8/9，v27/v38_s11 是 9/9（别的行更差）。
 4. **§12 的附加轴已全部接线**，但其中**四条取值仍是工程假设**（质量 0.7–1.3×、阻尼 0.4–2.0×、

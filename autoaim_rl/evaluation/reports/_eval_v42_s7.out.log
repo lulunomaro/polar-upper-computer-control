@@ -1,0 +1,8 @@
+[eval] scored_with base_lead=ring_track dr_extra=False two_plate_frac=0 spin_accel_max=0 static_frac=0 target_motion=static near/far=0/0
+scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
+spin_0_rad_s      0.850  0.853  0.853  0.762   0.555   0.762         7.76       10.45      10.45
+spin_5_rad_s      0.326  0.364  0.364  0.387   0.411   0.387         4.39        3.96       3.96
+spin_10_rad_s     0.356  0.377  0.377  0.423   0.393   0.423         4.49        4.52       4.52
+spin_15_rad_s     0.391  0.447  0.447  0.408   0.374   0.408         4.08        4.36       4.36
+spin_20_rad_s     0.389  0.465  0.465  0.406   0.384   0.406         3.83        3.94       3.94
+[eval] wrote evaluation\reports\eval_v42_dropband_s7.json

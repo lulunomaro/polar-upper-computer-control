@@ -1,0 +1,5 @@
+[v40] v36 finished; starting constant-acceleration run 23:39:14
+[v40] seed=7 start 23:39:14 -> evaluation\reports\rl_train_v40_caccel_s7.json
+[v40] seed=7 exit=0 00:00:11
+[v40] seed=11 start 00:00:11 -> evaluation\reports\rl_train_v40_caccel_s11.json
+[v40] seed=11 exit=0 00:16:04
