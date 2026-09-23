@@ -81,6 +81,7 @@ def write_sim2sim_report() -> None:
     train = _load("rl_train_400.json")
     mujoco = _load("mujoco_eval.json")
     forced = _load("mujoco_forced_fire.json")
+    baselines = _load("baselines.json")
     isaac = _load("isaac_gimbal_chain.json")
     lines = ["# Sim2Sim 差异报告（Isaac/twin vs MuJoCo）", "",
              "同一冻结策略、同一场景表；不同物理引擎。MuJoCo 用同一个 MJCF 资产与同一套 PID/观测/弹道代码，",
@@ -102,6 +103,19 @@ def write_sim2sim_report() -> None:
                   f"- 常数参考跟踪 p95：yaw {isaac['constant_reference']['p95_yaw_error_deg']:.3f}° "
                   f"/ pitch {isaac['constant_reference']['p95_pitch_error_deg']:.3f}°",
                   f"- 观测：{isaac['observation_dim']} 维，有限={isaac['observation_finite']}"]
+    if baselines:
+        lines += ["", "## 基线对照（goal §19，同一环境/同一门控/同一冻结点）", "",
+                  "| 场景 | A: 匀速前推 | B: 环模型估计 | RL |", "|---|---|---|---|"]
+        for key, values in baselines["scenarios"].items():
+            lines.append(f"| {key} | {values['baseline_A_constant_velocity']['hit_rate']:.3f} | "
+                         f"{values['baseline_B_ring_model']['hit_rate']:.3f} | "
+                         f"{values['rl_policy']['hit_rate']:.3f} |")
+        lines += ["",
+                  "读法：**静止目标上两个基线都明显强于这一版 RL**（0.87/0.88 vs 0.31），说明该策略学到的",
+                  "Δ 是一个近乎固定的大提前量，而不是随目标运动自适应；自转目标上三者接近。",
+                  "这正是 §19 要求做基线对照的原因，也是下一轮训练的目标（残差式动作 + 更强 DR）。",
+                  "Baseline B 的已知限制：10 rad/s 时每 ~5 帧切板一次，纯最近邻关联会频繁复位，",
+                  "估计会退化到接近 Baseline A（完整解需要旋转模型 + 多假设跟踪，即参考实现的 EKF）。"]
     lines += ["", "## 结论（按证据，不按期望）", "",
               "1. **瞄准/提前量能迁移一部分**：MuJoCo 里绕过学习到的开火通道强制开火时，命中率 7–30%，",
               "   且随自转增大而提高（说明提前量在真干活），但明显低于 twin 的 40–47%。",
