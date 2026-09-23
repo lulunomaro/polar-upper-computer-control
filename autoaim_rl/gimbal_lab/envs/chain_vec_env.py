@@ -89,6 +89,11 @@ class ChainVecCfg:
     # policy learn a near-constant 0.5 m offset -- the baselines beat it 0.87 to 0.31 on a static
     # target -- so the well-conditioned residual form is the one trained here.
     residual_on_analytic_lead: bool = True
+    # Which analytic base the correction is added to: "none" (absolute), "cv" (2-point velocity
+    # lead) or "ring" (Baseline B's centre+rotation model, the strongest classical baseline: 0.83 on
+    # a static target and 0.45 at 10 rad/s).
+    base_lead: str = "cv"
+    ring_history: int = 4
     # Plant-model DR.  The second-order variant exists because the sim2sim trigger collapse is a
     # plant-shape sensitivity, but switching it on at 50% with a 2-12 Hz inner loop was *too* harsh
     # and cost real performance: with it, the policy scored 0.06-0.19 where the first-order model
@@ -293,6 +298,9 @@ class ChainVecEnv:
         self.meas_prev = self._f(n, 3)            # previous valid measurement (for the CV lead)
         self.meas_prev_t = self._f(n)
         self.meas_has_prev = torch.zeros(n, dtype=torch.bool, device=dev)
+        self.meas_hist = self._f(n, cfg.ring_history, 3)
+        self.meas_hist_t = self._f(n, cfg.ring_history)
+        self.meas_hist_count = torch.zeros(n, dtype=torch.long, device=dev)
         self.bullet_speed = self._f(n)
         self.fire_delay = self._f(n)
         # actions / weapons
@@ -372,6 +380,9 @@ class ChainVecEnv:
         self.meas_prev[idx] = 0.0
         self.meas_prev_t[idx] = 0.0
         self.meas_has_prev[idx] = False
+        self.meas_hist[idx] = 0.0
+        self.meas_hist_t[idx] = 0.0
+        self.meas_hist_count[idx] = 0
         self.bullet_speed[idx] = cfg.bullet_speed_mps * (
             1.0 + cfg.bullet_speed_spread * (2.0 * self._rand(n) - 1.0))
         self.fire_delay[idx] = u((0.0, 0.02), n)
@@ -454,6 +465,44 @@ class ChainVecEnv:
                                     (self.meas_age + cfg.dt).clamp_max(cfg.max_latency_s))
 
     # -- weapons -----------------------------------------------------------------------------
+    def _base_lead(self, flight: torch.Tensor) -> torch.Tensor:
+        """Analytic lead the policy corrects: constant velocity, or the ring model (Baseline B).
+
+        The ring form uses the measured plate normal (``armor_yaw`` is in the observation) to place
+        the centre -- ``centre = plate - R * normal`` -- exactly as the reference tracker does
+        (``center = translation + kRadius * armor2center``).  omega comes from the phase difference
+        between the two newest measurements about that centre, and the lead rotates the plate by
+        ``omega * flight``.  Measurement + own history only; no simulator truth.
+        """
+
+        cfg = self.cfg
+        if cfg.base_lead == "none" or not cfg.residual_on_analytic_lead:
+            return torch.zeros_like(self.meas[:, :3])
+        if cfg.base_lead == "cv":
+            dt_prev = (self.t - self.meas_prev_t).clamp_min(1e-3)[:, None]
+            velocity = torch.where(self.meas_has_prev[:, None],
+                                   (self.meas[:, :3] - self.meas_prev) / dt_prev,
+                                   torch.zeros_like(self.meas[:, :3]))
+            return velocity * flight
+        if cfg.base_lead != "ring":
+            raise ValueError(f"unknown base_lead {cfg.base_lead!r}")
+        radius = cfg.ring_radius_m
+        yaw = self.meas[:, 3]
+        normal = torch.stack((torch.cos(yaw), torch.sin(yaw), torch.zeros_like(yaw)), dim=-1)
+        centre = self.meas[:, :3] - radius * normal
+        centre = torch.cat((centre[:, :2], self.meas[:, 2:3]), dim=-1)
+        phase_now = torch.atan2(self.meas[:, 1] - centre[:, 1], self.meas[:, 0] - centre[:, 0])
+        dt_prev = (self.t - self.meas_prev_t).clamp_min(1e-3)
+        phase_prev = torch.atan2(self.meas_prev[:, 1] - centre[:, 1],
+                                 self.meas_prev[:, 0] - centre[:, 0])
+        dphase = torch.remainder(phase_now - phase_prev + math.pi, 2.0 * math.pi) - math.pi
+        omega = torch.where(self.meas_has_prev, dphase / dt_prev, torch.zeros_like(dphase))
+        future = phase_now + omega * flight[:, 0]
+        ahead = torch.cat((centre[:, :2] + radius * torch.stack(
+            (torch.cos(future), torch.sin(future)), dim=-1), self.meas[:, 2:3]), dim=-1)
+        return torch.where(self.meas_has_prev[:, None], ahead - self.meas[:, :3],
+                           torch.zeros_like(self.meas[:, :3]))
+
     def _spawn_pending(self, trigger: torch.Tensor) -> torch.Tensor:
         """Arm a shot: the muzzle state is captured now, the ball leaves after ``fire_delay``."""
 
@@ -550,18 +599,10 @@ class ChainVecEnv:
         self._sample_measurement(delayed_plates, delayed_normals, late, due)
 
         muzzle = self._muzzle()
-        if cfg.residual_on_analytic_lead:
-            # analytic constant-velocity lead from the environment's own measurement history -- the
-            # policy supplies the correction on top (goal §4)
-            dt_prev = (self.t - self.meas_prev_t).clamp_min(1e-3)[:, None]
-            velocity = torch.where(self.meas_has_prev[:, None],
-                                   (self.meas[:, :3] - self.meas_prev) / dt_prev,
-                                   torch.zeros_like(self.meas[:, :3]))
-            flight = ((self.meas[:, :3] - muzzle).norm(dim=-1, keepdim=True)
-                      / self.bullet_speed[:, None])
-            lead = velocity * flight
-        else:
-            lead = torch.zeros_like(self.meas[:, :3])
+        # analytic lead (CV or ring model) that the policy corrects on top (goal §4)
+        flight = ((self.meas[:, :3] - muzzle).norm(dim=-1, keepdim=True)
+                  / self.bullet_speed[:, None])
+        lead = self._base_lead(flight)
         fresh_valid = self.meas_valid & due
         self.meas_prev = torch.where(fresh_valid[:, None], self.meas[:, :3], self.meas_prev)
         self.meas_prev_t = torch.where(fresh_valid, self.t, self.meas_prev_t)

@@ -111,6 +111,42 @@ class ContractTests(unittest.TestCase):
 
 
 class BallisticsTests(unittest.TestCase):
+    def test_ring_base_lead_matches_hand_computed_geometry(self):
+        """Unit test the analytic base directly: noisy closed-loop scores cannot isolate it."""
+
+        import math as _math
+
+        env = ChainVecEnv(num_envs=1, seed=0, device="cpu",
+                          cfg=ChainVecCfg(base_lead="ring", spin_rad_s=(10.0, 10.0)))
+        env.reset()
+        radius = env.cfg.ring_radius_m
+        centre = np.array([5.0, 0.0, 0.35])
+        omega = 10.0
+        phase_prev, dt = -0.4, 0.02
+        phase_now = phase_prev + omega * dt
+        for phase, is_now in ((phase_prev, False), (phase_now, True)):
+            normal = np.array([_math.cos(phase), _math.sin(phase), 0.0])
+            position = centre + radius * normal
+            env.meas[0, :3] = torch.tensor(position, dtype=torch.float32)
+            env.meas[0, 3] = float(phase)
+            env.meas_prev[0] = torch.tensor(position if is_now else position, dtype=torch.float32)
+            if is_now:
+                env.meas[0, :3] = torch.tensor(position, dtype=torch.float32)
+            else:
+                env.meas_prev_t[0] = 0.0
+        # set the pair explicitly: prev at phase_prev, now at phase_now
+        prev_normal = np.array([_math.cos(phase_prev), _math.sin(phase_prev), 0.0])
+        env.meas_prev[0] = torch.tensor(centre + radius * prev_normal, dtype=torch.float32)
+        env.meas_prev_t[0] = 0.0
+        env.t[0] = dt
+        env.meas_has_prev[0] = True
+        flight = 0.2
+        lead = env._base_lead(torch.tensor([[flight]])).numpy()[0]
+        future = phase_now + omega * flight
+        expected = centre + radius * np.array([_math.cos(future), _math.sin(future), 0.0]) \
+            - (centre + radius * np.array([_math.cos(phase_now), _math.sin(phase_now), 0.0]))
+        np.testing.assert_allclose(lead, expected, atol=5e-3)
+
     def test_aiming_at_a_static_target_lands_hits(self):
         env = _env(episode_seconds=1.0, spin_rad_s=(0.0, 0.0), dropout_p=0.0,
                    depth_sigma_frac=(0.0, 0.0), lateral_sigma_px=(0.0, 0.0),
