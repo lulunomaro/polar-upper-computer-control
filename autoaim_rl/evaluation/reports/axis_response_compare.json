@@ -1,0 +1,28 @@
+{
+  "step_rad": 0.2,
+  "twin": {
+    "rise_time_90_s": 0.13,
+    "settle_time_98_s": 0.22,
+    "overshoot_frac": 0.0,
+    "final_error_rad": 2.682209016002801e-08
+  },
+  "twin_bandwidth_0p8Hz": {
+    "rise_time_90_s": 0.46,
+    "settle_time_98_s": 0.78,
+    "overshoot_frac": 0.0,
+    "final_error_rad": 8.609890937816278e-06
+  },
+  "twin_bandwidth_1p9Hz": {
+    "rise_time_90_s": 0.2,
+    "settle_time_98_s": 0.34,
+    "overshoot_frac": 0.0,
+    "final_error_rad": 5.6624412547723324e-08
+  },
+  "mujoco_rigid_pid": {
+    "rise_time_90_s": 0.28600000000000003,
+    "settle_time_98_s": 0.306,
+    "overshoot_frac": 0.257607382693322,
+    "final_error_rad": 3.032293047855461e-05
+  },
+  "note": "twin = measured closed-loop lag model; mujoco = the real two-loop PID against the rigid plant.  The difference is what goal 21 asks to record, and it is why the twin's dynamic DR is a bandwidth/rate/accel range rather than PID gains."
+}
