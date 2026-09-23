@@ -75,6 +75,28 @@ class DrCurriculumTests(unittest.TestCase):
         self.assertGreater(float(env.friction_yaw.std()), 0.0)
 
 
+class DistanceBucketTests(unittest.TestCase):
+    """Goal 23: the point-blank and long-range regimes need deliberate coverage."""
+
+    def test_buckets_are_respected(self):
+        env = ChainVecEnv(num_envs=512, cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0), near_frac=0.25,
+                                                        far_frac=0.25, distance_m=(2.0, 4.0)),
+                          seed=5, device="cpu")
+        d = env.centre[:, 0].numpy()
+        near = ((d >= 0.4) & (d <= 1.2)).mean()
+        far = ((d >= 7.7) & (d <= 12.0)).mean()
+        mid = ((d >= 2.0) & (d <= 4.0)).mean()
+        self.assertAlmostEqual(near, 0.25, delta=0.08)
+        self.assertAlmostEqual(far, 0.25, delta=0.08)
+        self.assertAlmostEqual(mid, 0.50, delta=0.08)
+
+    def test_default_keeps_the_original_range(self):
+        env = ChainVecEnv(num_envs=256, cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0)), seed=5, device="cpu")
+        d = env.centre[:, 0].numpy()
+        self.assertGreaterEqual(float(d.min()), 0.4 - 1e-6)
+        self.assertLessEqual(float(d.max()), 7.7 + 1e-6)
+
+
 class ContractTests(unittest.TestCase):
     def test_reset_shapes_and_finiteness(self):
         env = _env()

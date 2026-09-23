@@ -161,6 +161,12 @@ def main(argv=None) -> int:
                     help="bias the trigger at init; >0 = 'fire whenever the gate allows'.  Measured on "
                          "v21: that behaviour takes 4.3-4.7 hits/episode at 15-20 rad/s where the "
                          "learned timid trigger takes 0.4-0.8, so the trigger is the remaining loss")
+    ap.add_argument("--near_frac", type=float, default=0.0,
+                    help="fraction of envs spawned in the point-blank bucket (0.4-1.2 m); the "
+                         "log-uniform main range leaves that regime effectively untrained")
+    ap.add_argument("--far_frac", type=float, default=0.0,
+                    help="fraction of envs spawned beyond the main range (7.7-12 m), which is where "
+                         "the OOD gate currently loses 65%")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -171,7 +177,9 @@ def main(argv=None) -> int:
                       aim_quality_weight=args.aim_shaping_weight,
                       aim_quality_tol_m=args.aim_shaping_tol,
                       correction_penalty=args.correction_penalty,
-                      max_hit_correction_m=args.max_correction)
+                      max_hit_correction_m=args.max_correction,
+                      near_frac=args.near_frac,
+                      far_frac=args.far_frac)
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),

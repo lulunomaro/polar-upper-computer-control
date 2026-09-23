@@ -46,6 +46,14 @@ class ChainVecCfg:
     physics_substeps: int = 10
     episode_seconds: float = 3.0
     distance_m: tuple[float, float] = (0.4, 7.7)
+    # Deliberate distance buckets (goal 23: the OOD gate currently loses 65-80% at point-blank and
+    # beyond 8 m).  A log-uniform draw over 0.4-7.7 m puts only ~7.5% of the envs below 0.5 m, so the
+    # near regime is nominally in range but effectively untrained; 8-12 m is not in the training
+    # range at all.  A fraction of the envs is drawn from each bucket when these are >0.
+    near_frac: float = 0.0
+    far_frac: float = 0.0
+    near_range_m: tuple[float, float] = (0.4, 1.2)
+    far_range_m: tuple[float, float] = (7.7, 12.0)
     spin_rad_s: tuple[float, float] = (0.0, 20.0)
     spin_flip_per_s: float = 0.15
     ring_radius_m: float = 0.3205
@@ -362,7 +370,14 @@ class ChainVecEnv:
         u, lu = self._uniform, self._log_uniform
         self.t[idx] = 0.0
         self.step_count[idx] = 0
-        self.centre[idx, 0] = lu(cfg.distance_m, n)
+        distance = lu(cfg.distance_m, n)
+        if cfg.near_frac > 0.0 or cfg.far_frac > 0.0:
+            draw = self._rand(n)
+            near = draw < cfg.near_frac
+            far = (draw >= cfg.near_frac) & (draw < cfg.near_frac + cfg.far_frac)
+            distance = torch.where(near, lu(cfg.near_range_m, n), distance)
+            distance = torch.where(far, lu(cfg.far_range_m, n), distance)
+        self.centre[idx, 0] = distance
         self.centre[idx, 1] = 0.0
         self.centre[idx, 2] = cfg.plate_height_m
         self.radius[idx] = cfg.ring_radius_m * u((0.92, 1.08), n)
