@@ -128,7 +128,7 @@ def main(argv=None) -> int:
                          "0.8 ...) is unreachable inside a ~500-iteration budget, and with the "
                          "safety valve doing the advancing the policy is pushed on before it "
                          "consolidates (measured: v8 s7 0.259-0.381 vs v2's flat-range 0.316-0.469)")
-    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "ring_track", "none"),
                     help="analytic lead the actor corrects (goal 4).  'ring' is baseline B's "
                          "centre+rotation model, i.e. the strongest classical base, so the RL "
                          "residual is measured against the model it has to beat")

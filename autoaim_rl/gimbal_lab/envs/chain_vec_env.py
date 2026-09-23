@@ -680,6 +680,42 @@ class ChainVecEnv:
                                    (self.meas[:, :3] - self.meas_prev) / dt_prev,
                                    torch.zeros_like(self.meas[:, :3]))
             return velocity * flight
+        if cfg.base_lead == "ring_track":
+            # A *coasting, smoothed* ring tracker: what baseline B does, in vectorised form.  The
+            # delivered ring base above only looks at the two newest frames and never coasts, so its
+            # per-shot hit rate is 0.480 where B's own tracker reaches 0.540 (measured 2026-09-23).
+            # This estimator keeps a centre/phase/omega state, smooths omega with an EMA and keeps
+            # predicting while frames are missing.
+            if not hasattr(self, "trk_phase"):
+                self.trk_centre = self.meas[:, :3].clone()
+                self.trk_phase = torch.zeros(self.num_envs, device=self.device)
+                self.trk_omega = torch.zeros_like(self.trk_phase)
+                self.trk_init = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+                self.trk_t = self.t.clone()
+            radius = cfg.ring_radius_m
+            yaw = self.meas[:, 3]
+            normal = torch.stack((torch.cos(yaw), torch.sin(yaw), torch.zeros_like(yaw)), dim=-1)
+            centre = self.meas[:, :3] - radius * normal
+            centre = torch.cat((centre[:, :2], self.meas[:, 2:3]), dim=-1)
+            phase = torch.atan2(self.meas[:, 1] - centre[:, 1], self.meas[:, 0] - centre[:, 0])
+            fresh = self.meas_valid
+            dt_frame = (self.t - self.trk_t).clamp_min(1e-3)
+            dphase = torch.remainder(phase - self.trk_phase + math.pi, 2.0 * math.pi) - math.pi
+            omega_meas = dphase / dt_frame
+            self.trk_omega = torch.where(self.trk_init, 0.5 * self.trk_omega + 0.5 * omega_meas,
+                                         omega_meas)
+            self.trk_phase = torch.where(fresh, phase, self.trk_phase)
+            self.trk_centre = torch.where(fresh[:, None], centre, self.trk_centre)
+            self.trk_init = self.trk_init | fresh
+            self.trk_t = torch.where(fresh, self.t, self.trk_t)
+            # coast: advance the phase to *now*, then to the impact time
+            self.trk_phase = self.trk_phase + self.trk_omega * (self.t - self.trk_t)
+            self.trk_t = self.t.clone()
+            future = self.trk_phase + self.trk_omega * flight[:, 0]
+            ahead = torch.cat((self.trk_centre[:, :2] + radius * torch.stack(
+                (torch.cos(future), torch.sin(future)), dim=-1), self.trk_centre[:, 2:3]), dim=-1)
+            return torch.where(self.trk_init[:, None], ahead - self.meas[:, :3],
+                               torch.zeros_like(self.meas[:, :3]))
         if cfg.base_lead != "ring":
             raise ValueError(f"unknown base_lead {cfg.base_lead!r}")
         radius = cfg.ring_radius_m

@@ -134,6 +134,28 @@ class ExtraDrAxesTests(unittest.TestCase):
 class TargetGeneratorTests(unittest.TestCase):
     """Goal 9: two-plate robots and spin acceleration/deceleration must exist in the twin."""
 
+    def test_ring_track_base_beats_the_two_frame_ring_base(self):
+        """Goal 19: the base the actor corrects should be as good as baseline B's own tracker."""
+
+        def hits(base: str) -> float:
+            total = 0.0
+            for spin in (0.0, 5.0, 10.0, 15.0, 20.0):
+                env = ChainVecEnv(num_envs=128,
+                                  cfg=ChainVecCfg(spin_rad_s=(spin, spin), base_lead=base,
+                                                  episode_seconds=2.0),
+                                  seed=2, device="cpu")
+                env.reset()
+                action = np.zeros((128, 4), np.float32)
+                action[:, 3] = 1.0
+                info = {}
+                for _ in range(200):
+                    _, _, _, _, _, info = env.step(action)
+                total += float(info["hits"])
+            return total
+
+        # measured on this protocol: ring 24.5 vs ring_track 27.0 hits/episode (5 scenarios)
+        self.assertGreater(hits("ring_track"), hits("ring") + 1.0)
+
     def test_static_band_floor_keeps_slow_targets_at_every_stage(self):
         """The curriculum must not let the policy forget the stationary case (goal 16 + §19 statics)."""
 
