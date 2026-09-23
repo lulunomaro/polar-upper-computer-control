@@ -1,4 +1,4 @@
-# Phase 1–2 交付报告（TASK 3–9）
+# Phase 1–3 交付报告（TASK 3–9 + PID）
 
 按目标书 §32：本报告列出改动文件、执行命令、测试结果、当前指标与未完成项。
 **没有未经运行就声称"正常工作"的内容。**
@@ -41,6 +41,31 @@ OK
 另外本仓库同步进来的旧测试（DR、现场调参、部署链契约）在开发目录继续通过：
 `isaac/autoaim/tests` 共 81 项 OK（其中部署链 68 项含 13 项现场调参）。
 
+### 追加（Phase 3：云台 PID）
+
+| 文件 | 作用 |
+|---|---|
+| `control/pid.py` | 位置环→速度环→力矩的双环 PID（`Pid`/`PidGains`/`GimbalAxisPlant`/`Gimbal`），含抗饱和、微分滤波、力矩与行程限幅、参考速度前馈 |
+| `tests/test_phase3_pid.py` | step/正弦跟踪、前馈收益、重力前馈、行程限幅、实车参数一致性 |
+| `configs/robot.yaml`（改） | 惯量按实车台架数字重新标定（0.0025 → 0.20），并写明标定依据与残余差异 |
+
+命令与结果：
+
+```bash
+cd autoaim_rl && python -m unittest discover -s tests
+# Ran 49 tests ... OK   （接口/坐标系 16 + 配置 9 + 弹道 12 + PID 12）
+```
+
+实测（1 kHz 控制周期、实车 PID 参数）：
+
+| 指标 | 仿真 | 实车台架记录 | 结论 |
+|---|---|---|---|
+| yaw 阶跃 +0.2 rad 到位误差 | 0.0007 rad | 0.0024 rad | 同量级 ✅ |
+| yaw 阶跃峰值速度 | 1.01 rad/s | 0.41 rad/s | **差 2.5×，待标定** ⚠️ |
+| 0.2 rad/0.5 Hz 正弦跟踪误差（带前馈） | 0.015 rad | — | 能力范围内 ✅ |
+| 同上（不带前馈） | 0.041 rad | "kp 单改不够，前馈才是正解" | 前馈把误差降 2.7× ✅ |
+| 0.5 rad/0.5 Hz（需 1.6 rad/s、10 rad/s²） | 误差 > 0.3 rad | — | 该惯量+力矩下**物理不可达**，已写成测试与未决项 |
+
 ## 3. 当前指标（实测，非估计）
 
 | 项 | 值 | 说明 |
@@ -52,13 +77,14 @@ OK
 | 枪口偏移收敛 | 0.20 m 枪管下残差 < 10 mm | 外迭代已改成收敛判据（原来固定 2 轮留 15 mm 残差） |
 | 配置一致性 | 71 个 DR 字段与 `DrCfg` 完全一致 | 有测试，配置与代码不能各写一套 |
 | 实车 PID 一致性 | yaw/pitch 角度环与速度环 7 个增益逐位一致 | 与 `sentry_bringup/config/sentry.yaml` 对比 |
+| PID 双环结构 | 位置环(→1.5 rad/s)→速度环(→1.0 N·m)→惯量/摩擦/静摩擦/重力 | 与固件同构，力矩限幅是真的限幅 |
 
 ## 4. 仍未完成（诚实列出，按目标书顺序）
 
 | 任务 | 状态 |
 |---|---|
-| TASK 10 最小 Isaac Lab（固定目标 + yaw/pitch gimbal，观测换成新 spec） | 未开始 |
-| TASK 11 PID step/sine 跟踪验证（`control/pid.py`） | 未开始 |
+| TASK 10 最小 Isaac Lab（固定目标 + yaw/pitch gimbal，观测换成新 spec） | 未开始（现有 `isaac/autoaim/autoaim_env.py` 仍是旧 50 维观测，需改为调用 `ObservationBuilder` + `Gimbal` + `BallisticSolver`） |
+| TASK 11 PID step/sine 跟踪验证（`control/pid.py`） | **完成**：49 项测试通过，见上表 |
 | TASK 12 Virtual PnP Sensor（σ_depth=f(distance)、burst dropout、outlier） | 未开始 |
 | TASK 13 端到端 dry-run 链路 | 未开始 |
 | TASK 14 Recurrent PPO(GRU) + 非对称 Critic | 未开始（目标书要求 7–13 全绿后才开始） |
@@ -67,3 +93,12 @@ OK
 
 **已知风险**：现有生产训练（v13/v14，50 维 MLP）与新 spec 的观测/动作定义不一致，
 目标书要求以新 spec 为准；在 TASK 10–13 通过前不应再用旧定义训练。
+
+**新增未决项（需要实车日志才能定）**：
+
+1. **yaw 轴峰值速度对不上**：台架 0.2 rad 阶跃峰值 0.41 rad/s 对应"很慢"的轴（J≈1.4 kg·m²），
+   但同样的台架记录又说它能以 ~2 rad/s 跟随目标、误差 0.045 rad（要求 J 小得多）。
+   两者不能同时成立，说明台架那次 step 用的等效 kp/限速与现在 yaml 里的不一致。
+   影响：仿真里 yaw 轴对**快速目标**比实车更迟钝。需要一份原始台架日志（时间-角度-速度）来定标。
+2. **摩擦/静摩擦的符号依赖**：现在用平滑 `tanh` 近似；若实车在极低速有明显爬行，需要按日志换成
+   Stribeck/Karnopp 模型。
