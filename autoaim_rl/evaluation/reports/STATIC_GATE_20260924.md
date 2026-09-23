@@ -54,8 +54,34 @@ match are rare (near-stationary or spinning fast, not slowly drifting).
  aim to the base.
  
  The follow-up this justifies is a proper **rotation-rate estimator** (windowed phase fit with outlier
- rejection, the same construction the tracker needs anyway), not a lower threshold.  Until then the
- gate stays off by default in both the harness and the bridge.
+ rejection, the same construction the tracker needs anyway), not a lower threshold.
+ 
+ ## That estimator now exists, and it removes the regression
+ 
+ `common/estimators.py::RotationRateEstimator` keeps a short window of (t, phase) samples, unwraps the
+ phase, fits the slope and re-fits after dropping residuals beyond 3*MAD -- one mis-associated plate no
+ longer flips the estimate (`tests/test_estimators.py` pins exactly that case).  Both the harness and the
+ bridge use it for the gate only: the *lead* keeps the environment's own smoothed dphase/dt, because the
+ actor was trained against that base.
+ 
+ MuJoCo, candidate `v47_warmfire_s5`, 3 seeds x 6 s:
+ 
+ | spin | no gate | gate 1.5, naive estimate | gate 1.5, robust estimate |
+ |---|---|---|---|
+ | 0 | 0.722 (spread 0.069) | 0.727 (0.036) | **0.731 (0.019)** |
+ | 10 | 0.537 (spread 0.301) | 0.501 | 0.530 (0.250) |
+ | 20 | 0.439 (spread 0.086) | 0.464 (0.109) | **0.464 (0.024)** |
+ 
+ The spin-row regression is gone (-0.036 -> -0.007, inside the seed spread) and the spread itself drops
+ on the rows where the gate fires.  Two honest caveats:
+ 
+ * the MuJoCo headroom is small because in *that* engine the correction already helps at static
+   (policy 0.722 against its own base 0.652), whereas the twin has the policy *below* its base at static
+   (9.70 vs 10.45 hits/episode).  The twin's static liability is engine-specific, so the +0.74/+2.11
+   prize does not transfer as a whole;
+ * the gain that does remain is small and inside the row noise, so the gate stays **off by default** --
+   it is now a *safe* option (no measured downside, smaller spread) to be switched on and validated in
+   goal §27 shadow mode on the robot, where the ω estimate is the real one.
  
  ## Deployment requirement and honest limits
 

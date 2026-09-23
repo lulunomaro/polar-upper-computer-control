@@ -29,6 +29,7 @@ from ballistic.solver import BallisticSolver                                  # 
 from common.config import load_config                                         # noqa: E402
 from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation  # noqa: E402
 from common.observations.builder import ObservationBuilder                    # noqa: E402
+from common.estimators import RotationRateEstimator                           # noqa: E402
 from control.pid import GimbalPid                                             # noqa: E402
 from evaluation.projectile import simulate_shot                               # noqa: E402
 from gimbal_lab.assets.gimbal_asset import ChainTargetRing                    # noqa: E402
@@ -130,6 +131,10 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     prev_phase = None                  # for the ring-model lead (the twin's base_lead="ring")
     prev_centre = None
     track: dict = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0, "init": False}
+    # the gate's rotation-rate estimate: robust fit over a short window (common/estimators.py).  The
+    # *lead* keeps the environment's own smoothed dphase/dt, because the actor was trained against that
+    # exact base -- only the gate, which is a deployment rule, uses the better number.
+    rate_est = RotationRateEstimator()
     steps = int(round(seconds / dt))
     # Camera cadence.  The training environment only refreshes the measurement (and therefore the
     # analytic CV lead) on a new frame, 24-45 Hz against a 100 Hz control loop.  Feeding the Virtual
@@ -153,6 +158,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         state = gimbal.state
         plates, normals = ring.state(t)
         emitted = None
+        phase = None                      # set by the ring / ring_track branches below
         if t - last_frame_t >= frame_period - 1e-9:
             last_frame_t = t
             dets = sensor.step(t, plates, [math.atan2(n[1], n[0]) for n in normals],
@@ -279,13 +285,16 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 prev_measurement = best.position()
                 prev_measurement_t = t
                 prev_seen_ts = best.timestamp
+                if phase is not None:      # a measured phase is what the gate's estimator wants
+                    rate_est.update(t, float(phase))
             # goal §24-style deployment rule (`STATIC_GATE_20260924.md`): while the *estimated* spin is
             # below the threshold the analytic base is already exact and the learned correction only
             # adds noise (it costs the delivered artefact 2.1 hits per episode in the twin).  The
             # estimate used here is this harness's own smoothed dphase/dt -- the same number the
             # deployment bridge computes from consecutive frames.
+            gate_rate = (rate_est.rate if rate_est.ready else float(track["omega"]))
             if (static_gate_omega is not None and base_lead in ("ring", "ring_track")
-                    and abs(float(track["omega"])) < float(static_gate_omega)):
+                    and abs(gate_rate) < float(static_gate_omega)):
                 delta = np.zeros_like(delta)
             hit_point = best.position() + lead + delta
             solution = solver.solve(hit_point, bullet_speed_mps, muzzle_position=muzzle)

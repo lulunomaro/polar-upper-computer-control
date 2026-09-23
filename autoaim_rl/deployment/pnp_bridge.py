@@ -38,6 +38,7 @@ import numpy as np
 from ballistic.solver import BallisticSolver
 from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation
 from common.observations.builder import ObservationBuilder
+from common.estimators import RotationRateEstimator
 from deployment.safety import SafetyWrapper
 
 RING_RADIUS_M = 0.3205
@@ -130,6 +131,9 @@ class PnpActorBridge:
         self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
         self._held: PlateSample | None = None
         self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0}
+        # the gate's rate estimate (robust windowed fit); the *lead* keeps the smoothed dphase/dt above,
+        # because the actor was trained against that exact base
+        self._rate_est = RotationRateEstimator()
         self.safety.reset()
 
     # -- analytic lead the actor corrects ----------------------------------------------------
@@ -215,8 +219,11 @@ class PnpActorBridge:
                        / max(float(bullet_speed_mps or self.bullet_speed_mps), 1e-6))
         lead = (self._lead(held, float(now), flight) if self.base_lead in ("ring", "ring_track")
                 else np.zeros(3))
+        if fresh and self.base_lead in ("ring", "ring_track") and self._lead_state["phase"] is not None:
+            self._rate_est.update(float(now), float(self._lead_state["phase"]))
         if (self.static_gate_omega is not None
-                and abs(float(self._lead_state["omega"])) < self.static_gate_omega):
+                and abs(float(self._rate_est.rate if self._rate_est.ready
+                              else self._lead_state["omega"])) < self.static_gate_omega):
             delta = np.array([0.0, 0.0, 0.0, delta[3]])      # keep the trigger, drop the correction
         hit_point = np.asarray(held.position, dtype=float) + lead + delta[:3]
         solution = self.solver.solve(hit_point, float(bullet_speed_mps or self.bullet_speed_mps))
