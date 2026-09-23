@@ -97,6 +97,30 @@ class DistanceBucketTests(unittest.TestCase):
         self.assertLessEqual(float(d.max()), 7.7 + 1e-6)
 
 
+class JointLimitModeTests(unittest.TestCase):
+    """Goal 14: the limit penalty must not dominate the reward for unreachable targets."""
+
+    def _episode(self, mode: str) -> dict:
+        env = ChainVecEnv(num_envs=64,
+                          cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0), distance_m=(0.4, 0.5),
+                                          joint_limit_mode=mode, episode_seconds=1.0),
+                          seed=1, device="cpu")
+        env.reset()
+        action = np.zeros((64, 4), np.float32)
+        action[:, 3] = 1.0
+        info = {}
+        for _ in range(100):
+            _, _, _, _, _, info = env.step(action)
+        return info
+
+    def test_event_mode_charges_far_less_than_step_mode_at_point_blank(self):
+        step = self._episode("step")
+        event = self._episode("event")
+        self.assertLess(step["reward_joint_limit"], -5.0)      # measured ~-38 per episode
+        self.assertGreater(event["reward_joint_limit"], step["reward_joint_limit"])
+        self.assertGreater(event["reward_joint_limit"], -5.0)
+
+
 class ContractTests(unittest.TestCase):
     def test_reset_shapes_and_finiteness(self):
         env = _env()

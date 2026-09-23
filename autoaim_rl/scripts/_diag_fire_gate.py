@@ -33,7 +33,7 @@ from final_comparison import rl_action_fn                                   # no
 
 
 def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
-             zero_delta: bool = False) -> dict:
+             zero_delta: bool = False, info_out: dict | None = None) -> dict:
     env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device="cpu")
     env.reset()
     req = blocked_gate = blocked_invalid = blocked_timer = spawned = 0
@@ -67,6 +67,9 @@ def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
         # counter; clamp so the episode-ending reset cannot cancel the spawns counted earlier.
         spawned += int(max(0.0, float(env.shots.sum()) - before))
     track = np.concatenate(track_hist) if track_hist else np.zeros(1, dtype=np.float32)
+    if info_out is not None:
+        info_out.clear()
+        info_out.update(info)
     return {
         "hit_rate": float(info["hit_rate"]),
         "shots": float(info["shots"]),
@@ -116,12 +119,13 @@ def main(argv=None) -> int:
     print(f"{'spin':>6} {'hit':>6} {'shots':>6} {'hits':>6} {'req':>7} {'spawn':>7} "
           f"{'blk_gate':>9} {'blk_inv':>8} {'blk_tim':>8} {'gate_open':>10} {'valid':>7} "
           f"{'p50deg':>7} {'p90deg':>7} {'|dx|m':>7}")
+    last_info: dict = {}
     for spin in args.spins:
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
                           episode_seconds=args.steps / ChainVecCfg().control_hz,
                           base_lead=args.base_lead)
         r = evaluate(cfg, make_fn(), args.num_envs, args.steps, args.seed,
-                     zero_delta=args.zero_delta)
+                     zero_delta=args.zero_delta, info_out=last_info)
         print(f"{spin:6.0f} {r['hit_rate']:6.3f} {r['shots']:6.2f} {r['hits']:6.2f} "
               f"{r['fire_requests']:7.1f} {r['spawned']:7.1f} {r['blocked_gate']:9.1f} "
               f"{r['blocked_invalid']:8.1f} {r['blocked_timer']:8.1f} {r['gate_open_frac']:10.3f} "
@@ -129,6 +133,13 @@ def main(argv=None) -> int:
               f"{r['mean_abs_correction_m']:7.3f}")
         print(f"       mean correction xyz = "
               f"{np.round(r['mean_correction_xyz_m'], 3).tolist()} m  (bias, not magnitude)")
+    if "reward_hit" in last_info:
+        print("[diag] reward components (episode totals, scaled):")
+        for key in sorted(k for k in last_info if k.startswith("reward_")):
+            print(f"       {key:22s} {last_info[key]: .4f}")
+        print(f"       time_to_first_hit_s    "
+              f"{last_info.get('time_to_first_hit_s', float('nan')):.3f}"
+              f"   first_hit_fraction {last_info.get('first_hit_fraction', float('nan')):.3f}")
     return 0
 
 

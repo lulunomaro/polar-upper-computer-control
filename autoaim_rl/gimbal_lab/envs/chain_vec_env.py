@@ -77,6 +77,14 @@ class ChainVecCfg:
     ammo_penalty: float = -0.05
     saturation_penalty: float = -0.1
     joint_limit_penalty: float = -10.0
+    # "step" (default) charges the penalty on every control step whose reference is outside the joint
+    # limits; "event" charges it once per crossing.  Measured 2026-09-23: at point-blank range the
+    # ballistic reference for a 0.4-0.5 m target is outside the pitch limit, so the per-step form
+    # charges ~76 steps x -0.5 = -38 per episode -- 8x the hit reward at that range, which teaches the
+    # policy that the near regime is a trap (its point-blank hit rate is 0.10 and it fires 0.1 shots).
+    # The penalty is meant to stop the *policy* driving the gimbal into its limits, not to punish an
+    # unreachable target, so the event form is the one that matches goal 14's intent.
+    joint_limit_mode: str = "step"
     jerk_penalty: float = -0.02
     impact_shaping: float = 0.05
     # Dense shaping on the *quality of the commanded aim* (goal 14: `impact_point_distance_reward`).
@@ -357,6 +365,13 @@ class ChainVecEnv:
         self.joint_limit_events = self._f(n)
         self.saturated = self._f(n)
         self.fire_while_invalid = self._f(n)
+        # goal 18/35: per-component reward accounting and time-to-first-hit, so a run can be read
+        # without guessing which term dominated.
+        for name in ("rc_hit", "rc_center", "rc_miss", "rc_valid_fire", "rc_ammo", "rc_saturation",
+                     "rc_joint_limit", "rc_jerk", "rc_impact_shaping", "rc_aim_quality",
+                     "rc_correction", "rc_misaligned_fire"):
+            setattr(self, name, self._f(n))
+        self.first_hit_time = torch.full((n,), float("nan"), device=self.device)
         self.aim_error_deg = self._f(n)
         self.tracking_error_deg = self._f(n)
         self.sensor_history: list[torch.Tensor] = []
@@ -433,8 +448,11 @@ class ChainVecEnv:
         self.fire_timer[idx] = 0.0
         self.fire_pending[idx] = 0.0
         for name in ("hits", "center_hits", "shots", "misses", "ep_reward", "joint_limit_events",
-                     "saturated", "fire_while_invalid"):
+                     "saturated", "fire_while_invalid", "rc_hit", "rc_center", "rc_miss",
+                     "rc_valid_fire", "rc_ammo", "rc_saturation", "rc_joint_limit", "rc_jerk",
+                     "rc_impact_shaping", "rc_aim_quality", "rc_correction", "rc_misaligned_fire"):
             getattr(self, name)[idx] = 0.0
+        self.first_hit_time[idx] = float("nan")
         self.proj_alive[idx] = False
         self.proj_age[idx] = 0.0
         self.sensor_history = []
@@ -666,7 +684,14 @@ class ChainVecEnv:
         self.saturated = self.saturated + saturated.float()
         lo, hi = self.robot["gimbal"]["pitch"]["travel_limit_rad"]
         over = (self.pitch < lo) | (self.pitch > hi)
-        self.joint_limit_events = self.joint_limit_events + over.float()
+        if cfg.joint_limit_mode == "event":
+            # charge once per crossing into the limit, not on every step spent there
+            over_prev = getattr(self, "_over_prev", torch.zeros_like(over))
+            charge = over & (~over_prev)
+            self._over_prev = over.clone()
+        else:
+            charge = over
+        self.joint_limit_events = self.joint_limit_events + charge.float()
         self.pitch = self.pitch.clamp(lo, hi)
 
         aim_vec = self.meas[:, :3] - muzzle
@@ -722,22 +747,31 @@ class ChainVecEnv:
         self.center_hits = self.center_hits + centre_hit.float().sum(-1)
         self.misses = self.misses + missed.float().sum(-1)
 
-        reward = (cfg.hit_reward * hit.float().sum(-1)
-                  + cfg.center_hit_reward * centre_hit.float().sum(-1)
-                  + cfg.miss_penalty * missed.float().sum(-1)
-                  + cfg.valid_fire_reward * spawned.float()
-                  + cfg.ammo_penalty * spawned.float()
-                  + cfg.aim_quality_weight * self.aim_quality
-                  - cfg.correction_penalty * (delta ** 2).sum(-1)
-                  + cfg.saturation_penalty * saturated.float()
-                  + cfg.joint_limit_penalty * over.float()
-                  + cfg.jerk_penalty * (delta - self.prev_action[:, :3]).norm(dim=-1)
-                  + cfg.impact_shaping * torch.where(self.meas_valid,
-                                                    -self.tracking_error_deg / 90.0,
-                                                    torch.zeros_like(self.tracking_error_deg))
-                  + cfg.fire_when_misaligned_penalty * (
-                      spawned & (self.tracking_error_deg
-                                 > cfg.misaligned_fire_threshold_deg)).float())
+        # goal 18/35: keep every term separate so a run can be attributed without re-running it
+        terms = {
+            "rc_hit": cfg.hit_reward * hit.float().sum(-1),
+            "rc_center": cfg.center_hit_reward * centre_hit.float().sum(-1),
+            "rc_miss": cfg.miss_penalty * missed.float().sum(-1),
+            "rc_valid_fire": cfg.valid_fire_reward * spawned.float(),
+            "rc_ammo": cfg.ammo_penalty * spawned.float(),
+            "rc_aim_quality": cfg.aim_quality_weight * self.aim_quality,
+            "rc_correction": -cfg.correction_penalty * (delta ** 2).sum(-1),
+            "rc_saturation": cfg.saturation_penalty * saturated.float(),
+            "rc_joint_limit": cfg.joint_limit_penalty * charge.float(),
+            "rc_jerk": cfg.jerk_penalty * (delta - self.prev_action[:, :3]).norm(dim=-1),
+            "rc_impact_shaping": cfg.impact_shaping * torch.where(
+                self.meas_valid, -self.tracking_error_deg / 90.0,
+                torch.zeros_like(self.tracking_error_deg)),
+            "rc_misaligned_fire": cfg.fire_when_misaligned_penalty * (
+                spawned & (self.tracking_error_deg
+                           > cfg.misaligned_fire_threshold_deg)).float(),
+        }
+        reward = torch.zeros(self.num_envs, device=self.device)
+        for name, value in terms.items():
+            reward = reward + value
+            getattr(self, name).add_(value * cfg.reward_scale)
+        first = hit.any(-1) & torch.isnan(self.first_hit_time)
+        self.first_hit_time = torch.where(first, self.t, self.first_hit_time)
         reward = reward * cfg.reward_scale
         self.ep_reward = self.ep_reward + reward
         self.prev_action = a
@@ -755,7 +789,7 @@ class ChainVecEnv:
 
     def _info(self) -> dict:
         shots = self.shots.clamp_min(1e-6)
-        return {
+        out = {
             "hit_rate": float((self.hits / shots).mean()),
             "hits": float(self.hits.mean()),
             "shots": float(self.shots.mean()),
@@ -766,4 +800,14 @@ class ChainVecEnv:
             "joint_limit_events": float(self.joint_limit_events.mean()),
             "fire_while_invalid": float(self.fire_while_invalid.mean()),
             "mean_episode_reward": float(self.ep_reward.mean()),
+            # goal 18: time to first hit (nan when the episode never hit)
+            "time_to_first_hit_s": (
+                float(self.first_hit_time[~torch.isnan(self.first_hit_time)].mean())
+                if bool((~torch.isnan(self.first_hit_time)).any()) else float("nan")),
+            "first_hit_fraction": float((~torch.isnan(self.first_hit_time)).float().mean()),
         }
+        for name in ("rc_hit", "rc_center", "rc_miss", "rc_valid_fire", "rc_ammo", "rc_saturation",
+                     "rc_joint_limit", "rc_jerk", "rc_impact_shaping", "rc_aim_quality",
+                     "rc_correction", "rc_misaligned_fire"):
+            out[f"reward_{name[3:]}"] = float(getattr(self, name).mean())
+        return out

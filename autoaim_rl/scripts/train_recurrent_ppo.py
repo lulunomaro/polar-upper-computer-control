@@ -183,6 +183,10 @@ def main(argv=None) -> int:
                          "iterations).  The end-of-run weights are one sample; today the same recipe "
                          "gave 26.19 vs 22.70 hits/episode on two seeds, so the EMA is the cheap "
                          "variance reducer -- it is what gets saved as the checkpoint when set")
+    ap.add_argument("--joint_limit_mode", default=None, choices=("step", "event"),
+                    help="how the joint-limit penalty is charged.  Measured: at point-blank range the "
+                         "reference is outside the pitch limit, and the per-step form costs -38 per "
+                         "episode (8x the hit reward), teaching the policy that 0.4-0.5 m is a trap")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -197,7 +201,10 @@ def main(argv=None) -> int:
                       near_frac=args.near_frac,
                       far_frac=args.far_frac,
                       jerk_penalty=(args.jerk_penalty if args.jerk_penalty is not None
-                                    else ChainVecCfg().jerk_penalty))
+                                    else ChainVecCfg().jerk_penalty),
+                      joint_limit_mode=(args.joint_limit_mode
+                                        if args.joint_limit_mode is not None
+                                        else ChainVecCfg().joint_limit_mode))
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),
