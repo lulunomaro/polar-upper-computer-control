@@ -7,8 +7,8 @@
 # graceful degradation is a stated acceptance criterion, so the coverage is the fix rather than a
 # tolerance change.
 #
-# Safety: starts only after the v25 queue printed "[v25] seed=11 exit=0" (re-ordered so the ring-base
-# arm, which attacks the main objective, runs before this OOD-coverage arm).
+# Safety: starts only after the v28 queue printed "[v28] seed=11 exit=0" (last in the chain: this
+# OOD-coverage arm does not move the main objective).
 param(
     [string]$Python = 'D:\claude2\fangzhen\.venv-isaaclab\Scripts\python.exe',
     [int[]]$Seeds = @(7, 11),
@@ -22,8 +22,8 @@ $deadline = (Get-Date).AddMinutes($MaxWaitMin)
 $done = $false
 do {
     Start-Sleep -Seconds 30
-    $done = [bool](Select-String -Path 'evaluation\reports\_v25_queue.out.log' `
-                                  -Pattern '\[v25\] seed=11 exit=0' -Quiet -ErrorAction SilentlyContinue)
+    $done = [bool](Select-String -Path 'evaluation\reports\_v28_queue.out.log' `
+                                  -Pattern '\[v28\] seed=11 exit=0' -Quiet -ErrorAction SilentlyContinue)
 } while ((-not $done) -and ((Get-Date) -lt $deadline))
 if (-not $done) {
     Write-Output "[v24] v23 did not finish cleanly within $MaxWaitMin min; not starting v24"
