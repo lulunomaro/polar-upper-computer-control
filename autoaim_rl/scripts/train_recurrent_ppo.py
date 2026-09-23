@@ -55,18 +55,23 @@ def main(argv=None) -> int:
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "rl_train.json"))
     ap.add_argument("--checkpoint", default=str(ROOT / "checkpoints" / "best_actor.pt"))
+    # ablation switches: reproduce the v2 recipe (absolute action, random aim head) exactly
+    ap.add_argument("--absolute_action", action="store_true",
+                    help="disable the analytic-lead base: the policy emits the whole hit point")
+    ap.add_argument("--random_init_aim", action="store_true",
+                    help="do not zero-init the aim head (v2 recipe)")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    env = ChainVecEnv(num_envs=args.num_envs, cfg=ChainVecCfg(), seed=args.seed,
-                      device=args.device)
+    cfg = ChainVecCfg(residual_on_analytic_lead=not args.absolute_action)
+    env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),
                          feature_mlp=tuple(rl["feature_mlp"]),
                          head_hidden=tuple(int(h) for h in rl["aim_head"][:-1]))
-    policy = RecurrentActorCritic(net_cfg)
+    policy = RecurrentActorCritic(net_cfg, zero_init_aim=not args.random_init_aim)
     ppo = RecurrentPPO(policy, PpoCfg(learning_rate=float(rl["learning_rate"]),
                                       gamma=float(rl["gamma"]),
                                       gae_lambda=float(rl["gae_lambda"]),

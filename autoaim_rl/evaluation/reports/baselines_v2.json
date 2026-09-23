@@ -1,0 +1,90 @@
+{
+  "checkpoint": "checkpoints\\best_actor_v2.pt",
+  "scenarios": {
+    "spin_0_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.8208679556846619,
+        "shots": 10.6875,
+        "hits": 9.390625
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.828494668006897,
+        "shots": 10.734375,
+        "hits": 9.515625
+      },
+      "rl_policy": {
+        "hit_rate": 0.36887142062187195,
+        "shots": 9.734375,
+        "hits": 4.015625
+      }
+    },
+    "spin_5_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.35299596190452576,
+        "shots": 5.828125,
+        "hits": 2.078125
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.42012760043144226,
+        "shots": 5.265625,
+        "hits": 2.3125
+      },
+      "rl_policy": {
+        "hit_rate": 0.39468568563461304,
+        "shots": 7.03125,
+        "hits": 2.78125
+      }
+    },
+    "spin_10_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.2604600787162781,
+        "shots": 3.125,
+        "hits": 1.109375
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.4534970223903656,
+        "shots": 3.421875,
+        "hits": 1.84375
+      },
+      "rl_policy": {
+        "hit_rate": 0.2105654925107956,
+        "shots": 2.4375,
+        "hits": 0.640625
+      }
+    },
+    "spin_15_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.2531622052192688,
+        "shots": 1.84375,
+        "hits": 0.671875
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.2252604067325592,
+        "shots": 1.34375,
+        "hits": 0.640625
+      },
+      "rl_policy": {
+        "hit_rate": 0.0859375,
+        "shots": 0.609375,
+        "hits": 0.125
+      }
+    },
+    "spin_20_rad_s": {
+      "baseline_A_constant_velocity": {
+        "hit_rate": 0.1749441921710968,
+        "shots": 1.71875,
+        "hits": 0.578125
+      },
+      "baseline_B_ring_model": {
+        "hit_rate": 0.24973958730697632,
+        "shots": 1.0625,
+        "hits": 0.5
+      },
+      "rl_policy": {
+        "hit_rate": 0.2096354216337204,
+        "shots": 0.875,
+        "hits": 0.28125
+      }
+    }
+  }
+}

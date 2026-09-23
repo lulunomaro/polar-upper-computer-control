@@ -50,7 +50,7 @@ def _mlp(sizes: tuple[int, ...], activation=nn.ELU) -> nn.Sequential:
 
 
 class RecurrentActorCritic(nn.Module):
-    def __init__(self, cfg: NetworkCfg) -> None:
+    def __init__(self, cfg: NetworkCfg, zero_init_aim: bool = True) -> None:
         super().__init__()
         cfg.validate()
         self.cfg = cfg
@@ -65,8 +65,10 @@ class RecurrentActorCritic(nn.Module):
         # the aim head starts at exactly zero, so a residual policy begins at the analytic baseline
         # instead of at a random offset (measured: a random head scored 0.12 where the baseline it
         # is supposed to improve on scored 0.37-0.87 in the same harness)
-        nn.init.zeros_(self.aim_head[-2].weight)
-        nn.init.zeros_(self.aim_head[-2].bias)
+        self.zero_init_aim = bool(zero_init_aim)
+        if self.zero_init_aim:
+            nn.init.zeros_(self.aim_head[-2].weight)
+            nn.init.zeros_(self.aim_head[-2].bias)
 
     # -- helpers ---------------------------------------------------------------------------
     @property

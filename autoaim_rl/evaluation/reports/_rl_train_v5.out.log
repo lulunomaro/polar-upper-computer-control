@@ -1,0 +1,7 @@
+[rl] iter    1 reward=-0.0061 hit=0.000 kl=+0.0015 t=1s
+[rl] iter    1 reward=-0.0027 hit=0.125 kl=+0.0026 t=13s
+[rl] iter    1 reward=-0.0019 hit=0.074 kl=+0.0021 t=25s
+[rl] iter    1 reward=-0.0021 hit=0.057 kl=+0.0024 t=37s
+[rl] iter    1 reward=-0.0019 hit=0.018 kl=+0.0020 t=50s
+[rl] iter    1 reward=-0.0027 hit=0.000 kl=+0.0046 t=62s
+[rl] iter    1 reward=-0.0021 hit=0.027 kl=+0.0048 t=74s
