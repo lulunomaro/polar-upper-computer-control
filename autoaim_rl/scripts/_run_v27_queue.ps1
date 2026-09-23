@@ -33,7 +33,7 @@ foreach ($sd in $Seeds) {
     $log  = "evaluation\reports\_rl_train_v27_spin25_s$sd.out.log"
     Write-Output "[v27] seed=$sd start $(Get-Date -Format 'HH:mm:ss') -> $out"
     & $Python scripts\train_recurrent_ppo.py --iterations $Iterations --num-envs $NumEnvs --seed $sd `
-        --base_lead cv --init_noise_std 0.05 --max_noise_std 0.10 --spin_max 25 `
+        --base_lead ring --init_noise_std 0.05 --max_noise_std 0.10 --spin_max 25 `
         --stage_cap 60 --stage_threshold_scale 0.65 --out $out --checkpoint $ckpt *>> $log
     Write-Output "[v27] seed=$sd exit=$LASTEXITCODE $(Get-Date -Format 'HH:mm:ss')"
 }

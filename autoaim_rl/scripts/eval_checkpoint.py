@@ -80,6 +80,11 @@ def main(argv=None) -> int:
     ap.add_argument("--eval-seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--out", default=None)
     ap.add_argument("--skip_mujoco", action="store_true")
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
+                    help="analytic base the policy was trained to correct.  Must match training: a "
+                         "ring-trained actor evaluated on the CV base (or the reverse) is scored "
+                         "against a different task.  Baselines are unaffected (they build their own "
+                         "aim point with the environment's lead switched off).")
     args = ap.parse_args(argv)
     policy = load_policy(args.checkpoint)
     report: dict = {"checkpoint": args.checkpoint, "num_envs": args.num_envs,
@@ -88,7 +93,8 @@ def main(argv=None) -> int:
     for spin in args.spins:
         key = f"spin_{spin:g}_rad_s"
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
-                          episode_seconds=args.steps / ChainVecCfg().control_hz)
+                          episode_seconds=args.steps / ChainVecCfg().control_hz,
+                          base_lead=args.base_lead)
         row: dict = {}
         for name, fn, base in (("A_cv", _constant_velocity, False),
                                ("B_ring", _ring_model, False),

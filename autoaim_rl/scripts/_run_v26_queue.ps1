@@ -1,4 +1,4 @@
-# v26 = v21 recipe + a price on the hit-point correction (-0.05*|delta|^2), with the corrected std.
+# v26 = v25 recipe (ring base) + a price on the hit-point correction (-0.05*|delta|^2), fixed std.
 #
 # v12 tried "penalty + tight cap" and collapsed, but that collapse is explained by the cap (0.15 m)
 # sitting *below* the 0.3 m exploration std, which biases every update; the std defect is fixed now and
@@ -35,7 +35,7 @@ foreach ($sd in $Seeds) {
     $log  = "evaluation\reports\_rl_train_v26_cost_s$sd.out.log"
     Write-Output "[v26] seed=$sd start $(Get-Date -Format 'HH:mm:ss') -> $out"
     & $Python scripts\train_recurrent_ppo.py --iterations $Iterations --num-envs $NumEnvs --seed $sd `
-        --base_lead cv --init_noise_std 0.05 --max_noise_std 0.10 --correction_penalty 0.05 `
+        --base_lead ring --init_noise_std 0.05 --max_noise_std 0.10 --correction_penalty 0.05 `
         --stage_cap 60 --stage_threshold_scale 0.65 --out $out --checkpoint $ckpt *>> $log
     Write-Output "[v26] seed=$sd exit=$LASTEXITCODE $(Get-Date -Format 'HH:mm:ss')"
 }
