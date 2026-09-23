@@ -1,0 +1,4 @@
+[v43] v42 finished; starting motion+ring_track run 00:58:26
+[v43] seed=7 start 00:58:26 -> evaluation\reports\rl_train_v43_motion_track_s7.json
+[v43] seed=7 exit=0 01:13:23
+[v43] seed=11 start 01:13:23 -> evaluation\reports\rl_train_v43_motion_track_s11.json
