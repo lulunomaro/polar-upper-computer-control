@@ -220,3 +220,32 @@ def command_to_shadow_fields(now: float, sample: PlateSample | None, command: Rl
         "rl_dz": float(command.delta[2]), "rl_fire": bool(command.fire),
         "traditional_fire": bool(traditional_fire),
     }
+
+
+def track_to_sample(track, now: float, hold_s: float = 0.25) -> PlateSample | None:
+    """Adapt one plate track from the NUC pipeline (`sim2real/autoaim_pipeline.PlateTrack`) to a sample.
+
+    Returns ``None`` when the track is not currently visible, which is what the bridge wants on a tick
+    with no new frame.  Raises a *clear* error when the track does not carry the armour yaw: the
+    pipeline's `solvePnP` already computes it (`rvec`) and currently throws it away, and the actor
+    cannot place the ring centre without it -- fabricating a value here would silently change the
+    observation contract (see `docs/DEPLOY_CONTRACT_20260924.md`).
+    """
+
+    if track is None:
+        return None
+    age = float(getattr(track, "age", 0.0) or 0.0) + max(float(now) - float(track.stamp), 0.0)
+    if not bool(getattr(track, "seen", False)) or age > float(hold_s):
+        return None
+    if not hasattr(track, "armor_yaw"):
+        raise AttributeError(
+            "PlateTrack has no `armor_yaw`; keep the rotation from cv2.solvePnP (rvec -> Rodrigues -> "
+            "plate normal yaw) before feeding the actor (docs/DEPLOY_CONTRACT_20260924.md)")
+    confidence = float(getattr(track, "confidence", 0.0) or 0.0)
+    if confidence <= 0.0:
+        # the training contract's confidence is the range proxy, not the detector score; the pipeline
+        # can compute it from the same range the actor sees
+        position = np.asarray(track.position, dtype=float)
+        confidence = float(np.clip(1.0 - float(np.linalg.norm(position)) / 12.0, 0.05, 0.99))
+    return PlateSample(np.asarray(track.position, dtype=float), float(track.armor_yaw), confidence,
+                       float(now) - age)

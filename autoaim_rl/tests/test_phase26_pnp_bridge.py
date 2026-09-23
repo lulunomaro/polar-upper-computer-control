@@ -17,6 +17,7 @@ for path in (ROOT, ROOT / "scripts"):
 from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation  # noqa: E402
 from common.observations.builder import ObservationBuilder                          # noqa: E402
 from deployment.pnp_bridge import PlateSample, PnpActorBridge                       # noqa: E402
+from deployment.pnp_bridge import track_to_sample                                   # noqa: E402
 
 PLATE = np.array([5.0, 0.0, 0.35])
 
@@ -103,6 +104,44 @@ class ContractTests(unittest.TestCase):
         self.assertIn("rl_yaw", fields)
         self.assertEqual(fields["rl_fire"], cmd.fire)
         self.assertAlmostEqual(fields["pnp_x"], 5.0)
+
+
+class PipelineAdapterTest(unittest.TestCase):
+    """The bridge has to be fed by the robot pipeline's own track objects (goal §26)."""
+
+    class _Track:
+        """Stand-in for `sim2real/autoaim_pipeline.PlateTrack` with the two fields it must gain."""
+
+        def __init__(self, **kw):
+            self.position = np.array([5.0, 0.5, 0.35])
+            self.velocity = np.zeros(3)
+            self.stamp = 1.0
+            self.age = 0.0
+            self.seen = True
+            for k, v in kw.items():
+                setattr(self, k, v)
+
+    def test_missing_armour_yaw_is_a_loud_error_not_a_guess(self):
+        with self.assertRaises(AttributeError):
+            track_to_sample(self._Track(), 1.01)
+
+    def test_confidence_defaults_to_the_training_range_proxy(self):
+        sample = track_to_sample(self._Track(armor_yaw=0.3), 1.01)
+        self.assertIsNotNone(sample)
+        self.assertAlmostEqual(sample.confidence,
+                               float(np.clip(1.0 - np.linalg.norm([5.0, 0.5, 0.35]) / 12.0, 0.05, 0.99)),
+                               places=6)
+
+    def test_unseen_or_stale_tracks_return_none(self):
+        self.assertIsNone(track_to_sample(self._Track(armor_yaw=0.0, seen=False), 1.01))
+        self.assertIsNone(track_to_sample(self._Track(armor_yaw=0.0, age=0.4), 1.01))
+
+    def test_adapter_output_drives_the_bridge(self):
+        bridge = PnpActorBridge(policy_fn=zero_policy)
+        cmd = bridge.step(1.01, track_to_sample(self._Track(armor_yaw=math.pi), 1.01),
+                          yaw=0.0, pitch=0.03)
+        self.assertTrue(cmd.tracking)
+        self.assertEqual(cmd.obs.shape, (21,))
 
 
 class OnnxEndToEndTest(unittest.TestCase):

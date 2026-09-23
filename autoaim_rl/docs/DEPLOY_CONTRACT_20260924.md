@@ -63,9 +63,14 @@ Two fields the NUC pipeline currently throws away:
    the pipeline (cheapest, matches training exactly) or record the detector score and accept a
    different input distribution -- the first option is the one that preserves the contract.
 
-Both are additions to `PlateTrack` (`armor_yaw: float = 0.0`, `confidence: float = 0.0`) plus three
-lines in the PnP call; nothing else in the traditional path has to change, so §27 shadow mode can run
-the RL in parallel without touching the controller that currently drives the gimbal.
+ Both are additions to `PlateTrack` (`armor_yaw: float = 0.0`, `confidence: float = 0.0`) plus three
+ lines in the PnP call; nothing else in the traditional path has to change, so §27 shadow mode can run
+ the RL in parallel without touching the controller that currently drives the gimbal.
+ 
+ `deployment.pnp_bridge.track_to_sample(track, now)` is that adapter: it returns `None` for an unseen
+ or stale track, computes the training contract's range-derived confidence when the track carries none,
+ and raises a loud `AttributeError` *naming the fix* when `armor_yaw` is missing instead of silently
+ substituting a guess.  Four tests cover it (`tests/test_phase26_pnp_bridge.py`).
 
 ## Honest limits
 
