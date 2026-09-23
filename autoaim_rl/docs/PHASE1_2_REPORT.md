@@ -119,6 +119,19 @@ obs_dim = 21, observation_finite = true
    前馈无处抵消，pitch 会稳定在参考之外 **+0.12 rad**。把 pitch 连杆 COM 前移 0.041 m
    （m·g·d = 0.276 N·m，实测）后与配置一致。
 
+### 追加（TASK 14 上半：Recurrent PPO 网络与训练器）
+
+| 文件 | 作用 |
+|---|---|
+| `policies/networks.py` | GRU Actor（MLP 256-256 → GRU → aim head 3 / fire head 1）+ **非对称 Critic**（独立编码器吃特权信息）；噪声 std 可学习并夹在 [0.02, 1.0] |
+| `policies/ppo.py` | `RolloutBuffer`（含每步隐状态）+ GAE + 裁剪 PPO 更新（按**环境**切 mini-batch，保持序列顺序、用存储的隐状态起播）；save/load；`train/evaluate` |
+| `tests/test_phase7_recurrent_ppo.py` | 9 项：形状/隐状态传播、**actor 对特权向量不可见**、log-prob 对照解析式、mask 复位记忆、**GAE 手算对照**、**玩具任务上确实学会（return 提升 >0.15）**、save/load 往返 |
+
+`python -m unittest discover -s tests`：**82 项 OK**（新增 9 项）。
+
+下一步（TASK 14 下半）：把链条向量化成训练环境（torch 版，与 numpy 版做等价测试）→ 用本训练器实跑 →
+含 hidden state 的 ONNX 导出（goal §25）→ 与 Baseline A/B 同场景对比。
+
 **新增未决项**：pitch 轴在 PhysX 里用实车台架增益会出现 **~1.5 Hz、约 1.2° 的轻阻尼振荡**
 （解析 plant 不振荡；yaw 稳定到 0.054°）。这不影响链路可用性，但训练前应解决：
 要么给出 PhysX 专用增益，要么定位 solver/阻尼差异。报告里保留为待办，没有靠放宽断言掩盖
@@ -155,7 +168,7 @@ obs_dim = 21, observation_finite = true
 | TASK 11 PID step/sine 跟踪验证（`control/pid.py`） | **完成**：49 项测试通过，见上表 |
 | TASK 12 Virtual PnP Sensor（σ_depth=f(distance)、burst dropout、outlier） | **完成**：11 项测试，深度噪声随距离线性增长（8 m/1 m ≈ 8×，实测 8.0±2.5） |
 | TASK 13 端到端 dry-run 链路 | **完成**：6 项测试；静止靶 81–86% 命中，自转靶 0%（Baseline A 极限，已固化为回归） |
-| TASK 14 Recurrent PPO(GRU) + 非对称 Critic | 未开始（目标书要求 7–13 全绿后才开始） |
+| TASK 14 Recurrent PPO(GRU) + 非对称 Critic | **进行中**：网络与训练器完成并单测通过（9 项）；还差向量化训练环境 + 实跑 + 含 hidden 的 ONNX |
 | Actor 观测与现有 50 维环境的统一 | 现有 `autoaim_vec.py` 仍是旧的 50 维（含速度导出特征），需要改成调用 `ObservationBuilder` |
 | MuJoCo sim2sim、ONNX(hidden state)、报告产物 | 未开始 |
 | Baseline B（EKF/旋转模型） | 未开始（目标书 §19 要求，用来对照 RL 的增益） |
