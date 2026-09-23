@@ -1,0 +1,149 @@
+"""One-command acceptance bundle for a checkpoint (goal §19/§21/§23/§32).
+
+    python scripts/eval_checkpoint.py --checkpoint checkpoints/best_actor_v9_s7.pt \
+        --onnx exports/actor_v9_s7.onnx --out evaluation/reports/eval_v9_s7.json
+
+Everything an arm of the experiment matrix needs to be judged, in one artefact:
+
+* **strict comparison** (§19): 3 evaluation seeds x 128 envs x 200 steps, one control step = 10 ms,
+  GRU hidden state threaded, baselines run *without* the environment's analytic lead (they build the
+  whole aim point themselves).  Reports A (constant velocity), B (ring model), Z (delta=0) and the
+  policy.
+* **delta=0 ablation** (§7 of the phase report): the same policy with its hit-point correction forced
+  to zero, keeping the learned trigger -- separates "bad trigger" from "bad aim".
+* **MuJoCo sim2sim** (§20-§22, optional): the exported ONNX in the independent engine, learned and
+  forced fire, at the twin's camera cadence.
+
+The numbers are measured, never invented; a missing ONNX simply omits that block.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+for path in (ROOT, ROOT / "scripts"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from compare_baselines import _constant_velocity, _ring_model, _straight   # noqa: E402
+from final_comparison import rl_action_fn                                  # noqa: E402
+from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv         # noqa: E402
+from policies.networks import NetworkCfg, RecurrentActorCritic             # noqa: E402
+
+
+def load_policy(path: str) -> RecurrentActorCritic:
+    payload = torch.load(path, map_location="cpu", weights_only=False)
+    policy = RecurrentActorCritic(NetworkCfg(**payload["network"]))
+    policy.load_state_dict(payload["policy"])
+    return policy.eval()
+
+
+def rollout(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
+            base_lead: bool | None = None) -> dict:
+    if base_lead is not None:
+        cfg = dataclasses.replace(cfg, residual_on_analytic_lead=base_lead)
+    env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device="cpu")
+    env.reset()
+    info: dict = {}
+    for _ in range(steps):
+        _, _, _, _, _, info = env.step(fn(env))
+    return {"hit_rate": float(info["hit_rate"]), "shots": float(info["shots"]),
+            "hits": float(info["hits"]), "aim_error_deg": float(info["aim_error_deg"])}
+
+
+def zero_delta_fn(policy: RecurrentActorCritic):
+    inner = rl_action_fn(policy, memory=True)
+
+    def fn(env: ChainVecEnv):
+        action = np.asarray(inner(env)).copy()
+        action[:, :3] = 0.0
+        return action
+
+    return fn
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--checkpoint", required=True)
+    ap.add_argument("--onnx", default=None)
+    ap.add_argument("--spins", type=float, nargs="+", default=[0.0, 5.0, 10.0, 15.0, 20.0])
+    ap.add_argument("--num-envs", type=int, default=128)
+    ap.add_argument("--steps", type=int, default=200)
+    ap.add_argument("--eval-seeds", type=int, nargs="+", default=[1, 2, 3])
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--skip_mujoco", action="store_true")
+    args = ap.parse_args(argv)
+    policy = load_policy(args.checkpoint)
+    report: dict = {"checkpoint": args.checkpoint, "num_envs": args.num_envs,
+                    "steps": args.steps, "eval_seeds": args.eval_seeds, "strict": {},
+                    "ablation_delta_zero": {}, "mujoco": {}}
+    for spin in args.spins:
+        key = f"spin_{spin:g}_rad_s"
+        cfg = ChainVecCfg(spin_rad_s=(spin, spin),
+                          episode_seconds=args.steps / ChainVecCfg().control_hz)
+        row: dict = {}
+        for name, fn, base in (("A_cv", _constant_velocity, False),
+                               ("B_ring", _ring_model, False),
+                               ("Z_delta0", _straight, False),
+                               ("policy", rl_action_fn(policy, memory=True), None),
+                               ("policy_zero_delta", zero_delta_fn(policy), None)):
+            runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=base)
+                    for s in args.eval_seeds]
+            rates = [r["hit_rate"] for r in runs]
+            row[name] = {"mean": float(np.mean(rates)), "spread": float(np.max(rates)
+                                                                        - np.min(rates)),
+                         "shots": float(np.mean([r["shots"] for r in runs])),
+                         # hit_rate is hits/shots, so a policy that fires rarely can look good while
+                         # doing less damage.  The goal's objective is damage per time, so the
+                         # absolute hit count per episode is reported next to it (goal 14/18).
+                         "hits_per_episode": float(np.mean([r["hits"] for r in runs]))}
+        report["strict"][key] = {k: v for k, v in row.items() if k in ("A_cv", "B_ring", "Z_delta0",
+                                                                       "policy")}
+        report["ablation_delta_zero"][key] = {"policy": row["policy"],
+                                              "policy_zero_delta": row["policy_zero_delta"]}
+    if args.onnx and not args.skip_mujoco and Path(args.onnx).exists():
+        from simsim_mujoco.sim2sim_eval import BaselinePolicy, ForceFirePolicy, OnnxPolicy, run_scenario
+
+        for spin in (0.0, 10.0, 20.0):
+            key = f"spin_{spin:g}_rad_s"
+            learned = run_scenario(spin, OnnxPolicy(args.onnx), seconds=3.0, camera_hz=30.0)
+            forced = run_scenario(spin, ForceFirePolicy(OnnxPolicy(args.onnx)), seconds=3.0,
+                                  camera_hz=30.0)
+            straight = run_scenario(spin, BaselinePolicy(), seconds=3.0, camera_hz=30.0)
+            report["mujoco"][key] = {
+                "learned_fire": {"hit_rate": learned["hit_rate"], "shots": learned["shots"]},
+                "forced_fire": {"hit_rate": forced["hit_rate"], "shots": forced["shots"]},
+                "delta0": {"hit_rate": straight["hit_rate"], "shots": straight["shots"]},
+            }
+    out = Path(args.out) if args.out else (ROOT / "evaluation" / "reports"
+                                           / f"eval_{Path(args.checkpoint).stem}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+    print(f"{'scenario':16s} {'A':>6s} {'B':>6s} {'Z':>6s} {'policy':>7s} {'pol_d0':>7s}  "
+          f"{'hits/ep(RL)':>11s} {'hits/ep(d0)':>11s}")
+    for key, row in report["strict"].items():
+        abl = report["ablation_delta_zero"][key]
+        print(f"{key:16s} {row['A_cv']['mean']:6.3f} {row['B_ring']['mean']:6.3f} "
+              f"{row['Z_delta0']['mean']:6.3f} {row['policy']['mean']:7.3f} "
+              f"{abl['policy_zero_delta']['mean']:7.3f}  "
+              f"{row['policy']['hits_per_episode']:11.2f} "
+              f"{abl['policy_zero_delta']['hits_per_episode']:11.2f}")
+    if report["mujoco"]:
+        print(f"{'mujoco':16s} {'learned':>7s} {'forced':>7s} {'d0':>6s}")
+        for key, row in report["mujoco"].items():
+            print(f"{key:16s} {row['learned_fire']['hit_rate']:7.3f} "
+                  f"{row['forced_fire']['hit_rate']:7.3f} {row['delta0']['hit_rate']:6.3f}")
+    print(f"[eval] wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
