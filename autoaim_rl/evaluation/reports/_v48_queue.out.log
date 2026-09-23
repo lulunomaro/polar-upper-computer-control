@@ -1,0 +1,5 @@
+[v48] starting warm translation arm 04:57:24
+[v48] seed=7 start 04:57:24 -> evaluation\reports\rl_train_v48_motion_warm_s7.json
+[v48] seed=7 exit=0 05:15:05
+[v48] seed=11 start 05:15:05 -> evaluation\reports\rl_train_v48_motion_warm_s11.json
+[v48] seed=11 exit=3 05:31:12
