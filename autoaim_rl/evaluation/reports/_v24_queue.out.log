@@ -1,0 +1,5 @@
+[v24] v23 finished; starting distance-coverage run 17:43:41
+[v24] seed=7 start 17:43:41 -> evaluation\reports\rl_train_v24_dist_s7.json
+[v24] seed=7 exit=0 17:59:00
+[v24] seed=11 start 17:59:00 -> evaluation\reports\rl_train_v24_dist_s11.json
+[v24] seed=11 exit=0 18:15:48
