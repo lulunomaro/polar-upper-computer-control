@@ -13,7 +13,7 @@ param(
     [int[]]$Seeds = @(7, 11),
     [int]$Iterations = 500,
     [int]$NumEnvs = 256,
-    [int]$MaxWaitMin = 150
+    [int]$MaxWaitMin = 720
 )
 $ErrorActionPreference = 'Continue'
 Set-Location -LiteralPath (Resolve-Path (Join-Path $PSScriptRoot '..'))
