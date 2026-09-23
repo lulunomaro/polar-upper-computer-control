@@ -21,7 +21,7 @@ import numpy as np
 class ConstantVelocityPolicy:
     """Baseline A: lead the measured position with a finite-difference velocity."""
 
-    history: list[tuple[float, np.ndarray]] = field(default_factory=list)
+    history: list[tuple[float, np.ndarray, int]] = field(default_factory=list)
 
     def reset(self) -> None:
         self.history.clear()
@@ -56,16 +56,42 @@ class RingEkfPolicy:
     history: list[tuple[float, np.ndarray]] = field(default_factory=list)
     centre: np.ndarray | None = None
     omega: float = 0.0
+    _last_t: float = 0.0
 
     def reset(self) -> None:
         self.history.clear()
         self.centre = None
         self.omega = 0.0
 
-    def _associate(self, position: np.ndarray) -> bool:
-        if not self.history:
-            return True
-        return float(np.linalg.norm(position - self.history[-1][1])) <= self.max_association_m
+    def _associate(self, position: np.ndarray) -> int | None:
+        """Associate a new measurement, including across a plate switch.
+
+        A spinning ring presents a *different* plate every ~90 degrees, so nearest neighbour alone
+        resets the estimator every few frames (measured: omega came out -8.15 instead of +10 at
+        10 rad/s, and the estimate collapsed towards Baseline A).  When the nearest-neighbour test
+        fails we therefore predict where the *other three* plates should be from the current
+        centre/omega and accept the measurement if it lands on one of them -- the rotation-model
+        association the reference tracker uses.
+        """
+
+        if not self.history or self.centre is None or abs(self.omega) < 1e-3:
+            if not self.history:
+                return 0
+            return (0 if float(np.linalg.norm(position - self.history[-1][1]))
+                    <= self.max_association_m else None)
+        t_last = self.history[-1][0]
+        dt = max(self._last_t - t_last, 0.0)
+        phase = math.atan2(position[1] - self.centre[1], position[0] - self.centre[0])
+        phase_last = math.atan2(self.history[-1][1][1] - self.centre[1],
+                                self.history[-1][1][0] - self.centre[0])
+        predicted = phase_last + self.omega * dt
+        for k in (0, 1, 2, 3, -1, -2, -3):
+            delta = (phase - (predicted + k * math.pi / 2.0) + math.pi) % (2 * math.pi) - math.pi
+            if abs(delta) * self.ring_radius_m <= self.max_association_m:
+                # the *accumulated* plate index is what lets the phase be unwrapped across
+                # switches: each accepted plate shifts the reference by k * 90 degrees
+                return self.history[-1][2] + k
+        return None
 
     def _fit_centre(self, points: np.ndarray) -> np.ndarray | None:
         """Least-squares centre for ``|p_i - c| = R`` (Gauss-Newton, prior behind the plates).
@@ -97,28 +123,29 @@ class RingEkfPolicy:
 
     def __call__(self, position: np.ndarray, t: float, flight_s: float) -> np.ndarray:
         position = np.asarray(position, float)
-        if not self._associate(position):
+        self._last_t = float(t)
+        index = self._associate(position)
+        if index is None:
             self.reset()
-        self.history.append((float(t), position))
+            self._last_t = float(t)
+            index = 0
+        self.history.append((float(t), position, int(index)))
         self.history = self.history[-6:]
         if len(self.history) >= 2:
-            centre = self._fit_centre(np.stack([p for _, p in self.history]))
+            centre = self._fit_centre(np.stack([p for _, p, _ in self.history]))
             if centre is not None:
                 self.centre = centre if self.centre is None else 0.5 * (self.centre + centre)
         if self.centre is not None and len(self.history) >= 2:
-            (t0, p0), (t1, p1) = self.history[0], self.history[-1]
-            dt = t1 - t0
-            if dt > 1e-6:
-                phase = np.unwrap([math.atan2(p[1] - self.centre[1], p[0] - self.centre[0])
-                                   for _, p in self.history])
-                magnitude = abs(float((phase[-1] - phase[0]) / dt))
-                # the *sign* comes from the geometry, not from the phase unwrap: which side of the
-                # chord the plate sweeps to is unambiguous even when the centre estimate sits on
-                # the wrong intersection.
-                a = p0[:2] - self.centre[:2]
-                b = p1[:2] - self.centre[:2]
-                sign = 1.0 if (a[0] * b[1] - a[1] * b[0]) >= 0.0 else -1.0
-                self.omega = sign * magnitude
+            times = np.array([h[0] for h in self.history])
+            # un-shift each sample back to the first plate's reference, then fit the slope: the raw
+            # phase jumps by 90 degrees at every switch and no unwrap can recover from that
+            phases = np.array([math.atan2(p[1] - self.centre[1], p[0] - self.centre[0])
+                               - idx * math.pi / 2.0 for _, p, idx in self.history])
+            phases = np.unwrap(phases)
+            centred = times - times.mean()
+            denom = float((centred ** 2).sum())
+            if denom > 1e-12:
+                self.omega = float((centred * (phases - phases.mean())).sum() / denom)
         if self.centre is None:
             return np.zeros(3)
         phase = math.atan2(position[1] - self.centre[1], position[0] - self.centre[0])

@@ -72,6 +72,7 @@ def _ring_model(env: ChainVecEnv):
 
     if not hasattr(env, "_ring_est"):
         env._ring_est = [RingEkfPolicy(ring_radius_m=env.cfg.ring_radius_m) for _ in range(env.num_envs)]
+        env._ring_last_valid = np.zeros(env.num_envs, np.float64)
     delta = np.zeros((env.num_envs, 3), np.float32)
     meas = env.meas.detach().cpu().numpy()
     valid = env.meas_valid.detach().cpu().numpy()
@@ -80,8 +81,14 @@ def _ring_model(env: ChainVecEnv):
     muzzle = np.array([0.0, 0.0, env.cfg.plate_height_m])
     for i in range(env.num_envs):
         if not valid[i]:
-            env._ring_est[i].reset()
+            # a missing frame is not a reason to throw the estimate away -- the tracker coasts on
+            # its rotation model and only re-initialises after a real gap.  Resetting on every
+            # empty frame (the first version of this harness did exactly that) left the estimator
+            # with 0-1 samples for ever, which is why Baseline B looked identical to Baseline A.
+            if t - env._ring_last_valid[i] > 0.5:
+                env._ring_est[i].reset()
             continue
+        env._ring_last_valid[i] = t
         rng = float(np.linalg.norm(meas[i, :3] - muzzle))
         delta[i] = env._ring_est[i](meas[i, :3], t, rng / max(float(speed[i]), 1e-3))
     action = np.zeros((env.num_envs, 4), np.float32)

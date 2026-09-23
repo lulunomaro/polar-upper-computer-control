@@ -6,3 +6,29 @@
 [rl] iter    1 reward=+0.0068 hit=0.448 kl=+0.0033 t=76s
 [rl] iter    1 reward=-0.0003 hit=0.346 kl=+0.0040 t=95s
 [rl] iter    1 reward=+0.0045 hit=0.379 kl=+0.0037 t=111s
+[rl] curriculum -> stage 1: spin<=0.0 (gate 0.345 vs 0.90)
+[rl] iter    1 reward=+0.0044 hit=0.418 kl=+0.0042 t=127s
+[rl] iter    1 reward=-0.0006 hit=0.004 kl=+0.0091 t=142s
+[rl] iter    1 reward=+0.0065 hit=0.358 kl=+0.0038 t=160s
+[rl] iter    1 reward=+0.0034 hit=0.299 kl=+0.0055 t=179s
+[rl] iter    1 reward=+0.0032 hit=0.338 kl=+0.0038 t=195s
+[rl] iter    1 reward=+0.0044 hit=0.350 kl=+0.0049 t=211s
+[rl] iter    1 reward=+0.0047 hit=0.403 kl=+0.0050 t=227s
+[rl] iter    1 reward=+0.0037 hit=0.383 kl=+0.0035 t=243s
+[rl] curriculum -> stage 2: spin<=0.0 (gate 0.403 vs 0.85)
+[rl] iter    1 reward=+0.0030 hit=0.467 kl=+0.0049 t=258s
+[rl] iter    1 reward=-0.0009 hit=0.008 kl=+0.0231 t=270s
+[rl] iter    1 reward=+0.0088 hit=0.391 kl=+0.0046 t=283s
+[rl] iter    1 reward=+0.0075 hit=0.429 kl=+0.0041 t=299s
+[rl] iter    1 reward=+0.0083 hit=0.421 kl=+0.0049 t=315s
+[rl] iter    1 reward=+0.0091 hit=0.469 kl=+0.0056 t=331s
+[rl] iter    1 reward=+0.0080 hit=0.457 kl=+0.0041 t=347s
+[rl] iter    1 reward=+0.0072 hit=0.428 kl=+0.0052 t=363s
+[rl] curriculum -> stage 3: spin<=5.0 (gate 0.360 vs 0.80)
+[rl] iter    1 reward=+0.0068 hit=0.447 kl=+0.0052 t=379s
+[rl] iter    1 reward=+0.0013 hit=0.008 kl=+0.0153 t=391s
+[rl] iter    1 reward=+0.0027 hit=0.312 kl=+0.0057 t=403s
+[rl] iter    1 reward=+0.0037 hit=0.339 kl=+0.0085 t=419s
+[rl] iter    1 reward=+0.0038 hit=0.347 kl=+0.0035 t=435s
+[rl] iter    1 reward=+0.0035 hit=0.269 kl=+0.0046 t=451s
+[rl] iter    1 reward=+0.0027 hit=0.254 kl=+0.0061 t=467s
