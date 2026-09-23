@@ -92,6 +92,15 @@ class ChainVecCfg:
     #   dispersion_mrad: muzzle angular dispersion per shot (goal 12 "dispersion")
     #   outlier_p      : probability that a frame's measurement is rotated ~30 deg (goal 10/12)
     dr_extra: bool = False
+    # Goal 12/13 sensor DR: "dropout 0-10 %, burst 1-5 frames".  The configured *range* was never
+    # wired -- the twin used the fixed `dropout_p` (2 %) scaled by dr_scale, so a policy never met
+    # more than 2 % in training while the acceptance table asks about 10 %.  Measured 2026-09-23 in
+    # MuJoCo at 10 % frame loss: the learned trigger is unharmed (22 shots, hit rate 0.409 with the
+    # correction forced to zero) but the learned correction costs -0.32 (0.091 with it), i.e. the
+    # correction was never trained in the regime the row tests.  When `dropout_p_max > dropout_p`
+    # every environment draws its own rate from [dropout_p, dropout_p_max] at reset (scaled by
+    # dr_scale, exactly like the other axes), so one run covers the whole band.
+    dropout_p_max: float = 0.0
     # Target-generator options from goal 9 that were missing from the twin:
     #   two_plate_frac : fraction of envs whose robot carries only 2 armor plates (the other two are
     #                    parked 100 m below the floor, so they are neither visible nor hittable)
@@ -433,6 +442,8 @@ class ChainVecEnv:
         # `spec_only_not_wired` block -- they are *not* bench-calibrated, which the report says.
         self.mass_frac = torch.ones(n, device=self.device)      # neutral unless dr_extra draws them
         self.damping_scale = torch.ones(n, device=self.device)
+        # per-env PnP dropout rate (goal 12/13); stays exactly `dropout_p` unless dropout_p_max is set
+        self.dropout_rate = torch.full((n,), float(cfg.dropout_p), device=self.device)
         self.backlash_rad = self._f(n)
         self.muzzle_offset = self._f(n, 3)
         self.bore_tilt = self._f(n, 2)
@@ -541,6 +552,17 @@ class ChainVecEnv:
         self.lateral_sigma[idx] = s(cfg.lateral_sigma_px, n)
         self.yaw_sigma[idx] = torch.deg2rad(s(cfg.yaw_sigma_deg, n))
         self.depth_bias[idx] = u((-0.02, 0.02), n)
+        # goal 12/13 dropout DR: with dropout_p_max unset this is exactly `dropout_p * dr_scale`,
+        # i.e. byte-identical to the previous wiring; with it set, each env draws its own rate from
+        # [dropout_p, dropout_p_max] so one run covers the configured 0-10 % band.
+        scale = float(cfg.dr_scale)
+        band = max(0.0, float(cfg.dropout_p_max) - float(cfg.dropout_p))
+        if band > 0.0:
+            self.dropout_rate[idx] = float(cfg.dropout_p) * scale + band * scale * self._rand(n)
+        else:
+            # no band configured -> do not touch the generator, so every existing seeded run keeps
+            # the exact stream it had before this option existed
+            self.dropout_rate[idx] = float(cfg.dropout_p) * scale
         self.xyz_bias[idx] = s((-0.01, 0.01), n)[:, None]
         self.frame_period[idx] = (1.0 / u((24.0, 45.0), n) / cfg.dt).round().long().clamp_min(1)
         self.frame_countdown[idx] = 0
@@ -642,8 +664,7 @@ class ChainVecEnv:
             sigma_lat * self._randn(self.num_envs))[:, None]
         armor_yaw = torch.atan2(chosen_normal[:, 1], chosen_normal[:, 0]) + self.yaw_sigma * (
             self._randn(self.num_envs))
-        drop = (self._rand(self.num_envs)
-                < cfg.dropout_p * float(cfg.dr_scale)) & (self.burst_left == 0)
+        drop = (self._rand(self.num_envs) < self.dropout_rate) & (self.burst_left == 0)
         self.burst_left = torch.where(drop,
                                       torch.randint(cfg.burst_frames[0], cfg.burst_frames[1] + 1,
                                                     (self.num_envs,), device=self.device,

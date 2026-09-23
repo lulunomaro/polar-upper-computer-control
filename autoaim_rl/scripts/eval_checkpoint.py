@@ -135,6 +135,9 @@ def main(argv=None) -> int:
     ap.add_argument("--two_plate_frac", type=float, default=0.0,
                     help="fraction of environments carrying 2 armour plates (goal 9); match the value "
                          "the arm trained with")
+    ap.add_argument("--dropout_p_max", type=float, default=0.0,
+                    help="goal 12/13 dropout band the arm trained with: when above the 2%% default, "
+                         "each environment draws its own PnP dropout rate from [2%%, max] at reset")
     ap.add_argument("--spin_accel_max", type=float, default=0.0,
                     help="|angular acceleration| cap in rad/s^2 (goal 9 spin accel/decel)")
     ap.add_argument("--static_frac", type=float, default=0.0,
@@ -153,6 +156,7 @@ def main(argv=None) -> int:
                                     "two_plate_frac": float(args.two_plate_frac),
                                     "spin_accel_max": float(args.spin_accel_max),
                                     "static_frac": float(args.static_frac),
+                                    "dropout_p_max": float(args.dropout_p_max),
                                     "target_motion": args.target_motion,
                                     "near_frac": float(args.near_frac),
                                     "far_frac": float(args.far_frac)}}
@@ -167,6 +171,7 @@ def main(argv=None) -> int:
                           two_plate_frac=float(args.two_plate_frac),
                           spin_accel_max=float(args.spin_accel_max),
                           static_frac=float(args.static_frac),
+                          dropout_p_max=float(args.dropout_p_max),
                           target_motion=args.target_motion)
         row: dict = {}
         for name, fn, base in (("A_cv", _constant_velocity, False),
@@ -210,16 +215,25 @@ def main(argv=None) -> int:
             key = f"spin_{spin:g}_rad_s"
             # the MuJoCo block must use the same base as the twin block, otherwise a ring_track policy
             # is scored on the CV base and reads 0.000 (this exact defect appeared twice today)
-            learned = run_scenario(spin, OnnxPolicy(args.onnx), seconds=3.0, camera_hz=30.0,
-                                   base_lead=args.base_lead)
-            forced = run_scenario(spin, ForceFirePolicy(OnnxPolicy(args.onnx)), seconds=3.0,
-                                  camera_hz=30.0, base_lead=args.base_lead)
-            straight = run_scenario(spin, BaselinePolicy(), seconds=3.0, camera_hz=30.0,
-                                    base_lead=args.base_lead)
+            # a few seconds of MuJoCo is 20-50 shots, so one seed carries ~+-0.15 of shot noise;
+            # average three seeds and keep the spread next to the number
+            def _runs(factory, seeds=(0, 1, 2)):
+                return [run_scenario(spin, factory(), seconds=3.0, camera_hz=30.0,
+                                     seed=int(s), base_lead=args.base_lead) for s in seeds]
+
+            learned = _runs(lambda: OnnxPolicy(args.onnx))
+            forced = _runs(lambda: ForceFirePolicy(OnnxPolicy(args.onnx)))
+            straight = _runs(BaselinePolicy)
+
+            def _summarize(runs: list[dict]) -> dict:
+                rates = [float(r["hit_rate"]) for r in runs]
+                return {"hit_rate": float(np.mean(rates)), "spread": float(max(rates) - min(rates)),
+                        "shots": float(np.mean([float(r["shots"]) for r in runs]))}
+
             report["mujoco"][key] = {
-                "learned_fire": {"hit_rate": learned["hit_rate"], "shots": learned["shots"]},
-                "forced_fire": {"hit_rate": forced["hit_rate"], "shots": forced["shots"]},
-                "delta0": {"hit_rate": straight["hit_rate"], "shots": straight["shots"]},
+                "learned_fire": _summarize(learned),
+                "forced_fire": _summarize(forced),
+                "delta0": _summarize(straight),
             }
     out = Path(args.out) if args.out else (ROOT / "evaluation" / "reports"
                                            / f"eval_{Path(args.checkpoint).stem}.json")

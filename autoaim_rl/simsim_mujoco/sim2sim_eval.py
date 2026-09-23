@@ -94,7 +94,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  camera_hz: float = 30.0, latency_ms: float | None = None,
                  base_lead: str = "cv", ring_radius_m: float = 0.3205,
                  target_velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
-                 spin_accel_rad_s2: float = 0.0, dropout_p: float | None = None) -> dict:
+                 spin_accel_rad_s2: float = 0.0, dropout_p: float | None = None,
+                 max_age_s: float = 0.12) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s,
                            velocity_mps=target_velocity_mps,
@@ -128,18 +129,37 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     frame_period = 1.0 / max(camera_hz, 1e-6)
     last_frame_t = -1e9
     dets: list = []
+    # Twin semantics: the training environment never hands the policy a zero-position sample.  When
+    # a frame is dropped (or the plate leaves the field of view) it *holds* the last measurement and
+    # reports `target_valid = 0` with the age growing until it saturates.  This harness used to feed
+    # `PnPObservation(x=y=z=0, target_valid=False)` on every dropped tick and to report a constant
+    # `age_s = sensor.latency_s`, so the actor saw an out-of-distribution input on exactly the ticks
+    # the dropout test is about: with the same ONNX and the same fire gate the row read **0.056** in
+    # MuJoCo against **0.445** in the twin.  Hold the sample, and let the age come from its capture
+    # stamp the way the twin's `meas_age` does.
+    held = None
     for k in range(steps):
         t = (k + 1) * dt
         state = gimbal.state
         plates, normals = ring.state(t)
+        emitted = None
         if t - last_frame_t >= frame_period - 1e-9:
             last_frame_t = t
             dets = sensor.step(t, plates, [math.atan2(n[1], n[0]) for n in normals],
                                state["yaw"], state["pitch"], muzzle_world=muzzle)
-        best = max(dets, key=lambda d: d.confidence, default=None)
-        pnp = best or PnPObservation(timestamp=t - builder.max_measurement_age_s,
-                                     target_valid=False, target_id=0, armor_id=0, x=0.0, y=0.0,
-                                     z=0.0, armor_yaw=0.0, confidence=0.0)
+            emitted = max(dets, key=lambda d: d.confidence, default=None)
+            if emitted is not None:
+                held = emitted
+        best = emitted if emitted is not None else held
+        pnp = best if best is not None else PnPObservation(
+            timestamp=t - builder.max_measurement_age_s, target_valid=False, target_id=0, armor_id=0,
+            x=0.0, y=0.0, z=0.0, armor_yaw=0.0, confidence=0.0)
+        # the twin's `meas_age`: time since the measurement was captured (equals the transport
+        # latency right after a fresh frame, grows while frames are missing) and saturating at the
+        # same ceiling the environment uses (`ChainVecCfg.max_latency_s`): the actor was never shown
+        # an age above it, so a harness that keeps counting would be feeding it OOD input.
+        age_s = (min(float(t - best.timestamp), max_age_s) if best is not None
+                 else float(max_age_s))
         obs = builder.build(pnp,
                             GimbalObservation(timestamp=t, yaw=state["yaw"], pitch=state["pitch"],
                                               yaw_velocity=state["yaw_rate"],
@@ -147,8 +167,10 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                                               imu_yaw_rate=state["yaw_rate"],
                                               imu_pitch_rate=state["pitch_rate"]),
                             ShooterObservation(bullet_speed_mps, 0.01), now=t, dt=dt,
-                            previous_action=prev_action, age_s=sensor.latency_s)
-        delta, fire_req = policy(obs, best is not None)
+                            previous_action=prev_action, age_s=age_s)
+        # the trigger still needs a *fresh* frame (the twin's gate requires `meas_valid`), while the
+        # aim path runs on the held measurement, exactly as the environment does
+        delta, fire_req = policy(obs, emitted is not None)
         if best is not None:
             # same residual semantics as the training environment: analytic CV lead + the policy's
             # correction on top (goal §4), so the correction means the same thing in both places
@@ -248,7 +270,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             torque = (0.0, 0.0)
         new_state = gimbal.step(torque[0], torque[1], dt)
         fire_timer = max(0.0, fire_timer - dt)
-        if best is not None and fire_req and fire_timer <= 0.0:
+        if emitted is not None and fire_req and fire_timer <= 0.0:
             shots += 1
             fire_timer = 0.1
             result = simulate_shot(muzzle, new_state["yaw"], new_state["pitch"], bullet_speed_mps,

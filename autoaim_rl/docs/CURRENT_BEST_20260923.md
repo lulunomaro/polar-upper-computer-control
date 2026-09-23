@@ -88,6 +88,7 @@ python scripts/train_recurrent_ppo.py --iterations 500 --num-envs 256 --seed 7 \
 |---|---|
 | `FINAL_VERDICT.md` | 一条命令 `scripts/final_verdict.py` 生成的汇总（§19 对照 + oracle + §23 门 + §22 12 行表） |
 | `DR_COST_20260923.md` | 全 DR 代价（`--dr_extra` 前后，交付件 vs 从零开 DR 的 v34 负结果） |
+| `SIM2SIM_HARNESS_FIX_20260923.md` | MuJoCo harness 丢帧口径缺陷（含修复前后逐引擎计数 + zd0 消融） |
 | `EVAL_TABLE.md` | 所有 `eval_*.json` 的横向汇总（含每个检查点的 Δ≡0 与头贡献） |
 | `sim2sim_acceptance*.md/.json` | §22 十二行 twin vs MuJoCo 表（含引擎差） |
 | `robustness_report.md` + `check_ood_budget.py` | §23 OOD 曲线与 35% 预算门（v24_s7 9/9 达标） |
@@ -98,8 +99,11 @@ python scripts/train_recurrent_ppo.py --iterations 500 --num-envs 256 --seed 7 \
 
 1. **§19 未达标**：交付件仍低于 B 的两行 = 静止（0.591 vs 0.853）与 20 rad/s（0.411 vs 0.465），
    15 rad/s 平手偏负；对策 v37（慢速带）已出但组合（v39）是负结果，静止缺口仍在；
-2. **§22**：12 行表里引擎差最大的是 PnP dropout（+0.389：twin 0.445 / MuJoCo 0.056）、
-   高延迟（+0.180）、低弹速（+0.166）与 spin+move（−0.142）；平移两行本身就低（twin 0.142 / MuJoCo 0.148，v36 在打）；
+2. **§22**：12 行表已用 3 种子均值重测（`evaluation/reports/sim2sim_acceptance_best_actor.md`）。
+   "PnP dropout +0.389"里有一半是 **harness 缺陷**（丢帧时喂 `(0,0,0)`+固定 age），修好后是
+   **twin 0.424 / MuJoCo 0.301（+0.122）**；剩余最大差距 = 低弹速 +0.143、dropout +0.122、
+   15 rad/s −0.112（MuJoCo 更好）。dropout 残差已定位到动作头（修正量强制 0 → 0.409，带修正 → 0.091），
+   由 `--dropout_p_max` + `_run_v42_queue.ps1` 补训；静止行（MuJoCo 0.526 / twin 0.593）仍是最弱一环。
 3. **§12 四轴数值**（质量/阻尼/回齿/枪口偏移）是**工程假设**，需台架数据标定；
 4. **§27–§30**：真机 shadow mode / 无弹测试 / 低射频 / 实车日志校准——**需要真机与实车日志**；
 5. 训练仍**单卡串行**（30 分钟/seed 级别），种子方差虽已从 0.375 降到 0.09，但尚未做多种子统计检验。

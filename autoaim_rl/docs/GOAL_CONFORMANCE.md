@@ -7,12 +7,12 @@
 * **部分** —— 有实现，但验收数字未达目标书的口径或仍有缺口（缺什么写在证据里）；
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
-更新时间 2026-09-23。总测试数 **147**（`cd autoaim_rl; python -m unittest discover -s tests`）。
+更新时间 2026-09-23。总测试数 **151**（`cd autoaim_rl; python -m unittest discover -s tests`）。
 
 ## 复现（三条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 147 项）
+# 1) 全量单测（当前 151 项）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m unittest discover -s tests
 
 # 2) 交付件的完整验收（§19 对照 + oracle + §23 门 + §22 十二行表）
@@ -41,7 +41,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §9 | 目标运动/自转生成器（含 S 曲线、stop-and-go、随机加速、自转反转换向） | **完成（缺"恒定加速度"一种模式）** | twin 现有：静止 / 匀速（`target_motion=cv`，±50° 侧向带=直线/侧向/对角）/ S 曲线 / stop-and-go / 随机加速度（OU）、自转常量与加减速（`--spin_accel_max`）、自转反向（`spin_flip_per_s`）、2 板/4 板（`--two_plate_frac`）、距离/仰角随机；**未实现**恒加速度直线运动 | 
 | §10 | Virtual PnP：距离相关深度噪声、偏置、置信度、延迟、抖动、丢帧/连丢、离群 | **完成** | `perception/virtual_pnp.py`（σ_depth=f(distance) 实测 8 m/1 m ≈ 8×，8.0±2.5）；`tests/test_phase5_virtual_pnp.py` 11 项 |
 | §11 | 真实延迟队列（不是加随机数）+ `measurement_age` 进观测 | **完成** | `perception/virtual_pnp.py` 的 `_queue`；`builder.build(..., age_s=...)`；`deployment/onnx_runtime.py` 里无新帧时 age 增长（`tests/test_phase10_deployment_runtime.py`） |
-| §12 | Strong DR 清单 | **完成（全部接线；4 轴取值待台架标定）** | twin 现在接线：距离、自转、反转、延迟、深度噪声、横向噪声、yaw 噪声、丢帧/连丢、弹速、火力延迟、惯量、摩擦、**PID 增益等价 ±20%、枪口散布 0–3 mrad、离群帧 2%、质量 0.7–1.3×、阻尼 0.4–2.0×、回齿 0–2 mrad、枪管安装误差 ±0.2°、枪口偏移 ±5 mm、2 板配置、自转加/减速**（后 9 项在 `--dr_extra` / 目标生成器开关下，默认关）。**质量/阻尼/回齿/枪口偏移的取值是工程假设**（`configs/domain_randomization.yaml` 的 `assumed` 标注），需要台架/实车数据校准。**2026-09-23 增补**：`eval_checkpoint.py --dr_extra`（+ `--two_plate_frac/--spin_accel_max/--static_frac/--target_motion`）让**任意检查点**都能在同一分布下打分，JSON 里记 `scored_with`；实测交付件在附加轴上 26.67 → **23.31** hits/ep（−12.6%），而它修正的解析基座 27.23 → 22.98（−15.6%），全 DR 下 spin≥5 每一行都高于 A/B/E —— `evaluation/reports/DR_COST_20260923.md` |
+| §12 | Strong DR 清单 | **完成（全部接线；4 轴取值待台架标定）** | twin 现在接线：距离、自转、反转、延迟、深度噪声、横向噪声、yaw 噪声、丢帧/连丢、弹速、火力延迟、惯量、摩擦、**PID 增益等价 ±20%、枪口散布 0–3 mrad、离群帧 2%、质量 0.7–1.3×、阻尼 0.4–2.0×、回齿 0–2 mrad、枪管安装误差 ±0.2°、枪口偏移 ±5 mm、2 板配置、自转加/减速**（后 9 项在 `--dr_extra` / 目标生成器开关下，默认关）。**质量/阻尼/回齿/枪口偏移的取值是工程假设**（`configs/domain_randomization.yaml` 的 `assumed` 标注），需要台架/实车数据校准。**2026-09-23 增补**：`eval_checkpoint.py --dr_extra`（+ `--two_plate_frac/--spin_accel_max/--static_frac/--target_motion`）让**任意检查点**都能在同一分布下打分，JSON 里记 `scored_with`；实测交付件在附加轴上 26.67 → **23.31** hits/ep（−12.6%），而它修正的解析基座 27.23 → 22.98（−15.6%），全 DR 下 spin≥5 每一行都高于 A/B/E —— `evaluation/reports/DR_COST_20260923.md`。**丢帧带（0–10%）也已接线**：`ChainVecCfg.dropout_p_max` + `--dropout_p_max` 让每个环境在 reset 时从 [2%, max] 抽自己的丢帧率（`tests/test_phase12_dropout_dr.py` 4 项；默认 0 时连 RNG 流都不动，历史结果可逐位复现） |
 | §13 | DR 强度课程 DR0→DR7，不许一上来全开 | **完成**（代码） | `ChainVecCfg.dr_scale`（0 = 全部塌到中点，任务轴不动）+ `--dr_curriculum` 按 `configs/curriculum.yaml` 的 DRx.scale 逐级升；`tests/test_phase8_chain_vec_env.py::DrCurriculumTests` 2 项 |
 | §14 | 奖励：命中/中心命中/伤害/有效开火 − 脱靶/弹药/饱和/限位/抖动 + 稠密 shaping，且 hit ≫ shaping | **完成（含一处修正）** | `chain_vec_env.py` 奖励项 + **逐分量记账**（`reward_*` 键）；新增 `aim_quality_weight`（§14 的 `impact_point_distance_reward`）与 `joint_limit_mode=event`。**实测缺陷**：限位罚分原本按"每步"计，近距 0.4 m 目标因弹道参考超俯仰限位被罚 −38/回合（是命中奖励的 8 倍），教出"近距是陷阱"——这正是 §23 近距 −81% 的成因；`tests/...::JointLimitModeTests` 钉住修正 |
 | §15 | 训练用弹道与评测用弹道**互相独立** | **完成** | 训练侧 = twin 的扫掠线段判定；评测侧 = `evaluation/projectile.py`（独立 RK4），MuJoCo 用它打分 |
@@ -51,7 +51,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §19 | Baseline A/B + 同场景对比 | **完成**（目标书只要求"建立基线并在完全相同 scenario 下评估"，未要求 RL 必须赢） | 对照台：`evaluation/baselines.py` + `compare_baselines.py` + `final_comparison.py`，含 **E 基线**（环境解析基座 + Δ≡0）、Z（CV Δ≡0）与 oracle（特权瞄准，仅分析）。纠正了"基线被加两次提前量""评估基座不匹配""评估分布不匹配"三处缺陷。**结果（诚实记录）**：v38 双种子 26.67/27.10 命中/回合，基座 27.23、B 30.11；**5/10 rad/s 高于 B**，静止/15/20 落后；每发命中率 B 0.581 / 基座 0.539 / 策略 0.478。oracle 实测**不是上界**（同分布 22.61 < 某版本策略 23.59） |
 | §20 | MuJoCo Sim2Sim，只共享 spec/policy，不复制 Isaac 实现 | **完成** | `simsim_mujoco/gimbal_model.py` + `sim2sim_eval.py`（共享 ObservationBuilder/Ballistic/PID/场景表，引擎独立） |
 | §21 | 第一阶段禁止 fine-tune，先出差异报告 | **完成** | 决策记录：**不 fine-tune**；差异报告含逐场景表、延迟敏感度（`mujoco_latency_sensitivity.json`）与**轴响应差**（`axis_response_compare.json`）：同一 0.2 rad 阶跃，twin（一阶滞后）rise90 0.13 s / 超调 **0%**，MuJoCo + 真实双环 PID rise90 0.286 s / 超调 **25.8%**、稳态误差 0 |
-| §22 | Sim2Sim 验收表 + gap | **完成** | ①平均口径（`sim2sim_report.md`）：学习开火均值 **0.379** vs Δ=0 **0.385**（修掉"100 Hz 相机"与"基座不匹配"两处 harness 缺陷后打平）；②**12 行逐场景表**：最优检查点 v24_s7 用 6 s/行（≈50 发）在 `sim2sim_acceptance_v24.md/.json` 上重测——**大部分行的引擎差缩到 −0.04~−0.17**（Static −0.073、5 rad/s −0.053、15 −0.043），三行 twin 更好（Spin reversal +0.050、PnP dropout +0.059、高延迟 +0.079），最大差距是 **Spin+move −0.354**；高惯量行只有 twin（改 MuJoCo 资产超出交付范围）。twin 在 Translation/Spin+move 上明显弱（0.174–0.179 vs 静止 0.457），因为 v24 未训练平移——v36 正在打这一项 |
+| §22 | Sim2Sim 验收表 + gap | **完成（2026-09-23 修掉第三处 harness 缺陷并重测）** | **新发现的 harness 缺陷**：丢帧那一拍曾给 Actor 喂 `(0,0,0)+target_valid=0+固定 age`，而 twin 是"保持上一帧量测 + 年龄增长"——"PnP dropout"行的差异里混了一半测量口径问题（详见 `evaluation/reports/SIM2SIM_HARNESS_FIX_20260923.md`）。修好后 3 种子均值的 12 行表（`sim2sim_acceptance_best_actor.md/.json`，交付件 v38_s7；twin=3×128×200，MuJoCo=3 seed×6 s）：Static 0.593/0.526（+0.068）、5 rad/s 0.412/0.395（+0.018）、**10 rad/s 0.440/0.437（+0.003）**、15 0.410/0.522（−0.112）、20 0.418/0.479（−0.060）、Spin reversal 0.428/0.444（−0.016）、**PnP dropout 0.424/0.301（+0.122）**、高延迟 0.446/0.418（+0.028）、低弹速 0.391/0.247（+0.143）、Translation 0.133/0.317（−0.183）、Spin+move 0.148/0.192（−0.045）；高惯量行只有 twin。**残留缺陷已定位到动作头**：dropout 10% 下把修正量强制为 0 是 0.409、带修正只有 0.091（同 ONNX、同门控、同一拍）——修正量没在这个丢帧区间训练过，`--dropout_p_max`（每环境 2–10% 抽签）与 `_run_v42_queue.ps1` 已排队补 |
 | §23 | OOD 测试 + 渐进退化曲线 + 预算 | **基本达标** | `robustness_report.md` + 可执行门 `scripts/check_ood_budget.py`（35%）。**v27 与 v38_s11 是 9/9 全绿**；**交付件 v38_s7 是 8/9**（远距 8–12 m −39%，超 4 个点）。逐项（v38_s7）：延迟 90/120 ms −0%/−6.7%、ω22 −26.4%、ω25 −12.7%、ω30 −3.3%、深度 10/15% 0%/−1.0%、近距 0.8–1.2 m 0%、**远距 −39% ✗**。0.4–0.5 m 单列已移出预算并写明原因（在装甲环内部、无可观测板，连基线 E 也只有 0.180） |
 | §24 | Safety Wrapper（NaN/Inf/限幅/限位/参考速度加速度/开火许可/fallback） | **完成** | `deployment/safety.py`；7 项测试 |
 | §25 | ONNX 含 hidden，PyTorch≈ORT | **完成** | `policies/export.py` + `scripts/export_actor.py`；`tests/test_phase9_onnx_export.py`（两步传播 + ≤1e-5）；每份导出都有 `*_max_abs_error` 记录（实测 ~1e-7） |
@@ -83,15 +83,20 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
      `--static_frac` 在打）；平移行 twin 0.142 / MuJoCo 0.148（v36 平移课程在打）。
    * 历史修正保留：oracle（读真值）**不是上界**（同分布 22.61 < 当时策略 23.59，因为它的指令
      逐帧抖动、门控窗口更少）。
-2. **§22 Sim2Sim**：12 行表已出（`evaluation/reports/sim2sim_acceptance_best_actor_v38_track_s7.md`）。
-   MuJoCo 学习开火在 10/20 rad/s 已**高于** Δ≡0（0.500/0.467 vs 0.417/0.417），但**静止行仍低于**
-   （0.500 vs 0.720）；引擎差最大的是 **PnP dropout 行 +0.389**（twin 0.445 / MuJoCo 0.056）、
-   高延迟 +0.180、低弹速 +0.166。这三行是 §22 尚未解决的缺陷。
+2. **§22 Sim2Sim**：12 行表已重测（3 种子均值，`evaluation/reports/sim2sim_acceptance_best_actor.md`）。
+   ①"PnP dropout +0.389"这个"最大引擎差"里有一半是 **harness 缺陷**（丢帧时喂 `(0,0,0)`+固定 age，
+   与 twin 的"保持量测 + 年龄增长"不一致），修好后该行变成 **twin 0.424 / MuJoCo 0.301（+0.122）**，
+   同一行的 Δ≡0 基线从 0.359 提到 0.441（`SIM2SIM_HARNESS_FIX_20260923.md`）；②剩余最大差距是
+   **低弹速 +0.143**、**dropout +0.122**、**15 rad/s −0.112（MuJoCo 反而更好）**；③dropout 残差已定位到
+   **动作头**：修正量强制为 0 → 0.409，带修正 → 0.091（同 ONNX、同门控），即修正量没在 10% 丢帧区间
+   训练过（`--dropout_p_max` + v42 排队补）；④静止行 MuJoCo 0.526 vs twin 0.593，仍是交付件最弱的一环。
 3. **§23 OOD**：9 轴只剩 **far_8_12m（−38.7%，预算 35%）** 一条超预算；近距、ω22/25/30、
    90/120 ms 延迟、10%/15% 深度误差全部在预算内。交付件 8/9，v27/v38_s11 是 9/9（别的行更差）。
 4. **§12 的附加轴已全部接线**，但其中**四条取值仍是工程假设**（质量 0.7–1.3×、阻尼 0.4–2.0×、
    回齿 0–2 mrad、枪口偏移 ±5 mm；`configs/domain_randomization.yaml` 标 `assumed`），等台架/实车
    数据校准（§30）。全 DR 的代价现在可复现（§12 行 + `DR_COST_20260923.md`）。
+   **2026-09-23 深夜补**：丢帧带（0–10%）过去**只配在 yaml 里没进训练**（twin 固定 2%），
+   现由 `dropout_p_max` 按环境抽签接入（`tests/test_phase12_dropout_dr.py` 4 项），v42 排队训练。
 5. **§18/§35 指标已全部实现**：`chain_vec_env` 导出 `shots_per_hit / center_hit_rate /
    damage_per_second / time_to_first_hit_s / tracking_error_deg / saturation_rate /
    joint_limit_events / fire_while_invalid / dropout_recovery_s / measurement_valid_rate /

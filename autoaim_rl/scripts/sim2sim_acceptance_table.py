@@ -84,6 +84,10 @@ def main(argv=None) -> int:
     ap.add_argument("--far_frac", type=float, default=0.0)
     ap.add_argument("--mujoco_seconds", type=float, default=2.0,
                     help="MuJoCo run length per row (6 s keeps the shot count ~50 per row)")
+    ap.add_argument("--mujoco_seeds", type=int, nargs="+", default=[0, 1, 2],
+                    help="MuJoCo rows are single runs of a few seconds, so one seed carries roughly "
+                         "+-0.15 of shot noise on the hit rate; the row reports the mean over these "
+                         "seeds (the twin side already averages 3 seeds x 128 envs)")
     ap.add_argument("--base_lead", default="ring", choices=("cv", "ring", "ring_track"),
                     help="base the policy corrects; must match training")
     args = ap.parse_args(argv)
@@ -122,6 +126,8 @@ def main(argv=None) -> int:
     lines = ["# Sim2Sim 验收表（goal §22）", "",
              f"检查点 `{Path(args.checkpoint).name}`、ONNX `{Path(args.onnx).name}`；"
              "两引擎同一冻结策略、同一门控、同一弹丸模型。", "",
+             f"twin 侧 = 3 评估种子 x 128 环境 x 200 步；MuJoCo 侧 = {len(args.mujoco_seeds)} 个种子 x "
+             f"{args.mujoco_seconds:g} s（每行 ~30-50 发，单种子噪声约 ±0.15，故取均值）。", "",
              "| 场景 | twin 命中率 | twin Δ≡0 | twin 命中/回合 | MuJoCo 命中率 | MuJoCo Δ≡0 | 引擎差 |",
              "|---|---|---|---|---|---|---|"]
     data: dict = {}
@@ -133,22 +139,26 @@ def main(argv=None) -> int:
         else:
             spin = float(mj_kwargs["spin_rad_s"])
             rest = {k: v for k, v in mj_kwargs.items() if k != "spin_rad_s"}
-            mj = run_scenario(spin, OnnxPolicy(args.onnx), seconds=args.mujoco_seconds,
-                              camera_hz=30.0,
-                              base_lead=args.base_lead, **rest)
+            mj_runs = [run_scenario(spin, OnnxPolicy(args.onnx), seconds=args.mujoco_seconds,
+                                    camera_hz=30.0, seed=int(s), base_lead=args.base_lead, **rest)
+                       for s in args.mujoco_seeds]
             # the MuJoCo delta=0 reference is the harness's own baseline policy (aim at the
             # measurement, fire whenever the gate allows)
-            mj_zero_run = run_scenario(spin, BaselinePolicy(), seconds=args.mujoco_seconds,
-                                       camera_hz=30.0,
-                                       base_lead=args.base_lead, **rest)
-            mj_hit, mj_zero = mj["hit_rate"], mj_zero_run["hit_rate"]
+            mj_zero_runs = [run_scenario(spin, BaselinePolicy(), seconds=args.mujoco_seconds,
+                                         camera_hz=30.0, seed=int(s), base_lead=args.base_lead, **rest)
+                            for s in args.mujoco_seeds]
+            hits = [float(r["hit_rate"]) for r in mj_runs]
+            mj_hit = float(np.mean(hits))
+            mj_zero = float(np.mean([float(r["hit_rate"]) for r in mj_zero_runs]))
+            mj_spread = float(max(hits) - min(hits)) if len(hits) > 1 else 0.0
         fmt = lambda v: "-" if v is None else f"{v:.3f}"
         gap = "-" if mj_hit is None else f"{t_hit['hit_rate'] - mj_hit:+.3f}"
         lines.append(f"| {name} | {t_hit['hit_rate']:.3f} | {t_zero:.3f} | "
                      f"{t_hit['hits_per_episode']:.2f} | {fmt(mj_hit)} | {fmt(mj_zero)} | {gap} |")
         data[name] = {"twin_hit": t_hit["hit_rate"], "twin_zero_delta": t_zero,
                       "twin_hits_per_episode": t_hit["hits_per_episode"],
-                      "mujoco_hit": mj_hit}
+                      "mujoco_hit": mj_hit, "mujoco_seeds": list(args.mujoco_seeds),
+                      "mujoco_spread": mj_spread if mj_hit is not None else None}
     out = Path(args.out)
     out.write_text("\n".join(lines) + "\n", encoding="utf8")
     json_path = out.with_suffix(".json")

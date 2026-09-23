@@ -219,6 +219,10 @@ def main(argv=None) -> int:
     ap.add_argument("--dr_extra", action="store_true",
                     help="enable the DR axes that were configured but never wired (goal 12): "
                          "PID-gain-equivalent +-20%%, muzzle dispersion 0-3 mrad, 2%% gross outliers")
+    ap.add_argument("--dropout_p_max", type=float, default=0.0,
+                    help="goal 12/13's sensor-DR band: with a value above `--dropout` (2%%) each "
+                         "environment draws its own PnP dropout rate from [2%%, max] at reset, so "
+                         "one run covers the configured 0-10%% range.  0 keeps the old fixed rate.")
     ap.add_argument("--two_plate_frac", type=float, default=0.0,
                     help="fraction of targets carrying only 2 armor plates (goal 9)")
     ap.add_argument("--spin_accel_max", type=float, default=0.0,
@@ -252,6 +256,7 @@ def main(argv=None) -> int:
                                         if args.joint_limit_mode is not None
                                         else ChainVecCfg().joint_limit_mode),
                       dr_extra=bool(args.dr_extra),
+                      dropout_p_max=float(args.dropout_p_max),
                       two_plate_frac=float(args.two_plate_frac),
                       spin_accel_max=float(args.spin_accel_max),
                       target_motion=str(args.target_motion),
