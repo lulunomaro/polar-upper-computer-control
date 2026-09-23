@@ -130,15 +130,25 @@ class ChainTargetRing:
     """Kinematic 4-armour ring: the plates rotate with the body (goal §9)."""
 
     def __init__(self, distance_m: float = 5.0, height_m: float = 0.35,
-                 ring_radius_m: float = 0.3205, spin_rad_s: float = 6.0) -> None:
+                 ring_radius_m: float = 0.3205, spin_rad_s: float = 6.0,
+                 velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
+                 spin_accel_rad_s2: float = 0.0) -> None:
         self.distance = float(distance_m)
         self.height = float(height_m)
         self.radius = float(ring_radius_m)
         self.spin = float(spin_rad_s)
+        # goal 9/22: the ring can also translate and ramp its spin, so the sim2sim table can carry
+        # the "Translation", "Spin + move" and "Spin reversal" rows the goal asks for.
+        self.velocity = np.asarray(velocity_mps, dtype=float).reshape(3)
+        self.spin_accel = float(spin_accel_rad_s2)
+        self.time_offset = float(spin_rad_s) ** 2 / (2.0 * abs(spin_accel_rad_s2)) \
+            if spin_accel_rad_s2 != 0.0 else 0.0
 
     def state(self, t: float) -> tuple[np.ndarray, np.ndarray]:
-        centre = np.array([self.distance, 0.0, self.height])
-        angles = np.array([0.0, 0.5 * math.pi, math.pi, 1.5 * math.pi]) + self.spin * t
+        centre = np.array([self.distance, 0.0, self.height]) + self.velocity * t
+        phase = (self.spin * t + 0.5 * self.spin_accel * t * t if self.spin_accel != 0.0
+                 else self.spin * t)
+        angles = np.array([0.0, 0.5 * math.pi, math.pi, 1.5 * math.pi]) + phase
         normals = np.stack([np.cos(angles), np.sin(angles), np.zeros_like(angles)], axis=-1)
         return centre + self.radius * normals, normals
 

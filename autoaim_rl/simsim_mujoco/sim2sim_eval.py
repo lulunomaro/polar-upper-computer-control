@@ -12,6 +12,7 @@ is a different implementation from the training-side integrator (goal §15).
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import math
 import sys
@@ -91,11 +92,17 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  seed: int = 0, distance_m: float = 5.0,
                  bullet_speed_mps: float = 25.0, debug: bool = False,
                  camera_hz: float = 30.0, latency_ms: float | None = None,
-                 base_lead: str = "cv", ring_radius_m: float = 0.3205) -> dict:
+                 base_lead: str = "cv", ring_radius_m: float = 0.3205,
+                 target_velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
+                 spin_accel_rad_s2: float = 0.0, dropout_p: float | None = None) -> dict:
     gimbal = MuJoCoGimbal()
-    ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s)
+    ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s,
+                           velocity_mps=target_velocity_mps,
+                           spin_accel_rad_s2=spin_accel_rad_s2)
     sensor_cfg = (VirtualPnPConfig(latency_s=(latency_ms / 1000.0, latency_ms / 1000.0))
                   if latency_ms is not None else VirtualPnPConfig())
+    if dropout_p is not None:
+        sensor_cfg = dataclasses.replace(sensor_cfg, dropout_p=float(dropout_p))
     sensor = VirtualPnPSensor(camera=CameraIntrinsics(), config=sensor_cfg, seed=seed)
     builder = ObservationBuilder()
     solver = BallisticSolver(muzzle_offset_m=0.0)
@@ -252,6 +259,14 @@ def main(argv=None) -> int:
                          "the configured 5-70 ms draw")
     ap.add_argument("--base_lead", default="cv", choices=("cv", "ring"),
                     help="analytic base the policy was trained to correct; must match training")
+    ap.add_argument("--bullet_speed", type=float, default=25.0,
+                    help="goal 22's 'low bullet speed' row (nominal is 25 m/s)")
+    ap.add_argument("--target_vy", type=float, default=0.0,
+                    help="lateral target speed in m/s (goal 22 'translation' / 'spin + move')")
+    ap.add_argument("--spin_accel", type=float, default=0.0,
+                    help="ring angular acceleration in rad/s^2 (goal 22 'spin reversal' proxy)")
+    ap.add_argument("--dropout_p", type=float, default=None,
+                    help="per-frame PnP dropout probability (goal 22 'PnP dropout')")
     args = ap.parse_args(argv)
     policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
     if args.force_fire:
@@ -259,7 +274,11 @@ def main(argv=None) -> int:
     results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed,
                                                  debug=args.debug, camera_hz=args.camera_hz,
                                                  latency_ms=args.latency_ms,
-                                                 base_lead=args.base_lead)
+                                                 base_lead=args.base_lead,
+                                                 bullet_speed_mps=args.bullet_speed,
+                                                 target_velocity_mps=(0.0, args.target_vy, 0.0),
+                                                 spin_accel_rad_s2=args.spin_accel,
+                                                 dropout_p=args.dropout_p)
                for s in args.spins}
     report = {"engine": "mujoco", "policy": args.policy,
               "policy_path": args.onnx if args.policy == "onnx" else None,
@@ -268,6 +287,10 @@ def main(argv=None) -> int:
               "camera_hz": args.camera_hz,
               "latency_ms": args.latency_ms,
               "base_lead": args.base_lead,
+              "bullet_speed_mps": args.bullet_speed,
+              "target_vy_mps": args.target_vy,
+              "spin_accel_rad_s2": args.spin_accel,
+              "dropout_p": args.dropout_p,
               "scenarios": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
