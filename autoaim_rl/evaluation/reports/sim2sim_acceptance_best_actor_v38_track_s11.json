@@ -1,0 +1,74 @@
+{
+  "Static": {
+    "twin_hit": 0.5585921009381613,
+    "twin_zero_delta": 0.6986964344978333,
+    "twin_hits_per_episode": 8.1171875,
+    "mujoco_hit": 0.0
+  },
+  "Translation": {
+    "twin_hit": 0.13236047327518463,
+    "twin_zero_delta": 0.2649931112925212,
+    "twin_hits_per_episode": 1.2890625,
+    "mujoco_hit": 0.0
+  },
+  "5 rad/s spin": {
+    "twin_hit": 0.433041383822759,
+    "twin_zero_delta": 0.37137266000111896,
+    "twin_hits_per_episode": 4.713541666666667,
+    "mujoco_hit": 0.0
+  },
+  "10 rad/s spin": {
+    "twin_hit": 0.43560074766476947,
+    "twin_zero_delta": 0.4089916447798411,
+    "twin_hits_per_episode": 5.010416666666667,
+    "mujoco_hit": 0.0
+  },
+  "15 rad/s spin": {
+    "twin_hit": 0.42872555057207745,
+    "twin_zero_delta": 0.42190565665562946,
+    "twin_hits_per_episode": 4.526041666666667,
+    "mujoco_hit": 0.0
+  },
+  "20 rad/s spin": {
+    "twin_hit": 0.40895511706670123,
+    "twin_zero_delta": 0.39614078402519226,
+    "twin_hits_per_episode": 4.080729166666667,
+    "mujoco_hit": 0.0
+  },
+  "Spin + move": {
+    "twin_hit": 0.15240077177683511,
+    "twin_zero_delta": 0.2094787210226059,
+    "twin_hits_per_episode": 1.5208333333333333,
+    "mujoco_hit": 0.0
+  },
+  "Spin reversal": {
+    "twin_hit": 0.4522848625977834,
+    "twin_zero_delta": 0.39612234632174176,
+    "twin_hits_per_episode": 4.841145833333333,
+    "mujoco_hit": 0.0
+  },
+  "PnP dropout 10%": {
+    "twin_hit": 0.40600324670473736,
+    "twin_zero_delta": 0.4092647135257721,
+    "twin_hits_per_episode": 4.0,
+    "mujoco_hit": 0.0
+  },
+  "High latency 120 ms": {
+    "twin_hit": 0.4041256010532379,
+    "twin_zero_delta": 0.3443533480167389,
+    "twin_hits_per_episode": 4.744791666666667,
+    "mujoco_hit": 0.0
+  },
+  "Low bullet speed 18 m/s": {
+    "twin_hit": 0.40500788887341815,
+    "twin_zero_delta": 0.40706146756807965,
+    "twin_hits_per_episode": 4.6875,
+    "mujoco_hit": 0.037037037037037035
+  },
+  "High inertia (0.7-1.3x, twin only)": {
+    "twin_hit": 0.3984852333863576,
+    "twin_zero_delta": 0.38407398263613385,
+    "twin_hits_per_episode": 4.192708333333333,
+    "mujoco_hit": null
+  }
+}

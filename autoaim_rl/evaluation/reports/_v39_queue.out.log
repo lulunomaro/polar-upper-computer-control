@@ -2,3 +2,4 @@
 [v39] seed=7 start 20:18:46 -> evaluation\reports\rl_train_v39_combo_s7.json
 [v39] seed=7 exit=0 20:49:37
 [v39] seed=11 start 20:49:37 -> evaluation\reports\rl_train_v39_combo_s11.json
+[v39] seed=11 exit=0 21:20:05
