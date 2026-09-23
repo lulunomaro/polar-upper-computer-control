@@ -42,6 +42,7 @@ def load_rows(paths) -> list[dict]:
                 "zero_hit": zero.get("mean"),
                 "zero_hits_ep": zero.get("hits_per_episode"),
                 "B_ring_hit": row.get("B_ring", {}).get("mean"),
+                "B_hits_ep": row.get("B_ring", {}).get("hits_per_episode"),
                 "Z_hit": row.get("Z_delta0", {}).get("mean"),
                 "mujoco_learned": mj.get("learned_fire", {}).get("hit_rate"),
                 "mujoco_forced": mj.get("forced_fire", {}).get("hit_rate"),
@@ -76,11 +77,22 @@ def main(argv=None) -> int:
         acc = totals.setdefault(row["report"], {"rl": 0.0, "zero": 0.0})
         acc["rl"] += float(row["policy_hits_ep"] or 0.0)
         acc["zero"] += float(row["zero_hits_ep"] or 0.0)
+        if "B_ring_hit" in row and row.get("B_hits_ep") is not None:
+            acc["b"] = acc.get("b", 0.0) + float(row["B_hits_ep"])
+            acc.setdefault("beaten", 0.0)
+            if float(row["policy_hits_ep"] or 0.0) > float(row["B_hits_ep"]):
+                acc["beaten"] += 1.0
     lines += ["", "## 五场景合计（命中/回合，越大约好）", "",
-              "| checkpoint | RL | 同检查点 Δ≡0 | 结论 |", "|---|---|---|---|"]
+              "| 报告 | RL | 同检查点 Δ≡0 | 头贡献 | B | RL−B | 超过 B 的场景 |",
+              "|---|---|---|---|---|---|---|"]
     for name, acc in sorted(totals.items()):
-        verdict = "RL 更差（头是净负贡献）" if acc["rl"] < acc["zero"] else "RL 更好"
-        lines.append(f"| {name} | {acc['rl']:.2f} | {acc['zero']:.2f} | {verdict} |")
+        head = acc["rl"] - acc["zero"]
+        b = acc.get("b")
+        beat = acc.get("beaten")
+        lines.append(f"| {name} | {acc['rl']:.2f} | {acc['zero']:.2f} | {head:+.2f} | "
+                     f"{'—' if b is None else f'{b:.2f}'} | "
+                     f"{'—' if b is None else f'{acc[chr(114)+chr(108)] - b:+.2f}'} | "
+                     f"{'—' if beat is None else f'{int(beat)}/5'} |")
     text = "\n".join(lines) + "\n"
     Path(args.out).write_text(text, encoding="utf8")
     print(text)
