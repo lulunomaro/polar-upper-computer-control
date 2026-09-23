@@ -97,6 +97,19 @@ def _ring_model(env: ChainVecEnv):
     return action
 
 
+def _straight(env: ChainVecEnv):
+    """Δ=0 control: aim straight at the measured plate, no lead at all (fires whenever allowed).
+
+    Same control the MuJoCo harness uses, so the two engines can be compared on one axis.  Run it
+    with ``residual_on_analytic_lead=False`` -- otherwise the environment adds its own CV lead and
+    this stops being a Δ=0 control.
+    """
+
+    action = np.zeros((env.num_envs, 4), np.float32)
+    action[:, 3] = 1.0
+    return action
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", default=str(ROOT / "checkpoints" / "best_actor_v2.pt"))
@@ -138,8 +151,15 @@ def main(argv=None) -> int:
         key = f"spin_{spin:g}_rad_s"
         results[key] = {}
         for name, fn in (("baseline_A_constant_velocity", _constant_velocity),
-                         ("baseline_B_ring_model", _ring_model), ("rl_policy", rl_fn)):
-            env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=7, device="cpu")
+                         ("baseline_B_ring_model", _ring_model),
+                         ("baseline_Z_straight", _straight), ("rl_policy", rl_fn)):
+            # The baselines compute the *whole* aim point themselves, so the environment must not
+            # also add its analytic lead on top (the double lead handicapped A and B; the RL policy
+            # is a residual and legitimately uses the environment's base).  Same seed => same
+            # scenario, so the comparison stays apples-to-apples.
+            env_cfg = cfg if name == "rl_policy" else dataclasses.replace(
+                cfg, residual_on_analytic_lead=False)
+            env = ChainVecEnv(num_envs=args.num_envs, cfg=env_cfg, seed=7, device="cpu")
             info = _run_env(env, fn, steps=args.steps)
             results[key][name] = {"hit_rate": info["hit_rate"], "shots": info["shots"],
                                   "hits": info["hits"]}
@@ -147,12 +167,13 @@ def main(argv=None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"checkpoint": args.checkpoint, "scenarios": results}, indent=2)
                    + "\n", encoding="utf8")
-    header = f"{'scenario':16s} {'A: CV':>10s} {'B: ring':>10s} {'RL':>10s}"
+    header = f"{'scenario':16s} {'A: CV':>10s} {'B: ring':>10s} {'Z: straight':>12s} {'RL':>10s}"
     print(header)
     for key, values in results.items():
         print(f"{key:16s} {values['baseline_A_constant_velocity']['hit_rate']:10.3f} "
-              f"{values['baseline_B_ring_model']['hit_rate']:10.3f} "
-              f"{values['rl_policy']['hit_rate']:10.3f}")
+               f"{values['baseline_B_ring_model']['hit_rate']:10.3f} "
+               f"{values['baseline_Z_straight']['hit_rate']:12.3f} "
+               f"{values['rl_policy']['hit_rate']:10.3f}")
     return 0
 
 

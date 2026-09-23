@@ -10,6 +10,7 @@ checkpoints plus the two analytic baselines, all through the identical protocol.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 from pathlib import Path
 import sys
@@ -64,7 +65,13 @@ def rl_action_fn(policy: RecurrentActorCritic, memory: bool = True):
     return fn
 
 
-def run(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int) -> dict:
+def run(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
+        base_lead: bool | None = None) -> dict:
+    """``base_lead=False`` turns the environment's analytic lead off: the baselines build the whole
+    aim point themselves and must not have it added twice (goal 19 "identical scenario")."""
+
+    if base_lead is not None:
+        cfg = dataclasses.replace(cfg, residual_on_analytic_lead=base_lead)
     env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device="cpu")
     env.reset()
     info = {}
@@ -99,7 +106,8 @@ def main(argv=None) -> int:
         row: dict[str, dict] = {}
         for name, fn in (("baseline_A_constant_velocity", _constant_velocity),
                          ("baseline_B_ring_model", _ring_model)):
-            runs = [run(cfg, fn, args.num_envs, args.steps, s) for s in args.eval_seeds]
+            runs = [run(cfg, fn, args.num_envs, args.steps, s, base_lead=False)
+                    for s in args.eval_seeds]
             row[name] = {"mean": float(np.mean([r["hit_rate"] for r in runs])),
                          "spread": float(np.max([r["hit_rate"] for r in runs])
                                          - np.min([r["hit_rate"] for r in runs]))}

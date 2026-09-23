@@ -29,6 +29,27 @@ def _env(**kw) -> ChainVecEnv:
     return ChainVecEnv(num_envs=16, cfg=cfg, seed=3, device="cpu")
 
 
+class AimQualityShapingTests(unittest.TestCase):
+    """Goal 14: the dense term must reward the *commanded* impact point, not the gimbal tracking."""
+
+    def _quality(self, delta_y: float) -> float:
+        env = _env(spin_rad_s=(0.0, 0.0), aim_quality_weight=0.1, aim_quality_tol_m=0.15)
+        env.reset()
+        action = np.zeros((16, 4), np.float32)
+        action[:, 1] = delta_y
+        values = []
+        for _ in range(20):
+            env.step(action)
+            values.append(float(env.aim_quality.mean()))
+        return max(values)
+
+    def test_shaping_is_maximal_on_target_and_decays_off_target(self):
+        on_target = self._quality(0.0)
+        off_target = self._quality(0.4)
+        self.assertTrue(0.0 <= off_target <= 1.0 and 0.0 <= on_target <= 1.0)
+        self.assertGreater(on_target, off_target + 0.2)
+
+
 class ContractTests(unittest.TestCase):
     def test_reset_shapes_and_finiteness(self):
         env = _env()

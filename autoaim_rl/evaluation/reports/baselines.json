@@ -3,14 +3,19 @@
   "scenarios": {
     "spin_0_rad_s": {
       "baseline_A_constant_velocity": {
-        "hit_rate": 0.8147810101509094,
-        "shots": 13.8203125,
-        "hits": 12.3671875
+        "hit_rate": 0.8339295387268066,
+        "shots": 14.109375,
+        "hits": 12.8671875
       },
       "baseline_B_ring_model": {
-        "hit_rate": 0.7653295397758484,
-        "shots": 13.546875,
-        "hits": 11.5390625
+        "hit_rate": 0.7924105525016785,
+        "shots": 13.828125,
+        "hits": 12.1171875
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.8354859948158264,
+        "shots": 14.2109375,
+        "hits": 12.984375
       },
       "rl_policy": {
         "hit_rate": 0.48463180661201477,
@@ -20,14 +25,19 @@
     },
     "spin_5_rad_s": {
       "baseline_A_constant_velocity": {
-        "hit_rate": 0.4299258291721344,
-        "shots": 7.5390625,
-        "hits": 2.9765625
+        "hit_rate": 0.33452320098876953,
+        "shots": 9.265625,
+        "hits": 2.953125
       },
       "baseline_B_ring_model": {
-        "hit_rate": 0.41366541385650635,
-        "shots": 7.171875,
-        "hits": 3.25
+        "hit_rate": 0.39208680391311646,
+        "shots": 9.2890625,
+        "hits": 3.7265625
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.4179058372974396,
+        "shots": 9.1171875,
+        "hits": 3.859375
       },
       "rl_policy": {
         "hit_rate": 0.4560050368309021,
@@ -37,14 +47,19 @@
     },
     "spin_10_rad_s": {
       "baseline_A_constant_velocity": {
-        "hit_rate": 0.27016395330429077,
-        "shots": 3.90625,
-        "hits": 1.4375
+        "hit_rate": 0.36448609828948975,
+        "shots": 8.1171875,
+        "hits": 3.1640625
       },
       "baseline_B_ring_model": {
-        "hit_rate": 0.3986102342605591,
-        "shots": 5.3671875,
-        "hits": 2.5625
+        "hit_rate": 0.38069573044776917,
+        "shots": 9.671875,
+        "hits": 4.2734375
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.34349140524864197,
+        "shots": 9.7109375,
+        "hits": 3.7890625
       },
       "rl_policy": {
         "hit_rate": 0.28196024894714355,
@@ -54,14 +69,19 @@
     },
     "spin_15_rad_s": {
       "baseline_A_constant_velocity": {
-        "hit_rate": 0.2751581370830536,
-        "shots": 2.140625,
-        "hits": 0.71875
+        "hit_rate": 0.2602028548717499,
+        "shots": 6.5703125,
+        "hits": 2.0546875
       },
       "baseline_B_ring_model": {
-        "hit_rate": 0.2858915328979492,
-        "shots": 2.8515625,
-        "hits": 1.34375
+        "hit_rate": 0.41735079884529114,
+        "shots": 9.6640625,
+        "hits": 4.4921875
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.4460127055644989,
+        "shots": 9.8828125,
+        "hits": 4.7578125
       },
       "rl_policy": {
         "hit_rate": 0.2246093899011612,
@@ -71,14 +91,19 @@
     },
     "spin_20_rad_s": {
       "baseline_A_constant_velocity": {
-        "hit_rate": 0.41182106733322144,
-        "shots": 2.7734375,
-        "hits": 1.2890625
+        "hit_rate": 0.39652329683303833,
+        "shots": 7.546875,
+        "hits": 3.390625
       },
       "baseline_B_ring_model": {
-        "hit_rate": 0.32069382071495056,
-        "shots": 1.609375,
-        "hits": 0.8515625
+        "hit_rate": 0.42761048674583435,
+        "shots": 9.5546875,
+        "hits": 4.265625
+      },
+      "baseline_Z_straight": {
+        "hit_rate": 0.44482094049453735,
+        "shots": 9.28125,
+        "hits": 4.34375
       },
       "rl_policy": {
         "hit_rate": 0.27330729365348816,

@@ -113,18 +113,27 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json") -> None:
                   f"/ pitch {isaac['constant_reference']['p95_pitch_error_deg']:.3f}°",
                   f"- 观测：{isaac['observation_dim']} 维，有限={isaac['observation_finite']}"]
     if baselines:
+        has_z = all("baseline_Z_straight" in v for v in baselines["scenarios"].values())
         lines += ["", "## 基线对照（goal §19，同一环境/同一门控/同一冻结点）", "",
-                  "| 场景 | A: 匀速前推 | B: 环模型估计 | RL |", "|---|---|---|---|"]
+                  ("| 场景 | A: 匀速前推 | B: 环模型估计 | Z: Δ=0（直打测量点） | RL |"
+                   if has_z else "| 场景 | A: 匀速前推 | B: 环模型估计 | RL |"),
+                  ("|---|---|---|---|---|" if has_z else "|---|---|---|---|")]
         for key, values in baselines["scenarios"].items():
-            lines.append(f"| {key} | {values['baseline_A_constant_velocity']['hit_rate']:.3f} | "
-                         f"{values['baseline_B_ring_model']['hit_rate']:.3f} | "
-                         f"{values['rl_policy']['hit_rate']:.3f} |")
+            row = (f"| {key} | {values['baseline_A_constant_velocity']['hit_rate']:.3f} | "
+                   f"{values['baseline_B_ring_model']['hit_rate']:.3f} | ")
+            if has_z:
+                row += f"{values['baseline_Z_straight']['hit_rate']:.3f} | "
+            lines.append(row + f"{values['rl_policy']['hit_rate']:.3f} |")
         a_vals = [v["baseline_A_constant_velocity"]["hit_rate"] for v in baselines["scenarios"].values()]
         b_vals = [v["baseline_B_ring_model"]["hit_rate"] for v in baselines["scenarios"].values()]
         r_vals = [v["rl_policy"]["hit_rate"] for v in baselines["scenarios"].values()]
+        z_vals = ([v["baseline_Z_straight"]["hit_rate"] for v in baselines["scenarios"].values()]
+                  if has_z else [])
         lines += ["",
                   f"读法（按当前 JSON 生成）：场景均值 A={np.mean(a_vals):.3f}、"
-                  f"B={np.mean(b_vals):.3f}、RL={np.mean(r_vals):.3f}；逐场景看，RL 目前只在"
+                  f"B={np.mean(b_vals):.3f}"
+                  + (f"、Z(Δ=0)={np.mean(z_vals):.3f}" if has_z else "")
+                  + f"、RL={np.mean(r_vals):.3f}；逐场景看，RL 目前只在"
                   "中段自转（约 5 rad/s）占优，静止与 20 rad/s 落后，这是 §19 要暴露的结论，"
                   "也是下一轮（更强的基座/DR）要改的地方。",
                   "Baseline B 的已知限制：10 rad/s 时每 ~5 帧切板一次，纯最近邻关联会频繁复位，",

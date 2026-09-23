@@ -71,6 +71,17 @@ class ChainVecCfg:
     joint_limit_penalty: float = -10.0
     jerk_penalty: float = -0.02
     impact_shaping: float = 0.05
+    # Dense shaping on the *quality of the commanded aim* (goal 14: `impact_point_distance_reward`).
+    # The old `impact_shaping` term only rewarded the gimbal for tracking whatever the head asked
+    # for -- it said nothing about whether that ask was good, and measured rewards show the head
+    # settling on a ~0.2 m offset that misses.  This term fires every step: battery of the commanded
+    # trajectory against the plate plane, distance to the nearest plate centre, 1 at the centre and
+    # 0 beyond `aim_quality_tol_m`.  Keep it small: hit reward must stay dominant (goal 14).
+    aim_quality_weight: float = 0.0
+    aim_quality_tol_m: float = 0.15
+    # -w * |delta|^2.  With w=0 the head can hand out 0.5 m corrections for free, which is what the
+    # v2-v10 checkpoints do; this prices the correction so it has to pay for itself.
+    correction_penalty: float = 0.0
     fire_when_misaligned_penalty: float = -0.5
     valid_fire_reward: float = 0.2        # configs/reward.yaml; wiring it makes "fire inside the
                                           # gate" a positive signal instead of only the negative
@@ -638,6 +649,24 @@ class ChainVecEnv:
         self.tracking_error_deg = torch.rad2deg(torch.acos(
             (bore * track_dir).sum(-1).clamp(-1.0, 1.0)))
 
+        # dense impact-point-quality term (goal 14) -- where would a shot fired along the commanded
+        # direction actually pass the target plane?
+        self.aim_quality = torch.zeros(self.num_envs, device=self.device)
+        if cfg.aim_quality_weight > 0.0:
+            muzzle_now = self._muzzle()
+            vel = track_dir * self.bullet_speed[:, None]
+            rel = plates - muzzle_now[:, None, :]
+            denom = (vel[:, None, :] * normals).sum(-1)
+            t_star = (rel * normals).sum(-1) / torch.where(denom.abs() < 1e-6,
+                                                           torch.full_like(denom, 1e-6), denom)
+            ok = (denom > 1e-6) & (t_star > 0.0)
+            impact = muzzle_now[:, None, :] + vel[:, None, :] * t_star[..., None]
+            impact = impact.clone()
+            impact[..., 2] = impact[..., 2] - 0.5 * 9.81 * t_star ** 2
+            dist = (impact - plates).norm(dim=-1)
+            dist = torch.where(ok, dist, torch.full_like(dist, 1e3)).min(dim=-1).values
+            self.aim_quality = (1.0 - (dist / cfg.aim_quality_tol_m).clamp(0.0, 1.0))
+
         gate = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
         if cfg.fire_gate_enabled:
             gate = self.tracking_error_deg <= cfg.fire_gate_tol_deg
@@ -665,6 +694,8 @@ class ChainVecEnv:
                   + cfg.miss_penalty * missed.float().sum(-1)
                   + cfg.valid_fire_reward * spawned.float()
                   + cfg.ammo_penalty * spawned.float()
+                  + cfg.aim_quality_weight * self.aim_quality
+                  - cfg.correction_penalty * (delta ** 2).sum(-1)
                   + cfg.saturation_penalty * saturated.float()
                   + cfg.joint_limit_penalty * over.float()
                   + cfg.jerk_penalty * (delta - self.prev_action[:, :3]).norm(dim=-1)

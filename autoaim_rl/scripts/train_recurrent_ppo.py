@@ -117,13 +117,20 @@ def main(argv=None) -> int:
                     help="analytic lead the actor corrects (goal 4).  'ring' is baseline B's "
                          "centre+rotation model, i.e. the strongest classical base, so the RL "
                          "residual is measured against the model it has to beat")
+    ap.add_argument("--aim_shaping_weight", type=float, default=0.0,
+                    help="dense reward on the commanded impact point (goal 14); 0 keeps the v9 "
+                         "behaviour, ~0.05 gives the head a per-step gradient while hits dominate")
+    ap.add_argument("--correction_penalty", type=float, default=0.0,
+                    help="-w*|delta|^2, prices the hit-point correction (v2-v10 hand out ~0.2 m)")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     cfg = ChainVecCfg(residual_on_analytic_lead=not args.absolute_action,
-                      base_lead=args.base_lead)
+                      base_lead=args.base_lead,
+                      aim_quality_weight=args.aim_shaping_weight,
+                      correction_penalty=args.correction_penalty)
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),
