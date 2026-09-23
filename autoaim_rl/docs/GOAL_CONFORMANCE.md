@@ -60,7 +60,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §28 | 实车不发射测试 | **未做（外部依赖）** | 需要真机与操作者 |
 | §29 | 实车低射频实测 | **未做（外部依赖）** | 需要真机、弹药与场地 |
 | §30 | Real-to-Sim 校准（用实车日志更新 DR 分布，而不是直接过拟合） | **未做（外部依赖）** | 需要日志：延迟分布、PnP 噪声/偏置、电机响应、yaw/pitch 加速度、弹速、火力延迟、散布。脚本侧的接口是 `configs/domain_randomization.yaml` |
-| §31/§32 | 阶段顺序 + 每阶段验收与产物 | **完成** | `docs/PHASE1_2_REPORT.md`（§1–§10.6，含每个负结果）与本文件；每阶段都有命令、产物路径、测试数 |
+| §31/§32 | 阶段顺序 + 每阶段验收与产物 | **完成** | `docs/PHASE1_2_REPORT.md`（§1–§10.6，含每个负结果）与本文件；每阶段都有命令、产物路径、测试数；**2026-09-24 增补**：训练脚本默认带 `--health_check`（跑完自动测同基座 Δ≡0 参考并把"塌了"写进 JSON/stdout，`--abort_on_collapse` 可让队列直接丢掉该种子）——本工作流已有三次"训练正常但策略是死的"（v38_s11 在 MuJoCo 0 发、v43_s11 2.32、v44_s11 8.41 命中/回合），这条把"跑完"和"有效"分开记账 |
 | §33 | 统一坐标系与转换模块 | **完成** | `common/transforms/`；`tests/test_phase1_interfaces.py` 覆盖四元数/欧拉/坐标轴约定 |
 | §34 | 单调时钟 + 三种时间戳 + measurement_age | **完成** | `common/interfaces.py` 时间戳字段；`builder` 的 `age_s`；`tests/test_phase1_interfaces.py` |
 | §35 | Debug 日志（obs/hidden 统计/action/PnP/命中点/弹道/实际角/PID/开火/奖励/命中） | **完成** | `scripts/_diag_fire_gate.py`（开火分解、gate 开放率、修正量有符号均值、**逐分量奖励**）、`scripts/diag_memory_eval.py`（memory 消融）、`sim2sim_eval.py --debug`（指令/门控/修正量逐帧）、`eval_checkpoint.py --hidden_stats`（**GRU 隐状态范数 mean/p95/max**，默认关，符合"只在 debug 模式记录"的要求） |

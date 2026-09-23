@@ -126,6 +126,40 @@ def scenario_sweep(ppo: RecurrentPPO, spins=(0.0, 5.0, 10.0, 15.0, 20.0),
     return out
 
 
+def analytic_base_hits(base_lead: str, spins=(0.0, 5.0, 10.0, 15.0, 20.0), steps: int = 200,
+                       num_envs: int = 128, seed: int = 13, device: str = "cpu") -> float:
+    """Total hits per episode of the Δ≡0 + always-fire reference on the same base (goal §19's E).
+
+    Same construction `eval_checkpoint.py` uses for its ``E_env_base`` column: zero correction and the
+    trigger held open, which leaves exactly the environment's analytic lead.  A run whose learned
+    policy lands far below this number is not "a bit worse", it is broken -- the workstream has shipped
+    three such runs (v38_s11's zero-shot MuJoCo fire, v43_s11 at 2.32 hits/episode and v44_s11 at
+    8.41 against a 27.21 reference), and every one of them looked normal in the training reward.
+    """
+
+    total = 0.0
+    for spin in spins:
+        cfg = ChainVecCfg(spin_rad_s=(spin, spin), episode_seconds=steps / 100.0,
+                          base_lead=base_lead)
+        env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device=device)
+        env.reset()
+        action = np.zeros((num_envs, 4), np.float32)
+        action[:, 3] = 1.0                     # fire whenever the gate allows
+        info: dict = {}
+        for _ in range(steps):
+            _, _, _, _, _, info = env.step(action)
+        total += float(info["hits"])
+    return total
+
+
+def collapse_suspected(policy_hits: float, base_hits: float, floor: float = 0.35) -> bool:
+    """True when the policy keeps less than ``floor`` of the reference's hits per episode."""
+
+    if not (base_hits > 0.0) or not torch.isfinite(torch.tensor(float(policy_hits))):
+        return False
+    return float(policy_hits) < float(floor) * float(base_hits)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--iterations", type=int, default=200)
@@ -141,6 +175,12 @@ def main(argv=None) -> int:
                     help="do not zero-init the aim head (v2 recipe)")
     ap.add_argument("--no_curriculum", action="store_true",
                     help="flat 0-20 rad/s spin range (old behaviour, for A/B)")
+    ap.add_argument("--health_check", action=argparse.BooleanOptionalAction, default=True,
+                    help="after training (default on, ~20 s), measure the Δ≡0 reference on the same "
+                         "base and record whether the policy collapsed, in stdout and in the JSON")
+    ap.add_argument("--abort_on_collapse", action="store_true",
+                    help="with --health_check, exit 3 instead of 0 when the collapse flag fires, so a "
+                         "queue can drop the seed instead of shipping a dead checkpoint")
     ap.add_argument("--stage_eval_every", type=int, default=20,
                     help="iterations between curriculum gate evaluations")
     ap.add_argument("--stage_eval_steps", type=int, default=50)
@@ -355,6 +395,17 @@ def main(argv=None) -> int:
                   f"t={line['wall_s']:.0f}s", flush=True)
     wall = time.perf_counter() - t0
     after = scenario_sweep(ppo, base_lead=args.base_lead)
+    health: dict = {}
+    if args.health_check:
+        policy_hits = float(sum(row["hits"] for row in after.values()))
+        base_hits = analytic_base_hits(args.base_lead, num_envs=env.num_envs if env.num_envs <= 128
+                                       else 128, device=str(ppo.device))
+        health = {"policy_hits_per_episode": policy_hits, "base_hits_per_episode": base_hits,
+                  "ratio": (policy_hits / base_hits) if base_hits > 0 else float("nan"),
+                  "collapse_suspected": collapse_suspected(policy_hits, base_hits)}
+        print(f"[rl] health: policy={policy_hits:.2f} hits/ep vs base={base_hits:.2f} "
+              f"(ratio {health['ratio']:.2f})"
+              + ("  *** COLLAPSE SUSPECTED ***" if health["collapse_suspected"] else ""), flush=True)
     ppo.save(args.checkpoint, net_cfg)
     report = {
         "iterations": args.iterations,
@@ -366,6 +417,7 @@ def main(argv=None) -> int:
         "train_history_tail": history[-5:],
         "scenarios_before_training": before,
         "scenarios_after_training": after,
+        "health": health,
         "network": {"obs_dim": env.obs_dim, "critic_obs_dim": env.critic_obs_dim,
                     "gru_hidden": net_cfg.gru_hidden},
         "checkpoint": args.checkpoint,
@@ -378,6 +430,10 @@ def main(argv=None) -> int:
     for name in before:
         print(f"[rl] {name:16s} before={before[name]['hit_rate']:.3f} "
               f"after={after[name]['hit_rate']:.3f} shots={after[name]['shots']:.1f}")
+    if args.health_check and args.abort_on_collapse and health.get("collapse_suspected"):
+        print("[rl] aborting with exit 3: the policy collapsed and --abort_on_collapse is set",
+              flush=True)
+        return 3
     return 0
 
 
