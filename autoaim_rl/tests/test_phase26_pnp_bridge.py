@@ -90,9 +90,9 @@ class ContractTests(unittest.TestCase):
         bridge = PnpActorBridge(policy_fn=accumulate)
         bridge.step(1.0, PlateSample(PLATE, math.pi, 0.7, 1.00), yaw=0.0, pitch=0.03)
         bridge.step(1.02, PlateSample(PLATE, math.pi, 0.7, 1.02), yaw=0.0, pitch=0.03)
-        self.assertAlmostEqual(float(bridge.hidden.max()), 2.0)
+        self.assertAlmostEqual(float(bridge.hidden[0].max()), 2.0)
         bridge.reset()
-        self.assertAlmostEqual(float(bridge.hidden.max()), 0.0)
+        self.assertAlmostEqual(float(bridge.hidden[0].max()), 0.0)
 
     def test_shadow_fields_are_produced_for_the_recorder(self):
         from deployment.pnp_bridge import command_to_shadow_fields
@@ -104,6 +104,50 @@ class ContractTests(unittest.TestCase):
         self.assertIn("rl_yaw", fields)
         self.assertEqual(fields["rl_fire"], cmd.fire)
         self.assertAlmostEqual(fields["pnp_x"], 5.0)
+
+
+class _FakeSession:
+    """Minimal onnxruntime-like session: fixed correction, fixed logit, echoed hidden."""
+
+    def __init__(self, delta, logit):
+        self.delta = np.asarray(delta, dtype=np.float32)
+        self.logit = float(logit)
+
+    def run(self, _names, feeds):
+        hidden = feeds["hidden_in"]
+        return (self.delta.reshape(1, 3).copy(), np.array([self.logit], dtype=np.float32),
+                hidden.copy())
+
+
+class EnsembleBridgeTest(unittest.TestCase):
+    """Goal §19/§23: the deployment bridge has to be able to run the measured ensemble."""
+
+    def _bridge(self, members):
+        return PnpActorBridge(sessions=[_FakeSession(d, lg) for d, lg in members])
+
+    def test_correction_is_the_member_mean_and_hidden_states_stay_separate(self):
+        bridge = self._bridge([([0.2, 0.0, 0.0], 1.0), ([0.4, 0.0, 0.0], 1.0)])
+        cmd = bridge.step(1.0, PlateSample(PLATE, math.pi, 0.7, 1.00), yaw=0.0, pitch=0.03)
+        self.assertAlmostEqual(float(cmd.delta[0]), 0.3, places=6)
+        self.assertEqual(len(bridge.hidden), 2)
+
+    def test_trigger_is_a_majority_vote(self):
+        def first_aligned_fire(bridge):
+            # the gate needs the bore on the ballistic solution, so warm up one tick first
+            warm = bridge.step(1.0, PlateSample(PLATE, math.pi, 0.7, 1.00), yaw=0.0, pitch=0.03)
+            return bridge.step(1.02, PlateSample(PLATE, math.pi, 0.7, 1.02),
+                               yaw=warm.yaw_ref, pitch=warm.pitch_ref)
+
+        both_open = self._bridge([([0.0, 0.0, 0.0], 1.0), ([0.0, 0.0, 0.0], 0.5)])
+        self.assertTrue(first_aligned_fire(both_open).fire)
+        one_open = self._bridge([([0.0, 0.0, 0.0], 1.0), ([0.0, 0.0, 0.0], -1.0)])
+        self.assertFalse(first_aligned_fire(one_open).fire)
+
+    def test_reset_clears_every_member(self):
+        bridge = self._bridge([([0.0, 0.0, 0.0], 1.0), ([0.0, 0.0, 0.0], 1.0)])
+        bridge.hidden = [np.ones_like(h) for h in bridge.hidden]
+        bridge.reset()
+        self.assertTrue(all(float(h.max()) == 0.0 for h in bridge.hidden))
 
 
 class PipelineAdapterTest(unittest.TestCase):

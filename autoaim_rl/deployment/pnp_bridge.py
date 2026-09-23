@@ -73,6 +73,8 @@ class PnpActorBridge:
     def __init__(self, onnx_path: str | Path | None = None, *,
                  policy_fn: Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, float, np.ndarray]]
                  | None = None,
+                 onnx_paths: Sequence[str | Path] | None = None,
+                 sessions: Sequence | None = None,
                  base_lead: str = "ring_track", bullet_speed_mps: float = 25.0,
                  safety: SafetyWrapper | None = None, ring_radius_m: float = RING_RADIUS_M,
                  max_age_s: float = AGE_CEILING_S, dt: float = 0.01) -> None:
@@ -89,26 +91,35 @@ class PnpActorBridge:
         self.hidden_size = 128
         self._policy_fn = policy_fn
         self.session = None
-        if policy_fn is None:
-            if onnx_path is None:
-                raise ValueError("either onnx_path or policy_fn is required")
+        # One session is the normal case; a *list* runs an ensemble (goal §19/§23): every member gets
+        # its own hidden state and the outputs are combined per tick (mean correction, majority
+        # trigger), which is what `scripts/eval_ensemble.py` measured.
+        self.sessions: list = list(sessions) if sessions is not None else []
+        if policy_fn is None and not self.sessions:
+            paths = list(onnx_paths) if onnx_paths else ([onnx_path] if onnx_path else [])
+            if not paths:
+                raise ValueError("one of onnx_path, onnx_paths, sessions or policy_fn is required")
             import onnxruntime as ort
 
             options = ort.SessionOptions()
             options.intra_op_num_threads = 1        # reproducible, and the actor is tiny
             options.inter_op_num_threads = 1
-            self.session = ort.InferenceSession(str(onnx_path), sess_options=options,
-                                                providers=["CPUExecutionProvider"])
-            meta = Path(str(onnx_path)).with_suffix(".json")
-            if meta.exists():
-                self.hidden_size = int(json.loads(meta.read_text(encoding="utf8"))
-                                       .get("hidden_size", self.hidden_size))
+            for path in paths:
+                self.sessions.append(ort.InferenceSession(str(path), sess_options=options,
+                                                          providers=["CPUExecutionProvider"]))
+                meta = Path(str(path)).with_suffix(".json")
+                if meta.exists():
+                    self.hidden_size = max(self.hidden_size, int(
+                        json.loads(meta.read_text(encoding="utf8")).get("hidden_size",
+                                                                       self.hidden_size)))
+        self.session = self.sessions[0] if self.sessions else None
         self.obs_dim = int(self.builder.obs_dim)
         self.reset()
 
     # -- lifecycle ---------------------------------------------------------------------------
     def reset(self) -> None:
-        self.hidden = np.zeros((1, 1, self.hidden_size), np.float32)
+        self.hidden = [np.zeros((1, 1, self.hidden_size), np.float32)
+                       for _ in self.sessions] or [np.zeros((1, 1, self.hidden_size), np.float32)]
         self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
         self._held: PlateSample | None = None
         self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0}
@@ -142,11 +153,18 @@ class PnpActorBridge:
     # -- policy ------------------------------------------------------------------------------
     def _run_policy(self, obs: np.ndarray) -> tuple[np.ndarray, float]:
         if self._policy_fn is not None:
-            mean, logit, self.hidden = self._policy_fn(obs, self.hidden)
+            mean, logit, self.hidden[0] = self._policy_fn(obs, self.hidden[0])
             return np.asarray(mean, dtype=float).reshape(3), float(logit)
-        mean, logit, self.hidden = self.session.run(
-            None, {"obs": obs.reshape(1, -1).astype(np.float32), "hidden_in": self.hidden})
-        return np.asarray(mean[0], dtype=float), float(logit[0])
+        means, votes = [], []
+        for i, session in enumerate(self.sessions):
+            mean, logit, self.hidden[i] = session.run(
+                None, {"obs": obs.reshape(1, -1).astype(np.float32), "hidden_in": self.hidden[i]})
+            means.append(np.asarray(mean[0], dtype=float).reshape(3))
+            votes.append(1.0 if float(logit[0]) > 0.0 else 0.0)
+        delta = np.mean(means, axis=0)
+        # the trigger is a majority vote, so a member that is shut keeps the ensemble honest;
+        # the returned value is a ±1 pseudo-logit because that is what the safety layer reads
+        return delta, (1.0 if float(np.mean(votes)) > 0.5 else -1.0)
 
     # -- the tick ----------------------------------------------------------------------------
     def step(self, now: float, sample: PlateSample | None, yaw: float, pitch: float,
