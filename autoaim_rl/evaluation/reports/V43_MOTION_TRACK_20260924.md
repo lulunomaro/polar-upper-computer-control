@@ -33,6 +33,19 @@ Strict protocol, `--target_motion random_accel`, each arm on its own base:
  deficit stays at -2.0.  That is the controlled version of the earlier claim, which had compared v36
  against the delivered artefact (different base) instead of against its own base-mate v30.
  
+ ## The second seed collapsed -- a training failure worth recording
+ 
+ `v43_s11` is not "a bit worse": its strict eval reads **2.32 hits/episode** on the clean spin
+ distribution (0.094/0.084/0.093/0.099/0.096) against its own Δ≡0 reference of 27.21, and 0.92
+ hits/episode under random-acceleration translation.  The policy barely hits anything in either
+ regime, i.e. that training run failed rather than merely underperforming.
+ 
+ It is **not** a general "seed 11" effect: `v36_s11` (ring + motion) scores 23.08 hits/episode clean,
+ and `v40_s11` (constant-acceleration training) scores 10.20 hits/episode in its own distribution --
+ both healthy.  The collapse is specific to this configuration (motion curriculum on `ring_track`),
+ which is a second reason not to build on v43.  It is also why every arm in this report carries a
+ strict two-seed eval: the training-time probe would not have shown it.
+ 
  ## What it says
 
 1. **v43 is a negative result**: the motion curriculum on top of `ring_track` buys nothing over the
