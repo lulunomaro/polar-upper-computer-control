@@ -10,6 +10,7 @@ an overall hit rate without the breakdown is meaningless (§18).
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sys
 import time
@@ -150,6 +151,12 @@ def main(argv=None) -> int:
                     help="mask the aim head's output for the first N iterations (policy fires with "
                          "no correction, so the trigger and the value function are learnt on top of "
                          "the analytic base), then re-zero the head and open it")
+    ap.add_argument("--init_noise_std", type=float, default=None,
+                    help="exploration std for the action (metres for the aim dims).  The default "
+                         "0.3 m is 4x the plate half-width (0.0675 m), so most samples are noise; "
+                         "v12 also showed that a cap below the std biases the whole update")
+    ap.add_argument("--max_noise_std", type=float, default=None,
+                    help="upper clamp for the learned std (defaults to NetworkCfg's 1.0)")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -166,6 +173,13 @@ def main(argv=None) -> int:
                          gru_hidden=int(rl["gru_hidden_size"]),
                          feature_mlp=tuple(rl["feature_mlp"]),
                          head_hidden=tuple(int(h) for h in rl["aim_head"][:-1]))
+    if args.init_noise_std is not None or args.max_noise_std is not None:
+        net_cfg = dataclasses.replace(
+            net_cfg,
+            init_noise_std=(args.init_noise_std if args.init_noise_std is not None
+                            else net_cfg.init_noise_std),
+            max_noise_std=(args.max_noise_std if args.max_noise_std is not None
+                           else net_cfg.max_noise_std))
     policy = RecurrentActorCritic(net_cfg, zero_init_aim=not args.random_init_aim)
     ppo = RecurrentPPO(policy, PpoCfg(learning_rate=float(rl["learning_rate"]),
                                       gamma=float(rl["gamma"]),
