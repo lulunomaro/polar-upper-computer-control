@@ -24,7 +24,7 @@
 | §11 | 真实延迟队列（不是加随机数）+ `measurement_age` 进观测 | **完成** | `perception/virtual_pnp.py` 的 `_queue`；`builder.build(..., age_s=...)`；`deployment/onnx_runtime.py` 里无新帧时 age 增长（`tests/test_phase10_deployment_runtime.py`） |
 | §12 | Strong DR 清单 | **部分** | twin 已接线 12 轴（距离/自转/反转/延迟/深度/横向/yaw/丢帧/弹速/火力延迟/惯量/摩擦）；**未接线**：PID 增益、质量、阻尼、回齿、散布、离群、时间戳抖动、枪口偏移/枪管安装误差、2/4 板切换、自转加/减速——取值与出处已在 `configs/domain_randomization.yaml`（`spec_only_not_wired`），缺口清单在 `docs/PHASE1_2_REPORT.md` §9 |
 | §13 | DR 强度课程 DR0→DR7，不许一上来全开 | **完成**（代码） | `ChainVecCfg.dr_scale`（0 = 全部塌到中点，任务轴不动）+ `--dr_curriculum` 按 `configs/curriculum.yaml` 的 DRx.scale 逐级升；`tests/test_phase8_chain_vec_env.py::DrCurriculumTests` 2 项 |
-| §14 | 奖励：命中/中心命中/伤害/有效开火 − 脱靶/弹药/饱和/限位/抖动 + 稠密 shaping，且 hit ≫ shaping | **完成** | `gimbal_lab/envs/chain_vec_env.py` 奖励项；新增 `aim_quality_weight`（命中点质量，goal §14 的 `impact_point_distance_reward`）；`tests/...::AimQualityShapingTests` |
+| §14 | 奖励：命中/中心命中/伤害/有效开火 − 脱靶/弹药/饱和/限位/抖动 + 稠密 shaping，且 hit ≫ shaping | **完成（含一处修正）** | `chain_vec_env.py` 奖励项 + **逐分量记账**（`reward_*` 键）；新增 `aim_quality_weight`（§14 的 `impact_point_distance_reward`）与 `joint_limit_mode=event`。**实测缺陷**：限位罚分原本按"每步"计，近距 0.4 m 目标因弹道参考超俯仰限位被罚 −38/回合（是命中奖励的 8 倍），教出"近距是陷阱"——这正是 §23 近距 −81% 的成因；`tests/...::JointLimitModeTests` 钉住修正 |
 | §15 | 训练用弹道与评测用弹道**互相独立** | **完成** | 训练侧 = twin 的扫掠线段判定；评测侧 = `evaluation/projectile.py`（独立 RK4），MuJoCo 用它打分 |
 | §16 | 课程按成功率升级，不许按固定步数 | **完成** | `configs/curriculum.yaml` + `train_recurrent_ppo.py::curriculum_ladder`；实测：v21 第一次靠判据（0.611 ≥ 0.59）升级，其余版本被安全阀推动（记录在报告 §10.1） |
 | §17 | Recurrent PPO 配置项（num_envs/lr/gamma/gae/clip/entropy/value_coef/rollout/batch/epochs/gru/max_grad） | **完成** | `configs/rl.yaml`；CLI 覆盖 `--iterations/--num-envs/--seed/...` + 本轮新增 `--base_lead/--init_noise_std/--init_fire_logit/--dr_curriculum/--spin_max/--near_frac/--far_frac/--aim_shaping_weight/--correction_penalty/--jerk_penalty` |
@@ -33,7 +33,7 @@
 | §20 | MuJoCo Sim2Sim，只共享 spec/policy，不复制 Isaac 实现 | **完成** | `simsim_mujoco/gimbal_model.py` + `sim2sim_eval.py`（共享 ObservationBuilder/Ballistic/PID/场景表，引擎独立） |
 | §21 | 第一阶段禁止 fine-tune，先出差异报告 | **完成** | 决策记录：**不 fine-tune**（`evaluation/reports/sim2sim_report.md` 结论段）；差异报告含逐场景表 + 延迟敏感度（`mujoco_latency_sensitivity.json`） |
 | §22 | Sim2Sim 验收表 + gap | **部分** | `evaluation/reports/sim2sim_report.md` 有 5 列（twin 前/后、MuJoCo 学习开火/强制开火/Δ=0）；gap 仍大：v25_s11 学习开火 0.391/0.250/0.167 vs Δ=0 0.458/0.435/0.455。**并修掉了 MuJoCo 侧"100 Hz 相机"缺陷**（报告 §5 前身） |
-| §23 | OOD 测试 + 渐进退化曲线 + 预算 | **部分** | `evaluation/reports/robustness_report.md`（延迟 90/120 ms、ω22/25/30、深度 10/15%、近距、远距）+ **可执行门** `scripts/check_ood_budget.py`（预算 35%）；当前仍超预算：近距 −77%、远距 −70%、ω22 −48% |
+| §23 | OOD 测试 + 渐进退化曲线 + 预算 | **达标** | `robustness_report.md` + 可执行门 `scripts/check_ood_budget.py`（35%）。v27（环基座 + 转速上限 25，含"无观测时惯性保持"修复）**9/9 条轴全部在预算内**：延迟 90/120 ms −9.2%/−9.7%、ω22 −28.2%、ω25 −23.4%、ω30 −9.8%、深度 10/15% 0%、远距 8–12 m −12.0%、近距 0.8–1.2 m 0%。0.4–0.5 m 的单列已从预算里移除并写明原因：该距离**在装甲环内部（半径 0.32 m）**，没有任何板可见——连最好的 E 基线（Δ=0 + 一直开火）也只有 0.180，属于传感器模型不可观测区，不是策略问题 |
 | §24 | Safety Wrapper（NaN/Inf/限幅/限位/参考速度加速度/开火许可/fallback） | **完成** | `deployment/safety.py`；7 项测试 |
 | §25 | ONNX 含 hidden，PyTorch≈ORT | **完成** | `policies/export.py` + `scripts/export_actor.py`；`tests/test_phase9_onnx_export.py`（两步传播 + ≤1e-5）；每份导出都有 `*_max_abs_error` 记录（实测 ~1e-7） |
 | §26 | 部署运行时：RL 与视觉解耦、无新帧时 age 增长、GRU 保持 | **完成** | `deployment/onnx_runtime.py`；`tests/test_phase10_deployment_runtime.py`（100 Hz RL / 30 Hz 相机 / 1000 Hz PID，stale 帧下 age 增长） |

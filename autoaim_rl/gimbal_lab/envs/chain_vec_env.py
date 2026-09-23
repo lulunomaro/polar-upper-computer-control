@@ -372,6 +372,7 @@ class ChainVecEnv:
                      "rc_correction", "rc_misaligned_fire"):
             setattr(self, name, self._f(n))
         self.first_hit_time = torch.full((n,), float("nan"), device=self.device)
+        self.aim_dir_last = self._f(n, 3)
         self.aim_error_deg = self._f(n)
         self.tracking_error_deg = self._f(n)
         self.sensor_history: list[torch.Tensor] = []
@@ -455,6 +456,9 @@ class ChainVecEnv:
         self.first_hit_time[idx] = float("nan")
         self.proj_alive[idx] = False
         self.proj_age[idx] = 0.0
+        # last aim direction we actually commanded, so a missing frame coasts instead of aiming at
+        # the origin (see step(): when meas_valid is False the measurement still holds the reset value)
+        self.aim_dir_last[idx] = torch.tensor([1.0, 0.0, 0.0], device=self.device)
         self.sensor_history = []
         obs = self._obs()
         return obs.cpu().numpy(), self._critic_obs(obs).cpu().numpy()
@@ -670,6 +674,18 @@ class ChainVecEnv:
         self.meas_prev_t = torch.where(fresh_valid, self.t, self.meas_prev_t)
         self.meas_has_prev = self.meas_has_prev | fresh_valid
         d = (self.meas[:, :3] + lead + delta) - muzzle
+        # A missing frame leaves ``meas`` at its reset value (0,0,0) and ``meas_valid`` False -- for a
+        # target inside the armor ring no plate is visible at all.  Aiming at the origin sent the
+        # reference ~46 deg down, pinned the pitch at its lower limit and charged the joint-limit
+        # penalty every step (measured: point-blank 0.4-0.5 m, episode reward -38.7, 0.1 shots).  Coast
+        # on the last commanded direction instead; the policy still sees target_valid=0 and a growing
+        # measurement_age, so "no target" stays observable (goal 26/34).
+        valid_now = self.meas_valid[:, None]
+        # keep the whole vector (direction *and* range): the ballistic solution depends on the range,
+        # so re-normalising to a fixed distance would aim as if the target were at that distance --
+        # measured while developing this: normalising to 5 m dropped the 8-12 m hit rate to 0.002
+        self.aim_dir_last = torch.where(valid_now, d, self.aim_dir_last)
+        d = torch.where(valid_now, d, self.aim_dir_last)
         rho = d[:, :2].norm(dim=-1).clamp_min(1e-3)
         dz = d[:, 2]
         yaw_ref = torch.atan2(d[:, 1], d[:, 0])

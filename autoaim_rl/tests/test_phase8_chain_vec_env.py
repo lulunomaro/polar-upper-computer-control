@@ -114,11 +114,51 @@ class JointLimitModeTests(unittest.TestCase):
         return info
 
     def test_event_mode_charges_far_less_than_step_mode_at_point_blank(self):
+        # After the coast fix the point-blank regime no longer drives the pitch into its stop, so the
+        # penalty is small in *both* modes; the remaining difference is exercised by the forced
+        # violation test below.
         step = self._episode("step")
         event = self._episode("event")
-        self.assertLess(step["reward_joint_limit"], -5.0)      # measured ~-38 per episode
-        self.assertGreater(event["reward_joint_limit"], step["reward_joint_limit"])
+        self.assertGreater(step["reward_joint_limit"], -5.0)
         self.assertGreater(event["reward_joint_limit"], -5.0)
+        self.assertGreater(step["shots"], 0.5)
+
+    def test_event_mode_charges_once_per_crossing_when_the_reference_is_out_of_limits(self):
+        def run(mode: str) -> tuple[float, float]:
+            env = ChainVecEnv(num_envs=32,
+                              cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0), distance_m=(2.0, 4.0),
+                                              joint_limit_mode=mode, episode_seconds=1.0),
+                              seed=2, device="cpu")
+            env.reset()
+            action = np.zeros((32, 4), np.float32)
+            for _ in range(30):
+                # hold the axis out of its travel range: the reference keeps pulling it back, so a
+                # per-step charge fires every step while a per-crossing charge fires once
+                env.pitch[:] = -0.60
+                _, _, _, _, _, info = env.step(action)
+            return float(info["reward_joint_limit"]), float(info["joint_limit_events"])
+
+        step_reward, step_events = run("step")
+        event_reward, event_events = run("event")
+        self.assertGreater(step_events, 20.0)            # every step in violation is charged
+        self.assertLess(event_events, 5.0)               # one crossing per episode
+        self.assertGreater(event_reward, step_reward + 5.0)
+
+    def test_invisible_target_coasts_instead_of_aiming_at_the_origin(self):
+        """A target inside the armor ring shows no plate; the gimbal must not dive to its limit."""
+
+        env = ChainVecEnv(num_envs=64,
+                          cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0), distance_m=(0.4, 0.5),
+                                          episode_seconds=1.0),
+                          seed=1, device="cpu")
+        env.reset()
+        action = np.zeros((64, 4), np.float32)
+        action[:, 3] = 1.0
+        info = {}
+        for _ in range(100):
+            _, _, _, _, _, info = env.step(action)
+        self.assertGreater(float(env.pitch.min()), -0.30)      # stays away from the -20 deg stop
+        self.assertLess(info["joint_limit_events"], 5.0)       # was ~37 per env before the fix
 
 
 class ContractTests(unittest.TestCase):
