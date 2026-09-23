@@ -2,3 +2,4 @@
 [v37] seed=7 start 19:47:12 -> evaluation\reports\rl_train_v37_slowband_s7.json
 [v37] seed=7 exit=0 20:03:00
 [v37] seed=11 start 20:03:00 -> evaluation\reports\rl_train_v37_slowband_s11.json
+[v37] seed=11 exit=0 20:18:41
