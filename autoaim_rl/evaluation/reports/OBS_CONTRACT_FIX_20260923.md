@@ -44,9 +44,21 @@ allows and §3 requires ("deployment and training must reuse the identical imple
 | s11 MuJoCo static | 25 shots, 0 hits | 1 shot, 0 hits |
 | s11 MuJoCo 10 rad/s | 23 shots, 0 hits | 3 shots, 0 hits |
 
-So the delivered artefact moves visibly toward its twin numbers (twin: 0.591 static / 0.451 at
-10 rad/s), while s11 stays non-transferable -- under the *correct* contract its trigger barely opens
-at all, which is a cleaner statement of its defect than the earlier "fires 25 and misses".
+ So the delivered artefact moves visibly toward its twin numbers (twin: 0.591 static / 0.451 at
+ 10 rad/s), while s11 stays non-transferable -- under the *correct* contract its trigger barely opens
+ at all, which is a cleaner statement of its defect than the earlier "fires 25 and misses".
+
+ ## The 3-seed picture (`eval_best_actor.json`, twin 3x128x200 vs MuJoCo 3 seeds x 3 s)
+ 
+ | row | twin | MuJoCo before the fix | MuJoCo after the fix |
+ |---|---|---|---|
+ | static | 0.591 | 0.511 | **0.593** |
+ | 10 rad/s | 0.451 | 0.444 | **0.424** |
+ | 20 rad/s | 0.411 | 0.515 | **0.513** |
+ 
+ The static row -- the worst disagreement in every earlier table -- now matches to 0.002, i.e. the
+ engines agree as soon as they ask the actor the same question.  10/20 rad/s remain within the row
+ noise (spreads 0.06-0.33 at ~10-15 shots per row).
 
 ## Reproduce
 

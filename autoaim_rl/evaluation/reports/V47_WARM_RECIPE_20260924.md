@@ -28,7 +28,31 @@ sibling seed is dead in MuJoCo.)
   far axis between -15.5 % and -24.9 %, the fourth misses at -46.3 % (its cold counterpart missed at
   -57.2 %).  Far range remains "usually fixed, occasionally not".
 
-## Best single candidate now
+ ## The warm trigger is recipe-specific, not a universal fix
+ 
+ `v48` applied the same warm trigger to the *translation* recipe (`ring` base + motion curriculum, v36's
+ recipe) and the result is a loss:
+ 
+ | recipe | seed | cold | warm |
+ |---|---|---|---|
+ | far/spin (`ring_track` + far bucket) | 5 | 25.41 | **28.29** |
+ | far/spin | 7 | 28.40 | 27.74 |
+ | far/spin | 11 | **8.41 (dead)** | **25.18** |
+ | far/spin | 3 | 23.86 | 23.16 |
+ | translation (`ring` + motion curriculum) | 7 | **10.08** | 6.98 |
+ | translation | 11 | 10.19 | **collapsed (guard fired)** |
+ 
+ (Translation numbers are strict evals under `--target_motion random_accel`; the cold column is v36.)
+ 
+ So the warm trigger buys stability where the analytic lead is trustworthy (the far/spin recipe) and
+ *costs* 3.1 hits where it is not: with the trigger open from step one, the translation policy fires
+ through the moments when its lead is worst, and the correction never learns to hold back.  The guard
+ caught the second translation seed at 1.31 hits/episode against a 25.16 reference and exited 3.
+ 
+ Practical consequence: a two-policy deployment (spin specialist + translation specialist) should pair
+ `v47_warmfire_s5` with the **cold** `v36_motion_s7`, not with a warm translation arm.
+ 
+ ## Best single candidate now
 
 `v47_warmfire_s5`: **28.29 hits/episode** on the incumbent's distribution (head +1.08, i.e. the
 correction earns its keep), gate **9/9** with the far axis at **-19.9 %**, and -- the reason it can be
