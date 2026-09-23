@@ -109,6 +109,49 @@ class ExtraDrAxesTests(unittest.TestCase):
         self.assertTrue(np.isfinite(info["aim_error_deg"]))
 
 
+class TargetGeneratorTests(unittest.TestCase):
+    """Goal 9: two-plate robots and spin acceleration/deceleration must exist in the twin."""
+
+    def test_two_plate_fraction_parks_the_inactive_plates(self):
+        env = ChainVecEnv(num_envs=256,
+                          cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0), two_plate_frac=0.5,
+                                          episode_seconds=1.0),
+                          seed=6, device="cpu")
+        share = float((~env.plate_active[:, 1]).float().mean())
+        self.assertAlmostEqual(share, 0.5, delta=0.08)
+        plates, _ = env._plates()
+        parked = plates[~env.plate_active[:, 1]][:, 1, 2]
+        self.assertTrue(float(parked.min()) < -50.0)          # 100 m below the floor
+        active = plates[env.plate_active[:, 1]][:, 1, 2]
+        self.assertTrue(float(active.min()) > -1.0)
+
+    def test_spin_acceleration_changes_the_ring_rate_within_an_episode(self):
+        env = ChainVecEnv(num_envs=128,
+                          cfg=ChainVecCfg(spin_rad_s=(5.0, 5.0), spin_accel_max=6.0,
+                                          episode_seconds=3.0),
+                          seed=7, device="cpu")
+        env.reset()
+        action = np.zeros((128, 4), np.float32)
+        action[:, 3] = 1.0
+        for _ in range(150):
+            env.step(action)
+        # +-6 rad/s^2 over 1.5 s: the population must spread out, not stay at 5
+        self.assertGreater(float(env.spin.std()), 1.0)
+        self.assertGreater(float(env.spin.max()), 7.0)
+        self.assertLess(float(env.spin.min()), 3.0)
+
+    def test_defaults_leave_the_generator_alone(self):
+        env = ChainVecEnv(num_envs=64, cfg=ChainVecCfg(spin_rad_s=(5.0, 5.0),
+                                                       episode_seconds=3.0),
+                          seed=7, device="cpu")
+        env.reset()
+        action = np.zeros((64, 4), np.float32)
+        for _ in range(150):
+            env.step(action)
+        self.assertAlmostEqual(float(env.spin.mean()), 5.0, places=3)
+        self.assertTrue(bool(env.plate_active.all()))
+
+
 class DistanceBucketTests(unittest.TestCase):
     """Goal 23: the point-blank and long-range regimes need deliberate coverage."""
 

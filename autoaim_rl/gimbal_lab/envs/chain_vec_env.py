@@ -92,6 +92,13 @@ class ChainVecCfg:
     #   dispersion_mrad: muzzle angular dispersion per shot (goal 12 "dispersion")
     #   outlier_p      : probability that a frame's measurement is rotated ~30 deg (goal 10/12)
     dr_extra: bool = False
+    # Target-generator options from goal 9 that were missing from the twin:
+    #   two_plate_frac : fraction of envs whose robot carries only 2 armor plates (the other two are
+    #                    parked 100 m below the floor, so they are neither visible nor hittable)
+    #   spin_accel_max : |angular acceleration| cap in rad/s^2 (0 = constant spin).  The ring's spin
+    #                    then ramps during the episode (goal 9 "spin acceleration / deceleration").
+    two_plate_frac: float = 0.0
+    spin_accel_max: float = 0.0
     jerk_penalty: float = -0.02
     impact_shaping: float = 0.05
     # Dense shaping on the *quality of the commanded aim* (goal 14: `impact_point_distance_reward`).
@@ -382,6 +389,8 @@ class ChainVecEnv:
         self.aim_dir_last = self._f(n, 3)
         self.pid_gain_scale = self._f(n)
         self.dispersion_rad = self._f(n)
+        self.plate_active = torch.ones(n, N_ARMOR, device=self.device, dtype=torch.bool)
+        self.spin_accel = self._f(n)
         self.aim_error_deg = self._f(n)
         self.tracking_error_deg = self._f(n)
         self.sensor_history: list[torch.Tensor] = []
@@ -407,6 +416,12 @@ class ChainVecEnv:
         self.centre[idx, 2] = cfg.plate_height_m
         self.radius[idx] = cfg.ring_radius_m * u((0.92, 1.08), n)
         self.spin[idx] = u(cfg.spin_rad_s, n)
+        if cfg.two_plate_frac > 0.0:
+            two = self._rand(n) < cfg.two_plate_frac
+            self.plate_active[idx, 1] = ~two          # keep plates 0 and 2 (opposite each other)
+            self.plate_active[idx, 3] = ~two
+        if cfg.spin_accel_max > 0.0:
+            self.spin_accel[idx] = (2.0 * self._rand(n) - 1.0) * cfg.spin_accel_max
         self.spin_dir[idx] = torch.where(self._rand(n) < 0.75, 1.0, -1.0)
         self.phase[idx] = self._rand(n) * 2.0 * math.pi
         self.yaw[idx] = u((-0.4, 0.4), n)
@@ -489,6 +504,9 @@ class ChainVecEnv:
         ang = phase[:, None] + offsets[None, :]
         normals = torch.stack((torch.cos(ang), torch.sin(ang), torch.zeros_like(ang)), dim=-1)
         pos = centre[:, None, :] + radius[:, None, None] * normals
+        if self.cfg.two_plate_frac > 0.0:
+            inactive = (~self.plate_active)[..., None]
+            pos = torch.where(inactive, torch.full_like(pos, -100.0), pos)
         return pos, normals
 
     def _muzzle(self) -> torch.Tensor:
@@ -680,6 +698,9 @@ class ChainVecEnv:
         # the armour ring keeps spinning (with occasional reversals, as the real target does)
         flip = self._rand(self.num_envs) < cfg.spin_flip_per_s * dt
         self.spin_dir = torch.where(flip, -self.spin_dir, self.spin_dir)
+        if cfg.spin_accel_max > 0.0:
+            # ramp the ring's spin during the episode (goal 9/12)
+            self.spin = (self.spin + self.spin_accel * dt).clamp(0.0, 30.0)
         self.phase = self.phase + self.spin * self.spin_dir * dt
         plates, normals = self._plates()
         frame = torch.cat((plates.reshape(self.num_envs, -1), normals.reshape(self.num_envs, -1)),

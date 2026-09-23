@@ -194,6 +194,10 @@ def main(argv=None) -> int:
     ap.add_argument("--dr_extra", action="store_true",
                     help="enable the DR axes that were configured but never wired (goal 12): "
                          "PID-gain-equivalent +-20%%, muzzle dispersion 0-3 mrad, 2%% gross outliers")
+    ap.add_argument("--two_plate_frac", type=float, default=0.0,
+                    help="fraction of targets carrying only 2 armor plates (goal 9)")
+    ap.add_argument("--spin_accel_max", type=float, default=0.0,
+                    help="|angular acceleration| cap in rad/s^2 (goal 9 spin accel/decel)")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -212,7 +216,9 @@ def main(argv=None) -> int:
                       joint_limit_mode=(args.joint_limit_mode
                                         if args.joint_limit_mode is not None
                                         else ChainVecCfg().joint_limit_mode),
-                      dr_extra=bool(args.dr_extra))
+                      dr_extra=bool(args.dr_extra),
+                      two_plate_frac=float(args.two_plate_frac),
+                      spin_accel_max=float(args.spin_accel_max))
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),
