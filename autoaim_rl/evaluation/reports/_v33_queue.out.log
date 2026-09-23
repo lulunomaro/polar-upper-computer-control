@@ -1,0 +1,5 @@
+[v33] v32 finished; starting fire-BC run 21:16:13
+[v33] seed=7 start 21:16:13 -> evaluation\reports\rl_train_v33_firebc_s7.json
+[v33] seed=7 exit=0 21:34:43
+[v33] seed=11 start 21:34:43 -> evaluation\reports\rl_train_v33_firebc_s11.json
+[v33] seed=11 exit=0 21:53:06
