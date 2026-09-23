@@ -134,6 +134,25 @@ class ExtraDrAxesTests(unittest.TestCase):
 class TargetGeneratorTests(unittest.TestCase):
     """Goal 9: two-plate robots and spin acceleration/deceleration must exist in the twin."""
 
+    def test_constant_acceleration_starts_at_rest_and_ramps(self):
+        """Goal 9's last missing motion mode: constant-acceleration translation."""
+
+        env = ChainVecEnv(num_envs=128,
+                          cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0), target_motion="constant_accel",
+                                          episode_seconds=3.0),
+                          seed=5, device="cpu")
+        env.reset()
+        self.assertLess(float(env.target_vel.norm(dim=-1).mean()), 1e-6)   # starts at rest
+        centre0 = env.centre.clone()
+        action = np.zeros((128, 4), np.float32)
+        action[:, 3] = 1.0
+        for _ in range(100):
+            env.step(action)
+        self.assertGreater(float(env.target_vel.norm(dim=-1).mean()), 1.0)   # accelerates
+        self.assertLessEqual(float(env.target_vel.norm(dim=-1).max()), 5.0 + 1e-6)  # speed cap holds
+        moved = (env.centre - centre0)[:, 1].abs()
+        self.assertGreater(float(moved.mean()), 0.3)                         # and actually translates
+
     def test_ring_track_base_beats_the_two_frame_ring_base(self):
         """Goal 19: the base the actor corrects should be as good as baseline B's own tracker."""
 

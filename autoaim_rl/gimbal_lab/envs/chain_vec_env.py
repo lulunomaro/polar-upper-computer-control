@@ -113,6 +113,7 @@ class ChainVecCfg:
     target_motion: str = "static"
     target_speed_mps: tuple[float, float] = (0.5, 5.0)
     target_box_m: tuple[float, float] = (4.0, 2.5)          # |lateral|, |depth drift|
+    target_accel_mps2: tuple[float, float] = (0.5, 3.0)     # for target_motion="constant_accel"
     jerk_penalty: float = -0.02
     impact_shaping: float = 0.05
     # Dense shaping on the *quality of the commanded aim* (goal 14: `impact_point_distance_reward`).
@@ -469,6 +470,14 @@ class ChainVecEnv:
             self.target_vel[idx, 1] = speed * torch.sin(heading)
             self.target_vel[idx, 2] = 0.0
             self.range_centre[idx] = self.centre[idx, 0]
+            if cfg.target_motion == "constant_accel":
+                # goal 9 asks for constant-acceleration translation: start at rest and accelerate
+                # sideways at a fixed rate (the direction is the lateral heading drawn above)
+                self.target_vel[idx] = torch.zeros(3, device=self.device)
+                accel = u(cfg.target_accel_mps2, n)
+                self.target_accel[idx, 0] = accel * torch.sign(torch.cos(heading))
+                self.target_accel[idx, 1] = accel * torch.sign(torch.sin(heading))
+                self.target_accel[idx, 2] = 0.0
             self.motion_omega[idx] = 2.0 * math.pi * u((0.2, 0.8), n)
             self.motion_duty[idx] = u((0.4, 0.6), n)
         self.radius[idx] = cfg.ring_radius_m * u((0.92, 1.08), n)
@@ -828,6 +837,11 @@ class ChainVecEnv:
             mode = cfg.target_motion
             if mode == "cv":
                 pass                                    # constant velocity, only the box below
+            elif mode == "constant_accel":
+                self.target_vel = self.target_vel + self.target_accel * dt
+                spd = self.target_vel.norm(dim=-1, keepdim=True).clamp_min(1e-6)
+                cap = cfg.target_speed_mps[1]
+                self.target_vel = torch.where(spd > cap, self.target_vel / spd * cap, self.target_vel)
             elif mode == "s_curve":
                 # lateral sinusoid: v_y = A * omega * cos(omega t), v_x kept small
                 amp = cfg.target_box_m[0] * 0.5

@@ -206,7 +206,8 @@ def main(argv=None) -> int:
                     help="fraction of envs kept in the slow band (0-1 rad/s) at every stage, so the "
                          "curriculum cannot make the policy forget the stationary case")
     ap.add_argument("--target_motion", default="static",
-                    choices=("static", "cv", "s_curve", "stop_and_go", "random_accel"),
+                    choices=("static", "cv", "s_curve", "stop_and_go", "random_accel",
+                             "constant_accel"),
                     help="target translation mode (goal 9 stages 1-2); static keeps the old twin")
     ap.add_argument("--motion_curriculum", action="store_true",
                     help="raise the target motion with the stage instead of fixing it: stages 0-1 "
