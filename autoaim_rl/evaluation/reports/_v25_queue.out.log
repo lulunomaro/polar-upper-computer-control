@@ -1,0 +1,5 @@
+[v25] v24 finished; starting ring-base re-test 15:48:27
+[v25] seed=7 start 15:48:27 -> evaluation\reports\rl_train_v25_ring_s7.json
+[v25] seed=7 exit=0 16:00:54
+[v25] seed=11 start 16:00:54 -> evaluation\reports\rl_train_v25_ring_s11.json
+[v25] seed=11 exit=0 16:13:51
