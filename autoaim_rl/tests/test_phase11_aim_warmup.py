@@ -1,0 +1,65 @@
+"""Aim warm-up: a zero mask must silence the correction *and* stop the head's gradient."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from policies.networks import NetworkCfg, RecurrentActorCritic   # noqa: E402
+
+
+def _policy(seed: int = 0) -> RecurrentActorCritic:
+    torch.manual_seed(seed)
+    return RecurrentActorCritic(NetworkCfg(obs_dim=21, critic_obs_dim=39, gru_hidden=16,
+                                           head_hidden=(8,)), zero_init_aim=False)
+
+
+class AimWarmupTests(unittest.TestCase):
+    def test_zero_mask_silences_the_correction(self):
+        policy = _policy()
+        obs = torch.randn(4, 21)
+        critic = torch.randn(4, 39)
+        policy.set_aim_mask(None)
+        unmasked, _, _, _ = policy(obs, critic)
+        policy.set_aim_mask(0.0)
+        masked, _, _, _ = policy(obs, critic)
+        self.assertGreater(float(unmasked.abs().max()), 1e-6)
+        self.assertEqual(float(masked.abs().max()), 0.0)
+
+    def test_zero_mask_blocks_the_gradient_into_the_aim_head(self):
+        policy = _policy()
+        obs = torch.randn(4, 21)
+        critic = torch.randn(4, 39)
+        policy.set_aim_mask(0.0)
+        mean, fire_logit, _, _ = policy(obs, critic)
+        loss = mean.sum() + fire_logit.sum()
+        loss.backward()
+        grad = policy.aim_head[-2].weight.grad
+        self.assertIsNotNone(grad)
+        self.assertEqual(float(grad.abs().max()), 0.0)
+        fire_grad = policy.fire_head[-2].weight.grad
+        self.assertIsNotNone(fire_grad)
+        self.assertGreater(float(fire_grad.abs().max()), 0.0)
+
+    def test_rezero_then_unmask_emits_no_correction_at_step_zero(self):
+        policy = _policy()
+        obs = torch.randn(4, 21)
+        critic = torch.randn(4, 39)
+        policy.set_aim_mask(0.0)
+        with torch.no_grad():
+            policy(obs, critic)
+        policy.rezero_aim_head()
+        policy.set_aim_mask(None)
+        mean, _, _, _ = policy(obs, critic)
+        self.assertLess(float(mean.abs().max()), 1e-5)
+
+
+if __name__ == "__main__":
+    unittest.main()

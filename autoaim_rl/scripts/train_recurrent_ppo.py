@@ -146,6 +146,10 @@ def main(argv=None) -> int:
     ap.add_argument("--dr_curriculum", action="store_true",
                     help="ramp the DR strength with the curriculum stage (goal 13: DR0 clean -> DR6 "
                          "compound strong).  Off by default so v2-v12 stay reproducible")
+    ap.add_argument("--aim_warmup_iters", type=int, default=0,
+                    help="mask the aim head's output for the first N iterations (policy fires with "
+                         "no correction, so the trigger and the value function are learnt on top of "
+                         "the analytic base), then re-zero the head and open it")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -185,7 +189,15 @@ def main(argv=None) -> int:
     dr_scales = dr_ladder() if args.dr_curriculum else []
     if dr_scales:
         env.cfg.dr_scale = dr_scales[0]
+    if args.aim_warmup_iters > 0:
+        ppo.policy.set_aim_mask(0.0)
+        print(f"[rl] aim warm-up: the policy emits no correction for the first "
+              f"{args.aim_warmup_iters} iterations", flush=True)
     for chunk in range(args.iterations):
+        if args.aim_warmup_iters > 0 and chunk == args.aim_warmup_iters:
+            ppo.policy.set_aim_mask(None)
+            ppo.policy.rezero_aim_head()
+            print("[rl] aim warm-up done: head re-zeroed and opened", flush=True)
         history.extend(ppo.train(env, iterations=1, reset_env=(chunk == 0)))
         stage_iters += 1
         entry = history[-1]

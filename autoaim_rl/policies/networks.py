@@ -69,6 +69,13 @@ class RecurrentActorCritic(nn.Module):
         if self.zero_init_aim:
             nn.init.zeros_(self.aim_head[-2].weight)
             nn.init.zeros_(self.aim_head[-2].bias)
+        # Optional mask on the aim head's output.  ``aim_mask`` scales the mean before the
+        # distribution is built, so a zero mask is a *policy* that emits no correction while still
+        # learning the trigger and the value function, and the head itself gets no gradient (the
+        # chain rule multiplies by the mask).  Used by the aim warm-up: learn the trigger on top of
+        # the analytic base first, then open the residual (measured: the un-warmed head settles on a
+        # ~0.2-0.3 m offset that costs 0.3 hit rate on a stationary target).
+        self.aim_mask: torch.Tensor | None = None
 
     # -- helpers ---------------------------------------------------------------------------
     @property
@@ -104,6 +111,8 @@ class RecurrentActorCritic(nn.Module):
         c_out, c_h = self.critic_gru(c_seq, c_h)
         latent = a_out.squeeze(0)
         mean = self.aim_head(latent)
+        if self.aim_mask is not None:
+            mean = mean * self.aim_mask.to(mean.device)
         fire_logit = self.fire_head(latent).squeeze(-1)
         value = self.critic_head(c_out.squeeze(0)).squeeze(-1)
         return mean, fire_logit, value, (a_h, c_h)
@@ -116,6 +125,20 @@ class RecurrentActorCritic(nn.Module):
         out, new_hidden = self.actor_gru(self.actor_encoder(obs).unsqueeze(0), actor_hidden)
         latent = out.squeeze(0)
         return self.aim_head(latent), self.fire_head(latent).squeeze(-1), new_hidden
+
+    def set_aim_mask(self, value: float | None) -> None:
+        """``None`` = unmasked, 0.0 = the policy emits no hit-point correction at all."""
+
+        if value is None:
+            self.aim_mask = None
+            return
+        self.aim_mask = torch.full((self.cfg.action_dim,), float(value))
+
+    def rezero_aim_head(self) -> None:
+        """Re-apply the zero initialisation (used when an aim warm-up ends)."""
+
+        nn.init.zeros_(self.aim_head[-2].weight)
+        nn.init.zeros_(self.aim_head[-2].bias)
 
     def distribution(self, mean: torch.Tensor, fire_logit: torch.Tensor,
                      std: torch.Tensor | None = None):
