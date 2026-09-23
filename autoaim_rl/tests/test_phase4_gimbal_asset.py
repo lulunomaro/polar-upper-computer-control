@@ -95,6 +95,29 @@ class GimbalAssetTests(unittest.TestCase):
         self.assertEqual(geom.get("contype"), "0")
         self.assertEqual(geom.get("conaffinity"), "0")
 
+    def test_every_inertia_tensor_is_physically_valid(self):
+        """Triangle inequality: Ixx + Iyy >= Izz (and the other two permutations).
+
+        MuJoCo refuses an inconsistent body ("inertia must satisfy A + B >= C") and it caught two
+        of ours: the yaw link was 0.038+0.038 < 0.14 and the pitch link 0.06+0.06 < 0.30.  A body
+        that only PhysX tolerates is a latent bug, so the check lives here for every platform.
+        """
+
+        for body in self.tree.iter("body"):
+            inertial = body.find("inertial")
+            if inertial is None:
+                continue
+            ixx, iyy, izz = (float(v) for v in inertial.get("diaginertia").split())
+            self.assertGreaterEqual(ixx + iyy, izz - 1e-9, body.get("name"))
+            self.assertGreaterEqual(iyy + izz, ixx - 1e-9, body.get("name"))
+            self.assertGreaterEqual(izz + ixx, iyy - 1e-9, body.get("name"))
+        # and the yaw axis still lands on the calibrated composite inertia
+        bodies = {b.get("name"): b for b in self.tree.iter("body")}
+        yaw_izz = float(bodies["yaw_link"].find("inertial").get("diaginertia").split()[2])
+        pitch_izz = float(bodies["pitch_link"].find("inertial").get("diaginertia").split()[2])
+        self.assertAlmostEqual(yaw_izz + pitch_izz,
+                               self.robot["dynamics"]["inertia_yaw_kg_m2"], places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

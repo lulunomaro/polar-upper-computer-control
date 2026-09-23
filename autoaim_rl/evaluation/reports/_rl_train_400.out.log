@@ -1,0 +1,10 @@
+[rl] {
+  "iterations": 400,
+  "wall_s": 487.4107060999959,
+  "iterations_per_s": 0.8206631388969472
+}
+[rl] spin_0_rad_s     before=0.047 after=0.443 shots=15.0
+[rl] spin_5_rad_s     before=0.044 after=0.466 shots=15.1
+[rl] spin_10_rad_s    before=0.043 after=0.434 shots=15.2
+[rl] spin_15_rad_s    before=0.038 after=0.409 shots=15.4
+[rl] spin_20_rad_s    before=0.033 after=0.403 shots=15.3

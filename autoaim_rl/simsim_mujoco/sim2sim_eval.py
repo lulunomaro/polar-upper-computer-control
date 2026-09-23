@@ -1,0 +1,171 @@
+"""MuJoCo Sim2Sim evaluation of the frozen policy (project goal §20-§22).
+
+    python simsim_mujoco/sim2sim_eval.py --policy onnx --onnx exports/actor.onnx
+    python simsim_mujoco/sim2sim_eval.py --policy baseline
+
+Shared with Isaac and with the robot: the observation builder, the ballistic solver, the PID and
+the scenario definition.  Not shared: the physics engine (that is the whole point) and the
+projectile used for scoring -- MuJoCo runs are scored by ``evaluation/projectile.py`` (RK4), which
+is a different implementation from the training-side integrator (goal §15).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+THIS = Path(__file__).resolve()
+ROOT = THIS.parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from ballistic.solver import BallisticSolver                                  # noqa: E402
+from common.config import load_config                                         # noqa: E402
+from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation  # noqa: E402
+from common.observations.builder import ObservationBuilder                    # noqa: E402
+from control.pid import GimbalPid                                             # noqa: E402
+from evaluation.projectile import simulate_shot                               # noqa: E402
+from gimbal_lab.assets.gimbal_asset import ChainTargetRing                    # noqa: E402
+from perception.virtual_pnp import CameraIntrinsics, VirtualPnPConfig, VirtualPnPSensor  # noqa: E402
+from simsim_mujoco.gimbal_model import MuJoCoGimbal                           # noqa: E402
+
+
+class OnnxPolicy:
+    """The exported actor: ``(obs, hidden) -> (aim mean, fire logit, hidden)``."""
+
+    def __init__(self, path: str | Path) -> None:
+        import onnxruntime as ort
+
+        self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        meta = Path(str(path)).with_suffix(".json")
+        payload = json.loads(meta.read_text(encoding="utf8")) if meta.exists() else {}
+        self.hidden_size = int(payload.get("hidden_size", 128))
+        self.max_correction = 0.5
+        self.hidden = np.zeros((1, 1, self.hidden_size), np.float32)
+
+    def reset(self) -> None:
+        self.hidden = np.zeros_like(self.hidden)
+
+    def __call__(self, obs: np.ndarray, valid: bool) -> tuple[np.ndarray, bool]:
+        mean, logit, self.hidden = self.session.run(
+            None, {"obs": obs.reshape(1, -1).astype(np.float32), "hidden_in": self.hidden})
+        delta = np.clip(mean[0], -self.max_correction, self.max_correction)
+        return delta, bool(logit[0] > 0.0 and valid)
+
+
+class BaselinePolicy:
+    """Δ=0 (aim straight at the measured plate) and fire whenever the target is visible."""
+
+    def reset(self) -> None:
+        return None
+
+    def __call__(self, obs: np.ndarray, valid: bool) -> tuple[np.ndarray, bool]:
+        return np.zeros(3), bool(valid)
+
+
+def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
+                 seed: int = 0, distance_m: float = 5.0,
+                 bullet_speed_mps: float = 25.0) -> dict:
+    gimbal = MuJoCoGimbal()
+    ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s)
+    sensor = VirtualPnPSensor(camera=CameraIntrinsics(), config=VirtualPnPConfig(), seed=seed)
+    builder = ObservationBuilder()
+    solver = BallisticSolver(muzzle_offset_m=0.0)
+    pid = GimbalPid.from_config(load_config("robot"))
+    muzzle = np.array([0.0, 0.0, ring.height])
+    policy.reset()
+    shots = hits = 0
+    fire_timer = 0.0
+    aim_errors, track_errors = [], []
+    prev_action = [0.0, 0.0, 0.0, -1.0]
+    steps = int(round(seconds / dt))
+    for k in range(steps):
+        t = (k + 1) * dt
+        state = gimbal.state
+        plates, normals = ring.state(t)
+        dets = sensor.step(t, plates, [math.atan2(n[1], n[0]) for n in normals],
+                           state["yaw"], state["pitch"], muzzle_world=muzzle)
+        best = max(dets, key=lambda d: d.confidence, default=None)
+        pnp = best or PnPObservation(timestamp=t - builder.max_measurement_age_s,
+                                     target_valid=False, target_id=0, armor_id=0, x=0.0, y=0.0,
+                                     z=0.0, armor_yaw=0.0, confidence=0.0)
+        obs = builder.build(pnp,
+                            GimbalObservation(timestamp=t, yaw=state["yaw"], pitch=state["pitch"],
+                                              yaw_velocity=state["yaw_rate"],
+                                              pitch_velocity=state["pitch_rate"],
+                                              imu_yaw_rate=state["yaw_rate"],
+                                              imu_pitch_rate=state["pitch_rate"]),
+                            ShooterObservation(bullet_speed_mps, 0.01), now=t, dt=dt,
+                            previous_action=prev_action, age_s=sensor.latency_s)
+        delta, fire_req = policy(obs, best is not None)
+        if best is not None:
+            hit_point = best.position() + delta
+            solution = solver.solve(hit_point, bullet_speed_mps, muzzle_position=muzzle)
+            if solution.valid:
+                out = pid.step(solution.yaw, solution.pitch, state["yaw"], state["pitch"],
+                               state["yaw_rate"], state["pitch_rate"], dt)
+                torque = (out["yaw_torque"], out["pitch_torque"])
+            else:
+                torque = (0.0, 0.0)
+            bore = np.array([math.cos(state["pitch"]) * math.cos(state["yaw"]),
+                             math.cos(state["pitch"]) * math.sin(state["yaw"]),
+                             math.sin(state["pitch"])])
+            to_plate = best.position() - muzzle
+            aim_errors.append(math.degrees(math.acos(float(np.clip(
+                float(np.dot(bore, to_plate / np.linalg.norm(to_plate))), -1.0, 1.0)))))
+        else:
+            torque = (0.0, 0.0)
+        new_state = gimbal.step(torque[0], torque[1], dt)
+        fire_timer = max(0.0, fire_timer - dt)
+        if best is not None and fire_req and fire_timer <= 0.0:
+            shots += 1
+            fire_timer = 0.1
+            result = simulate_shot(muzzle, new_state["yaw"], new_state["pitch"], bullet_speed_mps,
+                                   plates, normals)
+            if result.hit:
+                hits += 1
+        prev_action = [float(delta[0]), float(delta[1]), float(delta[2]),
+                       1.0 if fire_req else -1.0]
+    return {
+        "spin_rad_s": spin_rad_s,
+        "shots": shots,
+        "hits": hits,
+        "hit_rate": (hits / shots) if shots else 0.0,
+        "mean_aim_error_deg": float(np.mean(aim_errors)) if aim_errors else float("nan"),
+        "frames_seen": sensor.frames_emitted,
+        "frames_dropped": sensor.frames_dropped,
+    }
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--policy", choices=("baseline", "onnx"), default="baseline")
+    ap.add_argument("--onnx", default=str(ROOT / "exports" / "actor.onnx"))
+    ap.add_argument("--spins", type=float, nargs="+", default=[0.0, 5.0, 10.0, 15.0, 20.0])
+    ap.add_argument("--seconds", type=float, default=3.0)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "mujoco_eval.json"))
+    args = ap.parse_args(argv)
+    policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
+    results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed)
+               for s in args.spins}
+    report = {"engine": "mujoco", "policy": args.policy,
+              "policy_path": args.onnx if args.policy == "onnx" else None,
+              "asset": "gimbal_lab/assets/gimbal.xml", "seconds": args.seconds,
+              "scenarios": results}
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")
+    for name, values in results.items():
+        print(f"[mujoco] {name:16s} hit={values['hit_rate']:.3f} shots={values['shots']:3d} "
+              f"aim_err={values['mean_aim_error_deg']:.2f}deg")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -55,27 +55,43 @@ def simulate_shot(muzzle, yaw: float, pitch: float, bullet_speed: float,
         v2, a2 = deriv(pos + 0.5 * dt * v1, v + 0.5 * dt * a1)
         v3, a3 = deriv(pos + 0.5 * dt * v2, v + 0.5 * dt * a2)
         v4, a4 = deriv(pos + dt * v3, v + dt * a3)
+        prev = pos.copy()
+        prev_v = v.copy()
         pos = pos + dt / 6.0 * (v1 + 2 * v2 + 2 * v3 + v4)
         v = v + dt / 6.0 * (a1 + 2 * a2 + 2 * a3 + a4)
         t += dt
         for k, plate in enumerate(target_plates):
-            rel = pos - plate
-            if np.linalg.norm(rel) <= 0.35 + bullet_radius:
-                # inside the plate's bounding sphere: refine with the rectangle test
-                if armor_normals is None:
+            if np.linalg.norm(pos - plate) > 1.0 + bullet_radius:
+                continue
+            # Proper *swept* test: the segment actually has to cross the plate's plane, and the
+            # crossing point has to be inside the rectangle.  An earlier version of this file
+            # projected the current position into the plane and skipped the crossing requirement,
+            # which scored a 20 rad/s spinning target at 78% -- physically impossible, because the
+            # plate travels ~1.3 m during the 0.2 s flight.
+            if armor_normals is None:
+                if np.linalg.norm(pos - plate) <= 0.35 + bullet_radius:
                     return ImpactResult(True, pos, t, k)
-                n = np.asarray(armor_normals[k], dtype=np.float64)
-                rel_plane = rel - float(rel @ n) * n
-                tangent = np.cross([0.0, 0.0, 1.0], n)
-                tn = float(np.linalg.norm(tangent))
-                if tn < 1e-9:
-                    return ImpactResult(True, pos, t, k)
-                tangent = tangent / tn
-                du = abs(float(rel_plane @ tangent))
-                dv = abs(float(rel_plane @ np.array([0.0, 0.0, 1.0])))
-                if du <= armor_size[0] * 0.5 + bullet_radius and \
-                        dv <= armor_size[1] * 0.5 + bullet_radius:
-                    return ImpactResult(True, pos, t, k)
+                continue
+            n = np.asarray(armor_normals[k], dtype=np.float64)
+            denom = float((pos - prev) @ n)
+            if abs(denom) < 1e-12:
+                continue
+            tpar = float((plate - prev) @ n) / denom
+            if not 0.0 <= tpar <= 1.0:
+                continue
+            crossing = prev + tpar * (pos - prev)
+            rel = crossing - plate
+            in_plane = rel - float(rel @ n) * n
+            tangent = np.cross([0.0, 0.0, 1.0], n)
+            tn = float(np.linalg.norm(tangent))
+            if tn < 1e-9:
+                continue
+            tangent = tangent / tn
+            du = abs(float(in_plane @ tangent))
+            dv = abs(float(in_plane @ np.array([0.0, 0.0, 1.0])))
+            if du <= armor_size[0] * 0.5 + bullet_radius and \
+                    dv <= armor_size[1] * 0.5 + bullet_radius:
+                return ImpactResult(True, crossing, t, k)
         if pos[2] < 0.0:
             return ImpactResult(False, pos, t, -1, "ground")
     return ImpactResult(False, pos, t, -1, "timeout")

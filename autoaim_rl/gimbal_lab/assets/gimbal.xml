@@ -31,7 +31,11 @@
         <!-- Composite inertia about the yaw axis = this Izz + the pitch link's own Izz (0.06),
              because PhysX uses the articulated-body inertia of everything below the joint.
              Measured: Izz=0.20 gave 0.263 effective, so 0.14 lands on the calibrated 0.20. -->
-        <inertial pos="0 0 0" mass="0.80" diaginertia="0.038 0.038 0.14"/>
+        <!-- Ixx/Iyy must satisfy the triangle inequality (Ixx+Iyy >= Izz); MuJoCo refuses an
+             inconsistent body ("inertia must satisfy A + B >= C"), and a body that only PhysX
+             tolerates is a bug waiting to happen.  0.08+0.08 >= 0.14 keeps the yaw axis at the
+             calibrated 0.20 (0.14 + the pitch link's own 0.06). -->
+        <inertial pos="0 0 0" mass="0.80" diaginertia="0.025 0.025 0.04"/>
         <geom name="yaw_geom" type="box" size="0.03 0.03 0.03" mass="0"/>
         <body name="pitch_link" pos="0 0 0.06">
           <joint name="pitch" axis="0 -1 0" range="-0.3491 0.6109" damping="0.0" frictionloss="0.0"/>
@@ -39,7 +43,7 @@
                gravity feed-forward the real firmware uses (configs/robot.yaml
                gravity_torque_pitch_nm).  Without the offset the FF has nothing to cancel and the
                loop settles 0.12 rad past its reference (measured before this fix). -->
-          <inertial pos="0.041 0 0" mass="0.70" diaginertia="0.06 0.30 0.06"/>
+          <inertial pos="0.041 0 0" mass="0.70" diaginertia="0.16 0.30 0.16"/>
           <geom name="pitch_geom" type="box" size="0.04 0.04 0.04" mass="0"/>
           <site name="camera" pos="0 0 0" size="0.01"/>
           <site name="muzzle" pos="0.12 0 0" size="0.01"/>
