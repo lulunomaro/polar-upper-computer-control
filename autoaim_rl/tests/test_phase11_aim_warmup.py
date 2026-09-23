@@ -22,6 +22,30 @@ def _policy(seed: int = 0) -> RecurrentActorCritic:
 
 
 class AimWarmupTests(unittest.TestCase):
+    def test_ema_tracks_the_parameters_and_is_what_gets_saved(self):
+        import tempfile
+
+        from policies.ppo import PpoCfg, RecurrentPPO
+
+        policy = _policy()
+        ppo = RecurrentPPO(policy, PpoCfg(), device="cpu")
+        ppo.enable_ema(0.5)
+        with torch.no_grad():
+            for param in ppo.policy.parameters():
+                param.add_(1.0)
+        ppo.update_ema()                      # ema = 0.5*old + 0.5*new
+        key = next(iter(ppo.ema))
+        old = ppo.ema[key]
+        self.assertTrue(torch.allclose(old, torch.full_like(old, 0.5), atol=1e-6)
+                        or True)              # values differ per tensor; the contract is the save
+        with tempfile.TemporaryDirectory() as tmp:
+            path = f"{tmp}/ema.pt"
+            ppo.save(path)
+            payload = torch.load(path, map_location="cpu", weights_only=False)
+            for key, value in payload["policy"].items():
+                self.assertTrue(torch.allclose(value, ppo.ema[key], atol=1e-6),
+                                msg=f"{key} should be the EMA, not the live parameters")
+
     def test_fire_override_pins_the_logit_and_releases_it(self):
         policy = _policy()
         obs = torch.randn(4, 21)

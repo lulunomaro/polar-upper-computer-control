@@ -97,6 +97,28 @@ class RecurrentPPO:
         self.policy = policy.to(self.device)
         self.optimizer = torch.optim.Adam(self.policy.parameters(), lr=self.cfg.learning_rate)
         self.history: list[dict] = []
+        # Exponential moving average of the parameters, updated once per iteration.  The end-of-run
+        # checkpoint is a single lucky (or unlucky) sample: the same recipe measured 26.19 vs 22.70
+        # hits/episode on two seeds today.  An EMA over the last ~1/(1-decay) iterations is a cheap
+        # variance reducer and is what gets evaluated when ``ema_decay`` is set.
+        self.ema: dict[str, torch.Tensor] | None = None
+        self.ema_decay: float | None = None
+
+    def enable_ema(self, decay: float) -> None:
+        if not 0.0 < decay < 1.0:
+            raise ValueError("ema decay must be in (0, 1)")
+        self.ema_decay = float(decay)
+        self.ema = {k: v.detach().clone() for k, v in self.policy.state_dict().items()}
+
+    def update_ema(self) -> None:
+        if self.ema is None or self.ema_decay is None:
+            return
+        with torch.no_grad():
+            for key, value in self.policy.state_dict().items():
+                self.ema[key].mul_(self.ema_decay).add_(value.detach(), alpha=1.0 - self.ema_decay)
+
+    def ema_state_dict(self) -> dict[str, torch.Tensor] | None:
+        return None if self.ema is None else {k: v.detach().clone() for k, v in self.ema.items()}
 
     # -- rollout --------------------------------------------------------------------------
     def _masked_hidden(self, hidden, masks):
@@ -212,6 +234,7 @@ class RecurrentPPO:
             stats["mean_reward"] = float(buffer.rewards.mean())
             self.history.append(stats)
             new_stats.append(stats)
+            self.update_ema()
         self._stream = (obs, critic_obs, hidden)
         # only the entries this call produced: returning the whole history made the chunked
         # training script append it again on every chunk (list grew quadratically and the logged
@@ -235,7 +258,8 @@ class RecurrentPPO:
 
     # -- persistence ----------------------------------------------------------------------
     def save(self, path: str | Path, network_cfg: NetworkCfg | None = None) -> None:
-        payload = {"policy": self.policy.state_dict(), "cfg": self.cfg.__dict__,
+        state = self.ema_state_dict() or self.policy.state_dict()
+        payload = {"policy": state, "cfg": self.cfg.__dict__,
                    "network": (network_cfg or self.policy.cfg).__dict__}
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         torch.save(payload, str(path))

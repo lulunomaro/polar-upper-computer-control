@@ -178,6 +178,11 @@ def main(argv=None) -> int:
                     help="price on |delta - delta_prev| (the environment default is -0.02, which is "
                          "negligible).  Measured on v26: a 2.5 cm correction still costs 2 hits/episode "
                          "at static because a *jittering* command closes the 3 deg gate 17%% more often")
+    ap.add_argument("--ema_decay", type=float, default=None,
+                    help="exponential moving average of the parameters (e.g. 0.99 = the last ~100 "
+                         "iterations).  The end-of-run weights are one sample; today the same recipe "
+                         "gave 26.19 vs 22.70 hits/episode on two seeds, so the EMA is the cheap "
+                         "variance reducer -- it is what gets saved as the checkpoint when set")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -240,6 +245,9 @@ def main(argv=None) -> int:
         ppo.policy.set_fire_override(args.init_fire_logit or 1.5)
         print(f"[rl] fire freeze: logit pinned at {args.init_fire_logit or 1.5} for the first "
               f"{args.fire_freeze_iters} iterations", flush=True)
+    if args.ema_decay is not None:
+        ppo.enable_ema(float(args.ema_decay))
+        print(f"[rl] EMA enabled (decay {args.ema_decay})", flush=True)
     for chunk in range(args.iterations):
         if args.fire_freeze_iters > 0 and chunk == args.fire_freeze_iters:
             ppo.policy.set_fire_override(None)
