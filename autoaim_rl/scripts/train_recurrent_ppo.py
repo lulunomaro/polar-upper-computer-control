@@ -174,6 +174,10 @@ def main(argv=None) -> int:
                     help="pin the fire logit at --init_fire_logit for the first N iterations, then "
                          "release the head.  Measured: the trained trigger fires 6.8-7.3 of the 9.1-9.6 "
                          "shots the gate allows, and each extra gated shot is worth about +2.9 raw reward")
+    ap.add_argument("--jerk_penalty", type=float, default=None,
+                    help="price on |delta - delta_prev| (the environment default is -0.02, which is "
+                         "negligible).  Measured on v26: a 2.5 cm correction still costs 2 hits/episode "
+                         "at static because a *jittering* command closes the 3 deg gate 17%% more often")
     args = ap.parse_args(argv)
 
     rl = load_config("rl")
@@ -186,7 +190,9 @@ def main(argv=None) -> int:
                       correction_penalty=args.correction_penalty,
                       max_hit_correction_m=args.max_correction,
                       near_frac=args.near_frac,
-                      far_frac=args.far_frac)
+                      far_frac=args.far_frac,
+                      jerk_penalty=(args.jerk_penalty if args.jerk_penalty is not None
+                                    else ChainVecCfg().jerk_penalty))
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),

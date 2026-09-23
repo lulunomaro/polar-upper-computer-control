@@ -40,6 +40,7 @@ def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
     open_steps = valid_steps = total = 0
     track_hist: list[np.ndarray] = []
     delta_hist: list[float] = []
+    delta_signed: list[np.ndarray] = []
     for _ in range(steps):
         action = np.asarray(fn(env))
         if zero_delta:
@@ -59,6 +60,7 @@ def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
         blocked_timer += int((fire_req & gate & valid & ~timer_ok).sum())
         track_hist.append(track[valid] if valid.any() else np.zeros(0, dtype=np.float32))
         delta_hist.append(float(np.abs(action[:, :3]).mean()))
+        delta_signed.append(action[:, :3].mean(axis=0))
         before = float(env.shots.sum())
         _, _, _, _, _, info = env.step(action)
         # step() resets the truncated envs at the end of the episode, which zeroes the whole shots
@@ -80,6 +82,7 @@ def evaluate(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
         "track_p50_deg": float(np.percentile(track, 50)),
         "track_p90_deg": float(np.percentile(track, 90)),
         "mean_abs_correction_m": float(np.mean(delta_hist)),
+        "mean_correction_xyz_m": np.mean(delta_signed, axis=0).tolist() if delta_signed else [0, 0, 0],
     }
 
 
@@ -92,6 +95,8 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--no_memory", action="store_true")
+    ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "none"),
+                    help="must match training, otherwise the correction is measured on the wrong task")
     ap.add_argument("--zero_delta", action="store_true",
                     help="ablation: keep the learned trigger, force the hit-point correction to 0")
     args = ap.parse_args(argv)
@@ -113,7 +118,8 @@ def main(argv=None) -> int:
           f"{'p50deg':>7} {'p90deg':>7} {'|dx|m':>7}")
     for spin in args.spins:
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
-                          episode_seconds=args.steps / ChainVecCfg().control_hz)
+                          episode_seconds=args.steps / ChainVecCfg().control_hz,
+                          base_lead=args.base_lead)
         r = evaluate(cfg, make_fn(), args.num_envs, args.steps, args.seed,
                      zero_delta=args.zero_delta)
         print(f"{spin:6.0f} {r['hit_rate']:6.3f} {r['shots']:6.2f} {r['hits']:6.2f} "
@@ -121,6 +127,8 @@ def main(argv=None) -> int:
               f"{r['blocked_invalid']:8.1f} {r['blocked_timer']:8.1f} {r['gate_open_frac']:10.3f} "
               f"{r['valid_frac']:7.3f} {r['track_p50_deg']:7.2f} {r['track_p90_deg']:7.2f} "
               f"{r['mean_abs_correction_m']:7.3f}")
+        print(f"       mean correction xyz = "
+              f"{np.round(r['mean_correction_xyz_m'], 3).tolist()} m  (bias, not magnitude)")
     return 0
 
 
