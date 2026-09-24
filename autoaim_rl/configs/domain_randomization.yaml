@@ -4,6 +4,15 @@
 # tests/test_phase1_configs.py 会断言两边**完全一致**（配置和代码不许各写一套）。
 provenance_legend: {measured: 真机日志/台架实测, spec: 目标书给定, assumed: 工程假设待校准}
 
+# twin 闭环的"形状"轴（link 侧，不参与 Isaac/DrCfg 的 yaml<->代码一致性校验，因为那是另一条线）。
+# 背景：twin 的历史模型是"每步增益 = 1 - exp(-w dt)"（一阶滞后），这种映射的不动点就是参考值，
+# **任何带宽都不可能过冲**；而真机双环 PID 对刚性负载在 0.2 rad 阶跃上过冲 25.8%
+# （evaluation/reports/axis_response_compare.json）。damping_ratio_range 打开二阶分支：
+#   zeta == 1 -> 原一阶曲线，逐位不变（现有检查点/交付件不受影响，默认值就是它）；
+#   zeta < 1  -> 速度受限的二阶环，zeta=0.4 复现 26.8% 过冲，覆盖真机那一档。
+# 想要"训练分布吃掉这个不确定性"时把下面的区间打开即可（需重训并重新验收）。
+twin_closed_loop:
+  damping_ratio:       {min: 1.0,    max: 1.0,   source: assumed, note: "1.0 = 历史模型；<1 才启用二阶过冲分支"}
 perception:
   latency_s:           {min: 0.040,  max: 0.120, source: measured}
   update_hz:           {min: 24.0,   max: 45.0,  source: measured}

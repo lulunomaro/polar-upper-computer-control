@@ -42,8 +42,11 @@ def metrics(t: np.ndarray, y: np.ndarray, target: float) -> dict:
             "final_error_rad": float(target - y[-1])}
 
 
-def twin_step(step: float, seconds: float, dt: float, bandwidth_hz: float | None = None) -> dict:
-    cfg = ChainVecCfg(spin_rad_s=(0.0, 0.0), episode_seconds=1.0)
+def twin_step(step: float, seconds: float, dt: float, bandwidth_hz: float | None = None,
+              damping_ratio: float | None = None) -> dict:
+    cfg = ChainVecCfg(spin_rad_s=(0.0, 0.0), episode_seconds=1.0,
+                      damping_ratio_range=((damping_ratio, damping_ratio) if damping_ratio
+                                           else (1.0, 1.0)))
     env = ChainVecEnv(num_envs=1, cfg=cfg, seed=0, device="cpu")
     env.reset()
     # the step response must start from rest at zero: reset() randomises the initial joint angles
@@ -56,6 +59,8 @@ def twin_step(step: float, seconds: float, dt: float, bandwidth_hz: float | None
     if bandwidth_hz is not None:
         env.bandwidth_hz[:] = bandwidth_hz
         env.rate_max[:] = 3.0
+    if damping_ratio is not None:
+        env.damping_ratio[:] = damping_ratio
     target = torch.full((1,), step)
     zero = torch.zeros(1)
     times, yaw = [], []
@@ -92,6 +97,13 @@ def main(argv=None) -> int:
     twin_slow = twin_step(args.step_rad, args.seconds, args.dt, bandwidth_hz=0.8)
     twin_fast = twin_step(args.step_rad, args.seconds, args.dt, bandwidth_hz=1.9)
     mj = mujoco_step(args.step_rad, args.seconds)
+    # the oscillatory branch: how much of the real plant's overshoot can the twin's plant family
+    # reach, i.e. is the shape axis wired rather than only the speed
+    damped = {}
+    for zeta in (0.9, 0.8, 0.7, 0.6, 0.5, 0.4):
+        run = twin_step(args.step_rad, args.seconds, args.dt, bandwidth_hz=1.9, damping_ratio=zeta)
+        damped[f"twin_zeta_{zeta:g}"] = metrics(np.array(run["t"]), np.array(run["yaw"]),
+                                                args.step_rad)
     report = {
         "step_rad": args.step_rad,
         "twin": metrics(np.array(twin["t"]), np.array(twin["yaw"]), args.step_rad),
@@ -100,9 +112,12 @@ def main(argv=None) -> int:
         "twin_bandwidth_1p9Hz": metrics(np.array(twin_fast["t"]), np.array(twin_fast["yaw"]),
                                         args.step_rad),
         "mujoco_rigid_pid": metrics(np.array(mj["t"]), np.array(mj["yaw"]), args.step_rad),
+        "twin_damping_sweep": damped,
         "note": ("twin = measured closed-loop lag model; mujoco = the real two-loop PID against the "
                  "rigid plant.  The difference is what goal 21 asks to record, and it is why the "
-                 "twin's dynamic DR is a bandwidth/rate/accel range rather than PID gains."),
+                 "twin's dynamic DR is a bandwidth/rate/accel range rather than PID gains.  "
+                 "twin_damping_sweep opens the same closed loop's second-order shape: zeta == 1 is "
+                 "the historical first-order curve, and lower zeta trades damping for overshoot."),
     }
     out = Path(args.out)
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")

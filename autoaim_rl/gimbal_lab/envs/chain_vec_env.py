@@ -212,6 +212,13 @@ class ChainVecCfg:
     # calibrated against a measured axis response.
     second_order_fraction: float = 0.0
     rate_bandwidth_hz: tuple[float, float] = (2.0, 12.0)
+    # Closed-loop *shape*, not just speed.  The first-order lag above cannot overshoot at any
+    # bandwidth, yet the real two-loop PID against the rigid plant overshoots 25.8 % on a 0.2 rad step
+    # (evaluation/reports/axis_response_compare.json), so the twin's plant family was missing the
+    # oscillatory mode a policy has to survive on hardware (goal 12 "dynamics errors", goal 21
+    # "record the difference").  zeta == 1 keeps the model exactly as it was; the underdamped tail
+    # only exists when the range is opened below 1.
+    damping_ratio_range: tuple[float, float] = (1.0, 1.0)
     max_projectiles: int = 4
     live_dr_axes: tuple[str, ...] = ("distance", "spin", "spin_reversal", "latency", "depth_noise",
                                      "lateral_noise", "yaw_noise", "dropout", "bullet_speed",
@@ -225,6 +232,8 @@ class ChainVecCfg:
     def __post_init__(self) -> None:
         if self.control_hz <= 0 or self.physics_substeps < 1:
             raise ValueError("control_hz must be positive and physics_substeps >= 1")
+        if not (0.0 < self.damping_ratio_range[0] <= self.damping_ratio_range[1] <= 1.5):
+            raise ValueError("damping_ratio_range must lie inside (0, 1.5]")
         for name in ("distance_m", "spin_rad_s", "depth_sigma_frac", "lateral_sigma_px",
                      "yaw_sigma_deg"):
             lo, hi = getattr(self, name)
@@ -254,6 +263,11 @@ class ChainVecEnv:
         self.robot = robot_cfg or load_config("robot")
         self.g = torch.Generator(device=self.device)
         self.g.manual_seed(int(seed))
+        # A separate stream for the closed-loop shape axis.  It has to be separate because the spin
+        # reversal above is drawn from this generator every step: spending one extra draw in reset for
+        # damping would move every later reversal and silently invalidate checkpoints trained earlier.
+        self.g_shape = torch.Generator(device=self.device)
+        self.g_shape.manual_seed(int(seed) ^ 0x5F356495)
         self._alloc()
         self.reset()
 
@@ -302,9 +316,36 @@ class ChainVecEnv:
         """
 
         omega = 2.0 * math.pi * self.bandwidth_hz
-        alpha = (1.0 - torch.exp(-omega * dt)).clamp(0.0, 1.0)
-        yaw_want = (yaw_ref - self.yaw) * alpha + self.yaw
-        pitch_want = (pitch_ref - self.pitch) * alpha + self.pitch
+        # Two branches, one plant family (goal 6/21).  zeta == 1 is the historical
+        # first-order lag, kept bit-for-bit so every checkpoint trained against it stays
+        # comparable; a per-step gain is a fixed-point map and cannot overshoot at any gain.
+        # zeta < 1 switches to a velocity-limited second-order loop, which is what lets the
+        # twin reproduce the real axis' overshoot (25.8 % on a 0.2 rad step,
+        # evaluation/reports/axis_response_compare.json).
+        if float(self.damping_ratio.min()) >= 1.0:
+            self.lag_yaw = None
+            self.lag_pitch = None
+            alpha = (1.0 - torch.exp(-omega * dt)).clamp(0.0, 1.0)
+            yaw_want = (yaw_ref - self.yaw) * alpha + self.yaw
+            pitch_want = (pitch_ref - self.pitch) * alpha + self.pitch
+        else:
+            if getattr(self, "lag_yaw", None) is None:
+                self.lag_yaw = self.yaw.clone()
+                self.lag_pitch = self.pitch.clone()
+                self.lag_yaw_rate = torch.zeros_like(self.yaw)
+                self.lag_pitch_rate = torch.zeros_like(self.pitch)
+            zeta = self.damping_ratio.clamp(0.2, 1.0)
+            wn = omega / (1.0 - 0.25 * (1.0 - zeta) ** 2).clamp_min(1e-6)
+            gain = wn * wn
+            # semi-implicit: rate first, then angle, so a stiff wn stays stable at 100 Hz
+            self.lag_yaw_rate = (self.lag_yaw_rate + gain * (yaw_ref - self.lag_yaw) * dt) / (
+                1.0 + 2.0 * zeta * wn * dt)
+            self.lag_pitch_rate = (self.lag_pitch_rate + gain * (pitch_ref - self.lag_pitch) * dt) / (
+                1.0 + 2.0 * zeta * wn * dt)
+            self.lag_yaw = self.lag_yaw + self.lag_yaw_rate * dt
+            self.lag_pitch = self.lag_pitch + self.lag_pitch_rate * dt
+            yaw_want = self.lag_yaw
+            pitch_want = self.lag_pitch
         rate_cap = self.rate_max * dt
         yaw_want = self.yaw + (yaw_want - self.yaw).clamp(-rate_cap, rate_cap)
         pitch_want = self.pitch + (pitch_want - self.pitch).clamp(-rate_cap, rate_cap)
@@ -420,6 +461,7 @@ class ChainVecEnv:
         self.acc_max = self._f(n)
         self.second_order = torch.zeros(n, dtype=torch.bool, device=dev)
         self.rate_bandwidth_hz = self._f(n)
+        self.damping_ratio = self._f(n)
         # sensor
         self.latency_steps = torch.zeros(n, dtype=torch.long, device=dev)
         self.depth_sigma = self._f(n)
@@ -542,6 +584,12 @@ class ChainVecEnv:
             self.motion_omega[idx] = 2.0 * math.pi * u((0.2, 0.8), n)
             self.motion_duty[idx] = u((0.4, 0.6), n)
         self.radius[idx] = cfg.ring_radius_m * u((0.92, 1.08), n)
+        # drawn last on purpose: adding an axis must not shift the random stream every earlier
+        # experiment was measured with (the flip draw above is stream-sensitive)
+        lo, hi = cfg.damping_ratio_range
+        mid, half = 0.5 * (lo + hi), 0.5 * (hi - lo) * float(cfg.dr_scale)
+        U = torch.rand(n, device=self.device, generator=self.g_shape)
+        self.damping_ratio[idx] = mid + half * (2.0 * U - 1.0)
         self.spin[idx] = u(cfg.spin_rad_s, n)
         if cfg.static_frac > 0.0:
             slow = self._rand(n) < cfg.static_frac

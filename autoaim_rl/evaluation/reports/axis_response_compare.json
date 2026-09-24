@@ -24,5 +24,43 @@
     "overshoot_frac": 0.257607382693322,
     "final_error_rad": 3.032293047855461e-05
   },
-  "note": "twin = measured closed-loop lag model; mujoco = the real two-loop PID against the rigid plant.  The difference is what goal 21 asks to record, and it is why the twin's dynamic DR is a bandwidth/rate/accel range rather than PID gains."
+  "twin_damping_sweep": {
+    "twin_zeta_0.9": {
+      "rise_time_90_s": 0.28,
+      "settle_time_98_s": 0.37,
+      "overshoot_frac": 0.0055126249790191095,
+      "final_error_rad": -1.7881393421514957e-08
+    },
+    "twin_zeta_0.8": {
+      "rise_time_90_s": 0.25,
+      "settle_time_98_s": 0.3,
+      "overshoot_frac": 0.024105176329612676,
+      "final_error_rad": 5.6624412547723324e-08
+    },
+    "twin_zeta_0.7": {
+      "rise_time_90_s": 0.22,
+      "settle_time_98_s": 0.25,
+      "overshoot_frac": 0.05776540935039515,
+      "final_error_rad": -4.768371580921027e-08
+    },
+    "twin_zeta_0.6": {
+      "rise_time_90_s": 0.19,
+      "settle_time_98_s": 0.22,
+      "overshoot_frac": 0.10752776265144343,
+      "final_error_rad": 2.0563602448619989e-07
+    },
+    "twin_zeta_0.5": {
+      "rise_time_90_s": 0.17,
+      "settle_time_98_s": 0.19,
+      "overshoot_frac": 0.17536120116710657,
+      "final_error_rad": -9.417533874400696e-07
+    },
+    "twin_zeta_0.4": {
+      "rise_time_90_s": 0.15,
+      "settle_time_98_s": 0.16,
+      "overshoot_frac": 0.26503691077232355,
+      "final_error_rad": -3.1471252441295228e-06
+    }
+  },
+  "note": "twin = measured closed-loop lag model; mujoco = the real two-loop PID against the rigid plant.  The difference is what goal 21 asks to record, and it is why the twin's dynamic DR is a bandwidth/rate/accel range rather than PID gains.  twin_damping_sweep opens the same closed loop's second-order shape: zeta == 1 is the historical first-order curve, and lower zeta trades damping for overshoot."
 }
