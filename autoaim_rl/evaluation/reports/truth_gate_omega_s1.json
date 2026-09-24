@@ -1,0 +1,45 @@
+{
+  "engine": "mujoco",
+  "policy": "onnx",
+  "policy_path": "exports\\actor.onnx",
+  "asset": "gimbal_lab/assets/gimbal.xml",
+  "seconds": 6.0,
+  "force_fire": false,
+  "camera_hz": 30.0,
+  "latency_ms": null,
+  "base_lead": "ring_track",
+  "bullet_speed_mps": 25.0,
+  "target_vy_mps": 0.0,
+  "spin_accel_rad_s2": 0.0,
+  "dropout_p": null,
+  "static_gate_omega_truth": 1.5,
+  "scenarios": {
+    "spin_0_rad_s": {
+      "spin_rad_s": 0.0,
+      "shots": 40,
+      "hits": 28,
+      "hit_rate": 0.7,
+      "mean_aim_error_deg": 3.0098262880670883,
+      "frames_seen": 148,
+      "frames_dropped": 0
+    },
+    "spin_10_rad_s": {
+      "spin_rad_s": 10.0,
+      "shots": 34,
+      "hits": 24,
+      "hit_rate": 0.7058823529411765,
+      "mean_aim_error_deg": 3.1685993697115666,
+      "frames_seen": 148,
+      "frames_dropped": 0
+    },
+    "spin_20_rad_s": {
+      "spin_rad_s": 20.0,
+      "shots": 40,
+      "hits": 18,
+      "hit_rate": 0.45,
+      "mean_aim_error_deg": 3.3957264671507086,
+      "frames_seen": 148,
+      "frames_dropped": 0
+    }
+  }
+}

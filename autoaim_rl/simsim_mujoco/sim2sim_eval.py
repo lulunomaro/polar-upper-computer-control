@@ -106,7 +106,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  spin_accel_rad_s2: float = 0.0, dropout_p: float | None = None,
                  max_age_s: float = 0.12, obs_log: list | None = None,
                  stale_hold_s: float | None = None,
-                 static_gate_omega: float | None = None) -> dict:
+                 static_gate_omega: float | None = None,
+                 static_gate_omega_truth: float | None = None) -> dict:
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s,
                            velocity_mps=target_velocity_mps,
@@ -293,6 +294,16 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             # estimate used here is this harness's own smoothed dphase/dt -- the same number the
             # deployment bridge computes from consecutive frames.
             gate_rate = (rate_est.rate if rate_est.ready else float(track["omega"]))
+            if static_gate_omega_truth is not None and base_lead in ("ring", "ring_track"):
+                # oracle-style analysis (goal §23): the same gate driven by the *true* ring rate instead
+                # of anything reconstructed from the measurements.  Its purpose is to price the tracker
+                # channel the actor's observation does not carry (REGIME_SELECTOR_20260924.md): the twin
+                # says a truth-omega gate is worth +0.74 hits/episode, and this measures the same thing in
+                # the independent engine.
+                truth_rate = (abs(float(ring.spin) + float(ring.spin_accel) * t)
+                              if ring.spin_accel else abs(float(ring.spin)))
+                if truth_rate < float(static_gate_omega_truth):
+                    delta = np.zeros_like(delta)
             if (static_gate_omega is not None and base_lead in ("ring", "ring_track")
                     and abs(gate_rate) < float(static_gate_omega)):
                 delta = np.zeros_like(delta)
@@ -374,6 +385,9 @@ def main(argv=None) -> int:
                     help="ring angular acceleration in rad/s^2 (goal 22 'spin reversal' proxy)")
     ap.add_argument("--dropout_p", type=float, default=None,
                     help="per-frame PnP dropout probability (goal 22 'PnP dropout')")
+    ap.add_argument("--static_gate_omega_truth", type=float, default=None,
+                    help="oracle analysis only: zero the action delta when the *true* |ring rate| is "
+                         "below this threshold (prices the tracker channel the observation lacks)")
     args = ap.parse_args(argv)
     policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
     if args.force_fire:
@@ -385,7 +399,8 @@ def main(argv=None) -> int:
                                                  bullet_speed_mps=args.bullet_speed,
                                                  target_velocity_mps=(0.0, args.target_vy, 0.0),
                                                  spin_accel_rad_s2=args.spin_accel,
-                                                 dropout_p=args.dropout_p)
+                                                 dropout_p=args.dropout_p,
+                                                 static_gate_omega_truth=args.static_gate_omega_truth)
                for s in args.spins}
     report = {"engine": "mujoco", "policy": args.policy,
               "policy_path": args.onnx if args.policy == "onnx" else None,
@@ -398,6 +413,7 @@ def main(argv=None) -> int:
               "target_vy_mps": args.target_vy,
               "spin_accel_rad_s2": args.spin_accel,
               "dropout_p": args.dropout_p,
+              "static_gate_omega_truth": args.static_gate_omega_truth,
               "scenarios": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

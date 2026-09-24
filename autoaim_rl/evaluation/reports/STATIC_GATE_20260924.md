@@ -83,7 +83,31 @@ match are rare (near-stationary or spinning fast, not slowly drifting).
    it is now a *safe* option (no measured downside, smaller spread) to be switched on and validated in
    goal §27 shadow mode on the robot, where the ω estimate is the real one.
  
- ## Deployment requirement and honest limits
+ ## The oracle gate in the *independent* engine: no prize to chase
+
+The twin-side prize assumes the engine that punishes the correction at static is the real one.  The
+harness now exposes the same oracle gate on the simulator's true rate
+(`sim2sim_mujoco/sim2sim_eval.py --static_gate_omega_truth`, function argument
+`static_gate_omega_truth`), so the claim is testable engine-to-engine.  Candidate `v47_warmfire_s5`,
+MuJoCo, seeds 0/1/2 x 6 s, ONNX `exports/actor.onnx`, `--base_lead ring_track`:
+
+| spin | no gate (mean, spread) | truth gate 1.5 | per-seed truth gate |
+|---|---|---|---|
+| 0 | 0.722 (0.069) | **0.706** | 0.750 / 0.700 / 0.667 |
+| 10 | 0.537 (0.301) | **0.537** | 0.405 / 0.706 / 0.500 |
+| 20 | 0.439 (0.086) | **0.439** | 0.476 / 0.450 / 0.390 |
+
+An oracle gate that knows the true ring rate buys **nothing** in the independent engine: the static row
+loses 0.016 and the two spin rows are identical to three decimals.  This is the same conclusion the
+estimated gate reached, now with the estimate removed as an explanation: the twin's static liability
+(policy below its own Delta=0 base at 0 rad/s) is **an artefact of the twin**, because in MuJoCo the
+correction already helps at static (0.722 against its own base 0.652).  Interpreting the twin prize
+(+0.74 candidate / +2.11 incumbent) as "a tracker channel is worth real money" would have been a
+twin-only inference, so the observation-channel work that the regime selector motivated is *not*
+justified by this engine comparison on its own; it is still justified by the observability measurement
+itself (omega is not in the 21-number contract at any true spin).
+
+## Deployment requirement and honest limits
 
 * The gate needs an **ω estimate on the robot**.  `deployment/pnp_bridge.py` already fits a smoothed ω
   from consecutive PnP frames for its `ring_track` lead, so the same number is available; the harness
