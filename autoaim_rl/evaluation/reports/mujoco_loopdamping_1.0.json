@@ -16,6 +16,7 @@
   "spin_sine_hz": 0.0,
   "static_gate_omega_truth": null,
   "loop_damping": 1.0,
+  "elevation_trim_deg": 0.0,
   "seeds": [
     0,
     1,
@@ -32,6 +33,7 @@
       "hit_rate_spread": 0.06871345029239773,
       "mean_aim_error_deg": 2.818111739886415,
       "fire_error_deg_p95": 4.9495805373854305,
+      "first_hit_fraction": 1.0,
       "frames_seen": 445,
       "frames_dropped": 0,
       "per_seed": [
@@ -50,6 +52,7 @@
           "fire_az_deg_absmean": 2.878338997757491,
           "fire_el_deg_mean": 0.3654543614157,
           "fire_el_deg_absmean": 0.5840491810535169,
+          "first_hit_fraction": 1.0,
           "frames_seen": 148,
           "frames_dropped": 0
         },
@@ -68,6 +71,7 @@
           "fire_az_deg_absmean": 2.5111661227142306,
           "fire_el_deg_mean": 0.3423341333140858,
           "fire_el_deg_absmean": 0.5840724587985325,
+          "first_hit_fraction": 1.0,
           "frames_seen": 148,
           "frames_dropped": 0
         },
@@ -86,6 +90,7 @@
           "fire_az_deg_absmean": 2.395314925440381,
           "fire_el_deg_mean": 0.3910017895947462,
           "fire_el_deg_absmean": 0.5646215078255253,
+          "first_hit_fraction": 1.0,
           "frames_seen": 149,
           "frames_dropped": 0
         }
@@ -101,6 +106,7 @@
       "hit_rate_spread": 0.30112044817927175,
       "mean_aim_error_deg": 3.2302920361044785,
       "fire_error_deg_p95": 5.7250975456353475,
+      "first_hit_fraction": 1.0,
       "frames_seen": 445,
       "frames_dropped": 0,
       "per_seed": [
@@ -119,6 +125,7 @@
           "fire_az_deg_absmean": 2.6669176114726625,
           "fire_el_deg_mean": 0.3350570802764066,
           "fire_el_deg_absmean": 0.5712074632285582,
+          "first_hit_fraction": 1.0,
           "frames_seen": 148,
           "frames_dropped": 0
         },
@@ -137,6 +144,7 @@
           "fire_az_deg_absmean": 2.79732435722083,
           "fire_el_deg_mean": 0.3201475877532008,
           "fire_el_deg_absmean": 0.5702990446971338,
+          "first_hit_fraction": 1.0,
           "frames_seen": 148,
           "frames_dropped": 0
         },
@@ -155,6 +163,7 @@
           "fire_az_deg_absmean": 2.8519789709928456,
           "fire_el_deg_mean": 0.36705299977580375,
           "fire_el_deg_absmean": 0.5458089003416426,
+          "first_hit_fraction": 1.0,
           "frames_seen": 149,
           "frames_dropped": 0
         }
@@ -170,6 +179,7 @@
       "hit_rate_spread": 0.08594657375145176,
       "mean_aim_error_deg": 3.35633359193376,
       "fire_error_deg_p95": 5.691413328113826,
+      "first_hit_fraction": 1.0,
       "frames_seen": 445,
       "frames_dropped": 0,
       "per_seed": [
@@ -188,6 +198,7 @@
           "fire_az_deg_absmean": 2.7277603455021695,
           "fire_el_deg_mean": 0.3262626951449429,
           "fire_el_deg_absmean": 0.5479958628165263,
+          "first_hit_fraction": 1.0,
           "frames_seen": 148,
           "frames_dropped": 0
         },
@@ -206,6 +217,7 @@
           "fire_az_deg_absmean": 2.7137162372738106,
           "fire_el_deg_mean": 0.3291030032121122,
           "fire_el_deg_absmean": 0.581510354173266,
+          "first_hit_fraction": 1.0,
           "frames_seen": 148,
           "frames_dropped": 0
         },
@@ -224,6 +236,7 @@
           "fire_az_deg_absmean": 2.9641632086996896,
           "fire_el_deg_mean": 0.36597590811927944,
           "fire_el_deg_absmean": 0.5347598599372339,
+          "first_hit_fraction": 1.0,
           "frames_seen": 149,
           "frames_dropped": 0
         }

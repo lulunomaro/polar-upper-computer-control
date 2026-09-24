@@ -59,9 +59,12 @@ def rollout(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
             "hits": float(info["hits"]), "aim_error_deg": float(info["aim_error_deg"]),
             # goal 18's metric set travels with every rollout
             **{k: float(info[k]) for k in
+               # first_hit_fraction is the *episode-level* metric: a pooled hit rate cannot tell a
+               # uniform drop from an all-or-nothing one, and goal 18 asks for per-episode outcome
                ("shots_per_hit", "center_hit_rate", "damage_per_second", "time_to_first_hit_s",
-                "tracking_error_deg", "saturation_rate", "joint_limit_events", "fire_while_invalid",
-                "dropout_recovery_s", "measurement_valid_rate", "mean_episode_reward")
+                "first_hit_fraction", "tracking_error_deg", "saturation_rate", "joint_limit_events",
+                "fire_while_invalid", "dropout_recovery_s", "measurement_valid_rate",
+                "mean_episode_reward")
                if k in info}}
 
 

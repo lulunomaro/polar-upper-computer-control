@@ -107,6 +107,7 @@ def aggregate(runs: list[dict]) -> dict:
     shots = sum(int(r["shots"]) for r in runs)
     rates = [float(r["hit_rate"]) for r in runs]
     fire_p95 = [float(r.get("fire_error_deg_p95", float("nan"))) for r in runs]
+    first_hits = [float(r.get("first_hit_fraction", float("nan"))) for r in runs]
     return {
         "spin_rad_s": runs[0]["spin_rad_s"],
         "seconds": runs[0].get("seconds", None),
@@ -117,6 +118,7 @@ def aggregate(runs: list[dict]) -> dict:
         "hit_rate_spread": float(max(rates) - min(rates)),
         "mean_aim_error_deg": float(np.mean([r["mean_aim_error_deg"] for r in runs])),
         "fire_error_deg_p95": float(np.nanmean(fire_p95)),
+        "first_hit_fraction": float(np.nanmean(first_hits)),
         "frames_seen": int(sum(int(r["frames_seen"]) for r in runs)),
         "frames_dropped": int(sum(int(r["frames_dropped"]) for r in runs)),
         "per_seed": runs,
@@ -175,6 +177,9 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     # axes have very different budgets (half-height 6.25 cm vs half-width 6.75 cm) plus gravity acts
     # only on the vertical.  A single total-angle number cannot say which axis is spending the budget.
     fire_az, fire_el = [], []
+    # episode-level outcome: this harness runs ONE episode per call, so the question a pooled hit rate
+    # cannot answer is simply whether this episode connected at all (twin: first_hit_fraction)
+    episode_hit = False
     prev_action = [0.0, 0.0, 0.0, -1.0]
     prev_measurement = None            # for the analytic constant-velocity lead
     prev_measurement_t = 0.0
@@ -406,6 +411,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                                    plates, normals)
             if result.hit:
                 hits += 1
+                episode_hit = True
         prev_action = [float(delta[0]), float(delta[1]), float(delta[2]),
                        1.0 if fire_req else -1.0]
     return {
@@ -423,6 +429,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         "fire_az_deg_absmean": float(np.mean(np.abs(fire_az))) if fire_az else float("nan"),
         "fire_el_deg_mean": float(np.mean(fire_el)) if fire_el else float("nan"),
         "fire_el_deg_absmean": float(np.mean(np.abs(fire_el))) if fire_el else float("nan"),
+        "first_hit_fraction": 1.0 if episode_hit else 0.0,
         "frames_seen": sensor.frames_emitted,
         "frames_dropped": sensor.frames_dropped,
     }
