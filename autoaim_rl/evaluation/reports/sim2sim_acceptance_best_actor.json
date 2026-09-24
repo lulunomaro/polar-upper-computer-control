@@ -15,9 +15,9 @@
     "mujoco_spread": 0.06920022688598981
   },
   "Translation": {
-    "twin_hit": 0.10886892179648082,
-    "twin_zero_delta": 0.18732627232869467,
-    "twin_hits_per_episode": 1.1848958333333333,
+    "twin_hit": 0.07345101734002431,
+    "twin_zero_delta": 0.19183657070000967,
+    "twin_hits_per_episode": 0.796875,
     "mujoco_hit": 0.22257674218917708,
     "mujoco_seeds": [
       0,
@@ -90,9 +90,9 @@
     "mujoco_spread": 0.16602564102564105
   },
   "Spin + move": {
-    "twin_hit": 0.11164661993583043,
-    "twin_zero_delta": 0.15441138545672098,
-    "twin_hits_per_episode": 1.1796875,
+    "twin_hit": 0.14394658307234445,
+    "twin_zero_delta": 0.22136665880680084,
+    "twin_hits_per_episode": 1.5572916666666667,
     "mujoco_hit": 0.4686974789915966,
     "mujoco_seeds": [
       0,

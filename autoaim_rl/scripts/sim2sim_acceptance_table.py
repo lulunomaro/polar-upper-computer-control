@@ -109,13 +109,21 @@ def main(argv=None) -> int:
     policy.eval()
     rows = [
         ("Static", {"spin_rad_s": (0.0, 0.0)}, dict(spin_rad_s=0.0)),
-        ("Translation", {"spin_rad_s": (0.0, 0.0), "target_motion": "cv"},
+        # both sides must describe the SAME target: the independent engine's (0, v, 0) is a purely
+        # lateral constant velocity, so the twin's speed is pinned to it and its heading band closed to
+        # zero.  Without this the twin sampled 0.5-5 m/s (mean 2.75) against a fixed 1.5 m/s, and the
+        # row's gap mixed a scenario difference into what reads as an engine difference -- measured:
+        # aligning them does NOT close the gap (0.083 twin against 0.223 MuJoCo at 1.5 m/s), so the
+        # twins weakness is real, but the number has to mean one scenario either way.
+        ("Translation", {"spin_rad_s": (0.0, 0.0), "target_motion": "cv",
+                         "target_speed_mps": (1.5, 1.5), "target_heading_band_deg": 0.0},
          dict(spin_rad_s=0.0, target_velocity_mps=(0.0, 1.5, 0.0))),
         ("5 rad/s spin", {"spin_rad_s": (5.0, 5.0)}, dict(spin_rad_s=5.0)),
         ("10 rad/s spin", {"spin_rad_s": (10.0, 10.0)}, dict(spin_rad_s=10.0)),
         ("15 rad/s spin", {"spin_rad_s": (15.0, 15.0)}, dict(spin_rad_s=15.0)),
         ("20 rad/s spin", {"spin_rad_s": (20.0, 20.0)}, dict(spin_rad_s=20.0)),
-        ("Spin + move", {"spin_rad_s": (10.0, 10.0), "target_motion": "cv"},
+        ("Spin + move", {"spin_rad_s": (10.0, 10.0), "target_motion": "cv",
+                         "target_speed_mps": (1.0, 1.0), "target_heading_band_deg": 0.0},
          dict(spin_rad_s=10.0, target_velocity_mps=(0.0, 1.0, 0.0))),
         ("Spin reversal", {"spin_rad_s": (5.0, 5.0), "spin_flip_per_s": 1.0},
          dict(spin_rad_s=5.0, spin_accel_rad_s2=-5.0)),

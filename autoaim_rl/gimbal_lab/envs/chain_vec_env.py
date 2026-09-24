@@ -162,6 +162,13 @@ class ChainVecCfg:
     # experiment byte-identical.
     target_motion: str = "static"
     target_speed_mps: tuple[float, float] = (0.5, 5.0)
+    # Half-width of the heading band around +-90 deg (purely lateral).  50 deg is the historical value;
+    # 0 makes the translation purely lateral at the sampled speed, which is the only way to score the
+    # same scenario as the independent engine's fixed (0, v, 0) target velocity.  Measured need: the
+    # section 22 table compared twin rows at a *sampled* 0.5-5 m/s (mean 2.75) against MuJoCo rows at a
+    # fixed 1.0-1.5 m/s, so "Translation" and "Spin + move" were 2-3x harder for the twin than the
+    # numbers they were printed next to.
+    target_heading_band_deg: float = 50.0
     target_box_m: tuple[float, float] = (4.0, 2.5)          # |lateral|, |depth drift|
     target_accel_mps2: tuple[float, float] = (0.5, 3.0)     # for target_motion="constant_accel"
     jerk_penalty: float = -0.02
@@ -585,7 +592,7 @@ class ChainVecEnv:
             speed = u(cfg.target_speed_mps, n)
             # heading band around +-90 deg: mostly lateral travel with a small depth component, which
             # is what the goal's stages 1-2 describe (range stays meaningful)
-            band = math.radians(50.0)
+            band = math.radians(float(cfg.target_heading_band_deg))
             side = torch.where(self._rand(n) < 0.5, -1.0, 1.0)
             heading = side * (math.pi / 2.0) + (2.0 * self._rand(n) - 1.0) * band
             self.target_vel[idx, 0] = speed * torch.cos(heading)
