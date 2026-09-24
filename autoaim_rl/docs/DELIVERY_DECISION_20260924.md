@@ -28,7 +28,19 @@ Evidence: `V47_WARM_RECIPE_20260924.md` (four-seed table), `V44_FAR_20260924.md`
  rest; the recipe is cheap to re-run if a balanced arm is wanted.  Details and the mechanism (it is still
  regime-blind, it just shrinks the correction ~25 % overall) are in `STATIC_GATE_20260924.md`.
  
- ## The option that removes the lottery: the four-member warm ensemble
+## The option that removes the lottery: the four-member warm ensemble
+
+**Correction (same day, after measuring it in the second engine): the four-member ensemble must not be
+shipped as built.**  Two of its members are dead in MuJoCo -- `v46_warmfire_s11` fires 38-44 shots and
+hits none, `v47_warmfire_s3` never opens the gate -- while reading 25.18 and 23.10 hits/episode in the
+twin, and they drag the ensemble below its best member on every row (MuJoCo 0.578 / 0.325 / 0.366
+against `v47_warmfire_s5`'s 0.722 / 0.537 / 0.439).  **Members must be screened in the engine that
+matters**: `scripts/eval_ensemble_mujoco.py` now prints a KEEP/DROP screen, and the filtered
+three-member composition (incumbent + `v47_warmfire_s5` + `v46_warmfire_s7`) is the shippable one:
+MuJoCo 0.646 / 0.481 / 0.540, twin 27.94 hits/episode.  Details in `ENSEMBLE_WARM4_20260924.md`.
+
+This also strengthens the case for `v47_warmfire_s5` on its own: it is the only member that is top-tier
+in *both* engines (twin 28.29, MuJoCo 0.722 / 0.537 / 0.439).
  
  All four warm-recipe survivors rolled together (`scripts/eval_ensemble.py`, mean correction + majority
  trigger, one hidden state per member) score **27.88 hits/episode** against members at 28.29 / 27.73 /

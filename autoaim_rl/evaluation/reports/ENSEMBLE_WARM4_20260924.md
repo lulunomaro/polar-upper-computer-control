@@ -28,6 +28,34 @@ trigger, each member's GRU hidden state threaded independently), strict protocol
   reads about -29 % and passes 9/9 (`ENSEMBLE_20260924.md`).  Every other axis is inside budget
   (worst -3.4 %).
 
+## Correction: in MuJoCo the four-member ensemble is *worse* than its best member
+
+The twin numbers above are not the whole story.  The same combination rule run through the MuJoCo harness
+(`scripts/eval_ensemble_mujoco.py`, 3 seeds x 6 s) reads:
+
+| spin | ensemble | `v47_s5` | `v46_s7` | `v46_s11` | `v47_s3` |
+|---|---|---|---|---|---|
+| 0 | 0.578 | **0.722** | 0.387 | **0.000** | **0.000** |
+| 10 | 0.325 | **0.537** | 0.440 | **0.000** | **0.000** |
+| 20 | 0.366 | 0.439 | **0.588** | **0.000** | **0.000** |
+
+Two of the four members are dead in the independent engine while reading 25.18 and 23.10 hits/episode in
+the twin:
+
+* `v46_warmfire_s11` **fires 38-44 shots and hits none** -- its logits are +7.7 / +8.0 with
+  `frac>0 = 1.000`, so the trigger is fine and the *correction* is wrong (the `v38_s11` failure mode);
+* `v47_warmfire_s3` **never opens the fire gate** (logit median +4.24 / +0.44, `frac>0` 0.58 / 0.51,
+  0 shots), i.e. its aim never gets inside the 3 deg window.
+
+They drag the ensemble below its best member on every row.  Filtering them out -- the incumbent plus
+`v47_s5` and `v46_s7` -- gives a *competitive* ensemble instead: **0.646 / 0.481 / 0.540**, beating the
+incumbent on two rows and the best member on one.
+
+Rule that follows, and that `eval_ensemble_mujoco.py` now prints as a KEEP/DROP screen: **members must be
+screened in the engine that matters.**  The twin score cannot filter -- it rated two MuJoCo-dead
+policies at 25.18 and 23.10.  The twin-only four-member ensemble above should therefore be read as the
+*upper bound on what averaging could give*, not as a shippable composition.
+
 ## Cost, and when to prefer it
 
 Four 21-dim GRU actors instead of one: ~0.4 ms per control step against a 10 ms budget, four hidden

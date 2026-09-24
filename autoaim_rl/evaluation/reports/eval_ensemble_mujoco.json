@@ -1,0 +1,75 @@
+{
+  "onnx": [
+    "exports\\actor_v47_warmfire_s5.onnx",
+    "exports\\actor_v46_warmfire_s7.onnx",
+    "exports\\actor_v46_warmfire_s11.onnx",
+    "exports\\actor_v47_warmfire_s3.onnx"
+  ],
+  "base_lead": "ring_track",
+  "rows": {
+    "spin_0_rad_s": {
+      "ensemble": 0.5779761904761904,
+      "ensemble_spread": 0.03749999999999998,
+      "members": [
+        0.7216398041173395,
+        0.386574074074074,
+        0.0,
+        0.0
+      ]
+    },
+    "spin_10_rad_s": {
+      "ensemble": 0.32525252525252524,
+      "ensemble_spread": 0.24242424242424246,
+      "members": [
+        0.5368814192343604,
+        0.44019607843137254,
+        0.0,
+        0.0
+      ]
+    },
+    "spin_20_rad_s": {
+      "ensemble": 0.36557971014492757,
+      "ensemble_spread": 0.3217391304347826,
+      "members": [
+        0.4388114595431669,
+        0.5881836945304437,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "screen": {
+    "actor_v47_warmfire_s5": {
+      "hit_rates": [
+        0.7216398041173395,
+        0.5368814192343604,
+        0.4388114595431669
+      ],
+      "keep": true
+    },
+    "actor_v46_warmfire_s7": {
+      "hit_rates": [
+        0.386574074074074,
+        0.44019607843137254,
+        0.5881836945304437
+      ],
+      "keep": true
+    },
+    "actor_v46_warmfire_s11": {
+      "hit_rates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "keep": false
+    },
+    "actor_v47_warmfire_s3": {
+      "hit_rates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "keep": false
+    }
+  }
+}

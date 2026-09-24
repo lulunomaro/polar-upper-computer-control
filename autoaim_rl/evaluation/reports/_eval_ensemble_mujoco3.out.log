@@ -1,0 +1,5 @@
+scenario       ensemble   spread          actor   _warmfire_s5   _warmfire_s7
+spin_0            0.646    0.141          0.620          0.722          0.387
+spin_10           0.481    0.249          0.482          0.537          0.440
+spin_20           0.540    0.131          0.464          0.439          0.588
+[ensemble-mujoco] wrote evaluation\reports\eval_ensemble_mujoco3.json
