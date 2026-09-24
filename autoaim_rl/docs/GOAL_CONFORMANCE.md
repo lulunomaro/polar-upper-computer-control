@@ -7,12 +7,12 @@
 * **部分** —— 有实现，但验收数字未达目标书的口径或仍有缺口（缺什么写在证据里）；
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
-更新时间 2026-09-24（交付件 v47_warmfire_s5）。总测试数 **231**（`cd autoaim_rl; python -m pytest tests`）。
+更新时间 2026-09-24（交付件 v47_warmfire_s5）。总测试数 **234**（`cd autoaim_rl; python -m pytest tests`）。
 
 ## 复现（三条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 231 项）
+# 1) 全量单测（当前 234 项）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m unittest discover -s tests
 
 # 2) 交付件的完整验收（§19 对照 + oracle + §23 门 + §22 十二行表）
@@ -56,7 +56,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §24 | Safety Wrapper（NaN/Inf/限幅/限位/参考速度加速度/开火许可/fallback） | **完成（本轮补齐两处）** | `deployment/safety.py`；**2026-09-24 审计**发现两处不达标：①"目标失效超时→禁止开火"这条只在 yaml 里写着（`target_invalid_timeout_s`），wrapper 并不读它，且**已经漂移**（yaml 0.3 s vs 默认 0.12 s）；②fallback 只在两个调用点被手工 `fire=False`，wrapper 自身不强制。现改为：`filter_fire` 接受 `measurement_age_s` 并在超过门槛（或非有限）时禁止开火，两个调用点传**未截断的原始 age**（`obs[7]` 会在训练上限处饱和，永远触发不了一个高于该上限的门槛）；新增 `load_limits()` 从 `configs/deployment.yaml` 构建限幅/限位/速度加速度/开火许可，并把 dataclass 默认值对齐到 yaml（无配置调用行为一致）。测试 7 → 14 项（`test_safety_wrapper.py` + `test_safety_config.py`） |
 | §25 | ONNX 含 hidden，PyTorch≈ORT | **完成** | `policies/export.py` + `scripts/export_actor.py`；`tests/test_phase9_onnx_export.py`（两步传播 + ≤1e-5）；每份导出都有 `*_max_abs_error` 记录（实测 ~1e-7） |
 | §26 | 部署运行时：RL 与视觉解耦、无新帧时 age 增长、GRU 保持 | **完成** | `deployment/onnx_runtime.py`；`tests/test_phase10_deployment_runtime.py`（100 Hz RL / 30 Hz 相机 / 1000 Hz PID，stale 帧下 age 增长）。**2026-09-24 增补**：`deployment/pnp_bridge.py` 把"真实 PnP 流 → 21 维契约 → ONNX（hidden 跨拍）→ ring_track 前导 → 弹道 → 安全层"打通（18 项测试，含真实 ONNX 60 拍自转流），并可用 `track_to_sample()` 直接吃 NUC 管线的 `PlateTrack`（缺 `armor_yaw` 会指名报错而不是瞎猜）；支持多成员集成模式（均值修正 + 多数票开火）。部署契约与 NUC 侧要补的两个字段见 `docs/DEPLOY_CONTRACT_20260924.md` |
-| §27 | Shadow Mode（只记录、不下发） | **部分** | `deployment/shadow_mode.py` + 3 项测试（结构上无下发接口）；**未接真机** |
+| §27 | Shadow Mode（只记录、不下发） | **部分（本轮补两处字段/分析）** | `deployment/shadow_mode.py`；结构上无下发接口（`test_logger_has_no_command_output` 钉住）。**2026-09-24 逐条对规格审计**发现两个"名义达标"：①规格要记的 **"traditional predicted point" 与 "RL predicted point" 从来没有**——日志只有两边的 yaw/pitch 加 RL 的`rl_dx/dy/dz`，而那是**残差**（≤0.5 m），不是预测点；②`prediction_error()` 的实现**就是这个残差长度**，同名不同义。现补：`ShadowRecord` 新增 `traditional_hit_x/y/z` 与 `rl_hit_x/y/z`，`RlCommand` 携带 `hit_point`（bridge 直接写绝对瞄准点，老调用方回退到"指令方向×测距"），`prediction_error()` 改为"RL 预测点 vs 真值"（缺真值返回 **NaN 而不是 0**），另加 `correction_m()`（残差，原名保留语义）与 `disagreement_m()`（两系统预测点距离）；`summarise()` 补上规格要的**预测误差 / 稳定性（逐拍指令变化）/ 失败样本计数**（p95、行数），无真值时如实报 NaN。测试 3 → 7 项。**未接真机**（外部依赖） |
 | §28 | 实车不发射测试 | **未做（外部依赖）** | 需要真机与操作者 |
 | §29 | 实车低射频实测 | **未做（外部依赖）** | 需要真机、弹药与场地 |
 | §30 | Real-to-Sim 校准（用实车日志更新 DR 分布，而不是直接过拟合） | **未做（外部依赖）** | 需要日志：延迟分布、PnP 噪声/偏置、电机响应、yaw/pitch 加速度、弹速、火力延迟、散布。脚本侧的接口是 `configs/domain_randomization.yaml`。**2026-09-24 增补**：`scripts/calibrate_dr_from_log.py` 已就位——读 CSV/JSONL 的 frame/shot/cmd 三类事件，按轴输出实测分布（视觉延迟 p05–p95、相机周期、丢帧率与连丢、弹速、火力延迟、散布、电机速率增益）并给出"哪个配置项该改成什么"的提案；它**不自动改** config，只输出提案与 `source: measured` 标注（并注明"对机器人自跟踪器估值的残差只是噪声下界"）。6 项测试含合成日志往返。现在只差实车日志 |

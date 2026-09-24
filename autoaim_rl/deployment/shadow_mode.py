@@ -35,12 +35,47 @@ class ShadowRecord:
     actual_target_x: float = float("nan")
     actual_target_y: float = float("nan")
     actual_target_z: float = float("nan")
+    # goal 27 asks for the *predicted point* of both systems, which is not the same thing as the RL
+    # correction: rl_dx/dy/dz is a residual on top of PnP + lead (bounded by 0.5 m), so on its own it
+    # cannot answer "where did each system think the target would be".  These carry the absolute aim
+    # points (measurement + lead + delta for the RL side, the traditional solver's own point), which is
+    # what the offline comparison and the section 30 calibration need.
+    traditional_hit_x: float = float("nan")
+    traditional_hit_y: float = float("nan")
+    traditional_hit_z: float = float("nan")
+    rl_hit_x: float = float("nan")
+    rl_hit_y: float = float("nan")
+    rl_hit_z: float = float("nan")
 
-    def prediction_error(self) -> float:
-        """Distance between the RL aim point and the traditional one (metres)."""
+    # -- what each number means, so the offline analysis cannot misread the log ------------------
+    def correction_m(self) -> float:
+        """Length of the RL residual (this is NOT a prediction error)."""
 
         return ((self.rl_dx ** 2 + self.rl_dy ** 2 + self.rl_dz ** 2) ** 0.5)
 
+    def disagreement_m(self) -> float:
+        """Distance between the two systems' predicted points (nan when either is missing)."""
+
+        return _distance3(self.rl_hit_x, self.rl_hit_y, self.rl_hit_z,
+                          self.traditional_hit_x, self.traditional_hit_y, self.traditional_hit_z)
+
+    def prediction_error(self) -> float:
+        """RL predicted point against the true target -- the goal 27 "prediction error"."""
+
+        return _distance3(self.rl_hit_x, self.rl_hit_y, self.rl_hit_z,
+                          self.actual_target_x, self.actual_target_y, self.actual_target_z)
+
+
+def _distance3(ax: float, ay: float, az: float,
+               bx: float, by: float, bz: float) -> float:
+    """Euclidean distance, nan when a point is missing (never a silent zero)."""
+
+    import math
+
+    values = (ax, ay, az, bx, by, bz)
+    if not all(math.isfinite(v) for v in values):
+        return float("nan")
+    return math.sqrt(sum((a - b) ** 2 for a, b in zip(values[:3], values[3:])))
 
 class ShadowLogger:
     """Append-only JSONL recorder; never publishes anything to the robot."""
@@ -72,6 +107,13 @@ class ShadowLogger:
         self.close()
 
 
+def _finite(values) -> list[float]:
+    """Keep only the finite entries, so a log without ground truth reports nan rather than 0."""
+
+    import math
+
+    return [float(v) for v in values if math.isfinite(float(v))]
+
 def summarise(path: str | Path, max_difference_deg: float = 2.0) -> dict:
     """Offline comparison the goal asks for: RL prediction error, stability, disagreement."""
 
@@ -87,7 +129,15 @@ def summarise(path: str | Path, max_difference_deg: float = 2.0) -> dict:
     yaw_diff = [angle_difference(r.rl_yaw, r.traditional_yaw) for r in records]
     pitch_diff = [angle_difference(r.rl_pitch, r.traditional_pitch) for r in records]
     fire_disagree = sum(1 for r in records if r.rl_fire != r.traditional_fire)
-    return {
+    # goal 27's own list: prediction error, stability, failure cases.  Each is nan when the log has
+    # no ground truth (a shadow run on the robot without a measured truth), and never silently 0.
+    err = _finite([r.prediction_error() for r in records])
+    dis = _finite([r.disagreement_m() for r in records])
+    corrections = [r.correction_m() for r in records]
+    # stability: frame-to-frame change of the RL command, the "is it twitchy" number
+    jerks = [abs(r.rl_yaw - p.rl_yaw) + abs(r.rl_pitch - p.rl_pitch)
+             for p, r in zip(records, records[1:])]
+    out = {
         "records": len(records),
         "mean_yaw_difference_deg": sum(yaw_diff) / len(yaw_diff),
         "p95_yaw_difference_deg": sorted(yaw_diff)[int(0.95 * (len(yaw_diff) - 1))],
@@ -95,4 +145,14 @@ def summarise(path: str | Path, max_difference_deg: float = 2.0) -> dict:
         "p95_pitch_difference_deg": sorted(pitch_diff)[int(0.95 * (len(pitch_diff) - 1))],
         "fire_disagreement_frac": fire_disagree / len(records),
         "within_tolerance_frac": sum(1 for d in yaw_diff if d <= max_difference_deg) / len(records),
+        "mean_correction_m": sum(corrections) / len(corrections),
+        "p95_correction_m": sorted(corrections)[int(0.95 * (len(corrections) - 1))],
+        "mean_rl_step_rad": (sum(jerks) / len(jerks)) if jerks else float("nan"),
+        "p95_rl_step_rad": (sorted(jerks)[int(0.95 * (len(jerks) - 1))] if jerks else float("nan")),
+        "prediction_error_m_mean": (sum(err) / len(err)) if err else float("nan"),
+        "prediction_error_m_p95": (sorted(err)[int(0.95 * (len(err) - 1))] if err else float("nan")),
+        "prediction_error_rows": len(err),
+        "disagreement_m_mean": (sum(dis) / len(dis)) if dis else float("nan"),
+        "disagreement_rows": len(dis),
     }
+    return out

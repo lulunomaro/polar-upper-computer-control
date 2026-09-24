@@ -66,6 +66,10 @@ class RlCommand:
     tracking: bool
     obs: np.ndarray
     reason: str = "ok"
+    # goal 27: the absolute aim point this command targets (measurement + lead + delta).  Logged
+    # instead of reconstructed later, because the offline shadow analysis needs the predicted POINT,
+    # not only the yaw/pitch pair.  None keeps older callers working.
+    hit_point: np.ndarray | None = None
 
 
 class PnpActorBridge:
@@ -238,7 +242,8 @@ class PnpActorBridge:
         self.previous_action = np.array([delta[0], delta[1], delta[2], 1.0 if fire else -1.0])
         return RlCommand(delta[:3], float(solution.yaw), float(solution.pitch),
                          float(solution.flight_time), bool(fire), True, obs,
-                         "ok" if solution.valid else solution.reason)
+                         "ok" if solution.valid else solution.reason,
+                         hit_point=np.asarray(hit_point, dtype=float))
 
 
 def command_to_shadow_fields(now: float, sample: PlateSample | None, command: RlCommand,
@@ -247,6 +252,15 @@ def command_to_shadow_fields(now: float, sample: PlateSample | None, command: Rl
     """Map one :class:`RlCommand` onto the fields `deployment.shadow_mode.ShadowRecord` wants (§27)."""
 
     p = np.zeros(3) if sample is None else np.asarray(sample.position, dtype=float)
+    hit = getattr(command, "hit_point", None)
+    if hit is None:
+        # fall back to the commanded direction at the measured range, so a caller that predates the
+        # hit_point field still logs a real point instead of a silent zero
+        rng = float(np.linalg.norm(p)) if sample is not None else float("nan")
+        hit = np.array([rng * math.cos(command.pitch_ref) * math.cos(command.yaw_ref),
+                        rng * math.cos(command.pitch_ref) * math.sin(command.yaw_ref),
+                        rng * math.sin(command.pitch_ref)]) if np.isfinite(rng) else None
+    hit = (np.zeros(3) * np.nan) if hit is None else np.asarray(hit, dtype=float)
     return {
         "t": float(now), "pnp_x": float(p[0]), "pnp_y": float(p[1]), "pnp_z": float(p[2]),
         "pnp_armor_yaw": 0.0 if sample is None else float(sample.armor_yaw),
@@ -257,6 +271,7 @@ def command_to_shadow_fields(now: float, sample: PlateSample | None, command: Rl
         "rl_dx": float(command.delta[0]), "rl_dy": float(command.delta[1]),
         "rl_dz": float(command.delta[2]), "rl_fire": bool(command.fire),
         "traditional_fire": bool(traditional_fire),
+        "rl_hit_x": float(hit[0]), "rl_hit_y": float(hit[1]), "rl_hit_z": float(hit[2]),
     }
 
 
