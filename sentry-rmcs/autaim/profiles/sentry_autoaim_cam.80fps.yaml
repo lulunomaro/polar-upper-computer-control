@@ -1,0 +1,61 @@
+# 哨兵自瞄联调配置（相机 + RMCS 自瞄 + 我们的适配桥）
+rmcs_executor:
+  ros__parameters:
+    update_rate: 1000.0
+    components:
+      - rmcs::AutoAimCapturerComponent -> auto_aim_capturer
+      - rmcs::AutoAimComponent -> auto_aim_component
+      - rmcs::SentryAdapterComponent -> sentry_adapter
+
+auto_aim_capturer:
+  ros__parameters:
+    use_hardware_sync: false
+    # ⚠️ 2026-09-22 实测：delay_ms=5.0 会让 capturer 在 fallback 模式下**每帧都**
+    #   'no IMU snapshot available' -> 全部丢帧 -> 自瞄彻底不认靶（用户反馈"放眼前都锁不上"）。
+    #   退回 0（上游默认）后恢复正常。要标定这个值必须配合丢帧计数一起看。
+    delay_ms: 0.0
+    # ⚠️ 曝光不要为了"调亮"而加长：2026-09-22 实测 2000us -> 8000us，
+    #    快速晃动时 TRACKING 从 32.4% 掉到 8.6% —— 8ms 的运动模糊把靶子糊掉了。
+    #    40fps 下 2ms 既能看清靶，又几乎无拖影；要更亮只能从补光/环境光想办法。
+    exposure_us: 2000.0
+    # ⚠️ 采集速率必须匹配检测器的实际吞吐：2026-09-22 实测（NUC 12 核）
+    #   * USB2 链路 -> 24.1 fps（带宽上限，1440x1080x24fps ≈ 37MB/s）
+    #   * 换到 USB3 后 80 fps 采集，但 auto_aim 组件只跑得动 ~36 fps
+    #     -> 一半以上帧被不规则丢弃，同目标角速度下跟踪误差反而变差
+    #        (1.0~1.5rad/s 档: 0.190 -> 0.252 rad)
+    #   所以取 40 让它"帧帧都被处理"，既比 USB2 快 1.6 倍，又不会乱丢帧。
+    #   若日后检测器提速（换 GPU 推理 / 降分辨率），这里可以跟着往上加。
+    framerate: 80.0
+    camera_name: ""
+    invert_image: false
+
+auto_aim_component:
+  ros__parameters:
+    # ⚠️ 台架必须留"red"：没有裁判系统时 id=UNKNOWN，auto_aim 不会调用
+    #    detector.update_detect_color()/tracker.update_track_color()，检测颜色会退回
+    #    构造函数默认值 -> 实测靶子基本不认（TRACKING 从 52.6% 掉到 3.6%）。
+    #    真机上我们的适配组件会把真实 robot_id 写到 /referee/id，一旦 ready()，
+    #    component.cpp:225-228 就**不再使用**这个 fallback（见源码），所以留它是安全的。
+    dangerous_fallback: "red"
+    manual_shoot: false
+    enable_rune: false
+    # ⚠️ 2026-09-22：OUTPOST 必须保留。曾经按"单板会被误判成前哨站"把它删掉，
+    #    结果台架板子若真被判成 OUTPOST，检测框照画（检测器不过滤兵种）但
+    #    跟踪器按 track_ids 白名单直接滤掉 -> **框有、就是不锁**。
+    track_ids: [SENTRY, HERO, ENGINEER, INFANTRY_3, INFANTRY_4, OUTPOST]
+    camera_translation: [0., 0., 0.]
+    fire_control:
+      bullet_speed: 22.5
+      shoot_delay: 0.0
+      offset_yaw: 0.0
+      offset_pitch: 0.0
+      attack_window: 60.0
+      degraded_angle_speed: 12.0
+      window_redundancy: 0.8
+      window_hysteresis: 0.2
+      attack_preaim: false
+      require_stable_command: true
+      yaw_tolerance: 0.07
+      pitch_tolerance: 0.04
+      rune_idle_duration: 0.4
+      rune_shoot_duration: 0.2

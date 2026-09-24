@@ -1,7 +1,7 @@
 # 哨兵自瞄联调配置（相机 + RMCS 自瞄 + 我们的适配桥）
 rmcs_executor:
   ros__parameters:
-    update_rate: 1000.0
+    update_rate: 100.0      # 2026-09-24 NUC 当前运行值；历史 1000 Hz 版本见 profiles/
     components:
       - rmcs::AutoAimCapturerComponent -> auto_aim_capturer
       - rmcs::AutoAimComponent -> auto_aim_component
@@ -23,9 +23,9 @@ auto_aim_capturer:
     #   * 换到 USB3 后 80 fps 采集，但 auto_aim 组件只跑得动 ~36 fps
     #     -> 一半以上帧被不规则丢弃，同目标角速度下跟踪误差反而变差
     #        (1.0~1.5rad/s 档: 0.190 -> 0.252 rad)
-    #   所以取 40 让它"帧帧都被处理"，既比 USB2 快 1.6 倍，又不会乱丢帧。
-    #   若日后检测器提速（换 GPU 推理 / 降分辨率），这里可以跟着往上加。
-    framerate: 80.0
+    #   上述记录是历史对比；2026-09-24 NUC 当前实际使用 160 Hz 采集请求。
+    #   是否改善处理帧率需按新日志核验；原 80 Hz 配置保存在 profiles/。
+    framerate: 160.0
     camera_name: ""
     invert_image: false
 
