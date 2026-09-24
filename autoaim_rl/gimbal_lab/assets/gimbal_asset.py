@@ -133,7 +133,8 @@ class ChainTargetRing:
                  ring_radius_m: float = 0.3205, spin_rad_s: float = 6.0,
                  velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
                  spin_accel_rad_s2: float = 0.0,
-                 spin_sine_amp_rad_s: float = 0.0, spin_sine_hz: float = 0.0) -> None:
+                 spin_sine_amp_rad_s: float = 0.0, spin_sine_hz: float = 0.0,
+                 two_plate: bool = False) -> None:
         self.distance = float(distance_m)
         self.height = float(height_m)
         self.radius = float(ring_radius_m)
@@ -148,6 +149,10 @@ class ChainTargetRing:
         # earlier scenario bit-identical.
         self.spin_sine_amp = float(spin_sine_amp_rad_s)
         self.spin_sine_hz = float(spin_sine_hz)
+        # goal 9 "2 / 4 plates": a robot may carry only the two opposite plates.  The twin parks the
+        # missing pair far below the floor so they are neither visible to the sensor nor hittable, and
+        # this uses the same convention so the two engines describe the same target.
+        self.two_plate = bool(two_plate)
         self.time_offset = float(spin_rad_s) ** 2 / (2.0 * abs(spin_accel_rad_s2)) \
             if spin_accel_rad_s2 != 0.0 else 0.0
 
@@ -172,7 +177,12 @@ class ChainTargetRing:
         phase = self.phase(t)
         angles = np.array([0.0, 0.5 * math.pi, math.pi, 1.5 * math.pi]) + phase
         normals = np.stack([np.cos(angles), np.sin(angles), np.zeros_like(angles)], axis=-1)
-        return centre + self.radius * normals, normals
+        plates = centre + self.radius * normals
+        if self.two_plate:
+            plates = plates.copy()
+            plates[1] = -100.0          # the twin's parked convention
+            plates[3] = -100.0
+        return plates, normals
 
 
 def apply_joint_torques(robot, torques, joint_ids: list[int] | None = None,

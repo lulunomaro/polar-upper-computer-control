@@ -142,7 +142,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  static_gate_omega: float | None = None,
                  static_gate_omega_truth: float | None = None,
                  loop_damping: float | None = None,
-                 elevation_trim_deg: float = 0.0) -> dict:
+                 elevation_trim_deg: float = 0.0, two_plate: bool = False) -> dict:
     # goal 12 "dynamics errors": the twin's shape axis (zeta) changes how fast its closed loop may
     # overshoot, so the independent engine needs the equivalent knob.  A purely proportional
     # controller with more gain integrates further before the error reverses, so scaling the *command*
@@ -156,7 +156,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                            velocity_mps=target_velocity_mps,
                            spin_accel_rad_s2=spin_accel_rad_s2,
                            spin_sine_amp_rad_s=spin_sine_amp_rad_s,
-                           spin_sine_hz=spin_sine_hz)
+                           spin_sine_hz=spin_sine_hz, two_plate=two_plate,
+                           ring_radius_m=ring_radius_m)
     sensor_cfg = (VirtualPnPConfig(latency_s=(latency_ms / 1000.0, latency_ms / 1000.0))
                   if latency_ms is not None else VirtualPnPConfig())
     if dropout_p is not None:
@@ -473,6 +474,12 @@ def main(argv=None) -> int:
                     help="frequency of --spin_sine_amp in Hz (0 disables)")
     ap.add_argument("--dropout_p", type=float, default=None,
                     help="per-frame PnP dropout probability (goal 22 'PnP dropout')")
+    ap.add_argument("--ring_radius_m", type=float, default=0.3205,
+                    help="ring radius the target actually carries; the twin randomises it 0.92-1.08x, "
+                         "so a comparison against twin rows must quote which radius was used")
+    ap.add_argument("--two_plate", action="store_true",
+                    help="goal 9: the target carries only the two opposite plates (the other pair is "
+                         "parked below the floor, exactly as the twin does)")
     ap.add_argument("--elevation_trim_deg", type=float, default=0.0,
                     help="constant bias added to the commanded elevation (goal 30 gun-bore trim); a "
                          "delivery-side knob, not a training change")
@@ -499,7 +506,9 @@ def main(argv=None) -> int:
                             spin_sine_hz=args.spin_sine_hz, dropout_p=args.dropout_p,
                             static_gate_omega_truth=args.static_gate_omega_truth,
                             loop_damping=args.loop_damping,
-                            elevation_trim_deg=args.elevation_trim_deg)
+                            elevation_trim_deg=args.elevation_trim_deg,
+                            two_plate=bool(args.two_plate),
+                            ring_radius_m=float(args.ring_radius_m))
 
     distances = list(args.distances) if args.distances else [5.0]
     per_seed: dict[str, list[dict]] = {}
@@ -526,6 +535,8 @@ def main(argv=None) -> int:
               "static_gate_omega_truth": args.static_gate_omega_truth,
               "loop_damping": args.loop_damping,
               "elevation_trim_deg": args.elevation_trim_deg,
+              "two_plate": bool(args.two_plate),
+              "ring_radius_m": float(args.ring_radius_m),
               "seeds": seeds,
               "distances_m": distances,
               "scenarios": results}
