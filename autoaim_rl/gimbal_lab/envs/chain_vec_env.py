@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 import torch
 
 from common.config import load_config
+from common.measurement_model import FACING_COS_THRESHOLD, MAX_PLATE_RANGE_M
 
 N_ARMOR = 4
 # goal 9's translation modes, in one place so the config, the CLI and the step loop cannot drift apart
@@ -798,14 +799,14 @@ class ChainVecEnv:
         rel = plates - muzzle[:, None, :]
         rng = rel.norm(dim=-1).clamp_min(1e-3)
         facing = (normals * (-rel / rng[..., None])).sum(-1)
-        score = torch.where(facing > 0.3, 1.0 / rng, torch.full_like(rng, -1.0))
+        score = torch.where(facing > FACING_COS_THRESHOLD, 1.0 / rng, torch.full_like(rng, -1.0))
         best = score.argmax(dim=-1)
         rows = torch.arange(self.num_envs, device=self.device)
         chosen = plates[rows, best]
         chosen_normal = normals[rows, best]
         chosen_range = rng[rows, best]
         facing_best = facing[rows, best]
-        visible = (score[rows, best] > 0.0) & (chosen_range <= 12.0)
+        visible = (score[rows, best] > 0.0) & (chosen_range <= MAX_PLATE_RANGE_M)
         depth = chosen_range * (1.0 + self.depth_bias
                                 + self.depth_sigma * self._randn(self.num_envs))
         sigma_lat = self.lateral_sigma * chosen_range / 1229.0

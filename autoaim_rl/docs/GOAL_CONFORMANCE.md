@@ -8,14 +8,14 @@
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
 更新时间 2026-09-25（交付件 v47_warmfire_s5：`checkpoints/best_actor.pt` = `best_actor_v47_warmfire_s5.pt`，
-SHA256 前缀 `46c85dbc2a3a1c0d`）。总测试数 **361**
+SHA256 前缀 `46c85dbc2a3a1c0d`）。总测试数 **368**
 （`cd autoaim_rl; .venv-isaaclab/Scripts/python.exe -m pytest tests -q`）。
 **别用 `unittest discover`**：实测它只收集到 **207** 项，会静默跳过约 40% 的用例。
 
 ## 复现（四条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 361 项；必须用 pytest，见上）
+# 1) 全量单测（当前 368 项；必须用 pytest，见上）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m pytest tests -q
 
 # 2) §23 OOD 门（读已落盘的 robustness_report.json；退出码非 0 = 有轴超预算）
