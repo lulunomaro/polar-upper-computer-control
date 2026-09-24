@@ -6,8 +6,7 @@
 #    1) sentry-rmcs 容器（bridge,imu,gimbal）—— 云台默认 enable_output=false，安全
 #    2) 等容器就绪
 #    3) autoaim_bridge（把自瞄方向转成云台命令）
-#  注意：串流(mediamtx+播放页) 已经写进 aa_cam 容器的启动命令里，且
-#        aa_cam 是 restart=unless-stopped，所以这里不用管它。
+#  注意：aa_cam 会随容器启动，但播放页与控制接口需要从宿主机仓库同步。
 # =============================================================================
 set -u
 DEPLOY="$HOME/sentry-rmcs-deploy"
@@ -39,7 +38,7 @@ if [ -f "$DEPLOY/autaim/autoaim_config.yaml" ]; then
     fi
 fi
 if [ -f "$DEPLOY/autaim/streamer/mediamtx.yml" ]; then
-    # 容器可能由 restart=unless-stopped 提前拉起；重启串流进程才能读取新配置。
+    # 容器可能由 restart=unless-stopped 提前拉起；同步页面/API 并重启串流。
     bash "$DEPLOY/autaim/start_streamer_on_nuc.sh" >/dev/null || true
 fi
 

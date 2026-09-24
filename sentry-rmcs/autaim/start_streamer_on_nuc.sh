@@ -15,6 +15,11 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 IP="${1:-$(hostname -I | awk '{print $1}')}"
+# aa_cam 的 /opt/autoaim 不在宿主机 bind mount 中。容器重建后，必须从仓库
+# 同步播放页、设置页、API 服务和 MediaMTX 配置，避免网页回退到镜像旧版。
+docker cp "$SCRIPT_DIR/streamer/playing.html" aa_cam:/opt/autoaim/res/playing.html
+docker cp "$SCRIPT_DIR/streamer/settings.html" aa_cam:/opt/autoaim/res/settings.html
+docker cp "$SCRIPT_DIR/streamer/start-streamer" aa_cam:/opt/autoaim/bin/start-streamer
 docker cp "$SCRIPT_DIR/streamer/mediamtx.yml" aa_cam:/opt/autoaim/res/mediamtx.yml
 docker exec aa_cam pkill -f start-streamer >/dev/null 2>&1 || true
 docker exec aa_cam pkill -f "/opt/autoaim/bin/mediamtx" >/dev/null 2>&1 || true
