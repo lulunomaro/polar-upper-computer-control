@@ -16,7 +16,8 @@ import numpy as np                                                          # no
 
 from common.estimators import LockOnRateEstimator, RotationRateEstimator     # noqa: E402
 from probe_identity_rate import collect                                      # noqa: E402
-from probe_rate_channel_options import IdPhaseEstimator, collect_with_truth    # noqa: E402
+from common.estimators import IdPhaseEstimator
+from probe_rate_channel_options import collect_with_truth    # noqa: E402
 
 
 class RotationRateTest(unittest.TestCase):

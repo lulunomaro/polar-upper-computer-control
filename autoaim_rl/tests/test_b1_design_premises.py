@@ -89,3 +89,44 @@ def test_a_sidecar_without_the_dimension_is_refused_rather_than_assumed():
             ActorMeta.load(onnx)
         sidecar.write_text(json.dumps({"obs_dim": OBS_DIM, "hidden_size": 128}), encoding="utf8")
         assert ActorMeta.load(onnx).obs_dim == OBS_DIM
+
+
+def test_the_b1_report_quotes_the_numbers_in_the_artefact():
+    """The B1 decision is read off that table, so it has to be derived from the artefact, not transcribed.
+
+    It was transcribed once.  The tracker fix in ``2a3d5aa`` changed the task, the probe moved with it
+    (20 rad/s: p90 2.232 -> 2.140; frame counts 7588/7589 -> 7605/7593) and nothing noticed for hours,
+    because no test tied the report to the JSON it quotes.  This parses section 5's table cell by cell.
+    """
+
+    import json
+
+    reports = ROOT / "evaluation" / "reports"
+    data = json.loads((reports / "rate_channel_options.json").read_text(encoding="utf8"))
+    text = (reports / "B1_ASSOCIATION_LIMITS_20260925.md").read_text(encoding="utf8")
+    assert "reversals left ON" in data["note"], data["note"]
+
+    rows = {}
+    for line in text.splitlines():
+        match = re.match(r"\|\s*\**(\d+)\**\s*\|(.+)\|\s*$", line)
+        if not match:
+            continue
+        cells = [cell.strip().strip("*").strip() for cell in match.group(2).split("|")]
+        if len(cells) == 3:
+            rows[match.group(1)] = cells
+    assert set(rows) == set(data["spins"]), (sorted(rows), sorted(data["spins"]))
+
+    for spin, cells in rows.items():
+        for cell, channel in zip(cells, ("naive", "lock_on", "with_id")):
+            p50, _, p90 = cell.partition("/")
+            measured = data["spins"][spin][channel]
+            assert p50.strip().strip("*").strip() == f"{measured['abs_err_p50']:.3f}", (spin, channel, p50)
+            assert p90.strip().strip("*").strip() == f"{measured['abs_err_p90']:.3f}", (spin, channel, p90)
+
+    summary = re.search(r"p50 ([\d.]+)–([\d.]+)、p90 ≤([\d.]+)", text)
+    assert summary, "the report must carry the C-channel summary line"
+    moving = [data["spins"][key]["with_id"] for key in data["spins"] if key != "0"]
+    p50s = [row["abs_err_p50"] for row in moving]
+    assert summary.group(1) == f"{min(p50s):.3f}", summary.group(1)
+    assert summary.group(2) == f"{max(p50s):.3f}", summary.group(2)
+    assert summary.group(3) == f"{max(row['abs_err_p90'] for row in moving):.2f}", summary.group(3)

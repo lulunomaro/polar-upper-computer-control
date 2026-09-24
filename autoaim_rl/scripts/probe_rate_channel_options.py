@@ -42,57 +42,10 @@ for _p in (ROOT, ROOT / "scripts"):
 
 import torch                                                              # noqa: E402
 
-from common.estimators import LockOnRateEstimator, RotationRateEstimator   # noqa: E402
+from common.estimators import IdPhaseEstimator, LockOnRateEstimator, RotationRateEstimator   # noqa: E402
 from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv        # noqa: E402
 
 SPACING = math.pi / 2.0
-
-
-class IdPhaseEstimator:
-    """Ring phase straight from ``(armor_yaw, plate_index)`` -- no candidate enumeration at all.
-
-    The plate identity already says which of the four phases this detection belongs to, so the channel
-    reduces to ``phase = armor_yaw - index * spacing`` unwrapped against the previous sample and fitted
-    with the shared robust slope.  That is what the identity buys: the association step disappears, and
-    with it the branch ambiguity that stops the association-only channel above 11.78 rad/s.
-
-    Note for the comparison in this probe: feeding the id-derived phase to ``LockOnRateEstimator``
-    instead proves nothing -- that estimator enumerates ``yaw + k * spacing`` candidates anyway, so the
-    id cancels out and the numbers come back identical to the no-id channel (measured).
-    """
-
-    def __init__(self, spacing: float = SPACING, window: int = 10, min_samples: int = 4,
-                 outlier_mad: float = 3.0, max_rate_rad_s: float = 40.0) -> None:
-        from collections import deque
-        self.spacing = float(spacing)
-        self.min_samples = int(min_samples)
-        self.outlier_mad = float(outlier_mad)
-        self.max_rate = float(max_rate_rad_s)
-        self._samples: deque = deque(maxlen=int(window))
-        self._phase: float | None = None
-        self._rate = 0.0
-
-    @property
-    def rate(self) -> float:
-        return self._rate
-
-    def update(self, t: float, armor_yaw: float, index: int) -> float:
-        from common.estimators import robust_slope
-        raw = float(armor_yaw) - float(index) * self.spacing
-        raw = (raw + math.pi) % (2.0 * math.pi) - math.pi
-        if self._phase is None:
-            self._phase = raw
-        else:
-            current = (self._phase + math.pi) % (2.0 * math.pi) - math.pi
-            step = (raw - current + math.pi) % (2.0 * math.pi) - math.pi
-            self._phase += step
-        self._samples.append((float(t), self._phase))
-        if len(self._samples) >= self.min_samples:
-            times = [s[0] - t for s in self._samples]
-            phases = [s[1] - self._phase for s in self._samples]
-            self._rate = robust_slope(times, phases, min_samples=self.min_samples,
-                                      outlier_mad=self.outlier_mad, max_rate_rad_s=self.max_rate)
-        return self._rate
 
 
 def collect_with_truth(spin: float, steps: int, num_envs: int, seed: int, dt: float = 0.01):

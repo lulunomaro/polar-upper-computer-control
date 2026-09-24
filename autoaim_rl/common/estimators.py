@@ -207,3 +207,71 @@ class LockOnRateEstimator:
             if err < best_err:
                 best, best_err = candidate, err
         return best
+
+
+class IdPhaseEstimator:
+    """Ring phase straight from ``(armor_yaw, plate_index)`` -- no candidate enumeration at all.
+
+    The plate identity already says which of the four phases a detection belongs to, so the channel
+    reduces to ``phase = armor_yaw - index * spacing`` unwrapped against the previous sample and fitted
+    with the shared robust slope.  That is what the identity buys: the association step disappears, and
+    with it the branch ambiguity that stops the association-only channel above ``spacing / (4 dt)``.
+
+    This is the estimated channel B1 would add to the observation, so it lives here rather than in a
+    probe: the design requires the twin, the harness and the deployment to run the *same* estimator, and a
+    component that only exists inside a measurement script cannot satisfy that.  Measured on the twin with
+    its own spin reversals on (``B1_ASSOCIATION_LIMITS_20260925.md`` section 5): p50 |error| 0.155-0.159
+    rad/s and p90 <= 2.14, against a p90 of 51.9 at 20 rad/s for the association-only channel.
+
+    Feeding an id-derived phase to :class:`LockOnRateEstimator` instead proves nothing -- that estimator
+    enumerates ``yaw + k * spacing`` candidates anyway, so the identity cancels out (measured).
+    """
+
+    def __init__(self, spacing: float = math.pi / 2.0, window: int = 10, min_samples: int = 4,
+                 outlier_mad: float = 3.0, max_rate_rad_s: float = 40.0) -> None:
+        if spacing <= 0.0:
+            raise ValueError("spacing must be positive")
+        if window < min_samples:
+            raise ValueError("window must be >= min_samples")
+        self.spacing = float(spacing)
+        self.window = int(window)
+        self.min_samples = int(min_samples)
+        self.outlier_mad = float(outlier_mad)
+        self.max_rate = float(max_rate_rad_s)
+        self._samples: deque[tuple[float, float]] = deque(maxlen=self.window)
+        self._phase: float | None = None
+        self._rate = 0.0
+
+    def reset(self) -> None:
+        self._samples.clear()
+        self._phase = None
+        self._rate = 0.0
+
+    @property
+    def ready(self) -> bool:
+        return len(self._samples) >= self.min_samples
+
+    @property
+    def rate(self) -> float:
+        """The newest estimate; 0.0 until ``min_samples`` detections have been associated."""
+
+        return self._rate
+
+    def update(self, t: float, armor_yaw: float, index: int) -> float:
+        """Add one detection -- the reported yaw plus which plate it came from -- and return the rate."""
+
+        raw = float(armor_yaw) - float(index) * self.spacing
+        raw = (raw + math.pi) % (2.0 * math.pi) - math.pi
+        if self._phase is None:
+            self._phase = raw
+        else:
+            current = (self._phase + math.pi) % (2.0 * math.pi) - math.pi
+            step = (raw - current + math.pi) % (2.0 * math.pi) - math.pi
+            self._phase += step
+        self._samples.append((float(t), self._phase))
+        if len(self._samples) >= self.min_samples:
+            times = [s[0] - float(t) for s in self._samples]
+            phases = [s[1] - self._phase for s in self._samples]
+            self._rate = robust_slope(times, phases, min_samples=self.min_samples,
+                                      outlier_mad=self.outlier_mad, max_rate_rad_s=self.max_rate)
+        return self._rate
