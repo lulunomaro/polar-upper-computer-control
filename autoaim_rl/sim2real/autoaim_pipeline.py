@@ -30,7 +30,7 @@ from typing import Sequence
 import cv2
 import numpy as np
 
-from autoaim_tuning import FieldTuning, TuningFile
+from autoaim_tuning import FieldTuning, TuningFile, deployment_field_tuning
 
 # --- constants that must match the training environment --------------------------------
 ARMOR_W, ARMOR_H = 0.135, 0.125
@@ -145,7 +145,8 @@ class AutoAimPipeline:
                  latency_s: float = 0.06, hold_s: float = 0.8,
                  tracker_gain: float = 0.5, mount_rotation: np.ndarray | None = None,
                  episode_seconds: float = 6.0, fresh_s: float = 0.2,
-                 tuning_file: str | os.PathLike | None = None) -> None:
+                 tuning_file: str | os.PathLike | None = None,
+                 tuning_defaults: FieldTuning | None = None) -> None:
         for name, value in (("bullet_speed", bullet_speed), ("yaw_rate_max", yaw_rate_max),
                             ("pitch_rate_max", pitch_rate_max), ("hold_s", hold_s),
                             ("episode_seconds", episode_seconds), ("fresh_s", fresh_s)):
@@ -189,14 +190,31 @@ class AutoAimPipeline:
         # constructor's own arguments seed the defaults, so an explicit yaw_rate_max still wins over
         # FieldTuning's; when a tuning file is given, the file is the source of truth and the pipeline
         # re-reads it (hot reload) instead of needing a new process on every trim change.
-        default = FieldTuning(bullet_speed_mps=float(bullet_speed), hold_s=float(hold_s),
-                              fresh_s=float(fresh_s), max_yaw_rate=float(yaw_rate_max),
-                              max_pitch_rate=float(pitch_rate_max))
+        default = tuning_defaults or FieldTuning(
+            bullet_speed_mps=float(bullet_speed), hold_s=float(hold_s), fresh_s=float(fresh_s),
+            max_yaw_rate=float(yaw_rate_max), max_pitch_rate=float(pitch_rate_max))
         self._tuning_store = TuningFile(tuning_file, default) if tuning_file is not None else None
         self.tuning = self._tuning_store.get() if self._tuning_store is not None else default
         self._adopt(self.tuning)
 
     # -- field tuning ---------------------------------------------------------------------
+    @classmethod
+    def from_deployment_config(cls, detector_onnx: str | None = None, policy_onnx: str | None = None,
+                               config_path: str | os.PathLike | None = None,
+                               tuning_file: str | os.PathLike | None = None,
+                               **kwargs) -> "AutoAimPipeline":
+        """Build a pipeline whose field tuning comes from ``configs/deployment.yaml``.
+
+        The yaml declares the tuning module, the hot-reload file and all eleven defaults; until this
+        existed nothing consumed that block, so editing it changed nothing (the same defect
+        ``deployment/safety.load_limits`` fixed for the safety limits).  ``tuning_file`` overrides the
+        declared path, which is how a test or a dry run points it somewhere writable.
+        """
+
+        defaults, declared = deployment_field_tuning(config_path)
+        return cls(detector_onnx, policy_onnx, tuning_file=tuning_file or declared,
+                   tuning_defaults=defaults, **kwargs)
+
     def _adopt(self, tuning: FieldTuning) -> None:
         """Copy a validated tuning set onto the attributes the hot paths read."""
 

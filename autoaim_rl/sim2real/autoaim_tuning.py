@@ -34,6 +34,8 @@ import os
 from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 
+DEFAULT_DEPLOYMENT_CONFIG = Path(__file__).resolve().parents[1] / "configs" / "deployment.yaml"
+
 # name -> (lowest safe value, highest safe value).  Anything outside is a mechanism fault and
 # should be found in the workshop, not compensated for in software.
 LIMITS: dict[str, tuple[float, float]] = {
@@ -96,6 +98,29 @@ class FieldTuning:
         return math.radians(self.aim_bias_yaw_deg), math.radians(self.aim_bias_pitch_deg)
 
 
+def deployment_field_tuning(config_path: str | os.PathLike | None = None,
+                            ) -> tuple[FieldTuning, Path]:
+    """The ``field_tuning`` block of ``configs/deployment.yaml``: its defaults and its file path.
+
+    The yaml has declared ``module``, ``file``, ``hot_reload`` and all eleven defaults since it was
+    written, and nothing read them -- the same defect ``deployment/safety.load_limits`` fixed for the
+    safety limits ("editing the yaml changed nothing").  Deliberately stdlib-only (PyYAML when
+    available, JSON otherwise, exactly like ``common.config``): the NUC copies just this file and
+    ``autoaim_pipeline.py`` into ``/tmp/rl_aa/sim2real``, so it cannot import ``common``.
+    """
+
+    path = Path(config_path) if config_path is not None else DEFAULT_DEPLOYMENT_CONFIG
+    block: dict = {}
+    if path.exists():
+        text = path.read_text(encoding="utf8")
+        try:
+            import yaml
+            data = yaml.safe_load(text)
+        except ImportError:                      # deployment fallback: JSON-compatible YAML
+            data = json.loads(text)
+        block = dict((data or {}).get("field_tuning") or {})
+    defaults = FieldTuning.from_dict(dict(block.get("defaults") or {}))
+    return defaults, Path(str(block.get("file") or "autoaim_tuning.json"))
 class TuningFile:
     """JSON-backed, hot-reloading store for a :class:`FieldTuning`."""
 

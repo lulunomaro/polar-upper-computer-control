@@ -21,7 +21,8 @@ sys.path.insert(0, str(REPO / "sim2real"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from autoaim_pipeline import OBS_BASE, OBS_DIM, PLATE_FEATURE_DIM, AutoAimPipeline  # noqa: E402
-from autoaim_tuning import FieldTuning, TuningFile, main  # noqa: E402
+from autoaim_tuning import (FieldTuning, TuningFile, deployment_field_tuning,  # noqa: E402
+                            main)
 
 
 class _StubPolicy:
@@ -184,3 +185,48 @@ class PipelineIntegrationTests(unittest.TestCase):
             self.assertAlmostEqual(p.tuning.aim_bias_yaw_deg, 0.4, places=6)
             self.assertAlmostEqual(json.loads(path.read_text(encoding="utf8"))
                                    ["aim_bias_yaw_deg"], 0.4, places=6)
+
+
+class DeploymentConfigTest(unittest.TestCase):
+    """``configs/deployment.yaml`` declares the field-tuning block; it has to actually be consumed.
+
+    Measured 2026-09-25: the yaml had carried ``module``/``file``/``hot_reload``/``defaults`` since it
+    was written and nothing read them, so editing the block changed nothing -- the same defect
+    ``deployment/safety.load_limits`` fixed for the safety limits.  These tests hold the two ends: the
+    declaration is true (the module it names is the one that defines the knobs), and the defaults reach
+    a pipeline built through it.
+    """
+
+    def test_the_declared_module_is_the_one_that_defines_the_knobs(self):
+        config = REPO / "configs" / "deployment.yaml"
+        text = config.read_text(encoding="utf8")
+        self.assertIn("module: sim2real/autoaim_tuning.py", text)
+        self.assertTrue((REPO / "sim2real" / "autoaim_tuning.py").is_file())
+
+    def test_the_defaults_and_the_hot_reload_path_reach_the_pipeline(self):
+        defaults, declared = deployment_field_tuning()
+        self.assertEqual(declared.name, "tuning.json")
+        # platform-neutral: the declared file is /etc/autoaim/tuning.json on the robot
+        self.assertEqual(Path(declared).parts[-2:], ("autoaim", "tuning.json"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "tuning.json"
+            pipeline = AutoAimPipeline.from_deployment_config(None, None, tuning_file=path)
+            self.assertEqual(pipeline.tuning, defaults)
+            self.assertEqual(pipeline.fire_angle_tol_deg, defaults.fire_angle_tol_deg)
+            self.assertEqual(pipeline.yaw_rate_max, defaults.max_yaw_rate)
+            pipeline.set_tuning(aim_bias_pitch_deg=0.35)          # persists to that file
+            self.assertAlmostEqual(json.loads(path.read_text(encoding="utf8"))["aim_bias_pitch_deg"],
+                                   0.35, places=9)
+
+    def test_an_explicit_tuning_file_still_wins_over_the_declared_one(self):
+        """A dry run points the store somewhere writable without touching the deployment default."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "elsewhere.json"
+            pipeline = AutoAimPipeline.from_deployment_config(None, None, tuning_file=path)
+            pipeline.set_tuning(fire_cooldown_s=0.25)
+            self.assertAlmostEqual(json.loads(path.read_text(encoding="utf8"))["fire_cooldown_s"],
+                                   0.25, places=9)
+
+
+if __name__ == "__main__":
+    unittest.main()
