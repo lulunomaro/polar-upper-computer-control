@@ -379,7 +379,7 @@ py -3 -X utf8 analysis\sim\s5_sync.py         # 帧-IMU 同步蒙特卡洛
 ### 12.1 地址
 
 ```
-http://<NUC_IP>:18080/autoaim        # 例如 http://10.89.91.244:18080/autoaim
+http://<NUC_IP>:18080/autoaim        # 2026-09-24 当前为 http://192.168.3.79:18080/autoaim
 ```
 
 架构：`自瞄 --RTP/H.264--> mediamtx(:8889 WebRTC) --> 播放页(:18080)`。
@@ -399,7 +399,7 @@ docker exec aa_cam apt-get install -y gstreamer1.0-plugins-ugly
 ### 12.3 启动（每次 NUC 重启后）
 
 ```bash
-bash ~/sentry-rmcs-deploy/autaim/start_streamer_on_nuc.sh 10.89.91.244
+bash ~/sentry-rmcs-deploy/autaim/start_streamer_on_nuc.sh 192.168.3.79
 ```
 
 ⚠️ 为什么要跑在**容器里**：RMCS 的 `start-streamer` 用了 Python 3.9+ 语法

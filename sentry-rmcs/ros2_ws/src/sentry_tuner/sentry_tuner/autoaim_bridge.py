@@ -128,14 +128,17 @@ class CommandFilter:
 
     def __init__(self, glitch_jump=1.2, glitch_hold_sec=0.25, loss_hold_sec=0.30,
                  reacq_jump=1.2, reacq_confirm_sec=0.25, reacq_max_hold_sec=1.0,
-                 clock=time.monotonic, reacq_near_jump=0.35, reacq_near_confirm_sec=0.08):
+                 clock=time.monotonic, reacq_near_jump=0.35, reacq_near_confirm_sec=0.08,
+                 loss_coast_sec=0.15, loss_coast_rate=1.2):
         if not math.isfinite(glitch_jump) or glitch_jump <= 0.0:
             raise ValueError("glitch_jump must be a finite positive number")
         for name, v in (("glitch_hold_sec", glitch_hold_sec), ("loss_hold_sec", loss_hold_sec),
                         ("reacq_jump", reacq_jump), ("reacq_confirm_sec", reacq_confirm_sec),
                         ("reacq_max_hold_sec", reacq_max_hold_sec),
                         ("reacq_near_jump", reacq_near_jump),
-                        ("reacq_near_confirm_sec", reacq_near_confirm_sec)):
+                        ("reacq_near_confirm_sec", reacq_near_confirm_sec),
+                        ("loss_coast_sec", loss_coast_sec),
+                        ("loss_coast_rate", loss_coast_rate)):
             if not math.isfinite(v) or v < 0.0:
                 raise ValueError(f"{name} must be a finite non-negative number")
         self.glitch_jump = float(glitch_jump)
@@ -146,6 +149,8 @@ class CommandFilter:
         self.reacq_max_hold_sec = float(reacq_max_hold_sec)
         self.reacq_near_jump = float(reacq_near_jump)
         self.reacq_near_confirm_sec = min(float(reacq_near_confirm_sec), self.reacq_confirm_sec)
+        self.loss_coast_sec = min(float(loss_coast_sec), self.loss_hold_sec)
+        self.loss_coast_rate = float(loss_coast_rate)
         self.clock = clock
         self.reset()
 
@@ -159,6 +164,27 @@ class CommandFilter:
         self.reacq_near_since = None
         self.reacq_near_point = None
         self.fire_confirm_until = 0.0
+        self.track_history = deque(maxlen=32)  # accepted (monotonic time, yaw)
+        self.loss_rate = 0.0
+
+    def _recent_yaw_rate(self):
+        """Estimate the recent accepted yaw trend over 120 ms."""
+        if len(self.track_history) < 4:
+            return 0.0
+        end = self.track_history[-1][0]
+        hist = [(t, y) for t, y in self.track_history if end - t <= 0.12]
+        if len(hist) < 4 or hist[-1][0] - hist[0][0] < 0.05:
+            return 0.0
+        vals = [hist[0][1]]
+        for _, yaw in hist[1:]:
+            vals.append(vals[-1] + wrap_pi(yaw - vals[-1]))
+        tbar = sum(t for t, _ in hist) / len(hist)
+        ybar = sum(vals) / len(vals)
+        den = sum((t - tbar) ** 2 for t, _ in hist)
+        if den <= 1e-9:
+            return 0.0
+        slope = sum((t - tbar) * (y - ybar) for (t, _), y in zip(hist, vals)) / den
+        return max(-self.loss_coast_rate, min(self.loss_coast_rate, slope))
 
     def update(self, cmd_yaw, cmd_pitch, control, fire, now=None,
                actual_yaw=None, actual_pitch=None):
@@ -176,16 +202,24 @@ class CommandFilter:
             if self.last_track is not None:
                 if self.loss_since is None:
                     self.loss_since = now
+                    self.loss_rate = self._recent_yaw_rate()
                 # 短暂丢帧（相机单帧漏检 / 换靶瞬间）先原地保持，
                 # 别一丢就进 SEARCH —— 云台一进 SEARCH 就开始扫掠，会自己跑掉。
                 if now - self.loss_since < self.loss_hold_sec:
                     y, p, _f = self.last_track
+                    # 横向运动中停在丢检前的旧角度，会让板继续跑出画面。
+                    # 只沿丢检前的已采纳方向短时滑行，最多 loss_coast_sec，
+                    # 且绝不沿用开火指令。超时后由原有 SEARCH 接管。
+                    coast = min(now - self.loss_since, self.loss_coast_sec)
+                    y = wrap_pi(y + self.loss_rate * coast)
                     # ⚠️ fire 清 0：这一帧没有新目标，只是"短暂保持"，
                     #    沿用旧 fire 会在 require_tracking_to_fire 门后继续开火
                     #    （2026-09-22 仿真 s4 判定为安全问题）。
                     return y, p, True, 0, "hold_loss"
             self.last_track = None
             self.loss_since = None
+            self.track_history.clear()
+            self.loss_rate = 0.0
             return cmd_yaw, cmd_pitch, False, 0, "search"
 
         self.loss_since = None
@@ -257,6 +291,10 @@ class CommandFilter:
         self.glitch_since = None
         if now < self.fire_confirm_until:
             fire = 0
+        if self.last_track is not None and abs(wrap_pi(cmd_yaw - self.last_track[0])) > 0.35:
+            self.track_history.clear()  # reacquisition jump is not a velocity sample
+        self.track_history.append((now, cmd_yaw))
+        self.loss_rate = 0.0
         self.last_track = (cmd_yaw, cmd_pitch, fire)
         return cmd_yaw, cmd_pitch, True, fire, "accept"
 
@@ -299,7 +337,9 @@ class Bridge(Node):
                                   args.loss_hold_sec, args.reacq_jump,
                                   args.reacq_confirm_sec, args.reacq_max_hold_sec,
                                   reacq_near_jump=getattr(args, "reacq_near_jump", 0.35),
-                                  reacq_near_confirm_sec=getattr(args, "reacq_near_confirm_sec", 0.08))
+                                  reacq_near_confirm_sec=getattr(args, "reacq_near_confirm_sec", 0.08),
+                                  loss_coast_sec=getattr(args, "loss_coast_sec", 0.15),
+                                  loss_coast_rate=getattr(args, "loss_coast_rate", 1.2))
         self.n_frames = 0
         self.n_glitch = 0
         self.n_loss_hold = 0
@@ -354,7 +394,8 @@ class Bridge(Node):
             f"tracking_mode={self.adjustment.mode} "
             f"yaw_limit={args.yaw_limit:.3f} pitch_limit={args.pitch_limit:.3f} "
             f"glitch_jump={args.glitch_jump} glitch_hold_sec={args.glitch_hold_sec} "
-            f"loss_hold_sec={args.loss_hold_sec} reacq_jump={args.reacq_jump} "
+            f"loss_hold_sec={args.loss_hold_sec} loss_coast_sec={args.loss_coast_sec} "
+            f"loss_coast_rate={args.loss_coast_rate} reacq_jump={args.reacq_jump} "
             f"reacq_confirm_sec={args.reacq_confirm_sec} reacq_max_hold_sec={args.reacq_max_hold_sec}")
 
     @staticmethod
@@ -684,6 +725,10 @@ def main():
                     help="脏帧最长保持时间 [s]（按时间不是帧数：上游是 2kHz 心跳）")
     ap.add_argument("--loss-hold-sec", type=float, default=0.30,
                     help="丢帧后维持 tracking=true 的最长时间 [s]，超时才退 SEARCH（防扫掠跑掉）")
+    ap.add_argument("--loss-coast-sec", type=float, default=0.15,
+                    help="短暂丢检时按最近已采纳 yaw 速度继续跟随的时间 [s]；0=原地保持")
+    ap.add_argument("--loss-coast-rate", type=float, default=1.2,
+                    help="短暂丢检的最大外推角速度 [rad/s]；不改变正常锁定速度上限")
     ap.add_argument("--reacq-jump", type=float, default=1.2,
                     help="丢靶重捕时，新方向离当前实际指向超过此值就先不跟（rad）；"
                          "仿真 s4：与 confirm 的比值决定「能不能跟上」，1.2/0.25 -> 临界 4.8rad/s")

@@ -21,6 +21,23 @@ cd "$DEPLOY/docker" && docker compose up -d || true
 # restart=unless-stopped 就不再自动拉起（systemd 的 ExecStop 正是 docker stop）。
 # aa_cam 的启动命令里已经包含"串流 + executor"，所以这一条就够了。
 docker start aa_cam >/dev/null 2>&1 || true
+# aa_cam 的文件系统不由宿主机 bind mount；容器重建会丢掉调好的 tracker 配置。
+# 只在内容变化时复制并重启，避免每次开机都无谓打断相机。
+if [ -f "$DEPLOY/autaim/autoaim_config.yaml" ]; then
+    desired=$(sha256sum "$DEPLOY/autaim/autoaim_config.yaml" | cut -d' ' -f1)
+    current=$(docker exec aa_cam sha256sum /ws/install/share/rmcs_auto_aim_v2/config.yaml \
+        2>/dev/null | cut -d' ' -f1)
+    if [ "$desired" != "$current" ]; then
+        if docker cp "$DEPLOY/autaim/autoaim_config.yaml" \
+                aa_cam:/ws/install/share/rmcs_auto_aim_v2/config.yaml && \
+           docker cp "$DEPLOY/autaim/autoaim_config.yaml" \
+                aa_cam:/ws/src/rmcs_auto_aim_v2/config/config.yaml; then
+            docker restart aa_cam >/dev/null
+        else
+            echo "警告：aa_cam tracker 配置复制失败" >&2
+        fi
+    fi
+fi
 if [ -f "$DEPLOY/autaim/streamer/mediamtx.yml" ]; then
     # 容器可能由 restart=unless-stopped 提前拉起；重启串流进程才能读取新配置。
     bash "$DEPLOY/autaim/start_streamer_on_nuc.sh" >/dev/null || true

@@ -153,6 +153,32 @@ def test_loss_hold_is_time_based():
     assert (tracking, kind) == (False, "search"), "超过 loss_hold_sec 才退搜索"
 
 
+def test_short_loss_coasts_toward_last_confirmed_motion_without_firing():
+    """A brief missed detection should keep a moving plate nearer the camera center."""
+    f = CommandFilter(loss_hold_sec=0.30, loss_coast_sec=0.15, loss_coast_rate=1.5)
+    for i in range(11):
+        f.update(i * 0.01, 0.0, True, 2, now=i * 0.01)  # 1 rad/s target
+    y, _, tracking, fire, kind = f.update(0.0, 0.0, False, 2, now=0.11)
+    assert abs(y - 0.1) < 1e-9
+    assert (tracking, fire, kind) == (True, 0, "hold_loss")
+    y, _, tracking, fire, kind = f.update(0.0, 0.0, False, 2, now=0.21)
+    assert abs(y - 0.2) < 1e-9
+    assert (tracking, fire, kind) == (True, 0, "hold_loss")
+    y, _, _, _, _ = f.update(0.0, 0.0, False, 2, now=0.39)
+    assert abs(y - 0.25) < 1e-9  # coast stops at 0.15 s even if hold continues
+
+
+def test_loss_coast_is_bounded_and_can_be_disabled():
+    for coast_sec, expected in ((0.15, 1.225), (0.0, 1.0)):
+        f = CommandFilter(loss_hold_sec=0.30, loss_coast_sec=coast_sec,
+                          loss_coast_rate=1.5)
+        for i in range(11):
+            f.update(i * 0.1, 0.0, True, 0, now=i * 0.01)  # 10 rad/s estimate
+        f.update(0.0, 0.0, False, 0, now=0.11)
+        y, _, _, _, _ = f.update(0.0, 0.0, False, 0, now=0.31)
+        assert abs(y - expected) < 1e-9
+
+
 def test_loss_hold_covers_2khz_heartbeat_gap():
     """按帧数写就等于没迟滞：2kHz 下 3 帧 = 1.5ms。按时间必须真扛住 0.3s。"""
     f = CommandFilter(loss_hold_sec=0.30)

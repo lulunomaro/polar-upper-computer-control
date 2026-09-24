@@ -47,7 +47,7 @@ detector:
 tracker:
   fallback_color: BLUE     # 仅在拿不到 /referee/id 时生效(我们已接裁判 ID)
   timeout_seconds: 1.5     # ⚠️ 2026-09-22 台架：0.5 太短 -> 短暂漏检就丢锁、用户反馈「放眼前都锁不上」，回退默认 1.5；陈旧状态复活改由下面的关联门控兜
-  image_margin: 20
+  image_margin: 10
 
   robot:
     noise_x: 1e-4
