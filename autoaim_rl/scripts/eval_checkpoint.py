@@ -156,7 +156,8 @@ def main(argv=None) -> int:
     ap.add_argument("--static_frac", type=float, default=0.0,
                     help="fraction of environments held in the 0-1 rad/s slow band (goal 16)")
     ap.add_argument("--target_motion", default="static",
-                    choices=("static", "cv", "constant_accel", "random_accel"),
+                    choices=("static", "cv", "constant_accel", "s_curve", "stop_and_go",
+                             "random_accel"),
                     help="target translation mode (goal 9); match the arm's training value")
     ap.add_argument("--damping_ratio", type=float, nargs="+", default=None,
                     help="closed-loop shape axis (twin plant): 1.0 = the historical no-overshoot lag, "

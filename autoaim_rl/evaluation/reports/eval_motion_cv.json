@@ -1,0 +1,255 @@
+{
+  "checkpoint": "checkpoints\\best_actor.pt",
+  "num_envs": 128,
+  "steps": 200,
+  "eval_seeds": [
+    1,
+    2
+  ],
+  "strict": {
+    "spin_0_rad_s": {
+      "A_cv": {
+        "mean": 0.22137214988470078,
+        "spread": 0.03291653096675873,
+        "shots": 11.1640625,
+        "hits_per_episode": 2.453125
+      },
+      "B_ring": {
+        "mean": 0.16784346848726273,
+        "spread": 0.032724812626838684,
+        "shots": 11.26953125,
+        "hits_per_episode": 1.8203125
+      },
+      "Z_delta0": {
+        "mean": 0.16784346848726273,
+        "spread": 0.032724812626838684,
+        "shots": 11.26953125,
+        "hits_per_episode": 1.8203125
+      },
+      "E_env_base": {
+        "mean": 0.16336186975240707,
+        "spread": 0.03815178573131561,
+        "shots": 11.76953125,
+        "hits_per_episode": 1.86328125
+      },
+      "policy": {
+        "mean": 0.09943683445453644,
+        "spread": 0.013161182403564453,
+        "shots": 12.0,
+        "hits_per_episode": 1.18359375
+      }
+    },
+    "spin_5_rad_s": {
+      "A_cv": {
+        "mean": 0.17345547676086426,
+        "spread": 0.027853339910507202,
+        "shots": 10.265625,
+        "hits_per_episode": 1.6875
+      },
+      "B_ring": {
+        "mean": 0.15433185547590256,
+        "spread": 0.007019057869911194,
+        "shots": 10.88671875,
+        "hits_per_episode": 1.58984375
+      },
+      "Z_delta0": {
+        "mean": 0.15433185547590256,
+        "spread": 0.007019057869911194,
+        "shots": 10.88671875,
+        "hits_per_episode": 1.58984375
+      },
+      "E_env_base": {
+        "mean": 0.1608014926314354,
+        "spread": 0.015737608075141907,
+        "shots": 11.37109375,
+        "hits_per_episode": 1.7421875
+      },
+      "policy": {
+        "mean": 0.10922916978597641,
+        "spread": 0.020419850945472717,
+        "shots": 11.58203125,
+        "hits_per_episode": 1.19921875
+      }
+    },
+    "spin_10_rad_s": {
+      "A_cv": {
+        "mean": 0.14377108588814735,
+        "spread": 0.03873204439878464,
+        "shots": 10.02734375,
+        "hits_per_episode": 1.234375
+      },
+      "B_ring": {
+        "mean": 0.16433659195899963,
+        "spread": 0.03259280323982239,
+        "shots": 11.65625,
+        "hits_per_episode": 1.7734375
+      },
+      "Z_delta0": {
+        "mean": 0.16433659195899963,
+        "spread": 0.03259280323982239,
+        "shots": 11.65625,
+        "hits_per_episode": 1.7734375
+      },
+      "E_env_base": {
+        "mean": 0.14920861274003983,
+        "spread": 0.03666333854198456,
+        "shots": 11.203125,
+        "hits_per_episode": 1.5546875
+      },
+      "policy": {
+        "mean": 0.12198623269796371,
+        "spread": 0.02415744960308075,
+        "shots": 11.5234375,
+        "hits_per_episode": 1.30859375
+      }
+    },
+    "spin_15_rad_s": {
+      "A_cv": {
+        "mean": 0.1425321102142334,
+        "spread": 0.04660242795944214,
+        "shots": 9.7109375,
+        "hits_per_episode": 1.20703125
+      },
+      "B_ring": {
+        "mean": 0.16687850654125214,
+        "spread": 0.0017088055610656738,
+        "shots": 11.91796875,
+        "hits_per_episode": 1.86328125
+      },
+      "Z_delta0": {
+        "mean": 0.16687850654125214,
+        "spread": 0.0017088055610656738,
+        "shots": 11.91796875,
+        "hits_per_episode": 1.86328125
+      },
+      "E_env_base": {
+        "mean": 0.16375771164894104,
+        "spread": 0.022446274757385254,
+        "shots": 11.140625,
+        "hits_per_episode": 1.69140625
+      },
+      "policy": {
+        "mean": 0.12393634021282196,
+        "spread": 0.008475571870803833,
+        "shots": 11.5078125,
+        "hits_per_episode": 1.35546875
+      }
+    },
+    "spin_20_rad_s": {
+      "A_cv": {
+        "mean": 0.1377968266606331,
+        "spread": 0.02501891553401947,
+        "shots": 9.390625,
+        "hits_per_episode": 1.078125
+      },
+      "B_ring": {
+        "mean": 0.16086697578430176,
+        "spread": 0.024318397045135498,
+        "shots": 11.5078125,
+        "hits_per_episode": 1.703125
+      },
+      "Z_delta0": {
+        "mean": 0.16086697578430176,
+        "spread": 0.024318397045135498,
+        "shots": 11.5078125,
+        "hits_per_episode": 1.703125
+      },
+      "E_env_base": {
+        "mean": 0.15093062818050385,
+        "spread": 0.033565908670425415,
+        "shots": 11.109375,
+        "hits_per_episode": 1.5546875
+      },
+      "policy": {
+        "mean": 0.11644456535577774,
+        "spread": 0.020358309149742126,
+        "shots": 11.375,
+        "hits_per_episode": 1.24609375
+      }
+    }
+  },
+  "ablation_delta_zero": {
+    "spin_0_rad_s": {
+      "policy": {
+        "mean": 0.09943683445453644,
+        "spread": 0.013161182403564453,
+        "shots": 12.0,
+        "hits_per_episode": 1.18359375
+      },
+      "policy_zero_delta": {
+        "mean": 0.16336186975240707,
+        "spread": 0.03815178573131561,
+        "shots": 11.76953125,
+        "hits_per_episode": 1.86328125
+      }
+    },
+    "spin_5_rad_s": {
+      "policy": {
+        "mean": 0.10922916978597641,
+        "spread": 0.020419850945472717,
+        "shots": 11.58203125,
+        "hits_per_episode": 1.19921875
+      },
+      "policy_zero_delta": {
+        "mean": 0.1608014926314354,
+        "spread": 0.015737608075141907,
+        "shots": 11.37109375,
+        "hits_per_episode": 1.7421875
+      }
+    },
+    "spin_10_rad_s": {
+      "policy": {
+        "mean": 0.12198623269796371,
+        "spread": 0.02415744960308075,
+        "shots": 11.5234375,
+        "hits_per_episode": 1.30859375
+      },
+      "policy_zero_delta": {
+        "mean": 0.14920861274003983,
+        "spread": 0.03666333854198456,
+        "shots": 11.203125,
+        "hits_per_episode": 1.5546875
+      }
+    },
+    "spin_15_rad_s": {
+      "policy": {
+        "mean": 0.12393634021282196,
+        "spread": 0.008475571870803833,
+        "shots": 11.5078125,
+        "hits_per_episode": 1.35546875
+      },
+      "policy_zero_delta": {
+        "mean": 0.16375771164894104,
+        "spread": 0.022446274757385254,
+        "shots": 11.140625,
+        "hits_per_episode": 1.69140625
+      }
+    },
+    "spin_20_rad_s": {
+      "policy": {
+        "mean": 0.11644456535577774,
+        "spread": 0.020358309149742126,
+        "shots": 11.375,
+        "hits_per_episode": 1.24609375
+      },
+      "policy_zero_delta": {
+        "mean": 0.15093062818050385,
+        "spread": 0.033565908670425415,
+        "shots": 11.109375,
+        "hits_per_episode": 1.5546875
+      }
+    }
+  },
+  "mujoco": {},
+  "scored_with": {
+    "base_lead": "ring_track",
+    "dr_extra": false,
+    "two_plate_frac": 0.0,
+    "spin_accel_max": 0.0,
+    "static_frac": 0.0,
+    "dropout_p_max": 0.0,
+    "target_motion": "cv",
+    "near_frac": 0.0,
+    "far_frac": 0.25
+  }
+}

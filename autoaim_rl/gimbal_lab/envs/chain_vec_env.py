@@ -25,6 +25,9 @@ import torch
 from common.config import load_config
 
 N_ARMOR = 4
+# goal 9's translation modes, in one place so the config, the CLI and the step loop cannot drift apart
+TARGET_MOTION_MODES: tuple[str, ...] = ("static", "cv", "constant_accel", "s_curve", "stop_and_go",
+                                        "random_accel")
 OBS_DIM = 21
 PRIVILEGED_FIELDS = (
     "true_centre_x", "true_centre_y", "true_centre_z",
@@ -238,6 +241,12 @@ class ChainVecCfg:
             raise ValueError("control_hz must be positive and physics_substeps >= 1")
         if not (0.0 < self.damping_ratio_range[0] <= self.damping_ratio_range[1] <= 1.5):
             raise ValueError("damping_ratio_range must lie inside (0, 1.5]")
+        # the step loop also raises on an unknown mode, but only once a step ran and only inside the
+        # target_motion != "static" branch, so a typo could sit in a config for a whole run.  Fail
+        # where the value is set (goal 14/36: a config error must surface early).
+        if self.target_motion not in TARGET_MOTION_MODES:
+            raise ValueError(f"unknown target_motion {self.target_motion!r}; "
+                             f"expected one of {TARGET_MOTION_MODES}")
         for name in ("distance_m", "spin_rad_s", "depth_sigma_frac", "lateral_sigma_px",
                      "yaw_sigma_deg"):
             lo, hi = getattr(self, name)
@@ -1228,39 +1237,51 @@ class ChainVecEnv:
                 terminated.cpu().numpy(), truncated.cpu().numpy(), info)
 
     def _info(self) -> dict:
+        """Every goal 18 metric, gathered with ONE device->host transfer.
+
+        Each ``float(tensor)`` is a separate synchronisation and this runs once per environment step.
+        Measured on CUDA at 256 environments: 32 conversions cost about 1.8 ms of a 10.5 ms step, and
+        the step is launch-bound (only 11 % of its wall time is CUDA kernel time), so asking the device
+        once instead of 32 times is a direct throughput win.  It cannot change a value -- the same
+        tensors are reduced, only the number of transfers differs.
+        """
+
         shots = self.shots.clamp_min(1e-6)
-        out = {
-            "hit_rate": float((self.hits / shots).mean()),
-            "hits": float(self.hits.mean()),
-            "shots": float(self.shots.mean()),
-            "misses": float(self.misses.mean()),
-            "center_hit_rate": float((self.center_hits / shots).mean()),
-            "aim_error_deg": float(self.aim_error_deg.mean()),
-            "tracking_error_deg": float(self.tracking_error_deg.mean()),
-            "yaw_tracking_error_deg": float(self.yaw_track_error_deg.abs().mean()),
-            "pitch_tracking_error_deg": float(self.pitch_track_error_deg.abs().mean()),
-            "miss_rate": float((self.misses / shots).mean()),
-            "joint_limit_events": float(self.joint_limit_events.mean()),
-            "fire_while_invalid": float(self.fire_while_invalid.mean()),
-            "mean_episode_reward": float(self.ep_reward.mean()),
-            # goal 18: time to first hit (nan when the episode never hit)
-            "time_to_first_hit_s": (
-                float(self.first_hit_time[~torch.isnan(self.first_hit_time)].mean())
-                if bool((~torch.isnan(self.first_hit_time)).any()) else float("nan")),
-            "first_hit_fraction": float((~torch.isnan(self.first_hit_time)).float().mean()),
-            # goal 18: the rest of the metric list
+        hits_mean = self.hits.mean()
+        valid = ~torch.isnan(self.first_hit_time)
+        reward_names = ("rc_hit", "rc_center", "rc_miss", "rc_valid_fire", "rc_ammo", "rc_saturation",
+                        "rc_joint_limit", "rc_jerk", "rc_impact_shaping", "rc_aim_quality",
+                        "rc_correction", "rc_static_correction", "rc_misaligned_fire")
+        scalars = [
+            ("hit_rate", (self.hits / shots).mean()),
+            ("hits", hits_mean),
+            ("shots", self.shots.mean()),
+            ("misses", self.misses.mean()),
+            ("center_hit_rate", (self.center_hits / shots).mean()),
+            ("aim_error_deg", self.aim_error_deg.mean()),
+            ("tracking_error_deg", self.tracking_error_deg.mean()),
+            ("yaw_tracking_error_deg", self.yaw_track_error_deg.abs().mean()),
+            ("pitch_tracking_error_deg", self.pitch_track_error_deg.abs().mean()),
+            ("miss_rate", (self.misses / shots).mean()),
+            ("joint_limit_events", self.joint_limit_events.mean()),
+            ("fire_while_invalid", self.fire_while_invalid.mean()),
+            ("mean_episode_reward", self.ep_reward.mean()),
+            # goal 18: time to first hit.  An empty selection means no episode ever hit, and the mean
+            # of an empty tensor is already nan -- so no branch (and no extra sync) is needed.
+            ("time_to_first_hit_s", self.first_hit_time[valid].mean()),
+            ("first_hit_fraction", valid.float().mean()),
             # ratio of population means: envs that never hit would send a per-env ratio to infinity
-            "shots_per_hit": float(self.shots.mean() / max(self.hits.mean(), 1e-6)),
-            "damage_per_second": float(self.hits.mean() / max(self.cfg.episode_seconds, 1e-6)),
-            "saturation_rate": float(
-                (self.saturated / self.step_count.clamp_min(1).float()).mean()),
-            "dropout_recovery_s": float(
-                (self.recovery_sum / self.recovery_count.clamp_min(1e-6)).mean()),
-            "measurement_valid_rate": float(
-                (self.valid_frames / self.step_count.clamp_min(1).float()).mean()),
-        }
-        for name in ("rc_hit", "rc_center", "rc_miss", "rc_valid_fire", "rc_ammo", "rc_saturation",
-                     "rc_joint_limit", "rc_jerk", "rc_impact_shaping", "rc_aim_quality",
-                     "rc_correction", "rc_static_correction", "rc_misaligned_fire"):
-            out[f"reward_{name[3:]}"] = float(getattr(self, name).mean())
-        return out
+            ("shots_per_hit", self.shots.mean() / hits_mean.clamp_min(1e-6)),
+            ("damage_per_second", hits_mean / max(float(self.cfg.episode_seconds), 1e-6)),
+            ("saturation_rate",
+             (self.saturated / self.step_count.clamp_min(1).float()).mean()),
+            ("dropout_recovery_s",
+             (self.recovery_sum / self.recovery_count.clamp_min(1e-6)).mean()),
+            ("measurement_valid_rate",
+             (self.valid_frames / self.step_count.clamp_min(1).float()).mean()),
+        ]
+        scalars += [(f"reward_{name[3:]}", getattr(self, name).mean()) for name in reward_names]
+        values = torch.stack([value.reshape(()) for _, value in scalars]).tolist()
+        return {name: float(value) for (name, _), value in zip(scalars, values)}
+
+
