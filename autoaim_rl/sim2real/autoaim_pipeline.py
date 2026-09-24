@@ -24,10 +24,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import math
+import os
 from typing import Sequence
 
 import cv2
 import numpy as np
+
+from autoaim_tuning import FieldTuning, TuningFile
 
 # --- constants that must match the training environment --------------------------------
 ARMOR_W, ARMOR_H = 0.135, 0.125
@@ -141,7 +144,8 @@ class AutoAimPipeline:
                  yaw_rate_max: float = 2.4, pitch_rate_max: float = 1.75,
                  latency_s: float = 0.06, hold_s: float = 0.8,
                  tracker_gain: float = 0.5, mount_rotation: np.ndarray | None = None,
-                 episode_seconds: float = 6.0, fresh_s: float = 0.2) -> None:
+                 episode_seconds: float = 6.0, fresh_s: float = 0.2,
+                 tuning_file: str | os.PathLike | None = None) -> None:
         for name, value in (("bullet_speed", bullet_speed), ("yaw_rate_max", yaw_rate_max),
                             ("pitch_rate_max", pitch_rate_max), ("hold_s", hold_s),
                             ("episode_seconds", episode_seconds), ("fresh_s", fresh_s)):
@@ -181,6 +185,51 @@ class AutoAimPipeline:
         self._last_t = None
         self._tracks_t = None
         self._frame_t = None
+        # Field tuning (goal 30): the knobs a range session adjusts without a restart.  The
+        # constructor's own arguments seed the defaults, so an explicit yaw_rate_max still wins over
+        # FieldTuning's; when a tuning file is given, the file is the source of truth and the pipeline
+        # re-reads it (hot reload) instead of needing a new process on every trim change.
+        default = FieldTuning(bullet_speed_mps=float(bullet_speed), hold_s=float(hold_s),
+                              fresh_s=float(fresh_s), max_yaw_rate=float(yaw_rate_max),
+                              max_pitch_rate=float(pitch_rate_max))
+        self._tuning_store = TuningFile(tuning_file, default) if tuning_file is not None else None
+        self.tuning = self._tuning_store.get() if self._tuning_store is not None else default
+        self._adopt(self.tuning)
+
+    # -- field tuning ---------------------------------------------------------------------
+    def _adopt(self, tuning: FieldTuning) -> None:
+        """Copy a validated tuning set onto the attributes the hot paths read."""
+
+        self.bullet_speed = float(tuning.bullet_speed_mps)
+        self.yaw_rate_max = float(tuning.max_yaw_rate)
+        self.pitch_rate_max = float(tuning.max_pitch_rate)
+        self.hold_s = float(tuning.hold_s)
+        self.fresh_s = float(tuning.fresh_s)
+        self.fire_cooldown_s = float(tuning.fire_cooldown_s)
+        self.fire_angle_tol_deg = float(tuning.fire_angle_tol_deg)
+        self.lead_time_scale = float(tuning.lead_time_scale)
+        self.policy_rate_scale = float(tuning.policy_rate_scale)
+        self.aim_bias_yaw_rad, self.aim_bias_pitch_rad = tuning.aim_bias_rad()
+
+    def set_tuning(self, **changes: float) -> FieldTuning:
+        """Validate, apply (and persist, when a tuning file is in use) one or more knobs."""
+
+        if self._tuning_store is not None:
+            self.tuning = self._tuning_store.set(**changes)
+        else:
+            self.tuning = self.tuning.apply(**changes)
+        self._adopt(self.tuning)
+        return self.tuning
+
+    def _sync_tuning(self) -> None:
+        """Pick up an edit made to the tuning file by another process (the CLI)."""
+
+        if self._tuning_store is None:
+            return
+        latest = self._tuning_store.get()
+        if latest != self.tuning:
+            self.tuning = latest
+            self._adopt(latest)
 
     # -- detector ------------------------------------------------------------------------
     def detect(self, image_bgr: np.ndarray) -> list[Detection]:
@@ -315,10 +364,16 @@ class AutoAimPipeline:
             rho = math.hypot(p[0], p[1])
             az = math.atan2(p[1], p[0])
             el = math.atan2(p[2], rho) - pitch
-            flight = rng / max(self.bullet_speed, 1e-3) + self.latency_s
+            # the predicted flight time is what the lead (and the gravity drop) scales with, so it is
+            # the knob for "the group lands short/long" on the range
+            flight = (rng / max(self.bullet_speed, 1e-3) + self.latency_s) * self.lead_time_scale
             lead = world_to_yaw @ self.lead_point(position, tr.velocity, flight)
             lead_az = math.atan2(lead[1], lead[0])
             lead_el = math.atan2(lead[2], math.hypot(lead[0], lead[1])) - pitch
+            # a positive yaw bias means "aim further left", so the commanded aim point moves right in
+            # the observation; same sign convention the tuning CLI documents
+            lead_az -= self.aim_bias_yaw_rad
+            lead_el -= self.aim_bias_pitch_rad
             v = world_to_yaw @ tr.velocity
             range_rate = float(np.dot(v, p) / rng)
             az_rate = (p[0] * v[1] - p[1] * v[0]) / max(rho ** 2, 1e-6) - yaw_rate
@@ -381,6 +436,34 @@ class AutoAimPipeline:
         cmd.debug["detections"] = len(dets)
         return cmd
 
+    def _aim_error_deg(self, t: float, yaw: float) -> float:
+        """Angle between the bore at the current gimbal angles and the commanded aim point.
+
+        The twin gates the trigger on exactly this ("fire only when the bore is within 3 deg of the aim
+        direction", ``sim2sim_eval``), and ``MISALIGNED_FIRE_DEG`` has sat in this file unused since it
+        was added -- the gate was never wired to it.  The superelevation a shot needs counts as error
+        here, which is the point: the trigger waits until the gimbal is actually on the aim point.
+        """
+
+        newest = None
+        for track in self.tracks:
+            if track.seen and (newest is None or track.stamp > newest.stamp):
+                newest = track
+        if newest is None:
+            return float("inf")
+        elapsed = max(t - newest.stamp, 0.0)
+        if newest.age + elapsed >= self.hold_s:
+            return float("inf")
+        position = newest.position + newest.velocity * elapsed
+        rng = float(np.linalg.norm(position))
+        if rng < 1e-3:
+            return float("inf")
+        flight = (rng / max(self.bullet_speed, 1e-3) + self.latency_s) * self.lead_time_scale
+        aim = self.lead_point(position, newest.velocity, flight)
+        cy, sy = math.cos(yaw), math.sin(yaw)
+        world_to_yaw = np.array([[cy, sy, 0.0], [-sy, cy, 0.0], [0.0, 0.0, 1.0]])
+        bore = world_to_yaw @ aim
+        return math.degrees(math.atan2(math.hypot(bore[1], bore[2]), max(float(bore[0]), 1e-9)))
     def command(self, t: float, yaw: float, pitch: float, yaw_rate: float = 0.0,
                 pitch_rate: float = 0.0) -> Command:
         """Run only the policy. No capture, detector, or ROS/hardware I/O here."""
@@ -394,6 +477,7 @@ class AutoAimPipeline:
             self.t0 = t
         dt = t - self._last_t if self._last_t is not None else 0.0
         self._last_t = t
+        self._sync_tuning()                    # pick up a trim edited from the CLI, no restart
         self.fire_timer = max(0.0, self.fire_timer - dt)
         obs = self.build_obs(t, yaw, pitch, yaw_rate, pitch_rate)
         if not np.isfinite(obs).all():
@@ -418,13 +502,19 @@ class AutoAimPipeline:
             action = np.zeros(3)
         else:
             action = np.clip(action, -1., 1.)
-        yaw_cmd = float(action[0]) * self.yaw_rate_max
-        pitch_cmd = float(action[1]) * self.pitch_rate_max
-        fire = bool(action[2] > 0.0) and tracking and fresh and self.fire_timer <= 0.0
+        aim_error_deg = self._aim_error_deg(t, yaw)
+        yaw_cmd = float(np.clip(float(action[0]) * self.yaw_rate_max * self.policy_rate_scale,
+                                -self.yaw_rate_max, self.yaw_rate_max))
+        pitch_cmd = float(np.clip(float(action[1]) * self.pitch_rate_max * self.policy_rate_scale,
+                                  -self.pitch_rate_max, self.pitch_rate_max))
+        fire = (bool(action[2] > 0.0) and tracking and fresh and self.fire_timer <= 0.0
+                and aim_error_deg <= self.fire_angle_tol_deg)
         if fire:
-            self.fire_timer = FIRE_COOLDOWN_S
+            self.fire_timer = self.fire_cooldown_s
         self.last_action = action
         return Command(yaw_cmd, pitch_cmd, fire, tracking,
                        sum(1 for tr in self.tracks
                            if tr.seen and tr.age + max(t - tr.stamp, 0.) < self.hold_s),
-                       {"omega": self.omega, "fresh": fresh, "valid_action": bool(valid_action)})
+                       {"omega": self.omega, "fresh": fresh, "valid_action": bool(valid_action),
+                        "aim_error_deg": aim_error_deg,
+                        "fire_angle_tol_deg": self.fire_angle_tol_deg})
