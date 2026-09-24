@@ -42,6 +42,8 @@ AXES = [
     ("bullet_speed_mps", "a muzzle-speed measurement (or a known-speed measurement per shot)"),
     ("dispersion_mrad", "shot impact points, so aim and impact can be compared"),
     ("rate_gain", "a VELOCITY or torque command; differencing a position command is dominated by jitter"),
+    ("range_m", "the target POSITION (or at least its range), not only the unit direction -- the logged "
+                "command cannot substitute for it, see the note in FIELD_CAPTURE_CHECKLIST.md"),
 ]
 
 
