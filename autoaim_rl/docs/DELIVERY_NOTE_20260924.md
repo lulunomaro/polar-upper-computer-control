@@ -47,7 +47,7 @@
 | `mujoco_candidate_screen.json` | 六个候选在 MuJoCo 的 KEEP/DROP 筛查 |
 | `robustness_report*.{md,json}` + `ood_curves*.json` | §23 预算门与退化曲线 |
 | `real_conditions_v47_s5.json` | 按实车日志条件（延迟/有效帧率/失明段/假目标/带宽）压测 |
-| `real_trace_replay.json` | 35k 步实车流回放（帧约定待上游确认，见 `REAL_TRACE_REPLAY_20260924.md`） |
+| `real_trace_replay.json` | 35k 步实车流回放 —— **注意：`geometry: direction_only`，不是策略评测**。该文件里 `dx,dy,dz` 实测是**单位方向**（每个有限行 |d|=1，100%），距离缺失，所以观测里的位置被按 1 m 填入；工具现在默认**拒绝**这种输入，这份产物是在显式 `--allow-direction-only` 下生成的，其数字**不得当作命中/瞄准结论引用**。真正需要的是带距离的一列，见 `FIELD_CAPTURE_CHECKLIST.md` |
 
 ## 已知限制（不得当成已解决）
 

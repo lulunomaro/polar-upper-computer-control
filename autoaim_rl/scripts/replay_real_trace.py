@@ -2,7 +2,10 @@
 
 `build_artifacts/aa_trace*.csv` (archived on this branch from the 2026-09-22..24 rounds) carries, at about
 100 Hz: `t`, `yaw`, `pitch`, `yaw_vel`, `ref_yaw`, `ref_pitch`, `aim_mode`, `mode`, `out_active`, `err`,
-`dx`, `dy`, `dz`, `ctrl`, `ff_yaw`.  `dx/dy/dz` is the bridge's aim point relative to the robot, and
+`dx`, `dy`, `dz`, `ctrl`, `ff_yaw`.  **Measured 2026-09-24: `dx/dy/dz` is a UNIT direction, not an aim
+point** -- every finite row of every archived trace has |d| = 1.000 to within 1e-3 (100 % of them), so the
+target's RANGE is absent from the file.  The bridge's aim point relative to the robot is that direction
+times a range the archive never recorded, and
 `ctrl` is upstream validity.
 
 This runs the exported policy over that stream exactly the way the deployment bridge would
@@ -44,6 +47,26 @@ for path in (ROOT, ROOT / "scripts"):
 from deployment.pnp_bridge import PlateSample, PnpActorBridge  # noqa: E402
 
 
+def geometry_warning(rows: list[dict]) -> str | None:
+    """Return a warning when dx,dy,dz looks like a unit direction rather than a position.
+
+    Feeding a unit vector where the observation expects metres tells the policy the target is 1 m away
+    regardless of the truth, which is why an earlier replay of these files produced nonsense geometry.  The
+    caller has to opt in explicitly (--allow-direction-only) so the numbers cannot be mistaken for a policy
+    evaluation afterwards.
+    """
+
+    mags = [math.sqrt(r["dx"] ** 2 + r["dy"] ** 2 + r["dz"] ** 2) for r in rows
+            if all(math.isfinite(r[k]) for k in ("dx", "dy", "dz"))]
+    if not mags:
+        return None
+    near_one = sum(1 for m in mags if abs(m - 1.0) < 1e-3)
+    if near_one / len(mags) > 0.95:
+        return (f"{near_one}/{len(mags)} finite rows are unit-norm: dx,dy,dz is a DIRECTION, so the range "
+                f"is missing from this file and the observation cannot be built faithfully")
+    return None
+
+
 def read_trace(path: Path, max_rows: int | None = None) -> list[dict]:
     rows = []
     with path.open("r", encoding="utf8", newline="") as handle:
@@ -68,8 +91,16 @@ def read_trace(path: Path, max_rows: int | None = None) -> list[dict]:
 
 def replay(path: Path, onnx: str, base_lead: str, max_rows: int | None = None,
            valid_threshold: float = 0.5, obs_out: Path | None = None,
-           frame: str = "bore") -> dict:
+           frame: str = "bore", allow_direction_only: bool = False) -> dict:
     rows = read_trace(path, max_rows)
+    warning = geometry_warning(rows)
+    if warning and not allow_direction_only:
+        raise SystemExit(
+            f"{path.name}: {warning}.\n"
+            f"  The archived traces store a unit direction, so the observation cannot be built faithfully.\n"
+            f"  Pass --allow-direction-only to run anyway; the output JSON will record that the geometry is\n"
+            f"  direction-only and that the numbers are NOT a policy evaluation.")
+    geometry_mode = "direction_only" if warning else "position"
     bridge = PnpActorBridge(onnx, base_lead=base_lead)
     bridge.reset()
     last_pos = None
@@ -146,6 +177,10 @@ def replay(path: Path, onnx: str, base_lead: str, max_rows: int | None = None,
         "reasons": reasons,
         "hidden_norm_max": float(np.max(norms)) if norms else float("nan"),
         "log_err_median_deg": float(np.rad2deg(np.median(errs))) if errs else float("nan"),
+        "geometry": geometry_mode,
+        "geometry_note": (None if geometry_mode == "position" else
+                          "dx,dy,dz is a unit direction scaled by an UNKNOWN range: these numbers are not "
+                          "a policy evaluation and must not be quoted as one"),
     }
 
 
@@ -162,6 +197,10 @@ def main(argv=None) -> int:
                          "into the actor's muzzle-centred bore frame using the logged joint angles and "
                          "the bridge's own `err = wrap(yaw_world - att_yaw)` relation; 'world' takes the "
                          "columns at face value (what the first replay attempt did, and it saturates)")
+    ap.add_argument("--allow-direction-only", action="store_true",
+                    help="run even though dx,dy,dz is a unit direction (see the module docstring); the "
+                         "output records that the geometry is direction-only and that the numbers are not "
+                         "a policy evaluation")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     reports = []
@@ -175,6 +214,7 @@ def main(argv=None) -> int:
         obs_out = (Path(args.obs_out) if args.obs_out and len(args.trace) == 1
                    else None)
         report = replay(path, args.onnx, args.base_lead, args.max_rows, obs_out=obs_out,
+                        allow_direction_only=args.allow_direction_only,
                         frame=args.frame)
         reports.append(report)
         print(f"{path.name:34s} {report['rows']:6d} {report['valid_fraction']:6.2f} "
