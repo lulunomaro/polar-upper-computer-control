@@ -1,0 +1,366 @@
+{
+  "engine": "mujoco",
+  "onnx": "exports\\actor.onnx",
+  "base_lead": "ring_track",
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "seconds": 6.0,
+  "dt": 0.01,
+  "camera_hz": 30.0,
+  "latency_ms": null,
+  "rows": {
+    "sine 0 +-5 rad/s, 1 Hz": {
+      "spin_rad_s": 0.0,
+      "seconds": 6.0,
+      "hits": 51,
+      "shots": 108,
+      "hit_rate": 0.4722222222222222,
+      "hit_rate_mean": 0.46967090929939226,
+      "hit_rate_spread": 0.19005847953216376,
+      "mean_aim_error_deg": 3.0510498458669137,
+      "frames_seen": 445,
+      "frames_dropped": 0,
+      "per_seed": [
+        {
+          "spin_rad_s": 0.0,
+          "seed": 1,
+          "seconds": 6.0,
+          "shots": 38,
+          "hits": 22,
+          "hit_rate": 0.5789473684210527,
+          "mean_aim_error_deg": 2.985027394305417,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 0.0,
+          "seed": 2,
+          "seconds": 6.0,
+          "shots": 34,
+          "hits": 15,
+          "hit_rate": 0.4411764705882353,
+          "mean_aim_error_deg": 3.06892961274242,
+          "frames_seen": 149,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 0.0,
+          "seed": 3,
+          "seconds": 6.0,
+          "shots": 36,
+          "hits": 14,
+          "hit_rate": 0.3888888888888889,
+          "mean_aim_error_deg": 3.099192530552905,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        }
+      ],
+      "reference_delta0_rate": 0.4051724137931034,
+      "reference_delta0_hits": 47,
+      "head_rate": 0.06704980842911878
+    },
+    "sine 0 +-10 rad/s, 1 Hz": {
+      "spin_rad_s": 0.0,
+      "seconds": 6.0,
+      "hits": 47,
+      "shots": 109,
+      "hit_rate": 0.43119266055045874,
+      "hit_rate_mean": 0.4309309309309309,
+      "hit_rate_spread": 0.1111111111111111,
+      "mean_aim_error_deg": 3.2285991676499357,
+      "frames_seen": 445,
+      "frames_dropped": 0,
+      "per_seed": [
+        {
+          "spin_rad_s": 0.0,
+          "seed": 1,
+          "seconds": 6.0,
+          "shots": 36,
+          "hits": 13,
+          "hit_rate": 0.3611111111111111,
+          "mean_aim_error_deg": 3.116931046323114,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 0.0,
+          "seed": 2,
+          "seconds": 6.0,
+          "shots": 37,
+          "hits": 17,
+          "hit_rate": 0.4594594594594595,
+          "mean_aim_error_deg": 3.336189617571782,
+          "frames_seen": 149,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 0.0,
+          "seed": 3,
+          "seconds": 6.0,
+          "shots": 36,
+          "hits": 17,
+          "hit_rate": 0.4722222222222222,
+          "mean_aim_error_deg": 3.2326768390549105,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        }
+      ],
+      "reference_delta0_rate": 0.43478260869565216,
+      "reference_delta0_hits": 50,
+      "head_rate": -0.0035899481451934223
+    },
+    "sine 0 +-20 rad/s, 1 Hz": {
+      "spin_rad_s": 0.0,
+      "seconds": 6.0,
+      "hits": 47,
+      "shots": 115,
+      "hit_rate": 0.40869565217391307,
+      "hit_rate_mean": 0.40823211875843457,
+      "hit_rate_spread": 0.09311740890688264,
+      "mean_aim_error_deg": 3.155764337140461,
+      "frames_seen": 445,
+      "frames_dropped": 0,
+      "per_seed": [
+        {
+          "spin_rad_s": 0.0,
+          "seed": 1,
+          "seconds": 6.0,
+          "shots": 38,
+          "hits": 14,
+          "hit_rate": 0.3684210526315789,
+          "mean_aim_error_deg": 3.078892394267952,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 0.0,
+          "seed": 2,
+          "seconds": 6.0,
+          "shots": 39,
+          "hits": 18,
+          "hit_rate": 0.46153846153846156,
+          "mean_aim_error_deg": 3.260891435458316,
+          "frames_seen": 149,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 0.0,
+          "seed": 3,
+          "seconds": 6.0,
+          "shots": 38,
+          "hits": 15,
+          "hit_rate": 0.39473684210526316,
+          "mean_aim_error_deg": 3.127509181695115,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        }
+      ],
+      "reference_delta0_rate": 0.45161290322580644,
+      "reference_delta0_hits": 56,
+      "head_rate": -0.04291725105189337
+    },
+    "sine 10 +-10 rad/s, 0.5 Hz": {
+      "spin_rad_s": 10.0,
+      "seconds": 6.0,
+      "hits": 62,
+      "shots": 118,
+      "hit_rate": 0.5254237288135594,
+      "hit_rate_mean": 0.5254273504273504,
+      "hit_rate_spread": 0.1282051282051282,
+      "mean_aim_error_deg": 3.2723280478795194,
+      "frames_seen": 445,
+      "frames_dropped": 0,
+      "per_seed": [
+        {
+          "spin_rad_s": 10.0,
+          "seed": 1,
+          "seconds": 6.0,
+          "shots": 39,
+          "hits": 23,
+          "hit_rate": 0.5897435897435898,
+          "mean_aim_error_deg": 3.2902976477455432,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 10.0,
+          "seed": 2,
+          "seconds": 6.0,
+          "shots": 39,
+          "hits": 18,
+          "hit_rate": 0.46153846153846156,
+          "mean_aim_error_deg": 3.225149045279992,
+          "frames_seen": 149,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 10.0,
+          "seed": 3,
+          "seconds": 6.0,
+          "shots": 40,
+          "hits": 21,
+          "hit_rate": 0.525,
+          "mean_aim_error_deg": 3.301537450613024,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        }
+      ],
+      "reference_delta0_rate": 0.5,
+      "reference_delta0_hits": 60,
+      "head_rate": 0.025423728813559365
+    },
+    "sine 10 +-10 rad/s, 1 Hz": {
+      "spin_rad_s": 10.0,
+      "seconds": 6.0,
+      "hits": 57,
+      "shots": 118,
+      "hit_rate": 0.4830508474576271,
+      "hit_rate_mean": 0.4828895252515278,
+      "hit_rate_spread": 0.014120667522464714,
+      "mean_aim_error_deg": 3.316747154460579,
+      "frames_seen": 445,
+      "frames_dropped": 0,
+      "per_seed": [
+        {
+          "spin_rad_s": 10.0,
+          "seed": 1,
+          "seconds": 6.0,
+          "shots": 39,
+          "hits": 19,
+          "hit_rate": 0.48717948717948717,
+          "mean_aim_error_deg": 3.2932517882053114,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 10.0,
+          "seed": 2,
+          "seconds": 6.0,
+          "shots": 41,
+          "hits": 20,
+          "hit_rate": 0.4878048780487805,
+          "mean_aim_error_deg": 3.1823522565007027,
+          "frames_seen": 149,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 10.0,
+          "seed": 3,
+          "seconds": 6.0,
+          "shots": 38,
+          "hits": 18,
+          "hit_rate": 0.47368421052631576,
+          "mean_aim_error_deg": 3.474637418675723,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        }
+      ],
+      "reference_delta0_rate": 0.5203252032520326,
+      "reference_delta0_hits": 64,
+      "head_rate": -0.03727435579440547
+    },
+    "sine 10 +-10 rad/s, 2 Hz": {
+      "spin_rad_s": 10.0,
+      "seconds": 6.0,
+      "hits": 52,
+      "shots": 110,
+      "hit_rate": 0.4727272727272727,
+      "hit_rate_mean": 0.4681917211328976,
+      "hit_rate_spread": 0.16764705882352948,
+      "mean_aim_error_deg": 3.3188108384913355,
+      "frames_seen": 445,
+      "frames_dropped": 0,
+      "per_seed": [
+        {
+          "spin_rad_s": 10.0,
+          "seed": 1,
+          "seconds": 6.0,
+          "shots": 40,
+          "hits": 22,
+          "hit_rate": 0.55,
+          "mean_aim_error_deg": 3.4000590737842606,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 10.0,
+          "seed": 2,
+          "seconds": 6.0,
+          "shots": 34,
+          "hits": 13,
+          "hit_rate": 0.38235294117647056,
+          "mean_aim_error_deg": 3.116969609928983,
+          "frames_seen": 149,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 10.0,
+          "seed": 3,
+          "seconds": 6.0,
+          "shots": 36,
+          "hits": 17,
+          "hit_rate": 0.4722222222222222,
+          "mean_aim_error_deg": 3.4394038317607625,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        }
+      ],
+      "reference_delta0_rate": 0.4827586206896552,
+      "reference_delta0_hits": 56,
+      "head_rate": -0.010031347962382475
+    },
+    "sine 15 +-15 rad/s, 1 Hz (reverses)": {
+      "spin_rad_s": 15.0,
+      "seconds": 6.0,
+      "hits": 61,
+      "shots": 120,
+      "hit_rate": 0.5083333333333333,
+      "hit_rate_mean": 0.5085209505941214,
+      "hit_rate_spread": 0.18597560975609756,
+      "mean_aim_error_deg": 3.263236031218936,
+      "frames_seen": 445,
+      "frames_dropped": 0,
+      "per_seed": [
+        {
+          "spin_rad_s": 15.0,
+          "seed": 1,
+          "seconds": 6.0,
+          "shots": 39,
+          "hits": 18,
+          "hit_rate": 0.46153846153846156,
+          "mean_aim_error_deg": 3.25200130530295,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 15.0,
+          "seed": 2,
+          "seconds": 6.0,
+          "shots": 41,
+          "hits": 18,
+          "hit_rate": 0.43902439024390244,
+          "mean_aim_error_deg": 3.234751461717634,
+          "frames_seen": 149,
+          "frames_dropped": 0
+        },
+        {
+          "spin_rad_s": 15.0,
+          "seed": 3,
+          "seconds": 6.0,
+          "shots": 40,
+          "hits": 25,
+          "hit_rate": 0.625,
+          "mean_aim_error_deg": 3.302955326636224,
+          "frames_seen": 148,
+          "frames_dropped": 0
+        }
+      ],
+      "reference_delta0_rate": 0.4426229508196721,
+      "reference_delta0_hits": 54,
+      "head_rate": 0.06571038251366118
+    }
+  }
+}

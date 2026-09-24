@@ -1,0 +1,9 @@
+scenario                            shots   hits  hit rate  spread Delta=0 rate  aim err
+sine 0 +-5 rad/s, 1 Hz                108     51     0.472   0.190        0.405    3.05deg
+sine 0 +-10 rad/s, 1 Hz               109     47     0.431   0.111        0.435    3.23deg
+sine 0 +-20 rad/s, 1 Hz               115     47     0.409   0.093        0.452    3.16deg
+sine 10 +-10 rad/s, 0.5 Hz            118     62     0.525   0.128        0.500    3.27deg
+sine 10 +-10 rad/s, 1 Hz              118     57     0.483   0.014        0.520    3.32deg
+sine 10 +-10 rad/s, 2 Hz              110     52     0.473   0.168        0.483    3.32deg
+sine 15 +-15 rad/s, 1 Hz (reverses)    120     61     0.508   0.186        0.443    3.26deg
+[spin-sine-mujoco] wrote evaluation\reports\spin_sine_mujoco.json

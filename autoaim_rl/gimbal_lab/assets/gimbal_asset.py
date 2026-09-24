@@ -132,7 +132,8 @@ class ChainTargetRing:
     def __init__(self, distance_m: float = 5.0, height_m: float = 0.35,
                  ring_radius_m: float = 0.3205, spin_rad_s: float = 6.0,
                  velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
-                 spin_accel_rad_s2: float = 0.0) -> None:
+                 spin_accel_rad_s2: float = 0.0,
+                 spin_sine_amp_rad_s: float = 0.0, spin_sine_hz: float = 0.0) -> None:
         self.distance = float(distance_m)
         self.height = float(height_m)
         self.radius = float(ring_radius_m)
@@ -141,13 +142,34 @@ class ChainTargetRing:
         # the "Translation", "Spin + move" and "Spin reversal" rows the goal asks for.
         self.velocity = np.asarray(velocity_mps, dtype=float).reshape(3)
         self.spin_accel = float(spin_accel_rad_s2)
+        # goal 9 "variable spin": omega(t) = spin + amp * sin(2*pi*f*t), integrated in closed form.
+        # The rate is *not* clipped, so a large amplitude really reverses the ring through zero --
+        # the same convention as the twin (gimbal_lab/envs/chain_vec_env.py).  Default 0 keeps every
+        # earlier scenario bit-identical.
+        self.spin_sine_amp = float(spin_sine_amp_rad_s)
+        self.spin_sine_hz = float(spin_sine_hz)
         self.time_offset = float(spin_rad_s) ** 2 / (2.0 * abs(spin_accel_rad_s2)) \
             if spin_accel_rad_s2 != 0.0 else 0.0
 
-    def state(self, t: float) -> tuple[np.ndarray, np.ndarray]:
-        centre = np.array([self.distance, 0.0, self.height]) + self.velocity * t
+    def rate(self, t: float) -> float:
+        """Instantaneous ring rate at time ``t`` (rad/s), before any direction sign is applied."""
+        omega = self.spin + self.spin_accel * t if self.spin_accel != 0.0 else self.spin
+        if self.spin_sine_amp != 0.0 and self.spin_sine_hz > 0.0:
+            omega += self.spin_sine_amp * math.sin(2.0 * math.pi * self.spin_sine_hz * t)
+        return omega
+
+    def phase(self, t: float) -> float:
         phase = (self.spin * t + 0.5 * self.spin_accel * t * t if self.spin_accel != 0.0
                  else self.spin * t)
+        if self.spin_sine_amp != 0.0 and self.spin_sine_hz > 0.0:
+            # int_0^t amp*sin(2*pi*f*s) ds with the offset chosen so phase(0) == 0
+            w = 2.0 * math.pi * self.spin_sine_hz
+            phase += (self.spin_sine_amp / w) * (1.0 - math.cos(w * t))
+        return phase
+
+    def state(self, t: float) -> tuple[np.ndarray, np.ndarray]:
+        centre = np.array([self.distance, 0.0, self.height]) + self.velocity * t
+        phase = self.phase(t)
         angles = np.array([0.0, 0.5 * math.pi, math.pi, 1.5 * math.pi]) + phase
         normals = np.stack([np.cos(angles), np.sin(angles), np.zeros_like(angles)], axis=-1)
         return centre + self.radius * normals, normals

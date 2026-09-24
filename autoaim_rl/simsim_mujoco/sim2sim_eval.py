@@ -97,13 +97,38 @@ class ForceFirePolicy:
         return delta, bool(valid)
 
 
+def aggregate(runs: list[dict]) -> dict:
+    """Mean and spread of one scenario over several seeds (same shape as a single run).
+
+    ``hit_rate`` is pooled (total hits / total shots) rather than a mean of ratios, so a seed that
+    happened to fire twice as often does not get the same weight as the others.
+    """
+    hits = sum(int(r["hits"]) for r in runs)
+    shots = sum(int(r["shots"]) for r in runs)
+    rates = [float(r["hit_rate"]) for r in runs]
+    return {
+        "spin_rad_s": runs[0]["spin_rad_s"],
+        "seconds": runs[0].get("seconds", None),
+        "hits": hits,
+        "shots": shots,
+        "hit_rate": (hits / shots) if shots else 0.0,
+        "hit_rate_mean": float(np.mean(rates)),
+        "hit_rate_spread": float(max(rates) - min(rates)),
+        "mean_aim_error_deg": float(np.mean([r["mean_aim_error_deg"] for r in runs])),
+        "frames_seen": int(sum(int(r["frames_seen"]) for r in runs)),
+        "frames_dropped": int(sum(int(r["frames_dropped"]) for r in runs)),
+        "per_seed": runs,
+    }
+
+
 def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
                  seed: int = 0, distance_m: float = 5.0,
                  bullet_speed_mps: float = 25.0, debug: bool = False,
                  camera_hz: float = 30.0, latency_ms: float | None = None,
                  base_lead: str = "cv", ring_radius_m: float = 0.3205,
                  target_velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
-                 spin_accel_rad_s2: float = 0.0, dropout_p: float | None = None,
+                 spin_accel_rad_s2: float = 0.0, spin_sine_amp_rad_s: float = 0.0,
+                 spin_sine_hz: float = 0.0, dropout_p: float | None = None,
                  max_age_s: float = 0.12, obs_log: list | None = None,
                  stale_hold_s: float | None = None,
                  static_gate_omega: float | None = None,
@@ -111,7 +136,9 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s,
                            velocity_mps=target_velocity_mps,
-                           spin_accel_rad_s2=spin_accel_rad_s2)
+                           spin_accel_rad_s2=spin_accel_rad_s2,
+                           spin_sine_amp_rad_s=spin_sine_amp_rad_s,
+                           spin_sine_hz=spin_sine_hz)
     sensor_cfg = (VirtualPnPConfig(latency_s=(latency_ms / 1000.0, latency_ms / 1000.0))
                   if latency_ms is not None else VirtualPnPConfig())
     if dropout_p is not None:
@@ -300,8 +327,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 # channel the actor's observation does not carry (REGIME_SELECTOR_20260924.md): the twin
                 # says a truth-omega gate is worth +0.74 hits/episode, and this measures the same thing in
                 # the independent engine.
-                truth_rate = (abs(float(ring.spin) + float(ring.spin_accel) * t)
-                              if ring.spin_accel else abs(float(ring.spin)))
+                truth_rate = abs(float(ring.rate(t)))
                 if truth_rate < float(static_gate_omega_truth):
                     delta = np.zeros_like(delta)
             if (static_gate_omega is not None and base_lead in ("ring", "ring_track")
@@ -350,6 +376,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                        1.0 if fire_req else -1.0]
     return {
         "spin_rad_s": spin_rad_s,
+        "seed": int(seed),
+        "seconds": float(seconds),
         "shots": shots,
         "hits": hits,
         "hit_rate": (hits / shots) if shots else 0.0,
@@ -365,7 +393,11 @@ def main(argv=None) -> int:
     ap.add_argument("--onnx", default=str(ROOT / "exports" / "actor.onnx"))
     ap.add_argument("--spins", type=float, nargs="+", default=[0.0, 5.0, 10.0, 15.0, 20.0])
     ap.add_argument("--seconds", type=float, default=3.0)
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=0,
+                    help="single scenario seed (kept for compatibility; --seeds overrides)")
+    ap.add_argument("--seeds", type=int, nargs="+", default=None,
+                    help="run every spin once per seed and report the mean plus its spread -- the "
+                         "same strict protocol the twin-side tables use")
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "mujoco_eval.json"))
     ap.add_argument("--debug", action="store_true")
     ap.add_argument("--force_fire", action="store_true",
@@ -383,6 +415,11 @@ def main(argv=None) -> int:
                     help="lateral target speed in m/s (goal 22 'translation' / 'spin + move')")
     ap.add_argument("--spin_accel", type=float, default=0.0,
                     help="ring angular acceleration in rad/s^2 (goal 22 'spin reversal' proxy)")
+    ap.add_argument("--spin_sine_amp", type=float, default=0.0,
+                    help="goal 9 'variable spin': omega(t) = spin + amp*sin(2*pi*f*t), not clipped, "
+                         "so a large amplitude reverses the ring through zero")
+    ap.add_argument("--spin_sine_hz", type=float, default=0.0,
+                    help="frequency of --spin_sine_amp in Hz (0 disables)")
     ap.add_argument("--dropout_p", type=float, default=None,
                     help="per-frame PnP dropout probability (goal 22 'PnP dropout')")
     ap.add_argument("--static_gate_omega_truth", type=float, default=None,
@@ -392,16 +429,21 @@ def main(argv=None) -> int:
     policy = (OnnxPolicy(args.onnx) if args.policy == "onnx" else BaselinePolicy())
     if args.force_fire:
         policy = ForceFirePolicy(policy)
-    results = {f"spin_{s:g}_rad_s": run_scenario(s, policy, seconds=args.seconds, seed=args.seed,
-                                                 debug=args.debug, camera_hz=args.camera_hz,
-                                                 latency_ms=args.latency_ms,
-                                                 base_lead=args.base_lead,
-                                                 bullet_speed_mps=args.bullet_speed,
-                                                 target_velocity_mps=(0.0, args.target_vy, 0.0),
-                                                 spin_accel_rad_s2=args.spin_accel,
-                                                 dropout_p=args.dropout_p,
-                                                 static_gate_omega_truth=args.static_gate_omega_truth)
-               for s in args.spins}
+    seeds = list(args.seeds) if args.seeds else [args.seed]
+
+    def once(spin: float, seed: int) -> dict:
+        return run_scenario(spin, policy, seconds=args.seconds, seed=seed, debug=args.debug,
+                            camera_hz=args.camera_hz, latency_ms=args.latency_ms,
+                            base_lead=args.base_lead, bullet_speed_mps=args.bullet_speed,
+                            target_velocity_mps=(0.0, args.target_vy, 0.0),
+                            spin_accel_rad_s2=args.spin_accel,
+                            spin_sine_amp_rad_s=args.spin_sine_amp,
+                            spin_sine_hz=args.spin_sine_hz, dropout_p=args.dropout_p,
+                            static_gate_omega_truth=args.static_gate_omega_truth)
+
+    per_seed = {f"spin_{spin:g}_rad_s": [once(spin, seed) for seed in seeds] for spin in args.spins}
+    results = {name: (runs[0] if len(runs) == 1 else aggregate(runs))
+               for name, runs in per_seed.items()}
     report = {"engine": "mujoco", "policy": args.policy,
               "policy_path": args.onnx if args.policy == "onnx" else None,
               "asset": "gimbal_lab/assets/gimbal.xml", "seconds": args.seconds,
@@ -413,7 +455,10 @@ def main(argv=None) -> int:
               "target_vy_mps": args.target_vy,
               "spin_accel_rad_s2": args.spin_accel,
               "dropout_p": args.dropout_p,
+              "spin_sine_amp_rad_s": args.spin_sine_amp,
+              "spin_sine_hz": args.spin_sine_hz,
               "static_gate_omega_truth": args.static_gate_omega_truth,
+              "seeds": seeds,
               "scenarios": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
