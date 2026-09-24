@@ -5,7 +5,7 @@ same MJCF asset and the same PID / observation / ballistic code, so a gap is an
 engine-or-model gap, not two different toy models.
 
 Sources: twin and MuJoCo columns both from `eval_best_actor.json`
-(policy `checkpoints\best_actor.pt`, `scored_with` = `{"base_lead": "ring_track", "dr_extra": false, "two_plate_frac": 0.0, "spin_accel_max": 0.0, "static_frac": 0.0, "dropout_p_max": 0.0, "target_motion": "static", "near_frac": 0.0, "far_frac": 0.25}`),
+(policy `checkpoints\best_actor.pt`, `scored_with` = `{"base_lead": "ring_track", "dr_extra": false, "two_plate_frac": 0.0, "spin_accel_max": 0.0, "static_frac": 0.0, "dropout_p_max": 0.0, "dropout_p": null, "target_motion": "static", "near_frac": 0.0, "far_frac": 0.25, "damping_ratio_range": [1.0, 1.0]}`),
 so the twin columns describe the *same* checkpoint the MuJoCo columns do.
 
 | scenario | twin RL | twin Delta=0 | MuJoCo RL (learned fire) | MuJoCo Delta=0 | gap |

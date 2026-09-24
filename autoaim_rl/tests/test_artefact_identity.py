@@ -71,3 +71,16 @@ def test_the_conformance_index_points_at_the_current_delivery():
         assert path.exists(), name
         assert hashlib.sha256(path.read_bytes()).hexdigest() == current, (
             f"GOAL_CONFORMANCE.md equates checkpoints/best_actor.pt with {name}, but they differ")
+
+
+def test_the_top_level_verdict_is_not_older_than_the_table_it_quotes():
+    """FINAL_VERDICT.md embeds a copy of the twelve-row table, and on 2026-09-25 it was four hours
+    stale: written 17:51, table regenerated 21:16 after the row-definition fix, so the verdict still
+    showed the pre-alignment Translation (-0.114) and Spin+move (-0.357) rows.  Quoting a table means
+    quoting *that* table -- re-run scripts/final_verdict.py after regenerating one."""
+
+    verdict = (REPORTS / "FINAL_VERDICT.md").stat().st_mtime
+    table = (REPORTS / "sim2sim_acceptance_best_actor.json").stat().st_mtime
+    assert verdict >= table, (
+        "FINAL_VERDICT.md is older than sim2sim_acceptance_best_actor.json; re-run "
+        "scripts/final_verdict.py so the verdict quotes the current table")

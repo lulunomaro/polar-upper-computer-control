@@ -301,8 +301,13 @@
     "spin_accel_max": 0.0,
     "static_frac": 0.0,
     "dropout_p_max": 0.0,
+    "dropout_p": null,
     "target_motion": "static",
     "near_frac": 0.0,
-    "far_frac": 0.25
+    "far_frac": 0.25,
+    "damping_ratio_range": [
+      1.0,
+      1.0
+    ]
   }
 }

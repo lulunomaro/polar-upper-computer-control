@@ -22,7 +22,7 @@ spin_20_rad_s      0.400   0.400  0.389
 ```
 scenario           oracle oracle h/ep       B       E  policy
 spin_0_rad_s        0.490        5.20   0.636   0.636   0.539
-spin_5_rad_s        0.421        3.60   0.380   0.380   0.365
+spin_5_rad_s        0.422        3.60   0.380   0.380   0.365
 spin_10_rad_s       0.419        3.79   0.393   0.393   0.403
 spin_15_rad_s       0.405        3.62   0.388   0.388   0.388
 spin_20_rad_s       0.386        3.53   0.393   0.393   0.397
@@ -41,6 +41,7 @@ spin_20_rad_s       0.386        3.53   0.393   0.393   0.397
 [report] depth_error_15pct      hit=0.381 shots=11.2
 [report] near_0p8_1p2m          hit=0.410 shots=9.3
 [report] far_8_12m              hit=0.309 shots=14.2
+[ood] scored_with base_lead=ring_track near/far=0.0/0.25
 [ood] in-distribution hit=0.385  budget=relative drop <= 35%
 axis                        hit    drop  verdict
 far_8_12m                 0.309   19.9%  ok
@@ -48,8 +49,8 @@ omega_25                  0.357    7.3%  ok
 omega_22                  0.369    4.3%  ok
 omega_30                  0.380    1.4%  ok
 depth_error_15pct         0.381    1.1%  ok
-delay_90ms                0.416    0.0%  ok
 delay_120ms               0.405    0.0%  ok
+delay_90ms                0.416    0.0%  ok
 depth_error_10pct         0.389    0.0%  ok
 near_0p8_1p2m             0.410    0.0%  ok
 [ood] all axes within budget
@@ -62,12 +63,12 @@ twin �� = 3 �������� x 128 ���� x 200 ����Mu
 | ���� | twin ������ | twin ����0 | twin ����/�غ� | MuJoCo ������ | MuJoCo ����0 | ����� |
 |---|---|---|---|---|---|---|
 | Static | 0.480 | 0.581 | 6.95 | 0.554 | 0.516 | -0.074 |
-| Translation | 0.109 | 0.187 | 1.18 | 0.223 | 0.249 | -0.114 |
+| Translation | 0.073 | 0.192 | 0.80 | 0.223 | 0.249 | -0.149 |
 | 5 rad/s spin | 0.378 | 0.388 | 4.29 | 0.450 | 0.463 | -0.072 |
 | 10 rad/s spin | 0.382 | 0.389 | 4.48 | 0.486 | 0.408 | -0.105 |
 | 15 rad/s spin | 0.389 | 0.401 | 4.47 | 0.427 | 0.457 | -0.038 |
 | 20 rad/s spin | 0.390 | 0.380 | 3.99 | 0.453 | 0.406 | -0.064 |
-| Spin + move | 0.112 | 0.154 | 1.18 | 0.469 | 0.446 | -0.357 |
+| Spin + move | 0.144 | 0.221 | 1.56 | 0.469 | 0.446 | -0.325 |
 | Spin reversal | 0.377 | 0.384 | 4.25 | 0.394 | 0.378 | -0.017 |
 | PnP dropout 10% | 0.387 | 0.384 | 4.04 | 0.420 | 0.494 | -0.033 |
 | High latency 120 ms | 0.439 | 0.348 | 4.96 | 0.441 | 0.437 | -0.001 |
