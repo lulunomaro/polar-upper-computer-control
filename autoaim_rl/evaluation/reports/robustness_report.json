@@ -3,7 +3,7 @@
     "hit_rate": 0.38545069098472595,
     "shots": 11.2109375,
     "hits": 4.3984375,
-    "aim_error_deg": 14.029302597045898
+    "aim_error_deg": 14.029303550720215
   },
   "delay_90ms": {
     "hit_rate": 0.41564491391181946,
@@ -21,31 +21,31 @@
     "hit_rate": 0.368835985660553,
     "shots": 9.5234375,
     "hits": 3.8203125,
-    "aim_error_deg": 13.770040512084961
+    "aim_error_deg": 13.770042419433594
   },
   "omega_25": {
     "hit_rate": 0.3572104573249817,
     "shots": 9.8359375,
     "hits": 3.9453125,
-    "aim_error_deg": 12.058650016784668
+    "aim_error_deg": 12.0586519241333
   },
   "omega_30": {
     "hit_rate": 0.3799564242362976,
     "shots": 9.65625,
     "hits": 3.640625,
-    "aim_error_deg": 11.56208610534668
+    "aim_error_deg": 11.562056541442871
   },
   "depth_error_10pct": {
     "hit_rate": 0.3888087570667267,
     "shots": 11.171875,
     "hits": 4.2890625,
-    "aim_error_deg": 14.026138305664062
+    "aim_error_deg": 14.026139259338379
   },
   "depth_error_15pct": {
     "hit_rate": 0.3810671269893646,
     "shots": 11.1875,
     "hits": 4.3125,
-    "aim_error_deg": 14.065595626831055
+    "aim_error_deg": 14.065594673156738
   },
   "near_0p8_1p2m": {
     "hit_rate": 0.41030585765838623,
@@ -58,5 +58,22 @@
     "shots": 14.203125,
     "hits": 4.421875,
     "aim_error_deg": 4.641241073608398
+  },
+  "scored_with": {
+    "base_lead": "ring_track",
+    "near_frac": 0.0,
+    "far_frac": 0.25,
+    "axes": [
+      "delay_120ms",
+      "delay_90ms",
+      "depth_error_10pct",
+      "depth_error_15pct",
+      "far_8_12m",
+      "in_distribution",
+      "near_0p8_1p2m",
+      "omega_22",
+      "omega_25",
+      "omega_30"
+    ]
   }
 }

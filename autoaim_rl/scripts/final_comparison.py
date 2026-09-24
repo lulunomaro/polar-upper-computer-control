@@ -124,7 +124,13 @@ def main(argv=None) -> int:
         table[key] = row
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"evaluation_seeds": args.eval_seeds, "scenarios": table}, indent=2)
+    out.write_text(json.dumps({"checkpoints": [str(c) for c in args.checkpoints],
+                               "scored_with": {"num_envs": args.num_envs,
+                                               "steps": args.steps,
+                                               "spins": list(args.spins),
+                                               "memory": not args.no_memory},
+                               "evaluation_seeds": args.eval_seeds,
+                               "scenarios": table}, indent=2)
                    + "\n", encoding="utf8")
     print(f"{'scenario':16s} {'A: CV':>10s} {'B: ring':>10s} {'RL mean':>10s} {'RL spread':>10s}")
     for key, row in table.items():

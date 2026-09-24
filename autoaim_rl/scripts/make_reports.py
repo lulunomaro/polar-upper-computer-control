@@ -235,8 +235,14 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json",
 def write_robustness_report(policy: RecurrentActorCritic, base_lead: str = "cv",
                             near_frac: float = 0.0, far_frac: float = 0.0) -> dict:
     sweep = ood_sweep(policy, base_lead, near_frac, far_frac)
+    payload = dict(sweep)
+    # Identity, because this file is the section 23 gate input: without it the gate cannot tell whose
+    # sweep it is reading, which is exactly how the gate once printed v47_s3 numbers in a v47_s5 verdict
+    # (see the comment in final_verdict.py).  Recorded in the artefact, not only in the file's mtime.
+    payload["scored_with"] = {"base_lead": base_lead, "near_frac": float(near_frac),
+                              "far_frac": float(far_frac), "axes": sorted(sweep)}
     (REPORTS / "robustness_report.json").parent.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "robustness_report.json").write_text(json.dumps(sweep, indent=2) + "\n",
+    (REPORTS / "robustness_report.json").write_text(json.dumps(payload, indent=2) + "\n",
                                                     encoding="utf8")
     base = sweep["in_distribution"]["hit_rate"]
     lines = ["# OOD 鲁棒性报告（goal §23）", "",
