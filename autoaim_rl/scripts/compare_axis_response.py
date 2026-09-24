@@ -61,6 +61,7 @@ def twin_step(step: float, seconds: float, dt: float, bandwidth_hz: float | None
         env.rate_max[:] = 3.0
     if damping_ratio is not None:
         env.damping_ratio[:] = damping_ratio
+        env.refresh_loop_flags()          # the branch flags are cached at reset (see ChainVecEnv)
     target = torch.full((1,), step)
     zero = torch.zeros(1)
     times, yaw = [], []

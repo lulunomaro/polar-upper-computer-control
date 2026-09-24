@@ -163,7 +163,10 @@ def collapse_suspected(policy_hits: float, base_hits: float, floor: float = 0.35
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--iterations", type=int, default=200)
-    ap.add_argument("--num-envs", type=int, default=256)
+    ap.add_argument("--num-envs", type=int, default=256,
+                    help="the twin is launch-bound: several hundred small kernels per step, so the "
+                         "device crossover sits between 256 and 2048 envs (measured, see "
+                         "scripts/bench_device_throughput.py).  Under it CPU is faster than CUDA.")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "rl_train.json"))
@@ -282,6 +285,12 @@ def main(argv=None) -> int:
                     help="raise the target motion with the stage instead of fixing it: stages 0-1 "
                          "static, 2-4 constant velocity, 5+ complex translation (goal 16)")
     args = ap.parse_args(argv)
+    if str(args.device).startswith("cuda") and int(args.num_envs) < 2048:
+        # measured on this workload: a step issues several hundred small kernels and only about 11 % of
+        # its CUDA wall time is real kernel time, so below the crossover the GPU spends the step waiting
+        # for the host.  Not an error -- just the number that decides it.
+        print(f"[train] note: {args.num_envs} envs on {args.device}; measured crossover is ~2048 envs, "
+              f"below it CPU is faster (see scripts/bench_device_throughput.py)")
 
     rl = load_config("rl")
     torch.manual_seed(args.seed)

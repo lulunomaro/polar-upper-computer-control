@@ -335,7 +335,7 @@ class ChainVecEnv:
         # zeta < 1 switches to a velocity-limited second-order loop, which is what lets the
         # twin reproduce the real axis' overshoot (25.8 % on a 0.2 rad step,
         # evaluation/reports/axis_response_compare.json).
-        if float(self.damping_ratio.min()) >= 1.0:
+        if self._all_critical_damped:
             self.lag_yaw = None
             self.lag_pitch = None
             alpha = (1.0 - torch.exp(-omega * dt)).clamp(0.0, 1.0)
@@ -364,7 +364,7 @@ class ChainVecEnv:
         pitch_want = self.pitch + (pitch_want - self.pitch).clamp(-rate_cap, rate_cap)
         new_yaw_rate = (yaw_want - self.yaw) / dt
         new_pitch_rate = (pitch_want - self.pitch) / dt
-        if bool(self.second_order.any()):
+        if self._any_second_order:
             # the inner (rate) loop has its own bandwidth: a real axis cannot change speed
             # instantly, which is what makes the gate open at a different target phase
             alpha2 = (1.0 - torch.exp(-2.0 * math.pi * self.rate_bandwidth_hz * dt)).clamp(0.0, 1.0)
@@ -473,6 +473,10 @@ class ChainVecEnv:
         self.rate_max = self._f(n)
         self.acc_max = self._f(n)
         self.second_order = torch.zeros(n, dtype=torch.bool, device=dev)
+        # decisions that only change when the per-env draw changes (i.e. at reset), evaluated once
+        # there because reading a device tensor from Python synchronises -- see refresh_loop_flags()
+        self._all_critical_damped = True
+        self._any_second_order = False
         self.rate_bandwidth_hz = self._f(n)
         self.damping_ratio = self._f(n)
         # sensor
@@ -720,8 +724,22 @@ class ChainVecEnv:
         # the origin (see step(): when meas_valid is False the measurement still holds the reset value)
         self.aim_dir_last[idx] = torch.tensor([1.0, 0.0, 0.0], device=self.device)
         self.sensor_history = []
+        self.refresh_loop_flags()
         obs = self._obs()
         return obs.cpu().numpy(), self._critic_obs(obs).cpu().numpy()
+
+    def refresh_loop_flags(self) -> None:
+        """Recompute the closed-loop shape decisions that _close_loop branches on.
+
+        Those branches depend only on the per-environment draws, which change at reset, so evaluating
+        them here replaces two device-to-host synchronisations *per control step* with two per episode.
+        A step is launch-bound (only about 11 % of its CUDA wall time is kernel time), so those syncs
+        are pure overhead.  Anything that writes the damping_ratio or second_order tensors outside
+        reset() must call this (or set the value through the config, which reset reads).
+        """
+
+        self._all_critical_damped = bool((self.damping_ratio >= 1.0).all())
+        self._any_second_order = bool(self.second_order.any())
 
     # -- geometry / sensing ------------------------------------------------------------------
     def _plates(self, centre=None, phase=None, radius=None):
