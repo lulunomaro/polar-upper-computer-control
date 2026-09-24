@@ -1,0 +1,40 @@
+{
+  "samples": 604,
+  "duration_sec": 6.0300000000002,
+  "all_outputs_disabled": true,
+  "cmd_age": {
+    "samples": 604,
+    "p50_ms": 4.0,
+    "p95_ms": 4.7,
+    "max_ms": 5.2,
+    "negative_count": 0
+  },
+  "state_age": {
+    "samples": 604,
+    "p50_ms": 2.5,
+    "p95_ms": 4.5,
+    "max_ms": 5.8999999999999995,
+    "negative_count": 0
+  },
+  "cmd_header_age": {
+    "samples": 604,
+    "p50_ms": 4.4643315,
+    "p95_ms": 4.9516599,
+    "max_ms": 5.657472,
+    "negative_count": 0
+  },
+  "state_header_age": {
+    "samples": 604,
+    "p50_ms": 2.7691755000000002,
+    "p95_ms": 4.939066250000001,
+    "max_ms": 6.489037,
+    "negative_count": 0
+  },
+  "sample_dt": {
+    "samples": 603,
+    "p50_ms": 9.992826000143396,
+    "p95_ms": 10.42408700013766,
+    "max_ms": 11.521517999881326,
+    "negative_count": 0
+  }
+}

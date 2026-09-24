@@ -1,0 +1,5 @@
+{
+  "nuc_minus_local_monotonic": -126068.583926927,
+  "ssh_roundtrip_sec": 0.5835086000006413,
+  "note": "Video reception timestamps only. RTSP latency is uncalibrated; not exposure timestamps."
+}
