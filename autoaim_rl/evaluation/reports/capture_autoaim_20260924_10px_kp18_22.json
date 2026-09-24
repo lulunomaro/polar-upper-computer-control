@@ -1,0 +1,19 @@
+{
+  "trial": "autoaim_20260924_10px_kp18_22",
+  "declared_by": "README_RL_DR.md + AUTO_AIM_INTEGRATION.md (the archive's own documentation)",
+  "frame_stream": {
+    "source": "executor_heartbeat",
+    "topic": "/sentry/autoaim_out",
+    "exposure_timestamp": false,
+    "note": "the archive records bag receive time; AUTO_AIM_INTEGRATION.md states /sentry/autoaim_out is the RMCS executor heartbeat, so its cadence is not the camera rate and cannot calibrate perception.update_hz"
+  },
+  "shots": {
+    "present": false,
+    "note": "AUTOAIM_20260924_YAW.md records that the fire control node was not running for this round, so there are no muzzle/impact events"
+  },
+  "command": {
+    "kind": "position",
+    "fields": ["cmd_yaw", "cmd_pitch"],
+    "note": "the bridge commands an angle, not a rate or torque, so differencing it is not a velocity command"
+  }
+}
