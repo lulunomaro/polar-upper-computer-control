@@ -71,8 +71,13 @@ RMCS 组件注册的输入（同一进程内，由南理 `auto_aim` 组件发布
    （全仓只有这一处提到它，代码里零处）。要真走这条路，需要先给环境加一个**单槽观测**模式
    （强制其余 3 槽 `visible=0`，因为南理话题只给一块板），再按 §4.1.2 同网格重训+验收；
    交付件（4 槽齐全训练的）**不能**直接喂这条流。
-2. **信息更全（推荐）**：在 `sentry_adapter.cpp` 里把南理的 `get_aimpoints()` 的 4 个点 + `RobotModel::State`
-   一起发出来（新增一个 `Float64MultiArray`）。这是纯 C++ 增量，不动南理的算法。
+2. **信息更全（推荐；但要两个仓库各加一处）**：`get_aimpoints()` 在**南理的 `rmcs_auto_aim_v2`
+   （`src/kernel/fire_control.cpp`，另一个仓库、`main` 分支）**，而 `sentry_adapter.cpp` **拿不到** tracker 的
+   内部状态——它只 `register_input` 南理发出来的那几个话题（2026-09-25 核对源码）。所以正确分工是：
+   **①南理侧**在拥有 tracker 的组件里 `register_output("/auto_aim/aim_points", ...)`（纯增量，不动算法）；
+   **②我们侧**在 `sentry_adapter.cpp` 加一个同名 `register_input`，转发成 ROS 的 26 数 `Float64MultiArray`。
+   本文件最初写的是"在 `sentry_adapter.cpp` 里把 `get_aimpoints()` 的 4 个点发出来"——**那个文件里没有它**，
+   照那句话改会白改一遍。
    **精确布局（RL 侧按这个解析，26 个数；本文件最初只写了"26 个数"而没说清哪 26 个）**：
 
    | 下标 | 内容 | 数量 |
@@ -99,7 +104,9 @@ RMCS 组件注册的输入（同一进程内，由南理 `auto_aim` 组件发布
 
 ## 5. 还没做的
 
-1. `sentry_adapter.cpp` 增发 4 个瞄准点 + EKF 状态（§3 方式 2）。
+1. **南理侧**（`rmcs_auto_aim_v2`，另一个仓库）`register_output` 4 个瞄准点 + EKF 状态（§3 方式 2 的第①步）；
+   然后**我们侧** `sentry_adapter.cpp` 加对应的 `register_input` + ROS 转发（第②步）。**两处缺一不可**，
+   而且改的是南理仓库，需要那边同意（我们的改动全部是可加性的）。
 2. RL 节点订阅该话题并组观测（`sim2real/autoaim_pipeline.py` 里的 `observe_positions()` 已经是
    为此准备的接口：吃「捕获时刻的 PnP/瞄准点」，自己不含检测器）。
 3. 用带满 DR 的分布重训一轮，再按 §4.1.2 的同网格验收。
