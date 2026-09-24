@@ -96,3 +96,32 @@ than an explanation.
 
 With either input the replay becomes a real sim2real calibration source (§30): the same rows then also
 feed `scripts/calibrate_dr_from_log.py`, which is already waiting for exactly these axes.
+
+## 结案（2026-09-24 晚）：朝向问题已用实车数据**拟合解决**，不再需要猜
+
+上文把回放卡在"`dx,dy,dz` 的帧定义不明，且归档 trace 没有姿态通道"。当晚归档的
+`build_artifacts/autoaim_20260924_10px_kp18_22/` 补齐了缺少的一侧：`export_aim.csv`（目标方向 +
+ctrl/shoot）与 `export_diagnostics.csv`（`cmd_yaw|cmd_pitch|att_age|state_age`）、`export_state.csv`
+（实际 yaw/pitch/ref_yaw/ref_pitch/yaw_velocity）带**同一 bag 时间戳**。于是变换可以直接**量出来**：
+
+按 `bag_ns` 最近邻对齐（p95 间隙 1.6 ms），取 `ctrl>0.5` 的 3836 帧：
+
+| 通道 | 斜率 | 常数偏移 | 残差 p95 |
+|---|---|---|---|
+| `cmd_yaw` vs `atan2(dy,dx)` | **+1.0016** | −82.52° | **0.45°**（R²=1.0000） |
+| `cmd_pitch` vs `atan2(dz,hypot)` | **−1.0266** | −7.06° | **0.31°** |
+| `state.yaw`（实测角） | +0.9389 | −75.99° | 14.9° |
+| `state.ref_yaw` | +0.1109 | +7.52° | 24.5° |
+
+三条结论：
+
+1. **`dx,dy,dz` 是单位世界方向**：3836 个有效帧的模长中位数 **1.00000**。
+2. **世界方向到云台指令是两个仿射关系**：偏航 ≈ +1.00×（只差一个**本次上电锁定零点**的常数），
+   俯仰 ≈ −1.03×（符号与"正 pitch = 低头"的约定一致）+ 一个小的本次常数。残差都在**亚度级**，
+   说明这条映射是确定的、不是拟合出来的巧合。
+3. 之前两次猜测失败的原因也清楚了：只用 `state.yaw`/`ref_yaw` 当通道（斜率 0.94 / 0.11），
+   而且没有识别**俯仰符号**——于是重建到枪口后方。
+
+**对回放/标定的意义**：回放现在可以按测得的关系做，只需要为每个 session 估一个 yaw/pitch 常数
+（俯仰的 1.027 刻度值得记一笔，约 2.7%）。这条被 `tests/test_real_frame_mapping.py` 三个断言钉住，
+所以它不是一次性分析，而是可复现的结论。
