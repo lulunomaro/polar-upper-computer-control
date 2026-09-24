@@ -139,6 +139,13 @@ class ChainVecCfg:
     #                    then ramps during the episode (goal 9 "spin acceleration / deceleration").
     two_plate_frac: float = 0.0
     spin_accel_max: float = 0.0
+    # Sinusoidal spin: omega(t) = spin_rad_s + spin_sine_amp_rad_s * sin(2*pi*f*t).  The goal's target
+    # generator lists "variable spin" between constant spin and spin reversal; a sine is the natural
+    # version of it, and with a large enough amplitude the ring genuinely reverses twice per period
+    # (spin_dir keeps the per-environment mirror, so the product can change sign).  Default 0 keeps every
+    # earlier experiment identical.
+    spin_sine_amp_rad_s: float = 0.0
+    spin_sine_hz: float = 0.0
     # Fraction of envs whose spin is drawn from the *slow* band (0-1 rad/s) regardless of the stage.
     # The curriculum's stage sets `spin_rad_s = (0, spin_max)`, so by the last stage only ~5% of envs
     # are below 1 rad/s and the policy forgets the stationary case: measured on v24_s7, the
@@ -392,6 +399,7 @@ class ChainVecEnv:
         # target
         self.centre = self._f(n, 3)
         self.spin = self._f(n)
+        self.spin_base = self._f(n)
         self.spin_dir = self._f(n)
         self.phase = self._f(n)
         self.radius = self._f(n)
@@ -545,6 +553,7 @@ class ChainVecEnv:
             self.plate_active[idx, 3] = ~two
         if cfg.spin_accel_max > 0.0:
             self.spin_accel[idx] = (2.0 * self._rand(n) - 1.0) * cfg.spin_accel_max
+        self.spin_base[idx] = self.spin[idx].clone()
         self.spin_dir[idx] = torch.where(self._rand(n) < 0.75, 1.0, -1.0)
         self.phase[idx] = self._rand(n) * 2.0 * math.pi
         self.yaw[idx] = u((-0.4, 0.4), n)
@@ -932,6 +941,11 @@ class ChainVecEnv:
         if cfg.spin_accel_max > 0.0:
             # ramp the ring's spin during the episode (goal 9/12)
             self.spin = (self.spin + self.spin_accel * dt).clamp(0.0, 30.0)
+        elif cfg.spin_sine_amp_rad_s > 0.0 and cfg.spin_sine_hz > 0.0:
+            # sinusoidal spin about the stage's nominal rate; negative values are allowed on purpose, so
+            # the ring genuinely reverses (the effective rate it uses everywhere is spin * spin_dir)
+            omega = 2.0 * math.pi * float(cfg.spin_sine_hz)
+            self.spin = self.spin_base + float(cfg.spin_sine_amp_rad_s) * torch.sin(omega * self.t)
         if cfg.target_motion != "static":
             mode = cfg.target_motion
             if mode == "cv":

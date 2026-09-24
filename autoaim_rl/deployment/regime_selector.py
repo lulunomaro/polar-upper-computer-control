@@ -51,19 +51,27 @@ class RegimeSelectingPolicy:
     def rate(self) -> float:
         return float(self._estimate.rate)
 
-    def _update_rate(self, obs) -> float:
-        """Spin rate from the armour-plate facing in the observation (fields 3 and 4)."""
+    def _update_rate(self, obs, valid: bool) -> float:
+        """Spin rate from the armour-plate facing in the observation (fields 3 and 4).
 
+        Only **fresh frames** feed the estimator.  The plate facing is refreshed at the camera rate and
+        repeated on the control steps in between, so sampling it every tick would feed zeros for ~70 % of
+        the samples and bias the rate low -- at a 10 rad/s target the estimate would read roughly a third
+        of the truth, which is exactly the kind of error that makes a router pick the wrong member.
+        """
+
+        if not valid:
+            return float(self._estimate.rate)
         sin_yaw, cos_yaw = float(obs[3]), float(obs[4])
         if not (math.isfinite(sin_yaw) and math.isfinite(cos_yaw)):
             return float(self._estimate.rate)
-        # the actor runs at the control rate; a monotone step counter is enough for the estimator, and it
-        # must not saturate with the estimator's window (a sample-index timestamp would)
-        self._t = 0.0 if self._t is None else self._t + 0.01
+        # one sample per camera frame (30 Hz is the harness cadence); the counter must not saturate with
+        # the estimator's window, so it advances with the frames rather than with the sample index
+        self._t = 0.0 if self._t is None else self._t + 1.0 / 30.0
         return self._estimate.update(self._t, math.atan2(sin_yaw, cos_yaw))
 
     def __call__(self, obs, valid):
-        rate = self._update_rate(np.asarray(obs, dtype=float))
+        rate = self._update_rate(np.asarray(obs, dtype=float), bool(valid))
         # every member runs, so its hidden state stays warm whichever one is selected
         actions = [member(obs, valid) for member in self.members]
         index = 0 if abs(rate) < self.threshold else 1

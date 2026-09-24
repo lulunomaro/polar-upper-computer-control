@@ -25,6 +25,29 @@ be reading s5's number (0.722) and reads 0.645; at 20 rad/s it should be reading
 
 ## Why, and what it means
 
+### The probe that settles it: ω is not observable from the actor's contract
+
+The router was instrumented to log its own estimate next to the true spin (MuJoCo, 6 s per row):
+
+| true spin | estimated median | p05 | p95 |
+|---|---|---|---|
+| 0 rad/s | 0.00 | -5.97 | +4.61 |
+| 5 rad/s | 0.13 | -7.10 | +6.29 |
+| 10 rad/s | 0.16 | -7.48 | +6.50 |
+| 20 rad/s | -0.44 | -6.99 | +7.26 |
+
+The estimate carries **no information about the true spin** -- median ~0 and a +-7 rad/s spread whether
+the ring turns at 0 or at 20 rad/s.  Feeding the estimator only *fresh* frames (which the first version
+got wrong, sampling the repeated facing on every control step and biasing the rate low) does not change
+that, because the problem is not the estimator's maths: the observation's `sin/cos(armor_yaw)` is the
+facing of *whichever plate the PnP reported*.  With four identical plates the reported facing jumps by
+the armour spacing whenever the association changes, and the observation carries **no plate identity** to
+disambiguate it.  The true ring rotation is therefore not recoverable from the actor's 21 numbers.
+
+This also explains why the twin's own `ring_track` base works while every deployment-side rule built on
+the *observation* fails: the base tracks the ring's phase and ω with simulator-side plate identity, which
+the actor itself never sees.
+
 The router's only input is the spin estimate, and the same estimate is the weak link in three separate
 experiments now:
 
@@ -43,6 +66,18 @@ selector could route cleanly -- is **gated behind the tracker's rotation-rate es
 policy**.  That is a perception/tracker improvement (multi-frame plate association + a phase fit, i.e. the
 piece `analysis/agent_D_control.md` on main also calls for), and it is the single highest-value item left
 on this line.
+
+## The concrete next iteration this justifies (a contract change, not a tuning change)
+
+* **Add a rotation-rate channel (or a plate identity) to the observation** and retrain.  The tracker on the
+  robot *does* know which plate it associated (the bridge consumes `armor_id`), so the rate can be
+  estimated upstream and handed to the actor the same way `measurement_age` is.  With that channel the
+  policy can learn the static/fast regimes itself -- which is exactly what the three failures above could
+  not do from outside, and what goal §3 calls for ("let the recurrent network estimate it from the
+  sequence" only works if the sequence is unambiguous).
+* Until then the delivery stands as measured: one policy, `v47_warmfire_s5`, with the regime handling it
+  already has.  Every ω-dependent deployment rule (static gate, regime selector, mean ensemble) is
+  documented as a negative result with the same root cause, so the next session does not re-try them.
 
 ## Reproduce
 
