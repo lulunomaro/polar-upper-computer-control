@@ -1,6 +1,6 @@
-# FINAL VERDICT -- best_actor_v47_warmfire_s5
+# FINAL VERDICT -- best_actor
 
-checkpoint `checkpoints\best_actor_v47_warmfire_s5.pt`, onnx `exports\actor_v47_warmfire_s5.onnx`, base_lead `ring_track`, distance buckets 0.0/0.25.
+checkpoint `checkpoints\best_actor.pt`, onnx `exports\actor.onnx`, base_lead `ring_track`, distance buckets 0.0/0.25.
 
 ## 1. Goal 19 / 22 comparison (3 eval seeds x 128 envs x 200 steps)
 ```
@@ -15,7 +15,7 @@ mujoco           learned  forced     d0
 spin_0_rad_s       0.625   0.625  0.652
 spin_10_rad_s      0.520   0.520  0.399
 spin_20_rad_s      0.400   0.400  0.389
-[eval] wrote evaluation\reports\eval_best_actor_v47_warmfire_s5.json
+[eval] wrote evaluation\reports\eval_best_actor.json
 ```
 
 ## 2. Privileged-aim ceiling (analysis only)
@@ -26,7 +26,7 @@ spin_5_rad_s        0.421        3.60   0.380   0.380   0.365
 spin_10_rad_s       0.419        3.79   0.393   0.393   0.403
 spin_15_rad_s       0.405        3.62   0.388   0.388   0.388
 spin_20_rad_s       0.386        3.53   0.393   0.393   0.397
-[oracle] wrote evaluation\reports\oracle_best_actor_v47_warmfire_s5.json
+[oracle] wrote evaluation\reports\oracle_best_actor.json
 ```
 
 ## 3. Goal 23 OOD gate
@@ -73,5 +73,5 @@ twin �� = 3 �������� x 128 ���� x 200 ����Mu
 | High latency 120 ms | 0.439 | 0.348 | 4.96 | 0.441 | 0.437 | -0.001 |
 | Low bullet speed 18 m/s | 0.333 | 0.360 | 3.56 | 0.343 | 0.430 | -0.010 |
 | High inertia (0.7-1.3x, twin only) | 0.379 | 0.366 | 4.38 | - | - | - |
-[table] wrote evaluation\reports\sim2sim_acceptance_best_actor_v47_warmfire_s5.md and evaluation\reports\sim2sim_acceptance_best_actor_v47_warmfire_s5.json
+[table] wrote evaluation\reports\sim2sim_acceptance_best_actor.md and evaluation\reports\sim2sim_acceptance_best_actor.json
 ```
