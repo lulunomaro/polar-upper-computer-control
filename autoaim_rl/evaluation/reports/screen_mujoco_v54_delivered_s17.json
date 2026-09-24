@@ -1,0 +1,39 @@
+{
+  "onnx": [
+    "D:\\claude2\\fangzhen\\refs\\polar-upper-computer-control\\autoaim_rl\\exports\\actor_v54_delivered_s17.onnx"
+  ],
+  "base_lead": "ring_track",
+  "rows": {
+    "spin_0_rad_s": {
+      "ensemble": 0.12152777777777778,
+      "ensemble_spread": 0.3333333333333333,
+      "members": [
+        0.12152777777777778
+      ]
+    },
+    "spin_10_rad_s": {
+      "ensemble": 0.13679808841099164,
+      "ensemble_spread": 0.3548387096774194,
+      "members": [
+        0.13679808841099164
+      ]
+    },
+    "spin_20_rad_s": {
+      "ensemble": 0.09803921568627451,
+      "ensemble_spread": 0.29411764705882354,
+      "members": [
+        0.09803921568627451
+      ]
+    }
+  },
+  "screen": {
+    "actor_v54_delivered_s17": {
+      "hit_rates": [
+        0.12152777777777778,
+        0.13679808841099164,
+        0.09803921568627451
+      ],
+      "keep": true
+    }
+  }
+}

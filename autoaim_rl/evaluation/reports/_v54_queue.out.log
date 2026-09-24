@@ -1,0 +1,5 @@
+[v54] starting delivered-recipe seed sweep 15:05:10
+[v54] seed=13 start 15:05:10 -> evaluation\reports\rl_train_v54_delivered_s13.json
+[v54] seed=13 exit=0 15:19:56
+[v54] seed=17 start 15:19:56 -> evaluation\reports\rl_train_v54_delivered_s17.json
+[v54] seed=17 exit=0 15:34:51

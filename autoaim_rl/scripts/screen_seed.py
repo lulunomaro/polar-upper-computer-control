@@ -29,9 +29,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PY = str(Path(sys.executable))
 
 
-def run(cmd: list[str]) -> str:
+def run(cmd: list[str], allow_failure: bool = False) -> str:
     result = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    if result.returncode != 0:
+    if result.returncode != 0 and not allow_failure:
         raise RuntimeError(f"{' '.join(cmd)} failed ({result.returncode}):\n{result.stdout}\n{result.stderr}")
     return result.stdout
 
@@ -59,7 +59,9 @@ def main(argv=None) -> int:
     ref_hits = float(sum(row["E_env_base"]["hits_per_episode"] for row in twin["strict"].values()))
     run([PY, "scripts/make_reports.py", "--checkpoint", args.checkpoint, "--base_lead", args.base_lead,
          "--far_frac", str(args.far_frac)])
-    gate_out = run([PY, "scripts/check_ood_budget.py"])
+    # the gate exits 1 when an axis is out of budget -- that is a *verdict*, not a crash, so the text is
+    # what matters (a seed that fails the gate is a DROP, and the tool must say so rather than die)
+    gate_out = run([PY, "scripts/check_ood_budget.py"], allow_failure=True)
     gate_ok = "all axes within budget" in gate_out
     gate_copy = report_dir / f"screen_gate_{stem}.json"
     gate_copy.write_text((report_dir / "robustness_report.json").read_text(encoding="utf8"),
