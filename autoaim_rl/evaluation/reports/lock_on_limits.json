@@ -1,0 +1,85 @@
+{
+  "camera_hz": 30.0,
+  "spacing_rad": 1.5707963267948966,
+  "reversal_alias_threshold_rad_s": 11.780972450961725,
+  "constant_spin_flip_off": {
+    "0": {
+      "n": 56,
+      "production_abs_err_p50": 0.11539900344871792,
+      "production_median": -0.04391392171236247,
+      "batch_abs_err_p50": 0.0031983748198853154,
+      "batch_median": -0.0008712184270643815
+    },
+    "5": {
+      "n": 62,
+      "production_abs_err_p50": 0.1737261370266734,
+      "production_median": 4.887772865701111,
+      "batch_abs_err_p50": 0.008284463278432241,
+      "batch_median": 4.992373119533376
+    },
+    "10": {
+      "n": 62,
+      "production_abs_err_p50": 0.19403312732662314,
+      "production_median": 9.88770136555035,
+      "batch_abs_err_p50": 0.01425385958431935,
+      "batch_median": 9.985746140415682
+    },
+    "20": {
+      "n": 62,
+      "production_abs_err_p50": 0.271165514132937,
+      "production_median": 19.837671279301983,
+      "batch_abs_err_p50": 0.04433792981448903,
+      "batch_median": 19.95566207018551
+    }
+  },
+  "reversal": {
+    "5": {
+      "step_per_frame_rad": 0.16666666666666666,
+      "recovered": true,
+      "final_estimate": -4.9999999999999805,
+      "predicted_alias": 42.1238898038469
+    },
+    "8": {
+      "step_per_frame_rad": 0.26666666666666666,
+      "recovered": true,
+      "final_estimate": -8.000000000000009,
+      "predicted_alias": 39.1238898038469
+    },
+    "10": {
+      "step_per_frame_rad": 0.3333333333333333,
+      "recovered": true,
+      "final_estimate": -9.999999999999961,
+      "predicted_alias": 37.1238898038469
+    },
+    "11": {
+      "step_per_frame_rad": 0.36666666666666664,
+      "recovered": true,
+      "final_estimate": -11.000000000000009,
+      "predicted_alias": 36.1238898038469
+    },
+    "12": {
+      "step_per_frame_rad": 0.4,
+      "recovered": false,
+      "final_estimate": 35.123889803846936,
+      "predicted_alias": 35.1238898038469
+    },
+    "13": {
+      "step_per_frame_rad": 0.43333333333333335,
+      "recovered": false,
+      "final_estimate": 34.12388980384689,
+      "predicted_alias": 34.1238898038469
+    },
+    "15": {
+      "step_per_frame_rad": 0.5,
+      "recovered": false,
+      "final_estimate": 32.123889803846836,
+      "predicted_alias": 32.1238898038469
+    },
+    "20": {
+      "step_per_frame_rad": 0.6666666666666666,
+      "recovered": false,
+      "final_estimate": 27.123889803846964,
+      "predicted_alias": 27.1238898038469
+    }
+  }
+}

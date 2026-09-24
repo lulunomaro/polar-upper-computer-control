@@ -36,6 +36,7 @@ for _p in (ROOT, ROOT / "scripts"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
+from common.estimators import LockOnRateEstimator                     # noqa: E402
 from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv   # noqa: E402
 
 SPINS = (0.0, 5.0, 10.0, 20.0)
@@ -52,11 +53,20 @@ def _chosen_index(env) -> np.ndarray:
     return score.argmax(dim=-1).detach().cpu().numpy()
 
 
-def collect(spin: float, steps: int, num_envs: int, seed: int, dt: float = 0.01):
-    env = ChainVecEnv(num_envs=num_envs, cfg=ChainVecCfg(spin_rad_s=(spin, spin),
-                                                        base_lead="ring_track",
-                                                        episode_seconds=steps * dt),
-                      seed=seed, device="cpu")
+def collect(spin: float, steps: int, num_envs: int, seed: int, dt: float = 0.01,
+            flip_per_s: float | None = None):
+    """The twin's (t, reported armour yaw) stream for one spin rate.
+
+    ``flip_per_s=None`` keeps the environment default (0.15/s, i.e. ~45 % of 4 s episodes reverse).
+    Pass 0.0 to score an estimator against a *constant* truth: with reversals on, the final estimate
+    of a reversed environment is legitimately the opposite sign, and comparing it with ``+spin``
+    measures the reversal, not the estimator (see ``B1_ASSOCIATION_LIMITS_20260925.md``).
+    """
+
+    cfg = ChainVecCfg(spin_rad_s=(spin, spin), base_lead="ring_track", episode_seconds=steps * dt)
+    if flip_per_s is not None:
+        cfg.spin_flip_per_s = float(flip_per_s)
+    env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device="cpu")
     env.reset()
     action = np.zeros((num_envs, 4), np.float32)
     prev_age = env.meas_age.detach().cpu().numpy().copy()
@@ -153,6 +163,21 @@ def associate_continuity(times, angles, spacing=math.pi / 2.0):
     return float(coef[0])
 
 
+def lock_on_rate(times, angles) -> float:
+    """The production estimator (``common.estimators.LockOnRateEstimator``) on the same stream.
+
+    Columns C and D answer the same question with two different fits: C is the batch least-squares
+    over every kept sample (the original probe), D is the windowed fit with MAD rejection that the
+    twin and the bridge actually run.  Measuring both is the point -- B1's specification quotes the
+    error of the *production* estimator, so the probe has to report it.
+    """
+
+    estimator = LockOnRateEstimator()
+    for t, angle in zip(times, angles):
+        estimator.update(t, angle)
+    return float(estimator.rate) if estimator.ready else float("nan")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--steps", type=int, default=400)
@@ -162,7 +187,7 @@ def main(argv=None) -> int:
                                          / "identity_rate_probe.json"))
     args = ap.parse_args(argv)
     print(f"{'spin':>5} {'naive p50':>10} {'pos+id p50':>11} {'normal+id p50':>14} "
-          f"{'no-id continuity p50':>21} {'its median':>11}")
+          f"{'no-id continuity p50':>21} {'its median':>11} {'lock-on p50':>12} {'its median':>11}")
     report = {}
     for spin in SPINS:
         yaw_s, phase_s, normal_s, t_s = collect(spin, args.steps, args.envs, args.seed)
@@ -172,6 +197,8 @@ def main(argv=None) -> int:
         nrm = [v for v in nrm if math.isfinite(v)]
         cont = [associate_continuity(t, v) for t, v in zip(t_s, yaw_s)]
         cont = [v for v in cont if math.isfinite(v)]
+        lock = [lock_on_rate(t, v) for t, v in zip(t_s, yaw_s)]
+        lock = [v for v in lock if math.isfinite(v)]
         naive = [v for v in naive if math.isfinite(v)]
         ident = [v for v in ident if math.isfinite(v)]
         row = {"naive_median": float(np.median(naive)) if naive else float("nan"),
@@ -183,11 +210,15 @@ def main(argv=None) -> int:
                "continuity_median": float(np.median(cont)) if cont else float("nan"),
                "continuity_abs_err_p50": (float(np.median(np.abs(np.array(cont) - spin)))
                                           if cont else float("nan")),
+               "lockon_median": float(np.median(lock)) if lock else float("nan"),
+               "lockon_abs_err_p50": (float(np.median(np.abs(np.array(lock) - spin)))
+                                      if lock else float("nan")),
                "n": len(ident)}
         report[f"{spin:g}"] = row
         print(f"{spin:5.1f} {row['naive_abs_err_p50']:10.3f} {row['identity_abs_err_p50']:11.3f} "
               f"{row['normal_abs_err_p50']:14.3f} {row['continuity_abs_err_p50']:21.3f} "
-              f"{row['continuity_median']:11.3f}")
+              f"{row['continuity_median']:11.3f} {row['lockon_abs_err_p50']:12.3f} "
+              f"{row['lockon_median']:11.3f}")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf8")

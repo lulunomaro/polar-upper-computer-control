@@ -8,10 +8,14 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _p in (ROOT, ROOT / "scripts"):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
-from common.estimators import RotationRateEstimator  # noqa: E402
+import numpy as np                                                          # noqa: E402
+
+from common.estimators import LockOnRateEstimator, RotationRateEstimator     # noqa: E402
+from probe_identity_rate import collect                                      # noqa: E402
 
 
 class RotationRateTest(unittest.TestCase):
@@ -64,6 +68,78 @@ class RotationRateTest(unittest.TestCase):
         for k in range(12):
             est.update(k * 0.03, float("nan") if k == 5 else 0.1 * k)
         self.assertTrue(math.isfinite(est.rate))
+
+
+class LockOnRateTest(unittest.TestCase):
+    """B1's spin-rate channel: what it can do, and the one thing it structurally cannot.
+
+    Measured 2026-09-25 (``evaluation/reports/B1_ASSOCIATION_LIMITS_20260925.md``): on a reversal-free
+    twin stream the production estimator is inside 1.4-3.5 % at 0/5/10/20 rad/s -- an order of
+    magnitude better than the published 11-33 %, which was measuring the twin's own spin reversals
+    (``spin_flip_per_s`` defaults to 0.15/s, so ~45 % of four-second episodes reverse and the final
+    estimate is *supposed* to change sign).  The second test pins the limit instead of hiding it: past
+    ``spacing / (4 * dt)`` a reversal makes the aliased branch closer to the prediction and the
+    estimate locks to ``spacing / dt - spin`` for good.
+    """
+
+    SPACING = math.pi / 2.0
+
+    def _constant_spin_error(self, spin, steps=400, envs=64, seed=1):
+        # the same stream scripts/probe_lock_on_limits.py scores, so the pinned numbers are its numbers
+        yaw_s, _, _, t_s = collect(spin, steps, envs, seed, flip_per_s=0.0)
+        estimates = []
+        for t, yaw in zip(t_s, yaw_s):
+            if len(t) < 4:
+                continue
+            est = LockOnRateEstimator()
+            for tt, yy in zip(t, yaw):
+                est.update(tt, yy)
+            estimates.append(est.rate)
+        self.assertTrue(estimates, "the twin stream produced no usable environment")
+        return float(np.median(np.abs(np.array(estimates) - spin)))
+
+    def _reversal_stream(self, spin, seconds=6.0, flip_at=2.0, camera_hz=30.0):
+        dt = 1.0 / camera_hz
+        est = LockOnRateEstimator()
+        phase = 0.0
+        after = []
+        for i in range(int(seconds * camera_hz)):
+            t = (i + 1) * dt
+            phase += (spin if t < flip_at else -spin) * dt
+            est.update(t, phase)
+            if t > flip_at:
+                after.append(est.rate)
+        return after
+
+    def test_constant_spin_is_recovered_from_the_twin_stream(self):
+        for spin in (0.0, 5.0, 10.0, 20.0):
+            error = self._constant_spin_error(spin)
+            self.assertLessEqual(error, max(0.5, 0.05 * spin),
+                                 f"spin {spin}: p50 error {error:.3f} is outside the 5 % budget")
+
+    def test_a_reversal_is_followed_below_the_alias_threshold_and_lost_above_it(self):
+        below = self._reversal_stream(11.0)
+        self.assertLess(abs(below[-1] + 11.0), 0.5, "11 rad/s is below the threshold and must recover")
+        above = self._reversal_stream(12.0)
+        self.assertFalse(any(abs(v + 12.0) <= 1.2 for v in above),
+                         "12 rad/s is past the threshold: the true branch is not reachable")
+        alias = self.SPACING * 30.0 - 12.0
+        self.assertLess(abs(above[-1] - alias), 0.5,
+                        f"the estimate must settle on the alias {alias:.3f}, got {above[-1]:.3f}")
+
+    def test_the_channel_is_finite_from_the_first_frame_and_survives_bad_input(self):
+        est = LockOnRateEstimator()
+        self.assertEqual(est.rate, 0.0)
+        self.assertFalse(est.ready)
+        est.update(0.0, 0.3)
+        self.assertTrue(math.isfinite(est.rate))
+        est.update(0.0, 0.3)                       # duplicate timestamp
+        est.update(0.02, float("nan"))             # invalid frame
+        est.update(0.03, 0.5)
+        self.assertTrue(math.isfinite(est.rate))
+        est.reset()
+        self.assertFalse(est.ready)
+        self.assertEqual(est.rate, 0.0)
 
 
 if __name__ == "__main__":
