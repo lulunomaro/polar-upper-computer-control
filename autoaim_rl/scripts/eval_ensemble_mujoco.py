@@ -24,7 +24,8 @@ for path in (ROOT, ROOT / "scripts"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from simsim_mujoco.sim2sim_eval import OnnxPolicy, run_scenario  # noqa: E402
+from deployment.regime_selector import RegimeSelectingPolicy              # noqa: E402
+from simsim_mujoco.sim2sim_eval import OnnxPolicy, run_scenario          # noqa: E402
 
 
 class EnsembleOnnxPolicy:
@@ -61,6 +62,9 @@ def main(argv=None) -> int:
     ap.add_argument("--spins", type=float, nargs="+", default=[0.0, 10.0, 20.0])
     ap.add_argument("--seconds", type=float, default=6.0)
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    ap.add_argument("--select-omega", type=float, default=None,
+                    help="route between the first two members by the measured spin rate (rad/s) instead "
+                         "of averaging them: below the threshold the first member, above it the second")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     report: dict = {"onnx": args.onnx, "base_lead": args.base_lead, "rows": {}}
@@ -69,7 +73,13 @@ def main(argv=None) -> int:
     for spin in args.spins:
         ens_rates, member_rates = [], [[] for _ in args.onnx]
         for seed in args.seeds:
-            policy = EnsembleOnnxPolicy(args.onnx)
+            if args.select_omega is not None:
+                if len(args.onnx) != 2:
+                    raise SystemExit("--select-omega takes exactly two ONNX files (slow, fast)")
+                policy = RegimeSelectingPolicy(OnnxPolicy(args.onnx[0]), OnnxPolicy(args.onnx[1]),
+                                               slow_below_rad_s=args.select_omega)
+            else:
+                policy = EnsembleOnnxPolicy(args.onnx)
             run = run_scenario(spin, policy, seconds=args.seconds, camera_hz=30.0, seed=seed,
                                base_lead=args.base_lead)
             ens_rates.append(run["hit_rate"])
