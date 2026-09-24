@@ -1,5 +1,10 @@
 # Delivery decision (2026-09-24): incumbent vs the two warm-trigger candidates
 
+> **Executed 2026-09-24.**  The delivered artefact is now `v47_warmfire_s5`:
+> `checkpoints/best_actor.pt` and `exports/actor.onnx` were replaced, the incumbent was preserved as
+> `*_incumbent_v38_s7.*`, and the acceptance evidence for the new artefact is being regenerated.  See
+> `docs/DELIVERY_NOTE_20260924.md` for the identity, the comparison and the rollback.
+
 One page for the swap decision.  Everything here is measured; the reports behind each number are named.
 
 ## The three artefacts
