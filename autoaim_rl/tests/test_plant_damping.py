@@ -113,7 +113,7 @@ def _markdown_rows(header: str) -> list[list[str]]:
 
 def test_the_shape_doc_totals_are_the_row_sums_and_the_artifacts():
     rows = _markdown_rows(_TWIN_HEADER)
-    assert len(rows) == 4, rows
+    assert len(rows) == 5, rows
     totals = {}
     for cells in rows:
         zeta = cells[0].replace("（基线）", "")
