@@ -129,6 +129,27 @@ def _scaled_torque(out: dict, gain: float) -> tuple[float, float]:
     """Command scaling for the goal 12 shape axis; gain 1.0 is the unmodified PID."""
     return (float(out["yaw_torque"]) * gain, float(out["pitch_torque"]) * gain)
 
+
+def _ring_track_lead(track: dict, t: float, flight: float, position: np.ndarray,
+                     ring_radius_m: float) -> np.ndarray:
+    """The twin's coasting ring base evaluated at ``t`` -- which may sit *between* camera frames.
+
+    ``ChainVecEnv._base_lead`` advances its tracker phase on every control tick (``trk_phase +=
+    trk_omega * (t - trk_t)``) and then predicts to the impact time, so the commanded point keeps moving
+    while the measurement is held.  This harness rebuilt the lead only on a new frame and reset it to zero
+    otherwise, which aimed the gimbal at the raw plate for two of every three ticks at a 30 Hz camera
+    against a 100 Hz loop.  ``track["t"]`` is left at the frame time so the coast can be recomputed
+    without mutating the tracker state.
+    """
+
+    coast = track["omega"] * max(t - track["t"], 0.0)
+    future = track["phase"] + coast + track["omega"] * flight
+    ahead = track["centre"].copy()
+    ahead[0] = track["centre"][0] + ring_radius_m * math.cos(future)
+    ahead[1] = track["centre"][1] + ring_radius_m * math.sin(future)
+    return ahead - position
+
+
 def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
                  seed: int = 0, distance_m: float = 5.0,
                  bullet_speed_mps: float = 25.0, debug: bool = False,
@@ -188,6 +209,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     prev_phase = None                  # for the ring-model lead (the twin's base_lead="ring")
     prev_centre = None
     track: dict = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0, "init": False}
+    held_lead = np.zeros(3)            # the two-frame bases only change when a new frame arrives
     # the gate's rotation-rate estimate: robust fit over a short window (common/estimators.py).  The
     # *lead* keeps the environment's own smoothed dphase/dt, because the actor was trained against that
     # exact base -- only the gate, which is a deployment rule, uses the better number.
@@ -278,7 +300,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         elif best is not None:
             # same residual semantics as the training environment: analytic CV lead + the policy's
             # correction on top (goal §4), so the correction means the same thing in both places
-            lead = np.zeros(3)
+            lead = held_lead
             # The twin only refreshes its CV base when a *new* frame arrives (frames arrive at
             # 24-45 Hz, the control loop runs at 100 Hz), and it divides by the arrival gap.  Doing
             # the two-point difference on every control step instead divides PnP noise by 10 ms and
@@ -313,7 +335,9 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                     elif base_lead == "ring_track":
                         # same coasting/smoothed tracker as the twin's base_lead="ring_track": the
                         # harness must use the base the policy was trained on (the fourth such
-                        # mismatch found on 2026-09-23)
+                        # mismatch found on 2026-09-23).  Only the tracker *state* is updated here:
+                        # the lead is re-evaluated on every tick below, because the twin coasts it
+                        # between frames rather than holding it.
                         yaw = float(best.armor_yaw)
                         normal = np.array([math.cos(yaw), math.sin(yaw), 0.0])
                         centre = best.position() - ring_radius_m * normal
@@ -329,13 +353,6 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                             track["omega"] = 0.0
                         track["phase"], track["centre"], track["t"] = phase, centre, t
                         track["init"] = True
-                        # coast to now, then to impact
-                        track["phase"] += track["omega"] * max(t - track["t"], 0.0)
-                        future = track["phase"] + track["omega"] * flight
-                        ahead = track["centre"].copy()
-                        ahead[0] = track["centre"][0] + ring_radius_m * math.cos(future)
-                        ahead[1] = track["centre"][1] + ring_radius_m * math.sin(future)
-                        lead = ahead - best.position()
                     else:
                         velocity = (best.position() - prev_measurement) / (t - prev_measurement_t)
                         lead = velocity * flight
@@ -344,6 +361,15 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 prev_seen_ts = best.timestamp
                 if phase is not None:      # a measured phase is what the gate's estimator wants
                     rate_est.update(t, float(phase))
+            if base_lead == "ring_track":
+                # coasting form, re-evaluated every tick exactly as the twin's `_base_lead` is
+                if track["init"]:
+                    flight_now = float(np.linalg.norm(best.position() - muzzle)) / bullet_speed_mps
+                    lead = _ring_track_lead(track, t, flight_now, best.position(), ring_radius_m)
+                else:
+                    lead = np.zeros(3)
+            else:
+                held_lead = lead.copy()
             # goal §24-style deployment rule (`STATIC_GATE_20260924.md`): while the *estimated* spin is
             # below the threshold the analytic base is already exact and the learned correction only
             # adds noise (it costs the delivered artefact 2.1 hits per episode in the twin).  The

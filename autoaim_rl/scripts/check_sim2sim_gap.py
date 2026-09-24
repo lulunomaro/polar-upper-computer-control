@@ -33,8 +33,14 @@ def gap_rows(table: dict, budget: float) -> list[dict]:
 
     rows = []
     for name, values in table.items():
+        if not isinstance(values, dict):
+            continue
         twin = values.get("twin_hit")
         mujoco = values.get("mujoco_hit")
+        if twin is None and mujoco is None:
+            # a metadata block such as ``scored_with``, not a scenario row.  The OOD gate read its own
+            # metadata as an axis and died with KeyError on 2026-09-25; this is the same shape.
+            continue
         if twin is None or mujoco is None:
             rows.append({"row": name, "twin": twin, "mujoco": mujoco, "gap": None,
                          "within_budget": None})

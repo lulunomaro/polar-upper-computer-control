@@ -10,14 +10,14 @@ so the twin columns describe the *same* checkpoint the MuJoCo columns do.
 
 | scenario | twin RL | twin Delta=0 | MuJoCo RL (learned fire) | MuJoCo Delta=0 | gap |
 |---|---|---|---|---|---|
-| spin_0_rad_s | 0.543 | 0.643 | 0.625 | 0.652 | +0.082 |
+| spin_0_rad_s | 0.543 | 0.643 | 0.262 | 0.241 | -0.281 |
 | spin_5_rad_s | 0.372 | 0.386 | - | - | - |
-| spin_10_rad_s | 0.398 | 0.398 | 0.520 | 0.399 | +0.122 |
+| spin_10_rad_s | 0.398 | 0.398 | 0.549 | 0.373 | +0.151 |
 | spin_15_rad_s | 0.395 | 0.386 | - | - | - |
-| spin_20_rad_s | 0.375 | 0.384 | 0.400 | 0.389 | +0.025 |
+| spin_20_rad_s | 0.375 | 0.384 | 0.475 | 0.458 | +0.100 |
 
 Row mean (twin-only rows excluded): twin RL 0.417, twin Delta=0 0.439; over the 3 rows MuJoCo also
-ran, MuJoCo RL 0.515.
+ran, MuJoCo RL 0.429.
 
 
 Isaac Lab execution-chain acceptance (`isaac_gimbal_chain.json`):
@@ -42,8 +42,8 @@ rotation model with multi-hypothesis tracking, i.e. the reference EKF).
 
 ## Conclusions (from evidence, not expectation)
 
-1. Learned fire: MuJoCo ran 59 shots / 30 hits; the same ONNX pooled 58 shots / 26 hits in the twin bundle.
-2. Row mean over the shared rows: twin RL 0.417 vs MuJoCo RL 0.515.
+1. Learned fire: MuJoCo ran 57 shots / 25 hits; the same ONNX pooled 58 shots / 26 hits in the twin bundle.
+2. Row mean over the shared rows: twin RL 0.417 vs MuJoCo RL 0.429.
 3. Delta=0 ablation: twin mean head -0.023 (policy minus its own analytic base) -- read it before claiming the correction helps.
 4. Anything below is only valid for the scenario table above; the sinusoidal and
    OOD rows live in SPIN_SINE_MUJOCO_20260924.md / robustness_report.md.

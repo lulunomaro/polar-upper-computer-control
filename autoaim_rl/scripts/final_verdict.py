@@ -68,7 +68,8 @@ def main(argv=None) -> int:
     if not args.skip_sim2sim:
         parts += ["## 4. Goal 22 twelve-row twin vs MuJoCo table", "```",
                   run([PY, "scripts/sim2sim_acceptance_table.py", "--checkpoint", args.checkpoint,
-                       "--onnx", args.onnx, "--near_frac", str(args.near_frac),
+                       "--onnx", args.onnx, "--base_lead", args.base_lead,
+                       "--near_frac", str(args.near_frac),
                        "--far_frac", str(args.far_frac),
                        "--mujoco_seconds", str(args.mujoco_seconds),
                        "--out", f"evaluation/reports/sim2sim_acceptance_{tag}.md"]).strip(),

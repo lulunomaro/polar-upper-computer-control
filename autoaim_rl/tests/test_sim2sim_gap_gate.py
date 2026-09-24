@@ -41,8 +41,54 @@ def test_the_committed_table_is_judged_and_the_twin_only_row_is_skipped(capsys):
     out = capsys.readouterr().out
     assert "11 comparable rows" in out
     assert "no MuJoCo counterpart" in out and "High inertia" in out
-    assert code == 1, "Spin + move is outside 0.15 in the committed table"
-    assert "Spin + move (-0.325) outside the budget" in out
+    assert "scored_with" not in out, "the protocol block is metadata, not a scenario row"
+    assert code == 1
+    for row in ("Translation", "Spin + move", "10 rad/s spin"):
+        assert row in out
+
+
+def test_the_committed_table_declares_the_protocol_it_was_scored_on():
+    """The first committed version carried no protocol at all -- and had the wrong base in it.
+
+    Measured 2026-09-25: the twelve-row table reproduces exactly under ``--base_lead ring`` (the CLI
+    default) while the delivered policy corrects ``ring_track``, so the policy was being scored on a
+    base it was never trained for and nothing in the artefact said so.  ``scored_with`` now travels
+    with the numbers.
+    """
+
+    scored = json.loads(TABLE.read_text(encoding="utf8"))["scored_with"]
+    assert scored["base_lead"] == "ring_track"
+    assert float(scored["near_frac"]) == 0.0 and float(scored["far_frac"]) == 0.25
+    assert Path(scored["checkpoint"]).name == "best_actor.pt"
+    assert Path(scored["onnx"]).name == "actor.onnx"
+    assert len(scored["mujoco_seeds"]) >= 3
+
+
+def test_the_committed_markdown_quotes_the_json():
+    """The .md is generated from the JSON, so a hand edit has to fail instead of drifting."""
+
+    payload = json.loads(TABLE.read_text(encoding="utf8"))
+    text = TABLE.with_suffix(".md").read_text(encoding="utf8")
+    seen = 0
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.split("|")[1:-1]]
+        if len(cells) != 7:
+            continue
+        row = payload.get(cells[0])
+        if not isinstance(row, dict):
+            continue
+        seen += 1
+        assert cells[1] == f"{row['twin_hit']:.3f}", (cells[0], cells[1])
+        assert cells[2] == f"{row['twin_zero_delta']:.3f}", (cells[0], cells[2])
+        assert cells[3] == f"{row['twin_hits_per_episode']:.2f}", (cells[0], cells[3])
+        if row["mujoco_hit"] is None:
+            assert cells[4] == "-" and cells[6] == "-", cells
+        else:
+            assert cells[4] == f"{row['mujoco_hit']:.3f}", (cells[0], cells[4])
+            assert cells[6] == f"{row['twin_hit'] - row['mujoco_hit']:+.3f}", (cells[0], cells[6])
+    assert seen == 12
 
 
 def test_a_gap_inside_the_budget_passes_and_one_outside_fails(tmp_path):
@@ -63,3 +109,25 @@ def test_an_out_of_order_gap_is_symmetric():
     rows = gap_rows({"a": {"twin_hit": 0.60, "mujoco_hit": 0.40}}, 0.15)
     assert rows[0]["gap"] == pytest.approx(0.2)
     assert rows[0]["within_budget"] is False
+
+
+def test_the_verdict_regenerates_the_table_with_the_same_base():
+    """Measured 2026-09-25: ``final_verdict.py`` re-ran the twelve-row table *without* ``--base_lead``.
+
+    That silently fell back to the CLI default ``ring`` while the delivered policy corrects
+    ``ring_track``, so every verdict embedded a table scored on a base the actor was never trained for
+    (and the artefact carried no protocol to notice it with).  The invocation is asserted, not trusted.
+    """
+
+    import ast
+
+    source = (ROOT / "scripts" / "final_verdict.py").read_text(encoding="utf8")
+    invocations = []
+    for node in ast.walk(ast.parse(source)):
+        for candidate in ([node] if isinstance(node, ast.List) else []):
+            literals = [getattr(element, "value", None) for element in candidate.elts]
+            if "scripts/sim2sim_acceptance_table.py" in literals:
+                invocations.append(literals)
+    assert invocations, "final_verdict.py no longer runs the acceptance table"
+    for literals in invocations:
+        assert "--base_lead" in literals, literals

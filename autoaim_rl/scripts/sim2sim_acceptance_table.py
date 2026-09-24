@@ -73,10 +73,49 @@ def twin_zero(policy, cfg_kwargs: dict, steps: int = 200, num_envs: int = 128, s
     return float(np.mean(out))
 
 
+def render_markdown(data: dict) -> str:
+    """The markdown view of a table JSON, and the only place the .md is produced from.
+
+    ``--render-md`` re-renders an existing JSON through this function, so the report and the numbers it
+    quotes cannot drift apart; ``tests/test_sim2sim_gap_gate.py`` compares the two cell by cell.  The
+    first version of this script wrote the markdown to ``--out`` and the JSON beside it, so passing a
+    ``.json`` path silently left the committed .md describing an older run.
+    """
+
+    scored = data.get("scored_with", {})
+    seeds = list(scored.get("mujoco_seeds", [])) or [0, 0, 0]
+    lines = [
+        "# Sim2Sim 验收表（goal §22）", "",
+        f"检查点 `{Path(str(scored.get('checkpoint', '?'))).name}`、"
+        f"ONNX `{Path(str(scored.get('onnx', '?'))).name}`；"
+        f"基座 `{scored.get('base_lead', '?')}`、距离桶 near/far = "
+        f"{float(scored.get('near_frac', 0.0)):g}/{float(scored.get('far_frac', 0.0)):g}"
+        "（必须与训练一致）；两引擎同一冻结策略、同一门控、同一弹丸模型。", "",
+        f"twin 侧 = 3 评估种子 x 128 环境 x 200 步；MuJoCo 侧 = {len(seeds)} 个种子 x "
+        f"{float(scored.get('mujoco_seconds', 0.0)):g} s（每行 ~30-50 发，单种子噪声约 ±0.15，故取均值）。",
+        "",
+        "| 场景 | twin 命中率 | twin Δ≡0 | twin 命中/回合 | MuJoCo 命中率 | MuJoCo Δ≡0 | 引擎差 |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for name, row in data.items():
+        if not isinstance(row, dict) or "twin_hit" not in row:
+            continue
+        mujoco = row.get("mujoco_hit")
+        fmt = lambda value: "-" if value is None else f"{value:.3f}"      # noqa: E731
+        gap = "-" if mujoco is None else f"{row['twin_hit'] - mujoco:+.3f}"
+        lines.append(f"| {name} | {row['twin_hit']:.3f} | {row['twin_zero_delta']:.3f} | "
+                     f"{row['twin_hits_per_episode']:.2f} | {fmt(mujoco)} | "
+                     f"{fmt(row.get('mujoco_zero_delta'))} | {gap} |")
+    return "\n".join(lines) + "\n"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--checkpoint", required=True)
-    ap.add_argument("--onnx", required=True)
+    ap.add_argument("--checkpoint", default=None)
+    ap.add_argument("--onnx", default=None)
+    ap.add_argument("--render-md", default=None, metavar="JSON",
+                    help="re-render the markdown view of an existing table JSON instead of running "
+                         "the sweeps (--checkpoint/--onnx are then not needed)")
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports"
                                          / "sim2sim_acceptance.md"))
     ap.add_argument("--near_frac", type=float, default=0.0,
@@ -97,6 +136,15 @@ def main(argv=None) -> int:
     ap.add_argument("--base_lead", default="ring", choices=("cv", "ring", "ring_track"),
                     help="base the policy corrects; must match training")
     args = ap.parse_args(argv)
+    if args.render_md:
+        path = Path(args.render_md)
+        payload = json.loads(path.read_text(encoding="utf8"))
+        md_path = path.with_suffix(".md")
+        md_path.write_text(render_markdown(payload), encoding="utf8")
+        print(f"[table] rendered {md_path.name} from {path.name}")
+        return 0
+    if not args.checkpoint or not args.onnx:
+        ap.error("--checkpoint and --onnx are required unless --render-md is used")
     twin_run.near_frac = args.near_frac
     twin_run.far_frac = args.far_frac
     twin_run.base_lead = args.base_lead
@@ -137,13 +185,6 @@ def main(argv=None) -> int:
         ("High inertia (0.7-1.3x, twin only)", {"spin_rad_s": (10.0, 10.0), "dr_extra": True},
          None),
     ]
-    lines = ["# Sim2Sim 验收表（goal §22）", "",
-             f"检查点 `{Path(args.checkpoint).name}`、ONNX `{Path(args.onnx).name}`；"
-             "两引擎同一冻结策略、同一门控、同一弹丸模型。", "",
-             f"twin 侧 = 3 评估种子 x 128 环境 x 200 步；MuJoCo 侧 = {len(args.mujoco_seeds)} 个种子 x "
-             f"{args.mujoco_seconds:g} s（每行 ~30-50 发，单种子噪声约 ±0.15，故取均值）。", "",
-             "| 场景 | twin 命中率 | twin Δ≡0 | twin 命中/回合 | MuJoCo 命中率 | MuJoCo Δ≡0 | 引擎差 |",
-             "|---|---|---|---|---|---|---|"]
     data: dict = {}
     for name, twin_kwargs, mj_kwargs in rows:
         t_hit = twin_run(policy, twin_kwargs)
@@ -167,21 +208,29 @@ def main(argv=None) -> int:
             mj_hit = float(np.mean(hits))
             mj_zero = float(np.mean([float(r["hit_rate"]) for r in mj_zero_runs]))
             mj_spread = float(max(hits) - min(hits)) if len(hits) > 1 else 0.0
-        fmt = lambda v: "-" if v is None else f"{v:.3f}"
-        gap = "-" if mj_hit is None else f"{t_hit['hit_rate'] - mj_hit:+.3f}"
-        lines.append(f"| {name} | {t_hit['hit_rate']:.3f} | {t_zero:.3f} | "
-                     f"{t_hit['hits_per_episode']:.2f} | {fmt(mj_hit)} | {fmt(mj_zero)} | {gap} |")
         data[name] = {"twin_hit": t_hit["hit_rate"], "twin_zero_delta": t_zero,
                       "twin_hits_per_episode": t_hit["hits_per_episode"],
-                      "mujoco_hit": mj_hit, "mujoco_seeds": list(args.mujoco_seeds),
+                      "mujoco_hit": mj_hit, "mujoco_zero_delta": mj_zero,
+                      "mujoco_seeds": list(args.mujoco_seeds),
                       "mujoco_distances": list(args.mujoco_distances),
                       "mujoco_spread": mj_spread if mj_hit is not None else None}
+    # The table is only readable if the protocol travels with it.  The first committed version of this
+    # artefact did not carry it, and it turned out to have been scored on the `ring` base while the
+    # delivered policy corrects `ring_track` -- the mismatch the CLI help warns about, invisible in the
+    # numbers.  tests/test_sim2sim_gap_gate.py reads this block back.
+    data["scored_with"] = {"base_lead": args.base_lead, "near_frac": args.near_frac,
+                           "far_frac": args.far_frac, "mujoco_seconds": args.mujoco_seconds,
+                           "mujoco_seeds": list(args.mujoco_seeds),
+                           "mujoco_distances": list(args.mujoco_distances),
+                           "checkpoint": str(args.checkpoint), "onnx": str(args.onnx)}
     out = Path(args.out)
-    out.write_text("\n".join(lines) + "\n", encoding="utf8")
+    md_path = out.with_suffix(".md")
     json_path = out.with_suffix(".json")
+    markdown = render_markdown(data)
+    md_path.write_text(markdown, encoding="utf8")
     json_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf8")
-    print("\n".join(lines[4:]))
-    print(f"[table] wrote {out} and {json_path}")
+    print("\n".join(markdown.splitlines()[4:]))
+    print(f"[table] wrote {md_path.name} and {json_path.name}")
     return 0
 
 
