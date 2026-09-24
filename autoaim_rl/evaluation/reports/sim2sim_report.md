@@ -29,13 +29,13 @@ Isaac Lab execution-chain acceptance (`isaac_gimbal_chain.json`):
 
 | scenario | A: CV lead | B: ring model | Z: Delta=0 | RL |
 |---|---|---|---|---|
-| spin_0_rad_s | 0.768 | 0.783 | 0.783 | 0.549 |
-| spin_5_rad_s | 0.308 | 0.363 | 0.363 | 0.342 |
+| spin_0_rad_s | 0.768 | 0.783 | 0.783 | 0.556 |
+| spin_5_rad_s | 0.308 | 0.363 | 0.363 | 0.340 |
 | spin_10_rad_s | 0.313 | 0.388 | 0.388 | 0.393 |
-| spin_15_rad_s | 0.337 | 0.398 | 0.398 | 0.404 |
-| spin_20_rad_s | 0.408 | 0.457 | 0.457 | 0.416 |
+| spin_15_rad_s | 0.337 | 0.398 | 0.398 | 0.410 |
+| spin_20_rad_s | 0.408 | 0.457 | 0.457 | 0.402 |
 
-Read (generated from the JSON): scenario mean A=0.427, B=0.478, Z(Delta=0)=0.478, RL=0.421.
+Read (generated from the JSON): scenario mean A=0.427, B=0.478, Z(Delta=0)=0.478, RL=0.420.
 Baseline B limitation: at 10 rad/s it re-associates roughly every ~5 frames, so the
 pure nearest-neighbour fit degrades towards Baseline A (a full solution needs a
 rotation model with multi-hypothesis tracking, i.e. the reference EKF).
