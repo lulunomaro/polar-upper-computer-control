@@ -138,9 +138,9 @@
     },
     "spin_20_rad_s": {
       "A_cv": {
-        "mean": 0.3553777535756429,
-        "spread": 0.043754905462265015,
-        "shots": 8.1171875,
+        "mean": 0.3555586040019989,
+        "spread": 0.04321235418319702,
+        "shots": 8.114583333333334,
         "hits_per_episode": 2.9010416666666665
       },
       "B_ring": {
@@ -249,8 +249,13 @@
     "spin_accel_max": 0.0,
     "static_frac": 0.0,
     "dropout_p_max": 0.0,
+    "dropout_p": null,
     "target_motion": "static",
     "near_frac": 0.0,
-    "far_frac": 0.25
+    "far_frac": 0.25,
+    "damping_ratio_range": [
+      0.6,
+      0.6
+    ]
   }
 }

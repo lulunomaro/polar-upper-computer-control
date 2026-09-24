@@ -187,7 +187,13 @@ def main(argv=None) -> int:
                                                   else float(args.dropout_p)),
                                     "target_motion": args.target_motion,
                                     "near_frac": float(args.near_frac),
-                                    "far_frac": float(args.far_frac)}}
+                                    "far_frac": float(args.far_frac),
+                                    # The closed-loop shape axis.  A score produced at zeta=0.6 looks
+                                    # exactly like one produced at 1.0 unless the file says which shape
+                                    # it was measured on: on 2026-09-24 the four eval_damping_* totals
+                                    # were re-added by hand, three came out ~1 hit/episode too high, and
+                                    # the headline claim had to be retracted.
+                                    "damping_ratio_range": list(_damping_range(args.damping_ratio))}}
     for spin in args.spins:
         key = f"spin_{spin:g}_rad_s"
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),

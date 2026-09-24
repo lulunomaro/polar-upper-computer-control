@@ -162,10 +162,10 @@
         "hits_per_episode": 3.7213541666666665
       },
       "policy": {
-        "mean": 0.35967259605725604,
+        "mean": 0.36227676272392273,
         "spread": 0.04192355275154114,
         "shots": 9.674479166666666,
-        "hits_per_episode": 3.640625
+        "hits_per_episode": 3.6432291666666665
       }
     }
   },
@@ -228,10 +228,10 @@
     },
     "spin_20_rad_s": {
       "policy": {
-        "mean": 0.35967259605725604,
+        "mean": 0.36227676272392273,
         "spread": 0.04192355275154114,
         "shots": 9.674479166666666,
-        "hits_per_episode": 3.640625
+        "hits_per_episode": 3.6432291666666665
       },
       "policy_zero_delta": {
         "mean": 0.3544935882091522,
@@ -249,8 +249,13 @@
     "spin_accel_max": 0.0,
     "static_frac": 0.0,
     "dropout_p_max": 0.0,
+    "dropout_p": null,
     "target_motion": "static",
     "near_frac": 0.0,
-    "far_frac": 0.25
+    "far_frac": 0.25,
+    "damping_ratio_range": [
+      0.8,
+      0.8
+    ]
   }
 }
