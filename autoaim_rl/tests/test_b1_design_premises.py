@@ -64,3 +64,28 @@ def test_a_width_mismatch_is_refused_loudly():
     runtime = OnnxActorRuntime(onnx)
     with pytest.raises(ValueError):
         runtime.act(np.zeros(OBS_DIM + 1, np.float32))
+
+
+def test_a_sidecar_without_the_dimension_is_refused_rather_than_assumed():
+    """The last B1 prerequisite: ``ActorMeta`` used to read a missing ``obs_dim`` as 21.
+
+    B1_DESIGN_20260924 section 2 calls that out before the contract switch: a 22-wide artefact whose
+    sidecar omitted the field would have been loaded as the 21-wide contract -- the width would have
+    been *assumed* instead of read.  The design says to make it required, so a sidecar without it now
+    fails; a complete one still loads.
+    """
+
+    import json
+    import tempfile
+
+    from deployment.onnx_runtime import ActorMeta
+
+    with tempfile.TemporaryDirectory() as tmp:
+        onnx = Path(tmp) / "actor.onnx"
+        onnx.write_bytes(b"")
+        sidecar = onnx.with_suffix(".json")
+        sidecar.write_text(json.dumps({"hidden_size": 128}), encoding="utf8")
+        with pytest.raises(ValueError):
+            ActorMeta.load(onnx)
+        sidecar.write_text(json.dumps({"obs_dim": OBS_DIM, "hidden_size": 128}), encoding="utf8")
+        assert ActorMeta.load(onnx).obs_dim == OBS_DIM

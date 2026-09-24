@@ -50,6 +50,14 @@ class ActorMeta:
         if not meta_path.exists():
             return ActorMeta()
         payload = json.loads(meta_path.read_text(encoding="utf8"))
+        # ``obs_dim`` *is* the contract version.  Defaulting it to today's 21 is how a future 22-wide
+        # artefact would be read as the old contract; B1_DESIGN_20260924 section 2 lists closing that
+        # hole as the thing to do before the switch, and a sidecar without the field predates the
+        # machine-readable contract, so its width cannot be assumed.  (``hidden_size`` may stay
+        # defaulted: a wrong value there fails loudly at session load, it does not change the width.)
+        if "obs_dim" not in payload:
+            raise ValueError(f"{meta_path.name} has no obs_dim: this artefact predates the "
+                             f"machine-readable contract, so its observation width cannot be assumed")
         clip = payload.get("normalization", {}).get("clip")
         note = str(payload.get("action_note", ""))
         max_correction = 0.5
@@ -59,7 +67,7 @@ class ActorMeta:
             except (IndexError, ValueError):
                 pass
         del clip
-        return ActorMeta(obs_dim=int(payload.get("obs_dim", 21)),
+        return ActorMeta(obs_dim=int(payload["obs_dim"]),
                          hidden_size=int(payload.get("hidden_size", 128)),
                          max_correction_m=max_correction)
 

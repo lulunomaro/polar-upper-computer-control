@@ -3,7 +3,7 @@
 The archive is the test case: its aim stream emits at 100 Hz, so a naive rule reports camera cadence as
 calibratable with a clean 9.996 ms -- but that stream is the RMCS executor heartbeat, so the number is not
 the camera.  A program cannot infer provenance, so it must read a declaration, and these tests pin both
-halves: the declared archive comes out at 1 of 7 axes, and the same measured numbers come out at 2 of 7 if
+halves: the declared archive comes out at 1 of 8 axes, and the same measured numbers come out at 2 of 8 if
 the declaration is dropped (the difference being exactly the axis whose meaning depends on provenance).
 """
 
