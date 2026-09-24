@@ -443,6 +443,9 @@ def main(argv=None) -> int:
     ap.add_argument("--seconds", type=float, default=3.0)
     ap.add_argument("--seed", type=int, default=0,
                     help="single scenario seed (kept for compatibility; --seeds overrides)")
+    ap.add_argument("--distances", type=float, nargs="+", default=None,
+                    help="goal 22/9: score each spin at these distances as well; the delivered model was "
+                         "trained with an 8-12 m bucket, so 5 m alone is not its operating envelope")
     ap.add_argument("--seeds", type=int, nargs="+", default=None,
                     help="run every spin once per seed and report the mean plus its spread -- the "
                          "same strict protocol the twin-side tables use")
@@ -485,8 +488,9 @@ def main(argv=None) -> int:
         policy = ForceFirePolicy(policy)
     seeds = list(args.seeds) if args.seeds else [args.seed]
 
-    def once(spin: float, seed: int) -> dict:
+    def once(spin: float, seed: int, distance: float = 5.0) -> dict:
         return run_scenario(spin, policy, seconds=args.seconds, seed=seed, debug=args.debug,
+                            distance_m=distance,
                             camera_hz=args.camera_hz, latency_ms=args.latency_ms,
                             base_lead=args.base_lead, bullet_speed_mps=args.bullet_speed,
                             target_velocity_mps=(0.0, args.target_vy, 0.0),
@@ -497,7 +501,13 @@ def main(argv=None) -> int:
                             loop_damping=args.loop_damping,
                             elevation_trim_deg=args.elevation_trim_deg)
 
-    per_seed = {f"spin_{spin:g}_rad_s": [once(spin, seed) for seed in seeds] for spin in args.spins}
+    distances = list(args.distances) if args.distances else [5.0]
+    per_seed: dict[str, list[dict]] = {}
+    for spin in args.spins:
+        for distance in distances:
+            key = (f"spin_{spin:g}_rad_s_d{distance:g}m" if len(distances) > 1
+                   else f"spin_{spin:g}_rad_s")
+            per_seed[key] = [once(spin, seed, distance) for seed in seeds]
     results = {name: (runs[0] if len(runs) == 1 else aggregate(runs))
                for name, runs in per_seed.items()}
     report = {"engine": "mujoco", "policy": args.policy,
@@ -517,6 +527,7 @@ def main(argv=None) -> int:
               "loop_damping": args.loop_damping,
               "elevation_trim_deg": args.elevation_trim_deg,
               "seeds": seeds,
+              "distances_m": distances,
               "scenarios": results}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
