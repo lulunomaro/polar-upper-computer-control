@@ -8,6 +8,9 @@ topics:
   # ROS 桥（sentry_adapter 已转好的话题）
   ros_autoaim_out: /sentry/autoaim_out        # [dx,dy,dz,control,shoot]
   ros_autoaim_ff_v: /sentry/autoaim_ff_v      # 视线角速度向量
+  # 南理 tracker 的环几何（26 个数，布局见 docs/AUTOAIM_NJUST_INTERFACE.md）。这条是**新**话题，
+  # 需要南理侧 register_output；RL 节点订阅它、组装 21 维观测（deployment/njust_frame.py）
+  njust_geometry: /auto_aim/aim_points
   gimbal_state: /sentry/gimbal/state
   attitude: /sentry/attitude
   command: /sentry/command
