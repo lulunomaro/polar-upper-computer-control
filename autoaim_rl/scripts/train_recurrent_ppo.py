@@ -273,7 +273,7 @@ def main(argv=None) -> int:
                          "log-uniform main range leaves that regime effectively untrained")
     ap.add_argument("--far_frac", type=float, default=0.0,
                     help="fraction of envs spawned beyond the main range (7.7-12 m), which is where "
-                         "the OOD gate currently loses 65%")
+                         "the OOD gate currently loses 65%%")
     ap.add_argument("--spin_max", type=float, default=None,
                     help="cap the curriculum's top spin (goal 16 stage 9 allows extending the range; "
                          "the OOD gate tests 22/25/30 rad/s against a 20 rad/s training ceiling)")
@@ -296,7 +296,7 @@ def main(argv=None) -> int:
                          "episode (8x the hit reward), teaching the policy that 0.4-0.5 m is a trap")
     ap.add_argument("--fire_bc_weight", type=float, default=0.0,
                     help="behaviour-cloning pull on the trigger towards 'fire' (see PpoCfg).  Measured: "
-                         "the learned trigger skips 20-25% of the shots the gate allows, and the skipped "
+                         "the learned trigger skips 20-25%% of the shots the gate allows, and the skipped "
                          "ones are better than the ones it takes")
     ap.add_argument("--damping_ratio", type=float, nargs="+", default=None,
                     help="closed-loop shape axis (goal 12/21): one value pins zeta, two make a per-env "
