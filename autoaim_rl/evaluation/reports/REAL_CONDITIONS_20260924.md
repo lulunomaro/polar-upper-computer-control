@@ -77,3 +77,12 @@ $PY scripts/eval_real_conditions.py --checkpoint checkpoints/best_actor_v47_warm
 # the log source itself (read-only, no checkout)
 git show origin/main:analysis/NEAR_FAST_20260923.md | head -n 200
 ```
+
+## 后续（2026-09-24 晚）：36% 主要是**边缘带配置**造成的，不是机器能力
+
+本文件的 36% 有效帧来自 20 px 边缘带的加电轮。当晚归档的 10 px 基线短录（`autoaim_20260924_10px_kp18_22/`）
+实测**有效 82% / 丢检 17.9%**，归档 README 记明"10 px 边缘带基本消除了先前的误拒绝"。
+
+因此：**36% 不能被当作常态条件**去设计训练分布。对齐后的建议区间（中心 ~18%、尾部 ~64%）写在
+`docs/RETRAIN_PLAN_20260924.md` §1b。本文件的压测表仍然有效——它测的是"边缘带过严时会发生什么"，
+而那正是尾部的依据。
