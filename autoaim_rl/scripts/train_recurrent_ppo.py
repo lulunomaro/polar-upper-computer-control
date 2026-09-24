@@ -160,6 +160,16 @@ def collapse_suspected(policy_hits: float, base_hits: float, floor: float = 0.35
     return float(policy_hits) < float(floor) * float(base_hits)
 
 
+def effective_learning_rate(args, rl) -> float:
+    """The LR actually used: ``--learning_rate`` when given, else ``configs/rl.yaml``.
+
+    C1b scales the batch by 8x and has to scale the step with it, so the learning rate needs a
+    command-line override -- editing the shared yaml for one arm is how a recipe drifts without
+    anyone noticing.  One helper so the trainer and the recorded recipe cannot disagree.
+    """
+
+    override = getattr(args, "learning_rate", None)
+    return float(override if override is not None else rl["learning_rate"])
 def build_recipe(env, args, rl) -> dict:
     """The run-defining configuration, recorded with every artefact (goal 15/36).
 
@@ -170,6 +180,17 @@ def build_recipe(env, args, rl) -> dict:
     return {
         "base_lead": str(args.base_lead),
         "near_frac": float(args.near_frac), "far_frac": float(args.far_frac),
+        # The optimisation knobs belong in the recipe too: C1b is "2048 envs and scale the learning
+        # rate with the batch", and a run whose LR cannot be read back cannot be attributed to a
+        # batch size.  ``num_envs``/``iterations``/``seed`` are the rest of that same story.
+        "num_envs": int(args.num_envs),
+        "iterations": int(args.iterations),
+        "seed": int(args.seed),
+        "learning_rate": effective_learning_rate(args, rl),
+        "epochs": int(rl["epochs"]),
+        "entropy_coef": float(rl["entropy_coef"]),
+        "value_loss_coef": float(rl["value_loss_coef"]),
+        "max_grad_norm": float(rl["max_grad_norm"]),
         "damping_ratio_range": list(env.cfg.damping_ratio_range),
         "dropout_p": float(env.cfg.dropout_p), "dropout_p_max": float(env.cfg.dropout_p_max),
         "target_motion": str(env.cfg.target_motion),
@@ -207,6 +228,11 @@ def main(argv=None) -> int:
                          "device crossover sits between 256 and 2048 envs (measured, see "
                          "scripts/bench_device_throughput.py).  Under it CPU is faster than CUDA.")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--learning_rate", type=float, default=None,
+                    help="override configs/rl.yaml's learning rate.  C1b (2048 envs) has to scale the "
+                         "step with the batch, and doing that by editing the shared yaml is how the "
+                         "recipe drifts for every other run; the value used is recorded in the "
+                         "artefact's recipe block")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "rl_train.json"))
     ap.add_argument("--checkpoint", default=str(ROOT / "checkpoints" / "best_actor.pt"))
@@ -381,7 +407,7 @@ def main(argv=None) -> int:
     if args.init_fire_logit != 0.0:
         net_cfg = dataclasses.replace(net_cfg, init_fire_logit=float(args.init_fire_logit))
     policy = RecurrentActorCritic(net_cfg, zero_init_aim=not args.random_init_aim)
-    ppo = RecurrentPPO(policy, PpoCfg(learning_rate=float(rl["learning_rate"]),
+    ppo = RecurrentPPO(policy, PpoCfg(learning_rate=effective_learning_rate(args, rl),
                                       gamma=float(rl["gamma"]),
                                       gae_lambda=float(rl["gae_lambda"]),
                                       clip_range=float(rl["clip_range"]),

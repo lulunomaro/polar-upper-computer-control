@@ -25,15 +25,21 @@ for _p in (ROOT, ROOT / "scripts"):
 
 from common.config import load_config                                    # noqa: E402
 from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv       # noqa: E402
-from train_recurrent_ppo import _damping_range, build_recipe             # noqa: E402
+from train_recurrent_ppo import _damping_range, build_recipe, effective_learning_rate  # noqa: E402
 
 REQUIRED = ("base_lead", "damping_ratio_range", "dropout_p", "dropout_p_max", "target_motion",
-            "spin_rad_s", "dr_extra", "dr_scale", "motion_curriculum", "rollout_length")
+            "spin_rad_s", "dr_extra", "dr_scale", "motion_curriculum", "rollout_length",
+            # the optimisation half of the recipe: C1b is "8x the batch and scale the step with it",
+            # and a run whose LR/num_envs cannot be read back cannot be attributed to a batch size
+            "num_envs", "iterations", "seed", "learning_rate", "epochs")
 
 
 def _args(**over):
     base = dict(base_lead="ring_track", near_frac=0.0, far_frac=0.25, motion_curriculum=False,
-                stage_threshold_scale=0.65, stage_cap=60)
+                stage_threshold_scale=0.65, stage_cap=60,
+                # the recipe records these now, so a Namespace built by hand has to carry them: that
+                # is the point of the contract -- a run cannot be attributed without its batch size
+                num_envs=256, iterations=200, seed=7, learning_rate=None)
     base.update(over)
     return argparse.Namespace(**base)
 
@@ -51,6 +57,23 @@ def test_the_training_cli_exposes_the_shape_axis():
 
     source = inspect.getsource(trainer.main)
     assert "--damping_ratio" in source
+
+
+def test_the_learning_rate_can_be_overridden_and_the_effective_value_is_recorded():
+    """C1b has to scale the step with the batch without editing the shared yaml."""
+
+    import train_recurrent_ppo as trainer
+
+    source = inspect.getsource(trainer.main)
+    assert "--learning_rate" in source
+    rl = load_config("rl")
+    yaml_lr = float(rl["learning_rate"])
+    assert effective_learning_rate(_args(learning_rate=None), rl) == yaml_lr
+    assert effective_learning_rate(_args(learning_rate=8e-4), rl) == 8e-4
+    env = ChainVecEnv(num_envs=8, cfg=ChainVecCfg(base_lead="ring_track"), seed=1, device="cpu")
+    recipe = build_recipe(env, _args(num_envs=8, iterations=3, seed=5, learning_rate=8e-4), rl)
+    assert recipe["learning_rate"] == 8e-4
+    assert recipe["num_envs"] == 8 and recipe["iterations"] == 3 and recipe["seed"] == 5
 
 
 def test_the_recipe_records_the_run_defining_fields():
