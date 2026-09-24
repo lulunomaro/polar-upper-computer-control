@@ -139,7 +139,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  stale_hold_s: float | None = None,
                  static_gate_omega: float | None = None,
                  static_gate_omega_truth: float | None = None,
-                 loop_damping: float | None = None) -> dict:
+                 loop_damping: float | None = None,
+                 elevation_trim_deg: float = 0.0) -> dict:
     # goal 12 "dynamics errors": the twin's shape axis (zeta) changes how fast its closed loop may
     # overshoot, so the independent engine needs the equivalent knob.  A purely proportional
     # controller with more gain integrates further before the error reverses, so scaling the *command*
@@ -358,7 +359,11 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             hit_point = best.position() + lead + delta
             solution = solver.solve(hit_point, bullet_speed_mps, muzzle_position=muzzle)
             if solution.valid:
-                out = pid.step(solution.yaw, solution.pitch, state["yaw"], state["pitch"],
+                # deployment-side trim (goal 30): a constant bias on the commanded elevation, the way a
+                # gun-bore calibration offset is applied, so one artefact can be re-scored without
+                # touching the policy or its training distribution
+                ref_pitch = solution.pitch + math.radians(elevation_trim_deg)
+                out = pid.step(solution.yaw, ref_pitch, state["yaw"], state["pitch"],
                                state["yaw_rate"], state["pitch_rate"], dt)
                 torque = _scaled_torque(out, loop_gain)
                 # the deployment gate (configs/deployment.yaml): only fire when the bore is close
@@ -366,9 +371,9 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 bore_now = np.array([math.cos(state["pitch"]) * math.cos(state["yaw"]),
                                      math.cos(state["pitch"]) * math.sin(state["yaw"]),
                                      math.sin(state["pitch"])])
-                aim_dir = np.array([math.cos(solution.pitch) * math.cos(solution.yaw),
-                                    math.cos(solution.pitch) * math.sin(solution.yaw),
-                                    math.sin(solution.pitch)])
+                aim_dir = np.array([math.cos(ref_pitch) * math.cos(solution.yaw),
+                                    math.cos(ref_pitch) * math.sin(solution.yaw),
+                                    math.sin(ref_pitch)])
                 on_target = math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir),
                                                                  -1.0, 1.0)))) <= 3.0
                 if debug and k < 40 and k % 5 == 0:
@@ -458,6 +463,9 @@ def main(argv=None) -> int:
                     help="frequency of --spin_sine_amp in Hz (0 disables)")
     ap.add_argument("--dropout_p", type=float, default=None,
                     help="per-frame PnP dropout probability (goal 22 'PnP dropout')")
+    ap.add_argument("--elevation_trim_deg", type=float, default=0.0,
+                    help="constant bias added to the commanded elevation (goal 30 gun-bore trim); a "
+                         "delivery-side knob, not a training change")
     ap.add_argument("--loop_damping", type=float, default=None,
                     help="goal 12 shape axis in this engine: scale the PID command to move the closed "
                          "loop away from the measured 25.8 %% overshoot towards the twin's damping axis")
@@ -479,7 +487,8 @@ def main(argv=None) -> int:
                             spin_sine_amp_rad_s=args.spin_sine_amp,
                             spin_sine_hz=args.spin_sine_hz, dropout_p=args.dropout_p,
                             static_gate_omega_truth=args.static_gate_omega_truth,
-                            loop_damping=args.loop_damping)
+                            loop_damping=args.loop_damping,
+                            elevation_trim_deg=args.elevation_trim_deg)
 
     per_seed = {f"spin_{spin:g}_rad_s": [once(spin, seed) for seed in seeds] for spin in args.spins}
     results = {name: (runs[0] if len(runs) == 1 else aggregate(runs))
@@ -499,6 +508,7 @@ def main(argv=None) -> int:
               "spin_sine_hz": args.spin_sine_hz,
               "static_gate_omega_truth": args.static_gate_omega_truth,
               "loop_damping": args.loop_damping,
+              "elevation_trim_deg": args.elevation_trim_deg,
               "seeds": seeds,
               "scenarios": results}
     out = Path(args.out)
