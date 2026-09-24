@@ -45,6 +45,34 @@ def test_it_states_that_the_range_cannot_come_from_that_topic():
     assert "1 m" in text          # the measured consequence of getting it wrong
 
 
+def test_the_adapter_frame_layout_is_exact_and_adds_up():
+    """The adapter message is the contract between the C++ side and the RL side.
+
+    Measured 2026-09-25: the document said "26 numbers" without saying which 26 (11 state + 4x3 points
+    already accounts for 23), so the two sides could have implemented different frames and only found
+    out on the robot.  The layout is now spelled out, and this pins it.
+    """
+
+    text = _read("AUTOAIM_NJUST_INTERFACE.md")
+    assert "合计 26 = 11 + 12 + 1 + 1 + 1" in text
+    for segment in ("| 0–10 |", "| 11–22 |", "| 23 |", "| 24 |", "| 25 |"):
+        assert segment in text, segment
+    assert "同一时钟" in text          # the timestamp has to share the gimbal clock or `age` is wrong
+
+
+def test_the_document_no_longer_offers_a_training_flag_that_does_not_exist():
+    """It used to say method 1 was "usable today" with `--njust_single`; that flag exists nowhere.
+
+    A reader deciding how to spend the robot-side effort would take "today" at face value, so the claim
+    has to be either true or marked.  It is marked, and the missing mode is listed as outstanding work.
+    """
+
+    text = _read("AUTOAIM_NJUST_INTERFACE.md")
+    assert "用 `--njust_single` 训练（见 §4）" not in text, "the old promise came back"
+    assert "那个开关不存在" in text
+    assert "单槽观测" in text
+
+
 def test_it_cites_the_measurement_rather_than_asserting():
     text = _read("AUTOAIM_NJUST_INTERFACE.md")
     assert "1.000±1e-3" in text or "1.000" in text
