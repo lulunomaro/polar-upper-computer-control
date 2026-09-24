@@ -1,0 +1,5 @@
+[v51] v50 finished; starting static-correction-price run 07:29:03
+[v51] seed=7 start 07:29:03 -> evaluation\reports\rl_train_v51_staticprice_s7.json
+[v51] seed=7 exit=0 07:45:54
+[v51] seed=11 start 07:45:54 -> evaluation\reports\rl_train_v51_staticprice_s11.json
+[v51] seed=11 exit=0 08:02:46
