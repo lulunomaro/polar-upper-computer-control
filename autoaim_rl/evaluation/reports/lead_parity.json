@@ -1,0 +1,28 @@
+{
+  "spin_rad_s": 10.0,
+  "steps": 300,
+  "flight_s": 0.2,
+  "note": "tick 1 excluded (see the comment in main); the stream has no spin reversals",
+  "omega_abs_diff": {
+    "p50": 4.851880071043979e-06,
+    "p90": 1.7863903831027977e-05,
+    "max": 6.750038063785269e-05
+  },
+  "lead_diff_m": {
+    "p50": 3.3951636970689994e-07,
+    "p90": 1.2436403767298732e-06,
+    "max": 3.915653816379767e-06
+  },
+  "first_tick_only": {
+    "omega_abs_diff": 0.0,
+    "lead_diff_m": 1.0430812816264456e-07
+  },
+  "twin_omega": {
+    "p50": 5.573058128356934,
+    "p90": 34.25045394897461
+  },
+  "bridge_omega": {
+    "p50": 5.573052412755562,
+    "p90": 34.25043952386071
+  }
+}

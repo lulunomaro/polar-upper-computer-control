@@ -6,11 +6,11 @@ checkpoint `checkpoints\best_actor.pt`, onnx `exports\actor.onnx`, base_lead `ri
 ```
 [eval] scored_with base_lead=ring_track dr_extra=False two_plate_frac=0 spin_accel_max=0 static_frac=0 target_motion=static near/far=0/0.25
 scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
-spin_0_rad_s      0.765  0.782  0.782  0.636   0.539   0.636         7.75        8.89       8.89
-spin_5_rad_s      0.334  0.352  0.352  0.380   0.365   0.380         4.41        4.10       4.10
-spin_10_rad_s     0.319  0.354  0.354  0.393   0.403   0.393         4.88        4.50       4.50
-spin_15_rad_s     0.339  0.407  0.407  0.388   0.388   0.388         4.49        4.53       4.53
-spin_20_rad_s     0.384  0.433  0.433  0.393   0.397   0.393         4.09        4.19       4.19
+spin_0_rad_s      0.765  0.782  0.782  0.643   0.543   0.643         7.88        9.07       9.07
+spin_5_rad_s      0.334  0.352  0.352  0.386   0.372   0.386         4.43        4.14       4.14
+spin_10_rad_s     0.319  0.354  0.354  0.398   0.398   0.398         4.77        4.50       4.50
+spin_15_rad_s     0.339  0.407  0.407  0.386   0.395   0.386         4.55        4.52       4.52
+spin_20_rad_s     0.384  0.433  0.433  0.384   0.375   0.384         4.04        4.13       4.13
 mujoco           learned  forced     d0
 spin_0_rad_s       0.625   0.625  0.652
 spin_10_rad_s      0.520   0.520  0.399
@@ -21,38 +21,38 @@ spin_20_rad_s      0.400   0.400  0.389
 ## 2. Privileged-aim ceiling (analysis only)
 ```
 scenario           oracle oracle h/ep       B       E  policy
-spin_0_rad_s        0.490        5.20   0.636   0.636   0.539
-spin_5_rad_s        0.422        3.60   0.380   0.380   0.365
-spin_10_rad_s       0.419        3.79   0.393   0.393   0.403
-spin_15_rad_s       0.405        3.62   0.388   0.388   0.388
-spin_20_rad_s       0.386        3.53   0.393   0.393   0.397
+spin_0_rad_s        0.543        6.03   0.643   0.643   0.543
+spin_5_rad_s        0.428        3.65   0.386   0.386   0.372
+spin_10_rad_s       0.398        3.70   0.398   0.398   0.398
+spin_15_rad_s       0.401        3.59   0.386   0.386   0.395
+spin_20_rad_s       0.378        3.54   0.384   0.384   0.375
 [oracle] wrote evaluation\reports\oracle_best_actor.json
 ```
 
 ## 3. Goal 23 OOD gate
 ```
-[report] in_distribution        hit=0.385 shots=11.2
-[report] delay_90ms             hit=0.416 shots=11.2
-[report] delay_120ms            hit=0.405 shots=11.2
-[report] omega_22               hit=0.369 shots=9.5
-[report] omega_25               hit=0.357 shots=9.8
-[report] omega_30               hit=0.380 shots=9.7
-[report] depth_error_10pct      hit=0.389 shots=11.2
-[report] depth_error_15pct      hit=0.381 shots=11.2
-[report] near_0p8_1p2m          hit=0.410 shots=9.3
-[report] far_8_12m              hit=0.309 shots=14.2
+[report] in_distribution        hit=0.372 shots=11.2
+[report] delay_90ms             hit=0.407 shots=11.2
+[report] delay_120ms            hit=0.395 shots=11.1
+[report] omega_22               hit=0.384 shots=9.5
+[report] omega_25               hit=0.373 shots=9.8
+[report] omega_30               hit=0.407 shots=9.7
+[report] depth_error_10pct      hit=0.383 shots=11.2
+[report] depth_error_15pct      hit=0.374 shots=11.2
+[report] near_0p8_1p2m          hit=0.397 shots=9.3
+[report] far_8_12m              hit=0.295 shots=14.2
 [ood] scored_with base_lead=ring_track near/far=0.0/0.25
-[ood] in-distribution hit=0.385  budget=relative drop <= 35%
+[ood] in-distribution hit=0.372  budget=relative drop <= 35%
 axis                        hit    drop  verdict
-far_8_12m                 0.309   19.9%  ok
-omega_25                  0.357    7.3%  ok
-omega_22                  0.369    4.3%  ok
-omega_30                  0.380    1.4%  ok
-depth_error_15pct         0.381    1.1%  ok
-delay_120ms               0.405    0.0%  ok
-delay_90ms                0.416    0.0%  ok
-depth_error_10pct         0.389    0.0%  ok
-near_0p8_1p2m             0.410    0.0%  ok
+far_8_12m                 0.295   20.6%  ok
+delay_120ms               0.395    0.0%  ok
+delay_90ms                0.407    0.0%  ok
+depth_error_10pct         0.383    0.0%  ok
+depth_error_15pct         0.374    0.0%  ok
+near_0p8_1p2m             0.397    0.0%  ok
+omega_22                  0.384    0.0%  ok
+omega_25                  0.373    0.0%  ok
+omega_30                  0.407    0.0%  ok
 [ood] all axes within budget
 ```
 

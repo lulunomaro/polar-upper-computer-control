@@ -135,15 +135,26 @@ class PnpActorBridge:
                        for _ in self.sessions] or [np.zeros((1, 1, self.hidden_size), np.float32)]
         self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
         self._held: PlateSample | None = None
-        self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0}
+        self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0, "init": False}
         # the gate's rate estimate (robust windowed fit); the *lead* keeps the smoothed dphase/dt above,
         # because the actor was trained against that exact base
         self._rate_est = RotationRateEstimator()
         self.safety.reset()
 
     # -- analytic lead the actor corrects ----------------------------------------------------
-    def _lead(self, sample: PlateSample, now: float, flight: float) -> np.ndarray:
-        """Reconstruction of the environment's ``ring_track`` base from measurements only."""
+    def _lead(self, sample: PlateSample, now: float, flight: float, fresh: bool = True) -> np.ndarray:
+        """Reconstruction of the environment's ``ring_track`` base from measurements only.
+
+        Mirrors ``ChainVecEnv._base_lead``'s ring_track tracker step for step: predict the phase forward
+        with the running rate, correct it on a fresh frame with the residual over one tick, coast while
+        frames are missing.  The actor was trained on *that* base, so the robot has to rebuild that one.
+
+        Measured 2026-09-25 (``scripts/probe_lead_parity.py``): the previous version divided the whole
+        frame advance by one tick and halved the rate on held ticks, which put the rebuilt base a median
+        0.27 m and up to 4.2 m away from the trained one -- against a 0.135 m plate and a +-0.5 m
+        correction limit.  The correction is a residual on top of this base, so that mismatch is larger
+        than the whole range of what the actor can add.
+        """
 
         yaw = float(sample.armor_yaw)
         normal = np.array([math.cos(yaw), math.sin(yaw), 0.0])
@@ -152,20 +163,27 @@ class PnpActorBridge:
         phase = math.atan2(float(sample.position[1] - centre[1]),
                            float(sample.position[0] - centre[0]))
         st = self._lead_state
-        if st["phase"] is not None and now > float(st["t"]):
-            d = (phase - float(st["phase"]) + math.pi) % (2.0 * math.pi) - math.pi
-            omega_meas = d / (now - float(st["t"]))
-            st["omega"] = 0.5 * float(st["omega"]) + 0.5 * omega_meas if st["init"] else omega_meas
+        if st["phase"] is None:
+            # First frame: there is no rate yet.  The twin's first tick divides the absolute phase by
+            # its 1 ms floor and gets a meaningless rate (one tick, then it settles); the bridge starts
+            # from zero instead, which is both safe and the one tick the parity probe skips.
+            st["phase"], st["centre"], st["t"] = phase, centre, float(now)
+            st["omega"], st["init"] = 0.0, True
         else:
-            st["omega"] = 0.0
-        st["init"] = True
-        st["phase"], st["centre"], st["t"] = phase, centre, now
-        future = phase + float(st["omega"]) * flight
-        ahead = centre.copy()
-        ahead[0] = centre[0] + self.ring_radius_m * math.cos(future)
-        ahead[1] = centre[1] + self.ring_radius_m * math.sin(future)
+            dt_frame = max(float(now) - float(st["t"]), 1e-3)   # since the last *fresh* frame
+            dphase = (phase - float(st["phase"]) + math.pi) % (2.0 * math.pi) - math.pi
+            omega_meas = dphase / dt_frame
+            st["omega"] = 0.5 * float(st["omega"]) + 0.5 * omega_meas if st["init"] else omega_meas
+            if fresh:
+                st["phase"], st["centre"] = phase, centre
+                st["t"] = float(now)
+        st["phase"] = float(st["phase"]) + float(st["omega"]) * (float(now) - float(st["t"]))
+        st["t"] = float(now)
+        future = float(st["phase"]) + float(st["omega"]) * flight
+        ahead = np.asarray(st["centre"], dtype=float).copy()
+        ahead[0] = float(st["centre"][0]) + self.ring_radius_m * math.cos(future)
+        ahead[1] = float(st["centre"][1]) + self.ring_radius_m * math.sin(future)
         return ahead - np.asarray(sample.position, dtype=float)
-
     # -- policy ------------------------------------------------------------------------------
     def _run_policy(self, obs: np.ndarray) -> tuple[np.ndarray, float]:
         if self._policy_fn is not None:

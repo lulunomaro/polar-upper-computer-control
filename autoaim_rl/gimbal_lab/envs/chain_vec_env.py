@@ -916,8 +916,16 @@ class ChainVecEnv:
             dt_frame = (self.t - self.trk_t).clamp_min(1e-3)
             dphase = torch.remainder(phase - self.trk_phase + math.pi, 2.0 * math.pi) - math.pi
             omega_meas = dphase / dt_frame
-            self.trk_omega = torch.where(self.trk_init, 0.5 * self.trk_omega + 0.5 * omega_meas,
-                                         omega_meas)
+            # Seed the rate at zero on the first *fresh* frame.  The old form took dphase/dt_frame at
+            # face value there, and dt_frame is the 1 ms clamp on the very first tick, so the tracker
+            # started at ~1e3 rad/s and needed about 24 ticks of EMA to wash it out -- i.e. the first
+            # 0.24 s of every episode ran on a base lead that was metres wrong (measured 2026-09-25,
+            # max 4.18 m at 10 rad/s; scripts/probe_lead_parity.py).  Deployment already starts at zero,
+            # so this is what makes train and deploy the same tracker.
+            seeded = self.trk_init | fresh
+            correction = torch.where(self.trk_init, 0.5 * self.trk_omega + 0.5 * omega_meas,
+                                     torch.zeros_like(omega_meas))
+            self.trk_omega = torch.where(seeded, correction, self.trk_omega)
             self.trk_phase = torch.where(fresh, phase, self.trk_phase)
             self.trk_centre = torch.where(fresh[:, None], centre, self.trk_centre)
             self.trk_init = self.trk_init | fresh

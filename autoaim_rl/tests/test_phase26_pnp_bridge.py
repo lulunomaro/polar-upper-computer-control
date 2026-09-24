@@ -255,5 +255,31 @@ class OnnxEndToEndTest(unittest.TestCase):
         self.assertGreater(fires, 0)      # the trigger must be able to open on a visible target
 
 
+class LeadParityTest(unittest.TestCase):
+    """The bridge must rebuild the *same* ``ring_track`` base the actor was trained on.
+
+    The actor emits a residual on top of that base, so a base that differs is a task that differs.
+    Measured 2026-09-25 (``scripts/probe_lead_parity.py``): the two update rules disagreed by a median
+    0.27 m and up to 4.2 m of lead -- against a 0.135 m plate and a +-0.5 m correction limit, i.e. the
+    mismatch was larger than everything the actor could add.  Fixing it needed a change on both sides
+    (the bridge divided the whole frame advance by one tick and halved the rate on held ticks; the twin
+    seeded its EMA from ``dphase / 1 ms`` on the first frame, which took ~24 ticks to wash out).  With
+    both fixed the two agree to micrometres over the whole stream, and this test holds that.
+    """
+
+    def test_the_rebuilt_base_matches_the_environment_tracker(self):
+        from probe_lead_parity import bridge_lead, record, twin_lead
+
+        stream = record(10.0, 120, 1, 1)
+        twin_lead_vectors, twin_omega = twin_lead(stream, 1, 0.2)
+        bridge_lead_vectors, bridge_omega = bridge_lead(stream, 1, 0.2)
+        lead_gap = np.linalg.norm(twin_lead_vectors[:, 0] - bridge_lead_vectors[:, 0], axis=-1)
+        omega_gap = np.abs(twin_omega[:, 0] - bridge_omega[:, 0])
+        self.assertLess(float(lead_gap.max()), 1e-3,
+                        "the rebuilt base drifted from the trained base")
+        self.assertLess(float(omega_gap.max()), 1e-2,
+                        "the rebuilt rate drifted from the trained rate")
+
+
 if __name__ == "__main__":
     unittest.main()

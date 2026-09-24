@@ -8,14 +8,14 @@
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
 更新时间 2026-09-25（交付件 v47_warmfire_s5：`checkpoints/best_actor.pt` = `best_actor_v47_warmfire_s5.pt`，
-SHA256 前缀 `46c85dbc2a3a1c0d`）。总测试数 **356**
+SHA256 前缀 `46c85dbc2a3a1c0d`）。总测试数 **357**
 （`cd autoaim_rl; .venv-isaaclab/Scripts/python.exe -m pytest tests -q`）。
 **别用 `unittest discover`**：实测它只收集到 **207** 项，会静默跳过约 40% 的用例。
 
 ## 复现（四条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 356 项；必须用 pytest，见上）
+# 1) 全量单测（当前 357 项；必须用 pytest，见上）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m pytest tests -q
 
 # 2) §23 OOD 门（读已落盘的 robustness_report.json；退出码非 0 = 有轴超预算）
@@ -85,11 +85,12 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v47_warm
    `best_actor_v47_warmfire_s5.pt`（= `checkpoints/best_actor.pt`，SHA256 前缀 `46c85dbc2a3a1c0d`；
    本节此前写的是上一代 `best_actor_v38_track_s7.pt`）的实测位置：
 
-   * **2026-09-24 交付件 v47_warmfire_s5**：五场景合计 hits/ep = **25.61**（同分布 Δ≡0 参考 26.21）；动作头贡献 **−0.59**（静止行 −1.14、5 rad/s 起 +0.00…+0.04）——v9 时代的 −5.0 已修到中性，但**仍未转正**（零初始化 + std 0.05 + `--jerk_penalty 1.0` + `--far_frac 0.25` + `--init_fire_logit 1.5`）。
+   * **2026-09-24 交付件 v47_warmfire_s5**：五场景合计 hits/ep = **25.61**（同分布 Δ≡0 参考 26.21）；动作头贡献 **−0.59**（静止行 −1.14、5 rad/s 起 +0.00…+0.04）——v9 时代的 −5.0 已修到中性，但**仍未转正**（零初始化 + std 0.05 + `--jerk_penalty 1.0` + `--far_frac 0.25` + `--init_fire_logit 1.5`）。 **2026-09-25 重测（基座前导修复后，见下一条）**：**25.672 / 26.359 / −0.687**，静止行 7.75 → **7.88**。
    * **闭环形状轴（2026-09-25 修正后口径）**：ζ=1.0 / 0.8 / 0.6 / 0.5 / 0.4 合计 **25.615 / 23.654 / 23.247 /
      22.846 / 22.094**（单调退化），动作头贡献 **五个形状全为负**（−0.59 / −1.24 / −1.16 / −0.90 / −0.76）。
      这条轴的文档此前有三处不可复现的数字，已按 artifact 重算并加测试钉住（`PLANT_SHAPE_20260924.md` 顶部修正说明）。
    * **全 DR（`--dr_extra`）下 23.31** vs 它自己的解析基座 22.98（策略 −12.6% vs 基座 −15.6%），
+   * **2026-09-25 基座前导对齐（train = deploy）**：桥重建的 ing_track 前导与 twin 训练用的那一个**中位差 0.27 m、最大 4.18 m**（板宽 0.135 m、Actor 修正量程 ±0.5 m——偏差比它能加的整个量程还大）。根因两处：①桥用一个 tick 作分母、且在保持帧上把 ω 逐 tick 减半；②twin 首帧把 dphase / 1 ms 当种子（≈**1166 rad/s**，EMA 要 ~24 tick 才冲掉，即**每回合前 0.24 s 的基座是错的**）。两侧都改成从 0 起步后**全程一致到 4 µm**（valuation/reports/LEAD_PARITY_20260925.md；	ests/test_phase26_pnp_bridge.py::LeadParityTest 钉住）。权重/ONNX/契约都未动，这是**任务修复**，本文件其余数字已按修复后的任务重测。
      spin≥5 每一行都高于 A/B/E：`evaluation/reports/DR_COST_20260923.md`。
    * **尚未拉平的两处（2026-09-25 取最新 12 行产物）**：静止行 twin 0.480 / 自身 Δ≡0 基座 0.581（动作头 **−1.14** 命中/回合）；平移行 twin **0.073** / MuJoCo 0.223、Spin+move twin **0.144** / MuJoCo 0.469（v36 平移课程在打；这两个 twin 值是按对齐后的行定义重测的，旧值 0.109/0.112 属于协议未对齐时的数）。
    * 历史修正保留：oracle（读真值）**不是上界**（同分布 22.61 < 当时策略 23.59，因为它的指令
