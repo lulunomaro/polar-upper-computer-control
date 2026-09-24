@@ -67,7 +67,8 @@ def read_trace(path: Path, max_rows: int | None = None) -> list[dict]:
 
 
 def replay(path: Path, onnx: str, base_lead: str, max_rows: int | None = None,
-           valid_threshold: float = 0.5, obs_out: Path | None = None) -> dict:
+           valid_threshold: float = 0.5, obs_out: Path | None = None,
+           frame: str = "bore") -> dict:
     rows = read_trace(path, max_rows)
     bridge = PnpActorBridge(onnx, base_lead=base_lead)
     bridge.reset()
@@ -81,6 +82,22 @@ def replay(path: Path, onnx: str, base_lead: str, max_rows: int | None = None,
         t = row["t"]
         valid = row["ctrl"] > valid_threshold
         pos = np.array([row["dx"], row["dy"], row["dz"]], dtype=float)
+        if frame == "bore" and np.isfinite(pos).all():
+            # The NUC's upstream publishes the target in a *field* world frame
+            # (`autoaim_bridge.compute_target`: yaw_world = atan2(dy,dx), cmd_yaw = state_yaw +
+            # wrap(yaw_world - att_yaw)).  The trace logs `err` = that same wrap(yaw_world - att_yaw)
+            # (the commanded joint angle minus the measured one), so the bearing of the target relative
+            # to the *bore* is `err - state_yaw`, and with the chassis assumed level the elevation
+            # relative to the bore is `atan2(dz, horiz) - state_pitch`.  Rebuilding the vector that way
+            # produces the muzzle-centred, bore-forward frame the actor was trained on.
+            rng = float(np.linalg.norm(pos))
+            horiz = float(math.hypot(pos[0], pos[1]))
+            if rng > 1e-6 and np.isfinite(row["err"]) and horiz > 1e-9:
+                az_rel = math.atan2(math.sin(row["err"] - row["yaw"]), math.cos(row["err"] - row["yaw"]))
+                elev_rel = math.atan2(pos[2], horiz) - row["pitch"]
+                pos = rng * np.array([math.cos(elev_rel) * math.cos(az_rel),
+                                      math.cos(elev_rel) * math.sin(az_rel),
+                                      math.sin(elev_rel)])
         if not np.isfinite(pos).all() or float(np.linalg.norm(pos)) < 1e-3:
             valid = False
         if valid:
@@ -100,7 +117,15 @@ def replay(path: Path, onnx: str, base_lead: str, max_rows: int | None = None,
             conf = float(np.clip(1.0 - float(np.linalg.norm(pos)) / 12.0, 0.05, 0.99))
             sample = PlateSample(position=pos, armor_yaw=float(normal_yaw or 0.0), confidence=conf,
                                  capture_t=t)
-        cmd = bridge.step(t, sample, yaw=row["yaw"], pitch=row["pitch"], yaw_rate=row["yaw_vel"])
+        # In bore mode the target vector is already expressed relative to the bore, so the gimbal's own
+        # angles enter the observation as zero -- the same convention as the twin, where the gimbal starts
+        # centred and the target sits ahead.  Feeding the raw joint angle (which ranges over +-pi on the
+        # robot, e.g. 3.13 rad in this trace) puts the yaw channel far outside anything the actor saw in
+        # training: the normaliser multiplies it by 1/angle_scale and the clip saturates at 5, which is
+        # one of the reasons the first replay produced clamped corrections.  The joint *rate* is
+        # frame-independent and is kept.
+        gimbal_yaw, gimbal_pitch = (0.0, 0.0) if frame == "bore" else (row["yaw"], row["pitch"])
+        cmd = bridge.step(t, sample, yaw=gimbal_yaw, pitch=gimbal_pitch, yaw_rate=row["yaw_vel"])
         obs_rows.append(np.asarray(cmd.obs, dtype=float))
         deltas.append(float(np.abs(cmd.delta).max()))
         fires += int(cmd.fire)
@@ -132,6 +157,11 @@ def main(argv=None) -> int:
     ap.add_argument("--max-rows", type=int, default=None)
     ap.add_argument("--obs-out", default=None,
                     help="write the 21-dim observation matrix (npy) for channel-wise comparison")
+    ap.add_argument("--frame", default="bore", choices=("bore", "world"),
+                    help="how to read dx,dy,dz: 'bore' (default) converts the NUC's field-world vector "
+                         "into the actor's muzzle-centred bore frame using the logged joint angles and "
+                         "the bridge's own `err = wrap(yaw_world - att_yaw)` relation; 'world' takes the "
+                         "columns at face value (what the first replay attempt did, and it saturates)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     reports = []
@@ -144,7 +174,8 @@ def main(argv=None) -> int:
             continue
         obs_out = (Path(args.obs_out) if args.obs_out and len(args.trace) == 1
                    else None)
-        report = replay(path, args.onnx, args.base_lead, args.max_rows, obs_out=obs_out)
+        report = replay(path, args.onnx, args.base_lead, args.max_rows, obs_out=obs_out,
+                        frame=args.frame)
         reports.append(report)
         print(f"{path.name:34s} {report['rows']:6d} {report['valid_fraction']:6.2f} "
               f"{report['delta_abs_max_mean']:8.3f} {report['delta_abs_max_p95']:7.3f} "
