@@ -106,6 +106,7 @@ def aggregate(runs: list[dict]) -> dict:
     hits = sum(int(r["hits"]) for r in runs)
     shots = sum(int(r["shots"]) for r in runs)
     rates = [float(r["hit_rate"]) for r in runs]
+    fire_p95 = [float(r.get("fire_error_deg_p95", float("nan"))) for r in runs]
     return {
         "spin_rad_s": runs[0]["spin_rad_s"],
         "seconds": runs[0].get("seconds", None),
@@ -115,6 +116,7 @@ def aggregate(runs: list[dict]) -> dict:
         "hit_rate_mean": float(np.mean(rates)),
         "hit_rate_spread": float(max(rates) - min(rates)),
         "mean_aim_error_deg": float(np.mean([r["mean_aim_error_deg"] for r in runs])),
+        "fire_error_deg_p95": float(np.nanmean(fire_p95)),
         "frames_seen": int(sum(int(r["frames_seen"]) for r in runs)),
         "frames_dropped": int(sum(int(r["frames_dropped"]) for r in runs)),
         "per_seed": runs,
@@ -165,6 +167,13 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     shots = hits = 0
     fire_timer = 0.0
     aim_errors, track_errors = [], []
+    # the error *at the moment a shot leaves*, which is what the plates actually see: a mean over all
+    # frames hides a loop that is fine on average and ringing exactly when the trigger fires
+    fire_errors = []
+    # the plate is 13.5 cm x 12.5 cm at ~5 m, i.e. roughly 0.8 deg of angular budget, and the two
+    # axes have very different budgets (half-height 6.25 cm vs half-width 6.75 cm) plus gravity acts
+    # only on the vertical.  A single total-angle number cannot say which axis is spending the budget.
+    fire_az, fire_el = [], []
     prev_action = [0.0, 0.0, 0.0, -1.0]
     prev_measurement = None            # for the analytic constant-velocity lead
     prev_measurement_t = 0.0
@@ -365,6 +374,13 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 if debug and k < 40 and k % 5 == 0:
                     print(f"[debug] k={k:3d} ref_err={math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir), -1.0, 1.0)))):6.2f}deg "
                           f"gate={on_target} fire_req={fire_req} delta={np.round(delta,3).tolist()}")
+                if fire_req:
+                    fire_errors.append(math.degrees(math.acos(float(np.clip(
+                        float(bore_now @ aim_dir), -1.0, 1.0)))))
+                    fire_az.append(math.degrees(math.atan2(bore_now[1], bore_now[0])
+                                                - math.atan2(aim_dir[1], aim_dir[0])))
+                    fire_el.append(math.degrees(math.asin(float(np.clip(bore_now[2], -1.0, 1.0)))
+                                                - math.asin(float(np.clip(aim_dir[2], -1.0, 1.0)))))
                 fire_req = fire_req and on_target
             else:
                 torque = (0.0, 0.0)
@@ -395,6 +411,13 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         "hits": hits,
         "hit_rate": (hits / shots) if shots else 0.0,
         "mean_aim_error_deg": float(np.mean(aim_errors)) if aim_errors else float("nan"),
+        "fire_error_deg_median": float(np.median(fire_errors)) if fire_errors else float("nan"),
+        "fire_error_deg_p95": float(np.percentile(fire_errors, 95)) if fire_errors else float("nan"),
+        "fire_error_deg_max": float(np.max(fire_errors)) if fire_errors else float("nan"),
+        "fire_az_deg_mean": float(np.mean(fire_az)) if fire_az else float("nan"),
+        "fire_az_deg_absmean": float(np.mean(np.abs(fire_az))) if fire_az else float("nan"),
+        "fire_el_deg_mean": float(np.mean(fire_el)) if fire_el else float("nan"),
+        "fire_el_deg_absmean": float(np.mean(np.abs(fire_el))) if fire_el else float("nan"),
         "frames_seen": sensor.frames_emitted,
         "frames_dropped": sensor.frames_dropped,
     }
