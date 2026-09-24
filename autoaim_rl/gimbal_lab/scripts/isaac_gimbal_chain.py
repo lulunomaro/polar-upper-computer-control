@@ -17,6 +17,7 @@ Writes evaluation/reports/isaac_gimbal_chain.json.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -68,6 +69,17 @@ def _fit_velocity(samples):
     t = t - t.mean()
     denom = float(np.sum(t * t))
     return None if denom <= 1e-12 else (t[:, None] * (p - p.mean(axis=0))).sum(axis=0) / denom
+
+
+def _isaac_version() -> str:
+    """Best-effort Isaac Lab version string, or "unknown" -- provenance must never break the run."""
+
+    try:
+        import importlib.metadata as md
+
+        return str(md.version("isaaclab"))
+    except Exception:                                     # noqa: BLE001
+        return "unknown"
 
 
 def main() -> int:
@@ -204,7 +216,16 @@ def main() -> int:
 
     static = run_phase(args_cli.steps, 0.0, settle=args_cli.steps // 2)
     spinning = run_phase(args_cli.steps, args_cli.spin, settle=0)
+    # Provenance (goal 15/37): this report describes a specific plant revision, and without recording
+    # which one it silently keeps describing it after the asset changes.  The hash is the same kind of
+    # identity check the other artefacts carry, and it is what makes the report re-verifiable.
+    plant = ROOT / "gimbal_lab" / "assets" / "gimbal.xml"
+    plant_bytes = plant.read_bytes() if plant.exists() else b""
     result = {
+        "plant_path": str(plant.relative_to(ROOT)) if plant.exists() else "missing",
+        "plant_sha256": hashlib.sha256(plant_bytes).hexdigest() if plant_bytes else None,
+        "physics_engine": "isaac_lab_physx",
+        "isaac_lab_version": _isaac_version(),
         "steps_per_phase": args_cli.steps,
         "physics_dt": dt,
         "camera_hz": args_cli.camera_hz,

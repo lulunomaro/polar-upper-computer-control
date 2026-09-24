@@ -1,4 +1,8 @@
 {
+  "plant_path": "gimbal_lab\\assets\\gimbal.xml",
+  "plant_sha256": "ef36bc687d4ff8036ec8b3e15ac237e486f5469156d8d579efcb5dfb88a8f132",
+  "physics_engine": "isaac_lab_physx",
+  "isaac_lab_version": "6.1.14",
   "steps_per_phase": 1500,
   "physics_dt": 0.001,
   "camera_hz": 30.0,
