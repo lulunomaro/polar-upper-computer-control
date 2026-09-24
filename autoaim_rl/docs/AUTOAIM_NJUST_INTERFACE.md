@@ -71,13 +71,21 @@ RMCS 组件注册的输入（同一进程内，由南理 `auto_aim` 组件发布
    （全仓只有这一处提到它，代码里零处）。要真走这条路，需要先给环境加一个**单槽观测**模式
    （强制其余 3 槽 `visible=0`，因为南理话题只给一块板），再按 §4.1.2 同网格重训+验收；
    交付件（4 槽齐全训练的）**不能**直接喂这条流。
-2. **信息更全（推荐；但要两个仓库各加一处）**：`get_aimpoints()` 在**南理的 `rmcs_auto_aim_v2`
-   （`src/kernel/fire_control.cpp`，另一个仓库、`main` 分支）**，而 `sentry_adapter.cpp` **拿不到** tracker 的
-   内部状态——它只 `register_input` 南理发出来的那几个话题（2026-09-25 核对源码）。所以正确分工是：
-   **①南理侧**在拥有 tracker 的组件里 `register_output("/auto_aim/aim_points", ...)`（纯增量，不动算法）；
-   **②我们侧**在 `sentry_adapter.cpp` 加一个同名 `register_input`，转发成 ROS 的 26 数 `Float64MultiArray`。
-   本文件最初写的是"在 `sentry_adapter.cpp` 里把 `get_aimpoints()` 的 4 个点发出来"——**那个文件里没有它**，
-   照那句话改会白改一遍。
+2. **信息更全（推荐；南理仓库加一处即可，2026-09-25 核对源码后修正）**：`get_aimpoints()` 在**南理的
+   `rmcs_auto_aim_v2`**（另一个仓库、`main` 分支），而且它的组件**本身就是 rclcpp 节点**
+   （`class AutoAimCapturerComponent final : public rmcs_executor::Component, public rclcpp::Node`），
+   仓库里**已经有 ROS 发布工具**：`src/utility/rclcpp/node.details.hpp` + `posture.cpp` 里的
+   `create_publisher<PoseStamped>(topic_name, qos::debug)`。所以**不需要**绕 RMCS 接口再让适配器转发
+   （本文件最初写的是"在 `sentry_adapter.cpp` 里把 `get_aimpoints()` 发出来"——那个文件拿不到它，
+   照那句改会白改一遍）：
+   * **在拥有 tracker 的那个组件里**（就是调用 `get_aimpoints()` 的地方，`src/kernel/fire_control.cpp`），
+     按上面那个工具的用法加一个 `create_publisher<std_msgs::msg::Float64MultiArray>("/auto_aim/aim_points", ...)`，
+     在已经算好 `aimpoints` 的那处把 26 个数填进去发出去；
+   * **不动任何算法**：那 26 个数里的 11 个 EKF 状态与 4 个瞄准点**是它本来就算出来的东西**，
+     只是以前没有对外发。
+
+   RL 侧只需要一个 ROS 话题（`nuc_bringup/rl_autoaim_node_twin.py` 已经订阅它），所以一步直发就够，
+   不必引入新的 `rmcs_msgs` 类型。
    **精确布局（RL 侧按这个解析，26 个数；本文件最初只写了"26 个数"而没说清哪 26 个）**：
 
    | 下标 | 内容 | 数量 |
@@ -104,9 +112,10 @@ RMCS 组件注册的输入（同一进程内，由南理 `auto_aim` 组件发布
 
 ## 5. 还没做的
 
-1. **南理侧**（`rmcs_auto_aim_v2`，另一个仓库）`register_output` 4 个瞄准点 + EKF 状态（§3 方式 2 的第①步）；
-   然后**我们侧** `sentry_adapter.cpp` 加对应的 `register_input` + ROS 转发（第②步）。**两处缺一不可**，
-   而且改的是南理仓库，需要那边同意（我们的改动全部是可加性的）。
+1. **南理侧**（`rmcs_auto_aim_v2`，另一个仓库）加一个 ROS publisher，把 4 个瞄准点 + EKF 状态按 26 数布局
+   发到 `/auto_aim/aim_points`（§3 方式 2；用的是它**已有**的 rclcpp 发布工具，算法一行不动）。
+   改的是南理仓库，需要那边同意；**我们侧不需要改动**——`nuc_bringup/rl_autoaim_node_twin.py` 已经订阅
+   这个话题，字段用法已对着真实 `.msg` 核对过。
 2. RL 节点订阅该话题并组观测。**2026-09-25 补**：解析/挑选那一半**已落地并测过**——
    `deployment/njust_frame.py`（26 数 → 校验 → 按**与相机模型同一条判据**挑出会被看到的那块板 →
    `PlateSample` → `PnpActorBridge` 的 21 维观测），`tests/test_njust_frame.py` 7 项，含

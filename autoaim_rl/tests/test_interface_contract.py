@@ -73,6 +73,22 @@ def test_the_document_no_longer_offers_a_training_flag_that_does_not_exist():
     assert "单槽观测" in text
 
 
+def test_the_proposed_change_points_at_a_file_that_can_actually_make_it():
+    """The document told the robot side to publish get_aimpoints() from ``sentry_adapter.cpp``.
+
+    Checked against the sources (2026-09-25): that file only registers *inputs* for the topics the
+    auto-aim component already publishes, so it cannot see the tracker's state at all.  The proposal has
+    to name the component that owns the tracker and the ROS tooling already in that repository -- and say
+    that the old wording would have wasted the trip.
+    """
+
+    text = _read("AUTOAIM_NJUST_INTERFACE.md")
+    assert "rmcs_auto_aim_v2" in text
+    assert "utility/rclcpp/node.details.hpp" in text
+    assert "拿不到" in text
+    assert "照那句改会白改一遍" in text
+
+
 def test_it_cites_the_measurement_rather_than_asserting():
     text = _read("AUTOAIM_NJUST_INTERFACE.md")
     assert "1.000±1e-3" in text or "1.000" in text
