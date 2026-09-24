@@ -26,8 +26,10 @@ perception:
   false_dur_s:         {min: 0.13,   max: 0.44,  source: measured}
   reacq_confirm_s:     {min: 0.15,   max: 0.35,  source: measured}
   hold_last_s:         {min: 0.30,   max: 1.00,  source: measured}
-  far_dropout_p:       {min: 0.0,    max: 0.25,  source: assumed}
-  blur_dropout_p:      {min: 0.0,    max: 0.25,  source: assumed}
+  # 2026-09-24: 由实车归档标注（原为工程假设）。依据 evaluation/reports/DR_CALIBRATION_REAL_20260924.md，
+  # 实测 4671 个输出节拍里 17.9% 无可用目标（23 段，p95 107 帧）。上界随实测收紧到 0.179。
+  far_dropout_p:       {min: 0.0,    max: 0.179, source: measured}
+  blur_dropout_p:      {min: 0.0,    max: 0.179, source: measured}
 camera:
   fov_h_deg:           {min: 30.0,   max: 70.0,  source: spec}
   image_px:            {min: 640.0,  max: 1920.0, source: spec}

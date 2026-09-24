@@ -178,8 +178,12 @@ class DrCfg:
     gravity_scale: tuple = (0.98, 1.02)
     ttl_scale: tuple = (0.85, 1.15)
     # --- detector degradation that depends on the kinematics, not on a coin flip ------------
-    far_dropout_p: tuple = (0.0, 0.25)       # far plates are small: recall falls with range
-    blur_dropout_p: tuple = (0.0, 0.25)      # fast bearing rate -> motion blur -> missed plate
+    # 2026-09-24: upper bounds set from the archived real capture (17.9 % of output ticks had no usable
+    # target) -- see configs/domain_randomization.yaml and DR_CALIBRATION_REAL_20260924.md.  The two
+    # entries must stay equal to the yaml: tests/test_phase1_configs.py enforces that, and it is why this
+    # change had to touch both sides.
+    far_dropout_p: tuple = (0.0, 0.179)      # far plates are small: recall falls with range
+    blur_dropout_p: tuple = (0.0, 0.179)     # fast bearing rate -> motion blur -> missed plate
     # --- feedback path ---------------------------------------------------------------------
     feedback_scale_err: tuple = (0.98, 1.02)
     feedback_dropout_s: tuple = (0.0, 0.05)
