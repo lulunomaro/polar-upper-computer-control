@@ -1,0 +1,5 @@
+trace                                rows  valid  |d|mean  |d|p95  |d|max  fires  hidden
+aa_trace_ab3_post.csv               11769   0.63    0.316   0.500   0.500      0    0.99
+aa_trace_gpu4_post.csv              11788   0.48    0.266   0.498   0.500      2    0.99
+aa_trace_closed_loop_latest.csv     11600   0.60    0.275   0.443   0.500      0    0.97
+[replay] wrote evaluation\reports\real_trace_replay.json

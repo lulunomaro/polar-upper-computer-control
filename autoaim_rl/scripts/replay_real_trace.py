@@ -1,0 +1,161 @@
+"""Replay a real NUC trace through the exported actor -- goal §27 shadow mode on the machine's own logs.
+
+`build_artifacts/aa_trace*.csv` (archived on this branch from the 2026-09-22..24 rounds) carries, at about
+100 Hz: `t`, `yaw`, `pitch`, `yaw_vel`, `ref_yaw`, `ref_pitch`, `aim_mode`, `mode`, `out_active`, `err`,
+`dx`, `dy`, `dz`, `ctrl`, `ff_yaw`.  `dx/dy/dz` is the bridge's aim point relative to the robot, and
+`ctrl` is upstream validity.
+
+This runs the exported policy over that stream exactly the way the deployment bridge would
+(`deployment/pnp_bridge.py`): the observation is built by the shared `ObservationBuilder`, the GRU hidden
+state is threaded, the analytic base is reconstructed from measurements, the ballistic solver turns the
+corrected hit point into yaw/pitch references and the safety wrapper gates the trigger.  Nothing is
+commanded anywhere -- this is the stage-1 shadow-mode measurement (§27), just replayed offline.
+
+Documented approximations (the trace does not carry everything the sim does):
+
+* **plate orientation**: the log has no `armor_yaw`, so the normal is reconstructed from the aim point's
+  own motion -- perpendicular to its velocity, with the sign that faces the muzzle (a ring's plates do
+  move tangentially).  Where the target is stationary the previous normal is held.
+* **muzzle offset**: the trace positions are relative to the robot, the actor was trained with positions
+  relative to the muzzle (~0.12 m).  The resulting bias is smaller than the corrections being measured.
+* `ctrl <= 0.5` is treated as "no new frame": the bridge then holds its last measurement and the trigger
+  is refused, which is what the real gate does.
+
+    python scripts/replay_real_trace.py --trace build_artifacts/aa_trace_ab3_post.csv \
+        --onnx exports/actor_v47_warmfire_s5.onnx --base-lead ring_track
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+import sys
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+for path in (ROOT, ROOT / "scripts"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from deployment.pnp_bridge import PlateSample, PnpActorBridge  # noqa: E402
+
+
+def read_trace(path: Path, max_rows: int | None = None) -> list[dict]:
+    rows = []
+    with path.open("r", encoding="utf8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            try:
+                rows.append({
+                    "t": float(row["t"]), "yaw": float(row["yaw"]), "pitch": float(row["pitch"]),
+                    "yaw_vel": float(row.get("yaw_vel", 0.0) or 0.0),
+                    "ref_yaw": float(row.get("ref_yaw", float("nan")) or float("nan")),
+                    "ref_pitch": float(row.get("ref_pitch", float("nan")) or float("nan")),
+                    "dx": float(row["dx"]), "dy": float(row["dy"]), "dz": float(row["dz"]),
+                    "ctrl": float(row.get("ctrl", 1.0) or 0.0),
+                    "out_active": float(row.get("out_active", 0.0) or 0.0),
+                    "err": float(row.get("err", float("nan")) or float("nan")),
+                })
+            except (KeyError, TypeError, ValueError):
+                continue
+            if max_rows is not None and len(rows) >= max_rows:
+                break
+    return rows
+
+
+def replay(path: Path, onnx: str, base_lead: str, max_rows: int | None = None,
+           valid_threshold: float = 0.5, obs_out: Path | None = None) -> dict:
+    rows = read_trace(path, max_rows)
+    bridge = PnpActorBridge(onnx, base_lead=base_lead)
+    bridge.reset()
+    last_pos = None
+    last_t = None
+    normal_yaw = None
+    norms, deltas, fires, clamps, fallbacks, reasons = [], [], 0, 0, 0, {}
+    errs = []
+    obs_rows = []
+    for row in rows:
+        t = row["t"]
+        valid = row["ctrl"] > valid_threshold
+        pos = np.array([row["dx"], row["dy"], row["dz"]], dtype=float)
+        if not np.isfinite(pos).all() or float(np.linalg.norm(pos)) < 1e-3:
+            valid = False
+        if valid:
+            if last_pos is not None and last_t is not None and t > last_t:
+                vel = (pos - last_pos) / (t - last_t)
+                speed = float(np.linalg.norm(vel[:2]))
+                if speed > 0.05:                       # tangential motion -> normal perpendicular to it
+                    yaw_a = math.atan2(vel[1], vel[0]) + math.pi / 2.0
+                    for candidate in (yaw_a, yaw_a + math.pi):
+                        normal = np.array([math.cos(candidate), math.sin(candidate), 0.0])
+                        if float(normal @ (-pos)) > 0.0:   # the plate faces the robot
+                            normal_yaw = candidate
+                            break
+            last_pos, last_t = pos, t
+        sample = None
+        if valid:
+            conf = float(np.clip(1.0 - float(np.linalg.norm(pos)) / 12.0, 0.05, 0.99))
+            sample = PlateSample(position=pos, armor_yaw=float(normal_yaw or 0.0), confidence=conf,
+                                 capture_t=t)
+        cmd = bridge.step(t, sample, yaw=row["yaw"], pitch=row["pitch"], yaw_rate=row["yaw_vel"])
+        obs_rows.append(np.asarray(cmd.obs, dtype=float))
+        deltas.append(float(np.abs(cmd.delta).max()))
+        fires += int(cmd.fire)
+        norms.append(float(np.abs(bridge.hidden[0]).max()) if bridge.hidden else 0.0)
+        reasons[cmd.reason] = reasons.get(cmd.reason, 0) + 1
+        if np.isfinite(row["err"]):
+            errs.append(row["err"])
+    if obs_out is not None and obs_rows:
+        np.save(obs_out, np.asarray(obs_rows, dtype=float))
+    return {
+        "trace": str(path), "rows": len(rows),
+        "valid_fraction": float(np.mean([1.0 if r["ctrl"] > valid_threshold else 0.0 for r in rows]))
+        if rows else 0.0,
+        "delta_abs_max_mean": float(np.mean(deltas)) if deltas else float("nan"),
+        "delta_abs_max_p95": float(np.percentile(deltas, 95)) if deltas else float("nan"),
+        "delta_abs_max_max": float(np.max(deltas)) if deltas else float("nan"),
+        "fire_requests": int(fires), "fire_rate": float(fires / max(len(rows), 1)),
+        "reasons": reasons,
+        "hidden_norm_max": float(np.max(norms)) if norms else float("nan"),
+        "log_err_median_deg": float(np.rad2deg(np.median(errs))) if errs else float("nan"),
+    }
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--trace", nargs="+", required=True)
+    ap.add_argument("--onnx", default=str(ROOT / "exports" / "actor.onnx"))
+    ap.add_argument("--base-lead", default="ring_track", choices=("ring_track", "ring", "cv", "none"))
+    ap.add_argument("--max-rows", type=int, default=None)
+    ap.add_argument("--obs-out", default=None,
+                    help="write the 21-dim observation matrix (npy) for channel-wise comparison")
+    ap.add_argument("--out", default=None)
+    args = ap.parse_args(argv)
+    reports = []
+    print(f"{'trace':34s} {'rows':>6s} {'valid':>6s} {'|d|mean':>8s} {'|d|p95':>7s} {'|d|max':>7s} "
+          f"{'fires':>6s} {'hidden':>7s}")
+    for trace in args.trace:
+        path = Path(trace)
+        if not path.exists():
+            print(f"{path.name:34s} missing")
+            continue
+        obs_out = (Path(args.obs_out) if args.obs_out and len(args.trace) == 1
+                   else None)
+        report = replay(path, args.onnx, args.base_lead, args.max_rows, obs_out=obs_out)
+        reports.append(report)
+        print(f"{path.name:34s} {report['rows']:6d} {report['valid_fraction']:6.2f} "
+              f"{report['delta_abs_max_mean']:8.3f} {report['delta_abs_max_p95']:7.3f} "
+              f"{report['delta_abs_max_max']:7.3f} {report['fire_requests']:6d} "
+              f"{report['hidden_norm_max']:7.2f}")
+    out = Path(args.out) if args.out else (ROOT / "evaluation" / "reports" / "real_trace_replay.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(reports, indent=2) + "\n", encoding="utf8")
+    print(f"[replay] wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
