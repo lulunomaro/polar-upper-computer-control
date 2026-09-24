@@ -28,6 +28,18 @@ Evidence: `V47_WARM_RECIPE_20260924.md` (four-seed table), `V44_FAR_20260924.md`
  rest; the recipe is cheap to re-run if a balanced arm is wanted.  Details and the mechanism (it is still
  regime-blind, it just shrinks the correction ~25 % overall) are in `STATIC_GATE_20260924.md`.
  
+ ## The option that removes the lottery: the four-member warm ensemble
+ 
+ All four warm-recipe survivors rolled together (`scripts/eval_ensemble.py`, mean correction + majority
+ trigger, one hidden state per member) score **27.88 hits/episode** against members at 28.29 / 27.73 /
+ 25.18 / 23.10 -- 0.41 below the best single seed and above three of four, with no dependence on which
+ seed the training run produced.  Goal-23 passes 9/9 in the far-inclusive reading.  Cost: four 21-dim GRU
+ actors (~0.4 ms per control step against a 10 ms budget), four hidden states, one combination rule that
+ `deployment/pnp_bridge.py` already implements.  Details: `ENSEMBLE_WARM4_20260924.md`.
+ 
+ Recommendation: the ensemble if the deployment can carry four ONNX files; `v47_warmfire_s5` if the
+ 0.41-point-higher score matters more than the guarantee.
+ 
  ## Recommendation
 
 **Candidate B (`v47_warmfire_s5`)** if the priority is the best measured policy: highest score, gate 9/9,
