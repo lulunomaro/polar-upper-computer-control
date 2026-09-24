@@ -35,7 +35,7 @@ if str(ROOT) not in sys.path:
 
 from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation  # noqa: E402
 from common.observations.builder import ObservationBuilder                          # noqa: E402
-from deployment.safety import SafetyLimits, SafetyWrapper                           # noqa: E402
+from deployment.safety import SafetyWrapper, load_limits                           # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -108,7 +108,7 @@ class RateDecoupledRunner:
                  safety: SafetyWrapper | None = None) -> None:
         self.policy = policy
         self.builder = builder or ObservationBuilder()
-        self.safety = safety or SafetyWrapper(SafetyLimits())
+        self.safety = safety or SafetyWrapper(load_limits())
         self.previous_action = [0.0, 0.0, 0.0, -1.0]
 
     def run(self, seconds: float, camera_hz: float = 60.0, rl_hz: float = 100.0,
@@ -162,7 +162,11 @@ class RateDecoupledRunner:
             action, info = self.safety.filter_action(np.concatenate([mean, [logit]]))
             requested = bool(action[3] > 0.0)
             fire = self.safety.filter_fire(requested, dt_rl, tracking=True, fresh=new_frame,
-                                           aim_error_deg=aim_error_deg)
+                                           aim_error_deg=aim_error_deg,
+                                           # the raw age, not obs[7]: the observation saturates at the
+                                           # training ceiling (0.12 s), so a saturated value could never
+                                           # trip a limit that is supposed to fire *past* that ceiling
+                                           measurement_age_s=float(t - capture_t))
             if info["fallback"]:
                 fire = False
             corrections.append(float(np.linalg.norm(action[:3])))

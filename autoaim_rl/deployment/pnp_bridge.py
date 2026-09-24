@@ -39,7 +39,7 @@ from ballistic.solver import BallisticSolver
 from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation
 from common.observations.builder import ObservationBuilder
 from common.estimators import RotationRateEstimator
-from deployment.safety import SafetyWrapper
+from deployment.safety import SafetyWrapper, load_limits
 
 RING_RADIUS_M = 0.3205
 AGE_CEILING_S = 0.12              # must match ChainVecCfg.max_latency_s
@@ -95,7 +95,7 @@ class PnpActorBridge:
         self.static_gate_omega = None if static_gate_omega is None else float(static_gate_omega)
         self.builder = ObservationBuilder(max_measurement_age_s=0.25)
         self.solver = BallisticSolver(muzzle_offset_m=0.0)
-        self.safety = safety or SafetyWrapper()
+        self.safety = safety or SafetyWrapper(load_limits())
         self.hidden_size = 128
         self._policy_fn = policy_fn
         self.session = None
@@ -231,7 +231,10 @@ class PnpActorBridge:
             math.cos(pitch) * math.cos(solution.pitch) * math.cos(solution.yaw - yaw)
             + math.sin(pitch) * math.sin(solution.pitch), -1.0, 1.0)))) if solution.valid else math.nan
         fire = self.safety.filter_fire(bool(logit > 0.0), self.dt, tracking=tracking, fresh=fresh,
-                                       aim_error_deg=aim_error_deg)
+                                       aim_error_deg=aim_error_deg,
+                                       # raw age on purpose: obs[7] is clipped to max_age_s, so it can
+                                       # never exceed a limit expressed *above* that ceiling
+                                       measurement_age_s=float(raw_age))
         self.previous_action = np.array([delta[0], delta[1], delta[2], 1.0 if fire else -1.0])
         return RlCommand(delta[:3], float(solution.yaw), float(solution.pitch),
                          float(solution.flight_time), bool(fire), True, obs,

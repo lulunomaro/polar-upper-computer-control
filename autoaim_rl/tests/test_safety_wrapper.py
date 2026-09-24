@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from deployment.safety import SafetyLimits, SafetyWrapper  # noqa: E402
+from deployment.safety import FirePermission, SafetyLimits, SafetyWrapper  # noqa: E402
 
 
 class SafetyWrapperTests(unittest.TestCase):
@@ -66,6 +66,35 @@ class SafetyWrapperTests(unittest.TestCase):
         self.assertTrue(self.wrapper.filter_fire(True, 0.01, tracking=True, fresh=True,
                                                  aim_error_deg=0.0))
 
+    def test_stale_target_beyond_the_limit_forbids_fire(self):
+        """goal 24: invalid target past a limit -> no fire, however fresh the flag claims to be."""
+
+        safety = SafetyWrapper()
+        self.assertTrue(safety.filter_fire(True, 0.01, tracking=True, fresh=True,
+                                           aim_error_deg=0.5, measurement_age_s=0.02))
+        safety2 = SafetyWrapper()
+        self.assertFalse(safety2.filter_fire(True, 0.01, tracking=True, fresh=True,
+                                             aim_error_deg=0.5, measurement_age_s=0.5))
+        safety3 = SafetyWrapper()
+        self.assertFalse(safety3.filter_fire(True, 0.01, tracking=True, fresh=True,
+                                             aim_error_deg=0.5, measurement_age_s=float("nan")))
+
+    def test_the_staleness_limit_is_configurable(self):
+        perm = FirePermission(max_measurement_age_s=0.4)
+        safety = SafetyWrapper(SafetyLimits(fire=perm))
+        self.assertTrue(safety.filter_fire(True, 0.01, tracking=True, fresh=True,
+                                           aim_error_deg=0.5, measurement_age_s=0.35))
+        safety.reset()
+        self.assertFalse(safety.filter_fire(True, 0.01, tracking=True, fresh=True,
+                                            aim_error_deg=0.5, measurement_age_s=0.45))
+
+    def test_default_age_limit_matches_the_deployment_config(self):
+        """The dataclass default is the no-config path, so it must equal the yaml (goal 14/24)."""
+
+        from common.config import load_config
+
+        yaml_value = float(load_config("deployment")["safety"]["target_invalid_timeout_s"])
+        self.assertAlmostEqual(FirePermission().max_measurement_age_s, yaml_value)
     def test_custom_limits_are_respected(self):
         wrapper = SafetyWrapper(SafetyLimits(max_hit_correction_m=0.1))
         action, info = wrapper.filter_action([0.5, 0.0, 0.0, 1.0])
