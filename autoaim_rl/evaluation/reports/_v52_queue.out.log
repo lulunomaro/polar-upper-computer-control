@@ -1,0 +1,5 @@
+[v52] v51 finished; starting strong static-price run 08:03:02
+[v52] seed=7 start 08:03:02 -> evaluation\reports\rl_train_v52_staticprice10_s7.json
+[v52] seed=7 exit=0 08:19:56
+[v52] seed=11 start 08:19:56 -> evaluation\reports\rl_train_v52_staticprice10_s11.json
+[v52] seed=11 exit=0 08:37:59

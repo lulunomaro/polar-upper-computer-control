@@ -19,7 +19,16 @@ One page for the swap decision.  Everything here is measured; the reports behind
 Evidence: `V47_WARM_RECIPE_20260924.md` (four-seed table), `V44_FAR_20260924.md`,
 `SEED_VARIANCE_20260924.md`, `FINAL_VERDICT*.md`, `robustness_report*.{md,json}`, `eval_ensemble_*.json`.
 
-## Recommendation
+ ## A fourth arm appeared while this page was being written: `v52_staticprice10_s11`
+ 
+ The regime-specific correction price at strength 10 produced one seed that is the best *balanced* arm so
+ far: **28.03 hits/episode** with a static row of **9.83** (against its own Δ≡0 reference of 10.45 and the
+ candidate's 9.70), i.e. it gives up 0.26 of total score to recover 2.4 hits on the row every other arm
+ loses.  Its sibling seed lands at 26.12 with a static row of 8.76, so the arm is a coin flip like the
+ rest; the recipe is cheap to re-run if a balanced arm is wanted.  Details and the mechanism (it is still
+ regime-blind, it just shrinks the correction ~25 % overall) are in `STATIC_GATE_20260924.md`.
+ 
+ ## Recommendation
 
 **Candidate B (`v47_warmfire_s5`)** if the priority is the best measured policy: highest score, gate 9/9,
 head positive, and three living sibling seeds.

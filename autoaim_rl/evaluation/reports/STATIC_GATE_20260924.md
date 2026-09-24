@@ -149,12 +149,27 @@ match are rare (near-stationary or spinning fast, not slowly drifting).
  no explicit ω), so "make the correction cheaper on static environments" can only shrink the one shared
  output scale -- there is no regime-specific knob inside the network to turn.
  
- Conclusion, after four measured levers (`--static_frac` v39/v50, the deployment gate before the robust
- estimator, price 1.0, price 10.0): **the static deficit is not trainable away with this observation and
- this reward design.**  What remains is the deployment gate -- cheap, now safe thanks to
- `RotationRateEstimator`, but worth only about +0.01 hit rate in MuJoCo -- or accepting the deficit, which
- is what the delivery does today (static row 9.70 against 10.45 in the twin, 0.722 against 0.652 in favour
- of the policy in MuJoCo).
+ ### Correction (same day): the strong price *does* move the static row on one of two seeds
+ 
+ `v52`'s second seed is the best balanced arm measured so far:
+ 
+ | arm | static | 5 | 10 | 15 | 20 | total | head |
+ |---|---|---|---|---|---|---|---|
+ | candidate `v47_warmfire_s5` | 9.70 | 4.48 | 5.17 | 4.72 | 4.22 | 28.29 | +1.06 |
+ | `v52_s11` (price 10.0) | **9.83** | 4.41 | 5.07 | 4.55 | 4.17 | **28.03** | +0.80 |
+ | `v52_s7` (price 10.0) | 8.76 | 4.34 | 4.76 | 4.34 | 3.92 | 26.12 | -1.11 |
+ 
+ So the honest statement is *seed-dependent*, not structural: with the same price, seed 11 lands at 28.03
+ with a static row within 0.6 hits of its Δ≡0 reference, while seed 7 lands at 26.12.  The mechanism is
+ **not** learned regime awareness -- instrumented rollouts show v52_s11 is still regime-blind
+ (mean |delta| 0.120 at 0 rad/s versus 0.124 at 10 rad/s) but shrinks the correction ~25 % overall
+ (0.120/0.124 against the candidate's 0.159/0.158), and that smaller, better-calibrated correction happens
+ to help on one seed and hurt on the other.
+ 
+ Practical reading: a price of 10.0 is a *coin flip* that sometimes buys a balanced arm and sometimes costs
+ 2 hits; the unmodified recipe (candidate) has the higher median and the higher ceiling.  Both are cheap
+ to retrain, so the price is worth keeping in the toolbox and worth two more seeds if a balanced arm is
+ ever needed.
  
  ## Reproduce
 
