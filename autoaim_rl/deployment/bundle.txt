@@ -1,0 +1,29 @@
+# What has to exist on the robot for the twin line's control loop (goal 25/26).
+#
+# Paths are relative to the autoaim_rl root.  The Isaac line's NUC trial copied its pipeline and the ONNX
+# into the container by hand and had to remember every import; this list is checked instead:
+#   python scripts/check_deploy_bundle.py
+# walks every local import of the python entries below (transitively) and fails if one is not listed.
+# Data files are checked for existence too -- the safety limits come from configs/deployment.yaml, the
+# actor from exports/actor.onnx plus its sidecar.
+
+# -- the control loop (the eventual rclpy node wraps these) --
+deployment/autoaim_loop.py
+deployment/njust_frame.py
+deployment/pnp_bridge.py
+deployment/onnx_runtime.py
+deployment/safety.py
+deployment/shadow_mode.py
+
+# -- what those import --
+common/config/__init__.py
+common/estimators.py
+common/interfaces.py
+common/measurement_model.py
+common/observations/builder.py
+ballistic/solver.py
+
+# -- data --
+configs/deployment.yaml
+exports/actor.onnx
+exports/actor.json

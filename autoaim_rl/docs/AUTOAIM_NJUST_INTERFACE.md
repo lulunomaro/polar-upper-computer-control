@@ -112,7 +112,7 @@ RMCS 组件注册的输入（同一进程内，由南理 `auto_aim` 组件发布
    `PlateSample` → `PnpActorBridge` 的 21 维观测），`tests/test_njust_frame.py` 7 项，含
    "几何 → 样本 → 桥 → 契约"的端到端断言（观测里的 `sin/cos(armor_yaw)` 必须等于适配层算出的那个）。
    判据常量（`facing > 0.3`、`range ≤ 12 m`）已从 twin 里提出来共享（`common/measurement_model.py`），
-   两边不会再各写一套。**2026-09-25 再补**：节点**逻辑**也已落地并测过——`deployment/autoaim_loop.py`（新鲜度门 / 速度+加速度限幅 / NaN 兜底 / halt；5 项测试含闭环"跟踪到瞄准点后开火"）。**仍缺**：①订阅那一层（rclpy 薄封装，本机无 ROS，写不了也测不了；现在它只是把话题转发进 `on_frame`/`on_gimbal`、把 `tick()` 的返回值发出去）；
+   两边不会再各写一套。**2026-09-25 再补**：节点**逻辑**也已落地并测过——`deployment/autoaim_loop.py`（新鲜度门 / 速度+加速度限幅 / NaN 兜底 / halt；5 项测试含闭环"跟踪到瞄准点后开火"）。**仍缺**：①订阅那一层（rclpy 薄封装，本机无 ROS，写不了也测不了；现在它只是把话题转发进 `on_frame`/`on_gimbal`、把 `tick()` 的返回值发出去）。**"要拷哪些文件"也已经有答案**：`deployment/bundle.txt` + `scripts/check_deploy_bundle.py`（遍历所有本地 import 验证清单闭合，漏一个就失败——isaac 线上次正是手动拷文件出的问题）；
    ②南理侧的 `register_output`（§5.1）。`sim2real/autoaim_pipeline.py` 的 `observe_positions()`
    是**另一条线（250 维）**的同名入口，不是这一条。
 3. 用带满 DR 的分布重训一轮，再按 §4.1.2 的同网格验收。

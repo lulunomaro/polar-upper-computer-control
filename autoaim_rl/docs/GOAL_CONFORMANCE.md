@@ -8,14 +8,14 @@
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
 更新时间 2026-09-25（交付件 v47_warmfire_s5：`checkpoints/best_actor.pt` = `best_actor_v47_warmfire_s5.pt`，
-SHA256 前缀 `46c85dbc2a3a1c0d`）。总测试数 **477**（两个套件：`tests` = twin 线、`isaac/autoaim/tests` = Isaac 线；`pytest.ini` 已把两者放进默认收集）
+SHA256 前缀 `46c85dbc2a3a1c0d`）。总测试数 **481**（两个套件：`tests` = twin 线、`isaac/autoaim/tests` = Isaac 线；`pytest.ini` 已把两者放进默认收集）
 （`cd autoaim_rl; .venv-isaaclab/Scripts/python.exe -m pytest -q`）。
 **别用 `unittest discover`**：实测它只收集到 **207** 项，会静默跳过约 40% 的用例。
 
-## 复现（五条命令，任何第三方都能核对）
+## 复现（六条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 477 项 + 11 subtests；**两个套件都跑**，`pytest.ini` 已设为默认收集）
+# 1) 全量单测（当前 481 项 + 11 subtests；**两个套件都跑**，`pytest.ini` 已设为默认收集）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m pytest -q
 
 # 2) §23 OOD 门（读已落盘的 robustness_report.json；退出码非 0 = 有轴超预算）
@@ -32,7 +32,10 @@ python scripts/final_verdict.py --checkpoint checkpoints/best_actor.pt \
 #    参数必须与交付协议一致（ring_track + far_frac 0.25），否则报告会按别的分布重算；
 #    这里指向的必须是**当前**交付件——最初这行写的是 v38，照抄会把交付悄悄回滚一代。
 python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v47_warmfire_s5.pt \
-    --base_lead ring_track --far_frac 0.25 --train_json rl_train_v47_warmfire_s5.json
+   --base_lead ring_track --far_frac 0.25 --train_json rl_train_v47_warmfire_s5.json
+
+# 6) 部署包闭合性（要拷到机器人上的文件清单是否自洽：遍历所有本地 import）
+python scripts/check_deploy_bundle.py
 ```
 
 **口径铁律**（今天踩了 6 次同类坑，全部已在代码里修掉）：基座（`--base_lead`）与距离分布
