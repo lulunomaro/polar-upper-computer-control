@@ -148,6 +148,10 @@ def main(argv=None) -> int:
     ap.add_argument("--two_plate_frac", type=float, default=0.0,
                     help="fraction of environments carrying 2 armour plates (goal 9); match the value "
                          "the arm trained with")
+    ap.add_argument("--dropout_p", type=float, default=None,
+                    help="fixed per-frame PnP dropout rate.  The delivered arm trained with the 2 %% "
+                         "default while the archived real capture measured 17.9 %% of output ticks with no "
+                         "usable target, so the level is a deployment question, not only a training one")
     ap.add_argument("--dropout_p_max", type=float, default=0.0,
                     help="goal 12/13 dropout band the arm trained with: when above the 2%% default, "
                          "each environment draws its own PnP dropout rate from [2%%, max] at reset")
@@ -179,6 +183,8 @@ def main(argv=None) -> int:
                                     "spin_accel_max": float(args.spin_accel_max),
                                     "static_frac": float(args.static_frac),
                                     "dropout_p_max": float(args.dropout_p_max),
+                                    "dropout_p": (None if args.dropout_p is None
+                                                  else float(args.dropout_p)),
                                     "target_motion": args.target_motion,
                                     "near_frac": float(args.near_frac),
                                     "far_frac": float(args.far_frac)}}
@@ -194,6 +200,7 @@ def main(argv=None) -> int:
                           spin_accel_max=float(args.spin_accel_max),
                           static_frac=float(args.static_frac),
                           dropout_p_max=float(args.dropout_p_max),
+                          **({} if args.dropout_p is None else {"dropout_p": float(args.dropout_p)}),
                           target_motion=args.target_motion,
                           damping_ratio_range=_damping_range(args.damping_ratio))
         row: dict = {}
