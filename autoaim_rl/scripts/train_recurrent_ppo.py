@@ -285,12 +285,16 @@ def main(argv=None) -> int:
                     help="raise the target motion with the stage instead of fixing it: stages 0-1 "
                          "static, 2-4 constant velocity, 5+ complex translation (goal 16)")
     args = ap.parse_args(argv)
-    if str(args.device).startswith("cuda") and int(args.num_envs) < 2048:
-        # measured on this workload: a step issues several hundred small kernels and only about 11 % of
-        # its CUDA wall time is real kernel time, so below the crossover the GPU spends the step waiting
-        # for the host.  Not an error -- just the number that decides it.
-        print(f"[train] note: {args.num_envs} envs on {args.device}; measured crossover is ~2048 envs, "
-              f"below it CPU is faster (see scripts/bench_device_throughput.py)")
+    if int(args.num_envs) < 2048:
+        # The ENVIRONMENT alone is faster on CPU at this size (a step is launch-bound), but a training
+        # iteration is dominated by the PPO update, which is much faster on the GPU -- measured end to
+        # end: 256 envs 0.674 it/s on CPU against 0.749 on CUDA, 2048 envs 0.161 against 0.542.  So the
+        # throughput lever is the batch size, not the device, and switching to CPU would make training
+        # SLOWER.  (An earlier version of this note said the opposite because it generalised the
+        # environment-only benchmark; the numbers above are from the training loop itself.)
+        print(f"[train] note: {args.num_envs} envs gives ~{int(round(args.num_envs * 24))} transitions "
+              f"per update; measured training throughput at 2048 envs is ~5.8x the 256-env rate, so the "
+              f"lever here is --num-envs, not --device")
 
     rl = load_config("rl")
     torch.manual_seed(args.seed)
