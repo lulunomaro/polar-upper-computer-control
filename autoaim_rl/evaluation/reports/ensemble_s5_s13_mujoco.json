@@ -1,0 +1,51 @@
+{
+  "onnx": [
+    "exports\\actor.onnx",
+    "exports\\actor_v54_delivered_s13.onnx"
+  ],
+  "base_lead": "ring_track",
+  "rows": {
+    "spin_0_rad_s": {
+      "ensemble": 0.6908212560386474,
+      "ensemble_spread": 0.1280193236714975,
+      "members": [
+        0.7216398041173395,
+        0.7356502669717773
+      ]
+    },
+    "spin_10_rad_s": {
+      "ensemble": 0.4047619047619047,
+      "ensemble_spread": 0.2142857142857143,
+      "members": [
+        0.5368814192343604,
+        0.4338624338624338
+      ]
+    },
+    "spin_20_rad_s": {
+      "ensemble": 0.5293650793650794,
+      "ensemble_spread": 0.1833333333333333,
+      "members": [
+        0.4388114595431669,
+        0.4232064232064232
+      ]
+    }
+  },
+  "screen": {
+    "actor": {
+      "hit_rates": [
+        0.7216398041173395,
+        0.5368814192343604,
+        0.4388114595431669
+      ],
+      "keep": true
+    },
+    "actor_v54_delivered_s13": {
+      "hit_rates": [
+        0.7356502669717773,
+        0.4338624338624338,
+        0.4232064232064232
+      ],
+      "keep": true
+    }
+  }
+}

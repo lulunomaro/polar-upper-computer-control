@@ -1,0 +1,9 @@
+scenario       ensemble   spread          actor   elivered_s13   _warmfire_s7
+spin_0            0.591    0.200          0.722          0.736          0.387
+spin_10           0.425    0.243          0.537          0.434          0.440
+spin_20           0.502    0.117          0.439          0.423          0.588
+[ensemble-mujoco] member screen (keep a member only if it hits in *this* engine):
+      actor                              KEEP  max=0.722
+      actor_v54_delivered_s13            KEEP  max=0.736
+      actor_v46_warmfire_s7              KEEP  max=0.588
+[ensemble-mujoco] wrote evaluation\reports\ensemble_s5_s13_s7_mujoco.json
