@@ -68,3 +68,31 @@ $PY scripts/replay_real_trace.py --trace ../build_artifacts/aa_trace_ab3_post.cs
     --onnx exports/actor_v47_warmfire_s5.onnx --base-lead ring_track \
     --obs-out evaluation/reports/real_trace_obs.npy
 ```
+
+## The frame question, from the upstream contract (2026-09-24, same day)
+
+`dx,dy,dz` is not an aim *point* and not a gimbal-frame offset -- it is the upstream RMCS
+`/auto_aim/control_direction`: a **normalised world-frame direction** (`yaw_world = atan2(dy,dx)`,
+`elev = atan2(dz, hypot(dx,dy))`, `|d| = 1`).  Evidence: in every trace file **every finite row** has `|d| = 1.000` to three
+decimals -- `aa_trace.csv` 2484/2484 finite rows, `aa_trace_ab3_post.csv` 7473/7473, `aa_trace_closed_loop_latest.csv` 6962/6962; the non-unit rows are the NaN "no target" frames --
+and the consuming bridge in `main` computes exactly `cmd_yaw = wrap(state.yaw + wrap(yaw_world - att.yaw))`,
+`cmd_pitch = state.pitch - (elev + att.pitch)` with `att` the IMU attitude
+(`sentry-rmcs/ros2_ws/src/sentry_tuner/sentry_tuner/autoaim_bridge.py::compute_target`).
+
+So the replay needs the **attitude**, and the archived traces do not carry it.  Measured consequence:
+regressing the logged `ref_yaw - yaw` on `azimuth(body frame)` gives R2 0.37 / 0.002 / 0.76 on three
+files, i.e. the relation between the logged command and the logged direction changes from session to
+session -- exactly what a missing attitude channel with a different yaw convention per session looks
+like.  A replay cannot be validated until the attitude is present, and the two transforms that were tried
+below (bore frame and world frame) both reconstruct to behind the muzzle, which is the symptom rather
+than an explanation.
+
+**Unblocking path (one of):**
+
+1. the *newer* recorder in `main` (`autoaim_trace.py`) already logs `imu_yaw/imu_pitch/imu_roll`,
+   `gyro_*`, `cmd_yaw/cmd_pitch`, `bridge_requested_yaw/pitch` and the four `*_age` columns -- one
+   20-second capture from that build makes the frame exact instead of fitted; or
+2. add the two attitude columns to the archived format so old captures can be re-read.
+
+With either input the replay becomes a real sim2real calibration source (§30): the same rows then also
+feed `scripts/calibrate_dr_from_log.py`, which is already waiting for exactly these axes.
