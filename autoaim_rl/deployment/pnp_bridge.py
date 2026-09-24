@@ -43,7 +43,6 @@ from deployment.safety import SafetyWrapper, load_limits
 
 RING_RADIUS_M = 0.3205
 AGE_CEILING_S = 0.12              # must match ChainVecCfg.max_latency_s
-MAX_CORRECTION_M = 0.5
 
 
 @dataclass(frozen=True)
