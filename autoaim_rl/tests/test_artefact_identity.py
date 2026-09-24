@@ -84,3 +84,23 @@ def test_the_top_level_verdict_is_not_older_than_the_table_it_quotes():
     assert verdict >= table, (
         "FINAL_VERDICT.md is older than sim2sim_acceptance_best_actor.json; re-run "
         "scripts/final_verdict.py so the verdict quotes the current table")
+
+
+def test_the_isaac_reports_name_the_plant_they_measured():
+    """The Isaac physics acceptance has to describe a plant *revision*, not "the plant".
+
+    Measured 2026-09-25: ``isaac_gimbal_chain.py`` had been writing ``plant_path`` / ``plant_sha256`` /
+    ``physics_engine`` for a while, but the committed report predated that and contained none of them,
+    while ``GOAL_CONFORMANCE.md`` cited it as the Isaac evidence.  Re-running it refreshed the file and
+    reproduced the acceptance numbers (torque probe 2.468258798 rad/s^2, p95 yaw 0.05389 deg).  The
+    hash is recomputed here against the asset on disk, so changing ``gimbal.xml`` without re-running the
+    acceptance fails this test instead of silently leaving the old report in place.
+    """
+
+    for name in ("isaac_gimbal_chain.json", "isaac_eval.json"):
+        payload = json.loads((REPORTS / name).read_text(encoding="utf8"))
+        for key in ("plant_path", "plant_sha256", "physics_engine"):
+            assert key in payload, (name, key)
+        plant = (ROOT / payload["plant_path"]).read_bytes()
+        assert payload["plant_sha256"] == hashlib.sha256(plant).hexdigest(), name
+        assert payload["physics_engine"] == "isaac_lab_physx", name

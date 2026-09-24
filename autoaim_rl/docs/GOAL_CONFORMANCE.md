@@ -8,14 +8,14 @@
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
 更新时间 2026-09-25（交付件 v47_warmfire_s5：`checkpoints/best_actor.pt` = `best_actor_v47_warmfire_s5.pt`，
-SHA256 前缀 `46c85dbc2a3a1c0d`）。总测试数 **355**
+SHA256 前缀 `46c85dbc2a3a1c0d`）。总测试数 **356**
 （`cd autoaim_rl; .venv-isaaclab/Scripts/python.exe -m pytest tests -q`）。
 **别用 `unittest discover`**：实测它只收集到 **207** 项，会静默跳过约 40% 的用例。
 
 ## 复现（四条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 355 项；必须用 pytest，见上）
+# 1) 全量单测（当前 356 项；必须用 pytest，见上）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m pytest tests -q
 
 # 2) §23 OOD 门（读已落盘的 robustness_report.json；退出码非 0 = 有轴超预算）
@@ -43,7 +43,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v47_warm
 | §3 | ObservationBuilder + 训练/部署同一实现 + 禁速度/角速度真值 | **完成** | `common/observations/builder.py`（21 维 = 17 标量 + 4 上一动作，含 `measurement_age`）；`tests/test_phase8_chain_vec_env.py::test_observation_matches_the_numpy_builder`（twin 与 builder 逐位一致）；禁字段断言在 phase1/phase5/phase8 测试 |
 | §4 | Recurrent PPO：MLP→GRU→Aim head/Fire head，输出命中点修正 + 开火，禁 torque/current | **完成** | `policies/networks.py`；导出契约 `exports/actor_*.json` 的 `action_layout`；`policies/export.py`（`critic_included: false`） |
 | §5 | 非对称 Actor-Critic，Critic 可用特权信息，部署只导 Actor | **完成** | `NetworkCfg(critic_obs_dim=39)`；`tests/test_phase8_chain_vec_env.py::test_critic_sees_privileged_information_the_actor_does_not`；ONNX 只含 obs+hidden |
-| §6 | Isaac Lab 云台模型（质量/惯量/限位/阻尼/摩擦/力矩/速度/加速度） | **完成** | `gimbal_lab/assets/gimbal.xml` + `gimbal_lab/scripts/isaac_gimbal_chain.py` → `PASS_RUNTIME_BOUNDED`；产物 `evaluation/reports/isaac_gimbal_chain.json`（力矩探针 2.47 rad/s²、常数参考 p95 yaw 0.054°） |
+| §6 | Isaac Lab 云台模型（质量/惯量/限位/阻尼/摩擦/力矩/速度/加速度） | **完成** | `gimbal_lab/assets/gimbal.xml` + `gimbal_lab/scripts/isaac_gimbal_chain.py` → `PASS_RUNTIME_BOUNDED`；产物 `evaluation/reports/isaac_gimbal_chain.json`（力矩探针 2.47 rad/s²、常数参考 p95 yaw 0.054°） **2026-09-25 重跑**：该产物此前**没有** `plant_path`/`plant_sha256`/`physics_engine`（写入端早就有了，盘上那份是加溯源之前生成的），却被本表当证据引用；已在 Isaac Sim 下重跑（exit 0 → `PASS_RUNTIME_BOUNDED`），数值逐位复现（力矩探针 2.468258798 rad/s²、常数参考 p95 yaw 0.05389°），并补上身份：`plant_sha256 = ef36bc68…`。`tests/test_artefact_identity.py` 现在会用**盘上的 gimbal.xml 重算哈希**，所以改了模型却不重跑验收会直接失败 |
 | §7 | PID 双环 + 真实参数迁移 + 可 DR | **完成** | `control/pid.py`（位置环→速度环→惯量/摩擦/重力，力矩限幅真实）；与固件 7 个增益逐位一致（`configs/robot.yaml`）；PID 增益 DR 轴**未接线**（列在 §12 行） |
 | §8 | Ballistic Solver + 数值迭代 + 单测 | **完成** | `ballistic/solver.py`（闭式 + Newton polish）；用**独立 RK4** 验证 5 m/10 m 处 < 5 mm；`tests/test_phase2_ballistic.py` |
 | §9 | 目标运动/自转生成器（含 S 曲线、stop-and-go、随机加速、自转反转换向） | **完成** | twin 现有：静止 / 匀速（`target_motion=cv`）/ **恒定加速度（`constant_accel`）** / S 曲线 / stop-and-go / 随机加速度（OU）；自转常量、加/减速（`--spin_accel_max`）、**正弦（`spin_sine_*`）**、反向（`spin_flip_per_s`）、2 板/4 板（`--two_plate_frac`）、距离/仰角随机。**2026-09-24 修正**：本行原写"缺恒定加速度一种模式"是**错的**——代码一直在（`ChainVecCfg.target_accel_mps2` + `constant_accel` 分支），缺的是证据，现由 `tests/test_target_motion_modes.py` 补齐：六种模式全部跑通且观测有限；`constant_accel` 从静止起线性加速、只走横向、速度被 `target_speed_mps[1]` 封顶；`cv` 速度逐帧恒定；`stop_and_go` 真的把速度降到 0 再恢复（最慢环境 omega=0.94 rad/s、duty=0.47，停止窗在 3.1 s 才开，测试跑 400 步覆盖）；另外每种模式都检查了装甲板仍在环半径上、法线仍为单位向量。**2026-09-24 再补**：2 板目标此前只在 twin 里有，独立引擎没有，所以跨引擎表缺这一行；`ChainTargetRing` 加了同一约定（缺的那对板停在 −100，既不可见也不可命中），harness 加 `--two_plate`，新增 `tests/test_two_plate_target.py` 3 项（存活的是对角两块、仍在环上、法线仍单位化）。实测两引擎退化幅度一致（10 rad/s 下 MuJoCo 0.526→0.247、twin 5.25→1.77 命中/回合），但 0 rad/s 下 MuJoCo 反而升到 0.865——"2 板更难"只在自转时成立。**同轮暴露口径问题**：独立引擎的环半径原本写死 0.3205，而 twin 按 0.92–1.08× 抽，且 MuJoCo 的 `ring_track` 用名义半径反推环心（`centre = plate − R·normal`），半径偏差会变成前导误差；现 `--ring_radius_m` 为显式参数，对照必须写明所用半径 |
