@@ -101,6 +101,14 @@ def zero_delta_fn(policy: RecurrentActorCritic):
     return fn
 
 
+def _damping_range(values) -> tuple[float, float]:
+    """One value means a fixed plant, two mean a per-env range (goal 12 shape axis)."""
+    if not values:
+        return (1.0, 1.0)
+    if len(values) == 1:
+        return (float(values[0]), float(values[0]))
+    return (float(values[0]), float(values[1]))
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
@@ -145,6 +153,10 @@ def main(argv=None) -> int:
     ap.add_argument("--target_motion", default="static",
                     choices=("static", "cv", "constant_accel", "random_accel"),
                     help="target translation mode (goal 9); match the arm's training value")
+    ap.add_argument("--damping_ratio", type=float, nargs="+", default=None,
+                    help="closed-loop shape axis (twin plant): 1.0 = the historical no-overshoot lag, "
+                         "below 1 opens the second-order branch that reproduces the real axis; a pair "
+                         "means a per-env range, e.g. --damping_ratio 0.5 1.0")
     ap.add_argument("--mujoco_distances", type=float, nargs="+", default=[5.0],
                     help="distances the MuJoCo block is scored at (mean over them).  The twin side "
                          "samples whatever distance distribution the arm trained on, so an arm with "
@@ -176,7 +188,8 @@ def main(argv=None) -> int:
                           spin_accel_max=float(args.spin_accel_max),
                           static_frac=float(args.static_frac),
                           dropout_p_max=float(args.dropout_p_max),
-                          target_motion=args.target_motion)
+                          target_motion=args.target_motion,
+                          damping_ratio_range=_damping_range(args.damping_ratio))
         row: dict = {}
         for name, fn, base in (("A_cv", _constant_velocity, False),
                                ("B_ring", _ring_model, False),

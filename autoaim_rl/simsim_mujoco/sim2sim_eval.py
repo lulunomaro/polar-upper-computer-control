@@ -121,6 +121,10 @@ def aggregate(runs: list[dict]) -> dict:
     }
 
 
+def _scaled_torque(out: dict, gain: float) -> tuple[float, float]:
+    """Command scaling for the goal 12 shape axis; gain 1.0 is the unmodified PID."""
+    return (float(out["yaw_torque"]) * gain, float(out["pitch_torque"]) * gain)
+
 def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.01,
                  seed: int = 0, distance_m: float = 5.0,
                  bullet_speed_mps: float = 25.0, debug: bool = False,
@@ -132,7 +136,16 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  max_age_s: float = 0.12, obs_log: list | None = None,
                  stale_hold_s: float | None = None,
                  static_gate_omega: float | None = None,
-                 static_gate_omega_truth: float | None = None) -> dict:
+                 static_gate_omega_truth: float | None = None,
+                 loop_damping: float | None = None) -> dict:
+    # goal 12 "dynamics errors": the twin's shape axis (zeta) changes how fast its closed loop may
+    # overshoot, so the independent engine needs the equivalent knob.  A purely proportional
+    # controller with more gain integrates further before the error reverses, so scaling the *command*
+    # is the same family of change; 1.0 leaves the real two-loop PID untouched.
+    # zeta 0.7 is where this engine already sits, so mapping from there keeps the delivered
+    # configuration exactly as measured while giving smaller zeta a progressively snappier command.
+    loop_gain = (max(1.0, 0.7 / max(float(loop_damping), 1e-3)) if loop_damping is not None
+                 else 1.0)
     gimbal = MuJoCoGimbal()
     ring = ChainTargetRing(distance_m=distance_m, spin_rad_s=spin_rad_s,
                            velocity_mps=target_velocity_mps,
@@ -244,7 +257,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         if stale:
             out = pid.step(state["yaw"], state["pitch"], state["yaw"], state["pitch"],
                            state["yaw_rate"], state["pitch_rate"], dt)
-            torque = (out["yaw_torque"], out["pitch_torque"])
+            torque = _scaled_torque(out, loop_gain)
             fire_req = False
         elif best is not None:
             # same residual semantics as the training environment: analytic CV lead + the policy's
@@ -338,7 +351,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             if solution.valid:
                 out = pid.step(solution.yaw, solution.pitch, state["yaw"], state["pitch"],
                                state["yaw_rate"], state["pitch_rate"], dt)
-                torque = (out["yaw_torque"], out["pitch_torque"])
+                torque = _scaled_torque(out, loop_gain)
                 # the deployment gate (configs/deployment.yaml): only fire when the bore is close
                 # to the commanded aim point -- the same gate the training environment applies
                 bore_now = np.array([math.cos(state["pitch"]) * math.cos(state["yaw"]),
@@ -422,6 +435,9 @@ def main(argv=None) -> int:
                     help="frequency of --spin_sine_amp in Hz (0 disables)")
     ap.add_argument("--dropout_p", type=float, default=None,
                     help="per-frame PnP dropout probability (goal 22 'PnP dropout')")
+    ap.add_argument("--loop_damping", type=float, default=None,
+                    help="goal 12 shape axis in this engine: scale the PID command to move the closed "
+                         "loop away from the measured 25.8 %% overshoot towards the twin's damping axis")
     ap.add_argument("--static_gate_omega_truth", type=float, default=None,
                     help="oracle analysis only: zero the action delta when the *true* |ring rate| is "
                          "below this threshold (prices the tracker channel the observation lacks)")
@@ -439,7 +455,8 @@ def main(argv=None) -> int:
                             spin_accel_rad_s2=args.spin_accel,
                             spin_sine_amp_rad_s=args.spin_sine_amp,
                             spin_sine_hz=args.spin_sine_hz, dropout_p=args.dropout_p,
-                            static_gate_omega_truth=args.static_gate_omega_truth)
+                            static_gate_omega_truth=args.static_gate_omega_truth,
+                            loop_damping=args.loop_damping)
 
     per_seed = {f"spin_{spin:g}_rad_s": [once(spin, seed) for seed in seeds] for spin in args.spins}
     results = {name: (runs[0] if len(runs) == 1 else aggregate(runs))
@@ -458,6 +475,7 @@ def main(argv=None) -> int:
               "spin_sine_amp_rad_s": args.spin_sine_amp,
               "spin_sine_hz": args.spin_sine_hz,
               "static_gate_omega_truth": args.static_gate_omega_truth,
+              "loop_damping": args.loop_damping,
               "seeds": seeds,
               "scenarios": results}
     out = Path(args.out)
