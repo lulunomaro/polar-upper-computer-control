@@ -101,6 +101,16 @@ class ChainVecCfg:
     # every environment draws its own rate from [dropout_p, dropout_p_max] at reset (scaled by
     # dr_scale, exactly like the other axes), so one run covers the whole band.
     dropout_p_max: float = 0.0
+    # Camera cadence.  The twin was written against a 24-45 Hz camera (goal §10 "frame jitter"); the
+    # NUC's real profile runs 80 fps (`sentry-rmms/autaim/profiles/sentry_autoaim_cam.80fps.yaml`), so
+    # the range is configurable and the default keeps every earlier experiment byte-identical.
+    camera_hz_range: tuple[float, float] = (24.0, 45.0)
+    # Deterministic measurement outages: the real 2026-09-23 logs show the target leaving the camera's
+    # vertical field of view for ~0.9-1.0 s at a time (analysis/NEAR_FAST_20260923.md), which no dropout
+    # model in this twin covered (its bursts are 1-5 *frames* = 33-167 ms).  With a period and a length
+    # the measurement goes invalid for that window every period, exactly like a loss of sight line.
+    outage_period_s: float = 0.0
+    outage_len_s: float = 0.0
     # Target-generator options from goal 9 that were missing from the twin:
     #   two_plate_frac : fraction of envs whose robot carries only 2 armor plates (the other two are
     #                    parked 100 m below the floor, so they are neither visible nor hittable)
@@ -571,7 +581,7 @@ class ChainVecEnv:
             # the exact stream it had before this option existed
             self.dropout_rate[idx] = float(cfg.dropout_p) * scale
         self.xyz_bias[idx] = s((-0.01, 0.01), n)[:, None]
-        self.frame_period[idx] = (1.0 / u((24.0, 45.0), n) / cfg.dt).round().long().clamp_min(1)
+        self.frame_period[idx] = (1.0 / u(cfg.camera_hz_range, n) / cfg.dt).round().long().clamp_min(1)
         self.frame_countdown[idx] = 0
         self.burst_left[idx] = 0
         self.meas[idx] = 0.0
@@ -681,6 +691,11 @@ class ChainVecEnv:
         burst = self.burst_left > 0
         self.burst_left = (self.burst_left - burst.long()).clamp_min(0)
         keep = visible & (~drop) & (~burst)
+        if cfg.outage_period_s > 0.0 and cfg.outage_len_s > 0.0:
+            # the target left the camera's field of view: the held measurement stays, the flag goes
+            # invalid and the age keeps growing, exactly like the real loss-of-sight segments
+            phase = torch.remainder(self.t, float(cfg.outage_period_s))
+            keep = keep & (phase >= float(cfg.outage_len_s))
         if due is not None:
             keep = keep & due
         if cfg.dr_extra:

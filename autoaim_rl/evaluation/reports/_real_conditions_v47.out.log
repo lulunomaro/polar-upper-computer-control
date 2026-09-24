@@ -1,0 +1,14 @@
+scenario                    spin  hits/ep  hit_rate  shots  recovery_s  valid_rate
+twin_nominal                   0     9.70     0.681   13.2       0.028       0.316
+twin_nominal                  10     5.17     0.438   11.2       0.036       0.314
+measured_camera_latency        0    10.89     0.717   14.0       0.019       0.437
+measured_camera_latency       10     5.51     0.431   11.9       0.028       0.433
+measured_valid_rate_36pct      0     5.25     0.694    7.1       0.086       0.104
+measured_valid_rate_36pct     10     1.98     0.381    4.5       0.106       0.104
+measured_valid_rate_72pct      0     8.08     0.704   10.7       0.042       0.212
+measured_valid_rate_72pct     10     3.54     0.417    7.9       0.053       0.211
+outage_0p9s_every_5s           0     5.09     0.633    7.5       0.028       0.174
+outage_0p9s_every_5s          10     2.81     0.416    6.4       0.036       0.173
+outage_plus_low_rate           0     4.01     0.645    5.9       0.044       0.112
+outage_plus_low_rate          10     1.77     0.369    4.4       0.055       0.111
+[real-conditions] wrote evaluation\reports\real_conditions_v47_s5.json
