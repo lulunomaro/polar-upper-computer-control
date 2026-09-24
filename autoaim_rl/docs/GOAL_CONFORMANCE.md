@@ -7,12 +7,12 @@
 * **部分** —— 有实现，但验收数字未达目标书的口径或仍有缺口（缺什么写在证据里）；
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
-更新时间 2026-09-24（交付件 v47_warmfire_s5）。总测试数 **204**（`cd autoaim_rl; python -m pytest tests`）。
+更新时间 2026-09-24（交付件 v47_warmfire_s5）。总测试数 **207**（`cd autoaim_rl; python -m pytest tests`）。
 
 ## 复现（三条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 204 项）
+# 1) 全量单测（当前 207 项）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m unittest discover -s tests
 
 # 2) 交付件的完整验收（§19 对照 + oracle + §23 门 + §22 十二行表）
@@ -38,7 +38,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §6 | Isaac Lab 云台模型（质量/惯量/限位/阻尼/摩擦/力矩/速度/加速度） | **完成** | `gimbal_lab/assets/gimbal.xml` + `gimbal_lab/scripts/isaac_gimbal_chain.py` → `PASS_RUNTIME_BOUNDED`；产物 `evaluation/reports/isaac_gimbal_chain.json`（力矩探针 2.47 rad/s²、常数参考 p95 yaw 0.054°） |
 | §7 | PID 双环 + 真实参数迁移 + 可 DR | **完成** | `control/pid.py`（位置环→速度环→惯量/摩擦/重力，力矩限幅真实）；与固件 7 个增益逐位一致（`configs/robot.yaml`）；PID 增益 DR 轴**未接线**（列在 §12 行） |
 | §8 | Ballistic Solver + 数值迭代 + 单测 | **完成** | `ballistic/solver.py`（闭式 + Newton polish）；用**独立 RK4** 验证 5 m/10 m 处 < 5 mm；`tests/test_phase2_ballistic.py` |
-| §9 | 目标运动/自转生成器（含 S 曲线、stop-and-go、随机加速、自转反转换向） | **完成（缺"恒定加速度"一种模式）** | twin 现有：静止 / 匀速（`target_motion=cv`，±50° 侧向带=直线/侧向/对角）/ S 曲线 / stop-and-go / 随机加速度（OU）、自转常量与加减速（`--spin_accel_max`）、自转反向（`spin_flip_per_s`）、2 板/4 板（`--two_plate_frac`）、距离/仰角随机；**未实现**恒加速度直线运动 | **2026-09-24**：自转新增**正弦**模式 `spin_sine_amp_rad_s`/`spin_sine_hz`（`omega(t)=base+amp*sin(2*pi*f*t)`，不截断，`amp>base` 时每周期两次真反向）——两条引擎都实现：twin `gimbal_lab/envs/chain_vec_env.py`、独立引擎 `gimbal_lab/assets/gimbal_asset.py::ChainTargetRing`（闭式积分，`rate()/phase()`），边界由 `tests/test_target_ring_sine.py` 钉住。注意语义：`15 ± 15` 的区间是 `0..30`，只触零不反向，真反向要 `amp>base` | 
+| §9 | 目标运动/自转生成器（含 S 曲线、stop-and-go、随机加速、自转反转换向） | **完成** | twin 现有：静止 / 匀速（`target_motion=cv`）/ **恒定加速度（`constant_accel`）** / S 曲线 / stop-and-go / 随机加速度（OU）；自转常量、加/减速（`--spin_accel_max`）、**正弦（`spin_sine_*`）**、反向（`spin_flip_per_s`）、2 板/4 板（`--two_plate_frac`）、距离/仰角随机。**2026-09-24 修正**：本行原写"缺恒定加速度一种模式"是**错的**——代码一直在（`ChainVecCfg.target_accel_mps2` + `constant_accel` 分支），缺的是证据，现由 `tests/test_target_motion_modes.py` 补齐：六种模式全部跑通且观测有限；`constant_accel` 从静止起线性加速、只走横向、速度被 `target_speed_mps[1]` 封顶；`cv` 速度逐帧恒定；`stop_and_go` 真的把速度降到 0 再恢复（最慢环境 omega=0.94 rad/s、duty=0.47，停止窗在 3.1 s 才开，测试跑 400 步覆盖）；另外每种模式都检查了装甲板仍在环半径上、法线仍为单位向量 |
 | §10 | Virtual PnP：距离相关深度噪声、偏置、置信度、延迟、抖动、丢帧/连丢、离群 | **完成** | `perception/virtual_pnp.py`（σ_depth=f(distance) 实测 8 m/1 m ≈ 8×，8.0±2.5）；`tests/test_phase5_virtual_pnp.py` 11 项 |
 | §11 | 真实延迟队列（不是加随机数）+ `measurement_age` 进观测 | **完成** | `perception/virtual_pnp.py` 的 `_queue`；`builder.build(..., age_s=...)`；`deployment/onnx_runtime.py` 里无新帧时 age 增长（`tests/test_phase10_deployment_runtime.py`） |
 | §12 | Strong DR 清单 | **完成（全部接线；4 轴取值待台架标定）** | twin 现在接线：距离、自转、反转、延迟、深度噪声、横向噪声、yaw 噪声、丢帧/连丢、弹速、火力延迟、惯量、摩擦、**PID 增益等价 ±20%、枪口散布 0–3 mrad、离群帧 2%、质量 0.7–1.3×、阻尼 0.4–2.0×、回齿 0–2 mrad、枪管安装误差 ±0.2°、枪口偏移 ±5 mm、2 板配置、自转加/减速**（后 9 项在 `--dr_extra` / 目标生成器开关下，默认关）。**质量/阻尼/回齿/枪口偏移的取值是工程假设**（`configs/domain_randomization.yaml` 的 `assumed` 标注），需要台架/实车数据校准。**2026-09-23 增补**：`eval_checkpoint.py --dr_extra`（+ `--two_plate_frac/--spin_accel_max/--static_frac/--target_motion`）让**任意检查点**都能在同一分布下打分，JSON 里记 `scored_with`；实测交付件在附加轴上 26.67 → **23.31** hits/ep（−12.6%），而它修正的解析基座 27.23 → 22.98（−15.6%），全 DR 下 spin≥5 每一行都高于 A/B/E —— `evaluation/reports/DR_COST_20260923.md`。**丢帧带（0–10%）也已接线**：`ChainVecCfg.dropout_p_max` + `--dropout_p_max` 让每个环境在 reset 时从 [2%, max] 抽自己的丢帧率（`tests/test_phase12_dropout_dr.py` 4 项；默认 0 时连 RNG 流都不动，历史结果可逐位复现） |
