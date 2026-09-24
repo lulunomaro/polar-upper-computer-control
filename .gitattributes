@@ -1,0 +1,2 @@
+# Preserve archived acquisition bytes so SHA-256 values remain stable on Windows/Linux.
+build_artifacts/** -text
