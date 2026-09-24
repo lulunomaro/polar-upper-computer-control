@@ -130,3 +130,53 @@ def test_the_b1_report_quotes_the_numbers_in_the_artefact():
     assert summary.group(1) == f"{min(p50s):.3f}", summary.group(1)
     assert summary.group(2) == f"{max(p50s):.3f}", summary.group(2)
     assert summary.group(3) == f"{max(row['abs_err_p90'] for row in moving):.2f}", summary.group(3)
+
+
+def test_the_reversal_tables_quote_the_lock_on_artefact():
+    """Both tables of sections 1 and 2 come from ``lock_on_limits.json``, and that artefact did move.
+
+    Re-running the probe after ``2a3d5aa`` cost the 10 rad/s row one frame (62 -> 61) because the sampler
+    now points the gimbal slightly differently, which shifted three cells in the third decimal; the
+    structural alias table reproduced exactly.  Every cell is compared here, with the report's U+2212
+    minus normalised first, so the next shift has to be written down instead of going unnoticed.
+    """
+
+    import json
+
+    reports = ROOT / "evaluation" / "reports"
+    data = json.loads((reports / "lock_on_limits.json").read_text(encoding="utf8"))
+    text = (reports / "B1_ASSOCIATION_LIMITS_20260925.md").read_text(encoding="utf8")
+
+    def number(cell: str) -> float:
+        return float(cell.replace("\u2212", "-"))
+
+    constant, reversal = {}, {}
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip().strip("*").strip() for cell in line.split("|")[1:-1]]
+        if len(cells) != 5 or not cells[0].isdigit():
+            continue
+        (reversal if cells[2] in {"是", "否"} else constant)[cells[0]] = cells
+
+    spins = data["constant_spin_flip_off"]
+    assert set(constant) == set(spins), (sorted(constant), sorted(spins))
+    for spin, cells in constant.items():
+        row = spins[spin]
+        assert number(cells[1]) == round(row["production_abs_err_p50"], 3), (spin, cells[1])
+        assert number(cells[2]) == round(row["production_median"], 3), (spin, cells[2])
+        assert number(cells[3]) == round(row["batch_abs_err_p50"], 3), (spin, cells[3])
+        if float(spin) == 0.0:
+            assert cells[4] == "—", cells[4]
+        else:
+            relative = row["production_abs_err_p50"] / float(spin) * 100.0
+            assert cells[4] == f"{relative:.1f}%", (spin, cells[4], relative)
+
+    rows = data["reversal"]
+    assert set(reversal) == set(rows), (sorted(reversal), sorted(rows))
+    for spin, cells in reversal.items():
+        row = rows[spin]
+        assert number(cells[1]) == round(row["step_per_frame_rad"], 3), (spin, cells[1])
+        assert (cells[2] == "是") == bool(row["recovered"]), (spin, cells[2])
+        assert number(cells[3]) == round(row["final_estimate"], 3), (spin, cells[3])
+        assert number(cells[4]) == round(row["predicted_alias"], 3), (spin, cells[4])

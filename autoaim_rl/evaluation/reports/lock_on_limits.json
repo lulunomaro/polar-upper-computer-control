@@ -18,18 +18,18 @@
       "batch_median": 4.992373119533376
     },
     "10": {
-      "n": 62,
-      "production_abs_err_p50": 0.19403312732662314,
-      "production_median": 9.88770136555035,
-      "batch_abs_err_p50": 0.01425385958431935,
-      "batch_median": 9.985746140415682
+      "n": 61,
+      "production_abs_err_p50": 0.19206621179401928,
+      "production_median": 9.889853854925729,
+      "batch_abs_err_p50": 0.012946391190290285,
+      "batch_median": 9.98705360880971
     },
     "20": {
       "n": 62,
       "production_abs_err_p50": 0.271165514132937,
       "production_median": 19.837671279301983,
-      "batch_abs_err_p50": 0.04433792981448903,
-      "batch_median": 19.95566207018551
+      "batch_abs_err_p50": 0.04433792575643558,
+      "batch_median": 19.955662074243563
     }
   },
   "reversal": {
