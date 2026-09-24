@@ -111,6 +111,20 @@ class ChainVecCfg:
     # the measurement goes invalid for that window every period, exactly like a loss of sight line.
     outage_period_s: float = 0.0
     outage_len_s: float = 0.0
+    # Measured spurious-target ("假目标") model, from the real 2026-09-22 logs
+    # (`analysis/sim/s3_final_report.md` on origin/main, 11 segments / 915.7 s / 21013 diffs):
+    #   * episodes arrive at 11.27/min while operating (Poisson), 82 % of them cost the lock within 1 s
+    #   * amplitude: median 22.6 deg, p90 44.7, p99 170 -- a lognormal below 90 deg plus a 3.5 % tail
+    #     above 90 deg (a complete flip of the plate association)
+    #   * duration: median 130 ms, p90 438 ms -- i.e. several frames, not a single bad frame
+    # The twin's own `dr_extra` outlier is a single frame rotated by a fixed 30 deg, so this axis is
+    # both weaker in amplitude and much shorter than reality.
+    spurious_rate_per_s: float = 0.0
+    spurious_amp_median_deg: float = 22.6
+    spurious_amp_sigma_deg: float = 0.363
+    spurious_tail_p: float = 0.035
+    spurious_dur_median_s: float = 0.13
+    spurious_dur_sigma: float = 0.93
     # Target-generator options from goal 9 that were missing from the twin:
     #   two_plate_frac : fraction of envs whose robot carries only 2 armor plates (the other two are
     #                    parked 100 m below the floor, so they are neither visible nor hittable)
@@ -461,6 +475,10 @@ class ChainVecEnv:
         self.damping_scale = torch.ones(n, device=self.device)
         # per-env PnP dropout rate (goal 12/13); stays exactly `dropout_p` unless dropout_p_max is set
         self.dropout_rate = torch.full((n,), float(cfg.dropout_p), device=self.device)
+        # spurious-target episode state (measured model above); neutral unless spurious_rate_per_s > 0
+        self.spurious_left = self._f(n)
+        self.spurious_wait = self._f(n)
+        self.spurious_amp = self._f(n)
         self.backlash_rad = self._f(n)
         self.muzzle_offset = self._f(n, 3)
         self.bore_tilt = self._f(n, 2)
@@ -584,6 +602,12 @@ class ChainVecEnv:
         self.frame_period[idx] = (1.0 / u(cfg.camera_hz_range, n) / cfg.dt).round().long().clamp_min(1)
         self.frame_countdown[idx] = 0
         self.burst_left[idx] = 0
+        if cfg.spurious_rate_per_s > 0.0:
+            # a stationary Poisson process: no simultaneous burst of false targets at t = 0 (all envs
+            # starting an episode on the first step would make the measured duty cycle ~4x too high)
+            self.spurious_left[idx] = 0.0
+            self.spurious_wait[idx] = -torch.log(self._rand(n).clamp_min(1e-6)) / float(
+                cfg.spurious_rate_per_s)
         self.meas[idx] = 0.0
         self.meas_age[idx] = cfg.max_latency_s
         self.meas_valid[idx] = False
@@ -707,6 +731,30 @@ class ChainVecEnv:
             rotated = torch.stack((rel[:, 0] * ca - rel[:, 1] * sa,
                                    rel[:, 0] * sa + rel[:, 1] * ca, rel[:, 2]), dim=-1)
             perturbed = torch.where(outlier[:, None], muzzle + rotated, perturbed)
+        if cfg.spurious_rate_per_s > 0.0:
+            # the measured spurious-target model (see the cfg docstring): episodes arrive as a Poisson
+            # process, last tens to hundreds of milliseconds and rotate the reported direction by a
+            # lognormal amplitude with a >90 deg tail.  Off by default.
+            self.spurious_left = (self.spurious_left - cfg.dt).clamp_min(0.0)
+            self.spurious_wait = self.spurious_wait - cfg.dt
+            start = (self.spurious_left <= 0.0) & (self.spurious_wait <= 0.0)
+            amp_deg = cfg.spurious_amp_median_deg * torch.exp(
+                cfg.spurious_amp_sigma_deg * self._randn(self.num_envs))
+            tail = self._rand(self.num_envs) < cfg.spurious_tail_p
+            amp_deg = torch.where(tail, 103.3 + 75.3 * self._rand(self.num_envs), amp_deg)
+            dur = cfg.spurious_dur_median_s * torch.exp(cfg.spurious_dur_sigma
+                                                        * self._randn(self.num_envs))
+            wait = -torch.log(self._rand(self.num_envs).clamp_min(1e-6)) / float(
+                cfg.spurious_rate_per_s)
+            self.spurious_amp = torch.where(start, torch.deg2rad(amp_deg), self.spurious_amp)
+            self.spurious_left = torch.where(start, dur, self.spurious_left)
+            self.spurious_wait = torch.where(start, wait, self.spurious_wait)
+            active = self.spurious_left > 0.0
+            ca, sa = torch.cos(self.spurious_amp), torch.sin(self.spurious_amp)
+            rel = perturbed - muzzle
+            rotated = torch.stack((rel[:, 0] * ca - rel[:, 1] * sa,
+                                   rel[:, 0] * sa + rel[:, 1] * ca, rel[:, 2]), dim=-1)
+            perturbed = torch.where(active[:, None], muzzle + rotated, perturbed)
         self.meas = torch.where(keep[:, None], torch.cat((perturbed + self.xyz_bias, armor_yaw[:,
                                       None]), dim=-1), self.meas)
         self.meas_valid = keep

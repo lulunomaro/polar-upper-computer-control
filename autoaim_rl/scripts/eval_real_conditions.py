@@ -50,6 +50,10 @@ SCENARIOS: dict[str, dict] = {
     # the near-range case: long outages *and* a low usable rate
     "outage_plus_low_rate": {"outage_period_s": 5.0, "outage_len_s": 0.9,
                              "dropout_p": 0.30, "burst_frames": (1, 2)},
+    # the measured spurious-target model (`analysis/sim/s3_final_report.md`): 11.27 episodes/min while
+    # operating, amplitude median 22.6 deg with a 3.5 % >90 deg tail, duration median 130 ms
+    "real_false_targets": {"spurious_rate_per_s": 11.27 / 60.0},
+    "real_false_targets_x3": {"spurious_rate_per_s": 3.0 * 11.27 / 60.0},
 }
 
 

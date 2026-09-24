@@ -1,0 +1,118 @@
+{
+  "checkpoint": "checkpoints\\best_actor.pt",
+  "base_lead": "ring_track",
+  "rows": {
+    "twin_nominal|spin_0": {
+      "hits_per_episode": 8.325520833333334,
+      "hit_rate": 0.5905218521753947,
+      "shots": 13.221354166666666,
+      "recovery_s": 0.02839680140217145,
+      "valid_rate": 0.3161328236262004
+    },
+    "twin_nominal|spin_10": {
+      "hits_per_episode": 5.1796875,
+      "hit_rate": 0.4507241447766622,
+      "shots": 11.4453125,
+      "recovery_s": 0.03676345323522886,
+      "valid_rate": 0.3145442605018616
+    },
+    "measured_camera_latency|spin_0": {
+      "hits_per_episode": 6.8828125,
+      "hit_rate": 0.458908478418986,
+      "shots": 13.869791666666666,
+      "recovery_s": 0.020059564461310703,
+      "valid_rate": 0.43558594584465027
+    },
+    "measured_camera_latency|spin_10": {
+      "hits_per_episode": 6.119791666666667,
+      "hit_rate": 0.4902452329794566,
+      "shots": 12.859375,
+      "recovery_s": 0.025326818848649662,
+      "valid_rate": 0.4342578152815501
+    },
+    "measured_valid_rate_36pct|spin_0": {
+      "hits_per_episode": 3.8932291666666665,
+      "hit_rate": 0.5430266857147217,
+      "shots": 6.7109375,
+      "recovery_s": 0.08670225739479065,
+      "valid_rate": 0.10354166974623998
+    },
+    "measured_valid_rate_36pct|spin_10": {
+      "hits_per_episode": 2.0338541666666665,
+      "hit_rate": 0.3934624989827474,
+      "shots": 4.614583333333333,
+      "recovery_s": 0.10352979848782222,
+      "valid_rate": 0.10380208243926366
+    },
+    "measured_valid_rate_72pct|spin_0": {
+      "hits_per_episode": 6.197916666666667,
+      "hit_rate": 0.5705865621566772,
+      "shots": 10.2109375,
+      "recovery_s": 0.04250748331348101,
+      "valid_rate": 0.21184896429379782
+    },
+    "measured_valid_rate_72pct|spin_10": {
+      "hits_per_episode": 3.7213541666666665,
+      "hit_rate": 0.42572932442029315,
+      "shots": 8.3125,
+      "recovery_s": 0.05168873816728592,
+      "valid_rate": 0.21101562678813934
+    },
+    "outage_0p9s_every_5s|spin_0": {
+      "hits_per_episode": 4.28125,
+      "hit_rate": 0.5493396520614624,
+      "shots": 7.380208333333333,
+      "recovery_s": 0.028549495463569958,
+      "valid_rate": 0.1744791716337204
+    },
+    "outage_0p9s_every_5s|spin_10": {
+      "hits_per_episode": 2.6380208333333335,
+      "hit_rate": 0.41128576795260113,
+      "shots": 6.294270833333333,
+      "recovery_s": 0.03502498815457026,
+      "valid_rate": 0.1730208396911621
+    },
+    "outage_plus_low_rate|spin_0": {
+      "hits_per_episode": 3.0807291666666665,
+      "hit_rate": 0.5328083833058676,
+      "shots": 5.4765625,
+      "recovery_s": 0.04432975500822067,
+      "valid_rate": 0.11158854266007741
+    },
+    "outage_plus_low_rate|spin_10": {
+      "hits_per_episode": 1.859375,
+      "hit_rate": 0.40318700671195984,
+      "shots": 4.356770833333333,
+      "recovery_s": 0.05389461666345596,
+      "valid_rate": 0.11093749850988388
+    },
+    "real_false_targets|spin_0": {
+      "hits_per_episode": 7.684895833333333,
+      "hit_rate": 0.5561769207318624,
+      "shots": 12.28125,
+      "recovery_s": 0.027864280467232067,
+      "valid_rate": 0.2948567767937978
+    },
+    "real_false_targets|spin_10": {
+      "hits_per_episode": 4.653645833333333,
+      "hit_rate": 0.4285912613073985,
+      "shots": 10.6171875,
+      "recovery_s": 0.03781985491514206,
+      "valid_rate": 0.2941797077655792
+    },
+    "real_false_targets_x3|spin_0": {
+      "hits_per_episode": 7.09375,
+      "hit_rate": 0.5394706130027771,
+      "shots": 11.609375,
+      "recovery_s": 0.027864280467232067,
+      "valid_rate": 0.2948567767937978
+    },
+    "real_false_targets_x3|spin_10": {
+      "hits_per_episode": 4.385416666666667,
+      "hit_rate": 0.42268609007199603,
+      "shots": 10.098958333333334,
+      "recovery_s": 0.0378231517970562,
+      "valid_rate": 0.2941666642824809
+    }
+  }
+}

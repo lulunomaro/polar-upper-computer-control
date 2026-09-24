@@ -21,6 +21,38 @@ from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv  # noqa: E402
 
 
 class RealConditionSwitchTest(unittest.TestCase):
+    def test_spurious_target_model_is_off_by_default(self):
+        cfg = ChainVecCfg(spin_rad_s=(0.0, 0.0))
+        env = ChainVecEnv(num_envs=32, cfg=cfg, seed=5, device="cpu")
+        env.reset()
+        self.assertEqual(cfg.spurious_rate_per_s, 0.0)
+        self.assertTrue(torch.all(env.spurious_left == 0.0))
+
+    def test_spurious_target_model_matches_the_measured_rate_and_amplitude(self):
+        """Duty cycle from rate x duration, amplitude median, and the >90 deg tail."""
+
+        cfg = ChainVecCfg(spin_rad_s=(0.0, 0.0), spurious_rate_per_s=11.27 / 60.0)
+        env = ChainVecEnv(num_envs=256, cfg=cfg, seed=7, device="cpu")
+        env.reset()
+        action = torch.zeros(env.num_envs, 4)
+        action[:, 3] = -1.0
+        active_steps, amplitudes = 0, []
+        for _ in range(200):
+            _, _, _, _, _, info = env.step(action.numpy())
+            active = env.spurious_left > 0.0
+            active_steps += int(active.sum())
+            amplitudes.append(env.spurious_amp[active].clone())
+        duty = active_steps / (200 * env.num_envs)
+        # 11.27/min = 0.188/s with a 130 ms median duration -> a few percent of the time
+        self.assertGreater(duty, 0.01)
+        self.assertLess(duty, 0.08)
+        amps = torch.cat([a for a in amplitudes if a.numel()])
+        self.assertGreater(amps.numel(), 100)
+        median_deg = float(torch.rad2deg(amps).median())
+        self.assertGreater(median_deg, 10.0)
+        self.assertLess(median_deg, 45.0)
+        self.assertGreater(float((torch.rad2deg(amps) > 90.0).float().mean()), 0.005)
+
     def test_default_camera_range_is_unchanged(self):
         cfg = ChainVecCfg()
         env = ChainVecEnv(num_envs=64, cfg=cfg, seed=5, device="cpu")
