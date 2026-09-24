@@ -21,6 +21,10 @@ cd "$DEPLOY/docker" && docker compose up -d || true
 # restart=unless-stopped 就不再自动拉起（systemd 的 ExecStop 正是 docker stop）。
 # aa_cam 的启动命令里已经包含"串流 + executor"，所以这一条就够了。
 docker start aa_cam >/dev/null 2>&1 || true
+if [ -f "$DEPLOY/autaim/streamer/mediamtx.yml" ]; then
+    # 容器可能由 restart=unless-stopped 提前拉起；重启串流进程才能读取新配置。
+    bash "$DEPLOY/autaim/start_streamer_on_nuc.sh" >/dev/null || true
+fi
 
 echo ">> [2/3] 等待容器与节点就绪"
 for _ in $(seq 1 30); do

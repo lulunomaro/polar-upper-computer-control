@@ -13,7 +13,9 @@
 #
 # 用法: bash start_streamer_on_nuc.sh [NUC_IP]
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 IP="${1:-$(hostname -I | awk '{print $1}')}"
+docker cp "$SCRIPT_DIR/streamer/mediamtx.yml" aa_cam:/opt/autoaim/res/mediamtx.yml
 docker exec aa_cam pkill -f start-streamer >/dev/null 2>&1 || true
 docker exec aa_cam pkill -f "/opt/autoaim/bin/mediamtx" >/dev/null 2>&1 || true
 sleep 1

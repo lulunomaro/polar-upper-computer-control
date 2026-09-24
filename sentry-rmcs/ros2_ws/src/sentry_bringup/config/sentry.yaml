@@ -195,6 +195,8 @@ gimbal_controller:
     rc_deadband: 20.0
     mouse_sensitivity: 200000.0
     rc_sensitivity: 100000.0
+    rc_reference_max_lead_rad: 0.12  # 手动档参考角最多领先当前角约 7°，避免松杆后继续追旧指令
+    rc_yaw_angle_max_out: 2.2        # 手动档 yaw 速度指令上限 [rad/s]；实机操作反馈平稳
 
     # ---- 自瞄搜索扫描（丢目标 / 上游超时后）----
     # search_velocity 是扫描的**峰值角速度** (rad/s)，search_range 是半幅 (rad)。
@@ -272,13 +274,10 @@ gimbal_controller:
     yaw_angle_kp: 18.0              # 2026-09-22 实测跟随误差正比于目标角速度(等效Kp仅5.4)，提到18降低约20%跟随滞后；25以上会放大视觉抖动
     yaw_angle_ki: 0.008
     yaw_angle_kd: 0.18              # 与 kp 同步提高，保持阻尼比
-    # ⚠️ 2026-09-22：实测存在 ~2Hz 的视觉闭环极限环（ref 自己以 ±1.9rad/s 摆、
-    # yaw 跟到 ±2.7rad/s，每 3s 爆发一次）。整条视觉环延迟约 80ms，2Hz 处增益过大。
-    # 给角速度封顶到 1.5 rad/s（86°/s）可把振荡幅度压掉约 45%。
-    yaw_angle_max_out: 1.5          # 2026-09-22：yaw 几乎无摩擦，8 rad/s(458°/s) 必然超调；
-    #   但 2.0 rad/s(115°/s) 在第三轮大幅晃动实测里被追平（实测 |yaw_v| 峰值 1.77 rad/s，
-    #   即已顶到 2.0 这个盖，跟不上手速）-> 放到 3.0 rad/s=172°/s 再验。
-    #   注意：真正的“速度刀”是这一条；yaw_velocity_max_out 是速度环输出=力矩(N·m)。
+    # 2026-09-22 曾观察到约 2Hz 视觉闭环振荡，1.5 rad/s 可抑制振幅。
+    # 2026-09-24 按操作反馈升到 2.2；静止靶跟踪需继续复测。
+    # 这里限制角速度；yaw_velocity_max_out 限制的是力矩 [N·m]。
+    yaw_angle_max_out: 2.2
     yaw_angle_max_iout: 0.1         # 首轮 anti-windup 上限（代码默认已对齐 0.1）
 
     # YAW 角速度环

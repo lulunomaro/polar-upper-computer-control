@@ -233,6 +233,8 @@ public:
         rc_deadband_ = declare_parameter("rc_deadband", 20.0);
         mouse_sensitivity_ = declare_parameter("mouse_sensitivity", 200000.0);
         rc_sensitivity_ = declare_parameter("rc_sensitivity", 100000.0);
+        rc_reference_max_lead_rad_ = declare_parameter("rc_reference_max_lead_rad", 0.12);
+        rc_yaw_angle_max_out_ = declare_parameter("rc_yaw_angle_max_out", 2.2);
 
         // ---- 自瞄搜索扫描 ----
         // search_velocity 是扫描的**峰值角速度** (rad/s)，search_range 是半幅 (rad)。
@@ -259,6 +261,12 @@ public:
         //    而 Inf 经 clamp 会变成"顶死限位"（不是安全归零）。
         require_positive(rc_sensitivity_, "rc_sensitivity");
         require_positive(mouse_sensitivity_, "mouse_sensitivity");
+        if (!std::isfinite(rc_reference_max_lead_rad_) ||
+            rc_reference_max_lead_rad_ <= 0.0 || rc_reference_max_lead_rad_ > 1.0)
+            throw std::invalid_argument("rc_reference_max_lead_rad 必须在 (0,1] rad");
+        if (!std::isfinite(rc_yaw_angle_max_out_) ||
+            rc_yaw_angle_max_out_ <= 0.0 || rc_yaw_angle_max_out_ > 3.0)
+            throw std::invalid_argument("rc_yaw_angle_max_out 必须在 (0,3] rad/s");
         // 上游交付包把 max_gimbal_torque 当成"最后一道电流闸门"，
         // 0 / 负数会让云台完全无力（而且 clamp(x,-0,0) 恒为 0）。
         require_positive(max_gimbal_torque_, "max_gimbal_torque");
@@ -308,7 +316,7 @@ public:
         // ⚠️ max_out / max_iout 的代码默认值同样必须与 yaml 的"首轮保守值"
         //    一致（原来是满量程 2.223 / 积分 0.89~1.63，比 yaml 大 44 倍，
         //    yaml 一旦没加载就等于没有限幅）。调参只改 yaml。
-        g_["yaw_angle"] = make_gains(*this, "yaw_angle", 15.0, 0.008, 0.15, 13.0, 0.1);   // yaml 13.0 / 0.1
+        g_["yaw_angle"] = make_gains(*this, "yaw_angle", 15.0, 0.008, 0.15, 2.2, 0.1);   // yaml 2.2 / 0.1
         g_["pitch_angle"] = make_gains(*this, "pitch_angle", 15.0, 0.01, 0.3, 15.0, 0.2); // yaml 15.0 / 0.2
         g_["yaw_velocity"] =
             make_gains(*this, "yaw_velocity", 1.48200, 1.4820e-4, 7.4100e-5, 0.05, 0.02);  // yaml 0.05 / 0.02
@@ -326,6 +334,18 @@ public:
             bind_gain(g + "_max_out", g, &g_[g].max_out);
             bind_gain(g + "_max_iout", g, &g_[g].max_iout);
         }
+        params_.on("rc_reference_max_lead_rad", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0 || v > 1.0)
+                throw std::invalid_argument("rc_reference_max_lead_rad 必须在 (0,1] rad");
+            rc_reference_max_lead_rad_ = v;
+        });
+        params_.on("rc_yaw_angle_max_out", [this](const rclcpp::Parameter& p) {
+            const double v = p.as_double();
+            if (!std::isfinite(v) || v <= 0.0 || v > 3.0)
+                throw std::invalid_argument("rc_yaw_angle_max_out 必须在 (0,3] rad/s");
+            rc_yaw_angle_max_out_ = v;
+        });
         // ⚠️ mid / 限位都是"相对启动锁存零位 + 电机单圈角"的量：
         //    改 mid 会让已锁存的 IMU 零位与限位不再对应（必须重启 +
         //    重新 INIT 才自洽），所以这里只改值并强烈警告。
@@ -1100,14 +1120,24 @@ private:
             const double dp =
                 (rc_deadband_apply(rc_.ch[1], rc_deadband_) / rc_sensitivity_ +
                  rc_.mouse_y / mouse_sensitivity_) * tick;
-            ref_yaw_ = wrap_pi(finite_or(ref_yaw_, 0.0) - dy);
+            // 摇杆满幅的积分速度高于角度环速度上限；不限制领先量时，
+            // 持续推杆会积累很远的参考角，松杆后云台仍追旧指令。
+            const double imu_yaw_now = finite_or(current_yaw(), 0.0);
+            const double yaw_next = wrap_pi(finite_or(ref_yaw_, imu_yaw_now) - dy);
+            const double yaw_lead = wrap_pi(yaw_next - imu_yaw_now);
+            ref_yaw_ = wrap_pi(imu_yaw_now + std::clamp(
+                yaw_lead, -rc_reference_max_lead_rad_, rc_reference_max_lead_rad_));
             // ⚠️ 限位是"相对启动零位"的数值范围。若云台当前已经落在限位
             //    之外（上电被重力压在止点上、或 INIT 放弃回中），直接把 ref
             //    夹回限位会产生一个回夹阶跃；所以把限位临时扩到包含当前角。
             const double imu_pitch_now = current_pitch();
             const double p_lo = std::min(pitch_lower_, imu_pitch_now);
             const double p_hi = std::max(pitch_upper_, imu_pitch_now);
-            ref_pitch_ = std::clamp(finite_or(ref_pitch_, imu_pitch_now) - dp, p_lo, p_hi);
+            const double pitch_next = std::clamp(
+                finite_or(ref_pitch_, imu_pitch_now) - dp, p_lo, p_hi);
+            ref_pitch_ = std::clamp(pitch_next,
+                                    imu_pitch_now - rc_reference_max_lead_rad_,
+                                    imu_pitch_now + rc_reference_max_lead_rad_);
             aim_mode_ = sentry_msgs::msg::GimbalState::AIM_SEARCHING;
             last_verdict_ = TargetVerdict::kStale;   // 下次进自瞄重新判定
             break;
@@ -1343,7 +1373,14 @@ private:
                 if (!std::isfinite(ff_pitch_up)) ff_pitch_up = 0.0;
             }
 
-            const double yaw_vel_cap = g_["yaw_angle"].max_out;
+            // 手动档单独使用 yaw 速度上限；自瞄档使用 yaw_angle 的配置值。
+            // set_gains 只更新增益，不清 PID 状态，热更新参数也能在下一拍生效。
+            auto yaw_angle_gains = g_.at("yaw_angle");
+            const double yaw_vel_cap =
+                mode == sentry_msgs::msg::GimbalState::MODE_IMU
+                    ? rc_yaw_angle_max_out_ : yaw_angle_gains.max_out;
+            yaw_angle_gains.max_out = yaw_vel_cap;
+            yaw_angle_pid_.set_gains(yaw_angle_gains);
             double yaw_vel_ref = std::clamp(
                 yaw_angle_pid_.calc_error(yaw_err, dt) + yaw_ff + ff_yaw_up,
                 -yaw_vel_cap, yaw_vel_cap);
@@ -1533,6 +1570,8 @@ private:
     double yaw_mid_ = -0.5, pitch_mid_ = 2.732;
     double pitch_upper_ = 0.24, pitch_lower_ = -0.66;
     double rc_deadband_ = 20.0, mouse_sensitivity_ = 200000.0, rc_sensitivity_ = 100000.0;
+    double rc_reference_max_lead_rad_ = 0.12;
+    double rc_yaw_angle_max_out_ = 2.2;
     double search_velocity_ = 0.8, search_range_ = 1.2, search_hold_sec_ = 0.8;
     double max_gimbal_torque_ = 0.2223;
     double command_timeout_sec_ = 0.3;
