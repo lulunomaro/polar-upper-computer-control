@@ -69,15 +69,26 @@ class AnalyseTest(unittest.TestCase):
 
 class ProposalTest(unittest.TestCase):
     def test_proposal_names_the_config_keys_it_would_change(self):
+        """Every proposed key must exist in the yaml, or the report's "current" column is empty.
+
+        Measured 2026-09-24: the table named system.vision_latency_ms, shooter.bullet_speed_mps and
+        sensor.dropout_p, none of which the yaml declares, so every proposal printed current {} -- the
+        comparison the report exists to make.  The stronger check is therefore "the key resolves".
+        """
+
+        config = load_config("domain_randomization")
         measured = analyse(synthetic_rows())
-        rows = proposal(measured, load_config("domain_randomization"))
-        keys = {row["config"] for row in rows}
-        self.assertIn("system.vision_latency_ms", keys)
-        self.assertIn("shooter.bullet_speed_mps", keys)
-        self.assertIn("sensor.dropout_p", keys)
+        rows = proposal(measured, config)
         for row in rows:
+            section, key = row["config"].split(".", 1)
+            self.assertIn(section, config, row["config"])
+            self.assertIn(key, config[section], row["config"])
+            self.assertTrue(row["current"], "current value empty for " + row["config"])
             self.assertIn("measured", row)
-            self.assertIn("current", row)
+        keys = {row["config"] for row in rows}
+        self.assertIn("perception.latency_s", keys)
+        self.assertIn("shooter.bullet_speed_nominal", keys)
+        self.assertIn("perception.far_dropout_p", keys)
 
     def test_file_round_trip_csv(self):
         rows = synthetic_rows(frames=40, shots=5)

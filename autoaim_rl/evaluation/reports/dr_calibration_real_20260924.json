@@ -1,0 +1,78 @@
+{
+  "log": "evaluation\\reports\\real_events_20260924.csv",
+  "measured": {
+    "counts": {
+      "frame": 3836,
+      "shot": 0,
+      "cmd": 4671
+    },
+    "vision_latency_s": {
+      "n": 0
+    },
+    "camera_period_s": {
+      "n": 3835,
+      "median": 0.009995698928833008
+    },
+    "dropout": {
+      "n": 4671,
+      "frames": 4671,
+      "missed": 836,
+      "rate": 0.17897666452579747,
+      "burst_frames": {
+        "n": 23,
+        "mean": 36.34782608695652,
+        "std": 82.5541238512003,
+        "p05": 2.1,
+        "p95": 107.39999999999993,
+        "min": 1.0,
+        "max": 405.0
+      }
+    },
+    "range_m": {
+      "n": 0
+    },
+    "rate_gain": {
+      "n": 5518,
+      "mean": 0.14829368726563835,
+      "std": 2.347767661064358,
+      "p05": -2.2672372317959812,
+      "p95": 2.4007648689460344,
+      "min": -37.53341981290829,
+      "max": 30.762065294926593
+    }
+  },
+  "proposal": [
+    {
+      "axis": "dropout",
+      "config": "perception.far_dropout_p",
+      "current": {
+        "min": 0.0,
+        "max": 0.25,
+        "source": "assumed"
+      },
+      "measured": {
+        "min": 0.0,
+        "max": 0.17897666452579747
+      },
+      "note": "noise statistics are vs the robot's own tracker -> lower bound"
+    },
+    {
+      "axis": "dropout",
+      "config": "perception.blur_dropout_p",
+      "current": {
+        "min": 0.0,
+        "max": 0.25,
+        "source": "assumed"
+      },
+      "measured": {
+        "min": 0.0,
+        "max": 0.17897666452579747
+      },
+      "note": "noise statistics are vs the robot's own tracker -> lower bound"
+    }
+  ],
+  "limitations": [
+    "PnP noise is measured against the robot's own tracker estimate, so it is a lower bound",
+    "the tool never edits domain_randomization.yaml; apply the proposal by hand and label it source: measured"
+  ]
+}

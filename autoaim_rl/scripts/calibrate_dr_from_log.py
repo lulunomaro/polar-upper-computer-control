@@ -125,12 +125,19 @@ def analyse(rows: list[dict]) -> dict:
 def proposal(measured: dict, config: dict) -> list[dict]:
     """Measured axis -> the config key it should update, with the current assumed value."""
 
+    # The section/key names must be the ones configs/domain_randomization.yaml actually declares, or
+    # every proposal prints "current {}" and the comparison -- the whole point of the report -- is
+    # empty.  Measured 2026-09-24: the table pointed at system.vision_latency_ms, shooter.fire_delay_ms,
+    # shooter.bullet_speed_mps, shooter.dispersion_mrad and sensor.dropout_p, none of which exist; the
+    # yaml has perception.latency_s, shooter.fire_delay_s, shooter.bullet_speed_nominal,
+    # spec_only_not_wired.dispersion_mrad and perception.far_dropout_p / loss_per_s.
     wanted = [
-        ("vision_latency_s", "system", "vision_latency_ms"),
-        ("fire_delay_s", "shooter", "fire_delay_ms"),
-        ("bullet_speed_mps", "shooter", "bullet_speed_mps"),
-        ("dispersion_mrad", "shooter", "dispersion_mrad"),
-        ("dropout", "sensor", "dropout_p"),
+        ("vision_latency_s", "perception", "latency_s"),
+        ("fire_delay_s", "shooter", "fire_delay_s"),
+        ("bullet_speed_mps", "shooter", "bullet_speed_nominal"),
+        ("dispersion_mrad", "spec_only_not_wired", "dispersion_mrad"),
+        ("dropout", "perception", "far_dropout_p"),
+        ("dropout", "perception", "blur_dropout_p"),
     ]
     rows = []
     for key, section, cfg_key in wanted:
