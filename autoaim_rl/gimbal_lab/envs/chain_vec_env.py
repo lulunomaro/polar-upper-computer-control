@@ -544,6 +544,8 @@ class ChainVecEnv:
         self.muzzle_offset = self._f(n, 3)
         self.bore_tilt = self._f(n, 2)
         self.aim_error_deg = self._f(n)
+        self.yaw_track_error_deg = self._f(n)
+        self.pitch_track_error_deg = self._f(n)
         self.tracking_error_deg = self._f(n)
         self.sensor_history: list[torch.Tensor] = []
         self.max_history = max(2, int(math.ceil(cfg.max_latency_s / cfg.dt)) + 2)
@@ -1108,6 +1110,13 @@ class ChainVecEnv:
         u = (rho - torch.sqrt(disc.clamp_min(0.0))) / (2.0 * k.clamp_min(1e-9))
         pitch_ref = torch.where(reachable, torch.atan(u), torch.zeros_like(u))
         self._close_loop(yaw_ref, pitch_ref, dt)
+        # goal 18 asks for yaw and pitch tracking error separately.  tracking_error_deg below is the
+        # magnitude of the bore-to-reference angle, which cannot say WHICH axis is lagging -- and on the
+        # robot the two axes have different budgets (a 1.7 deg elevation bias was what the plant-shape
+        # collapse actually looked like, while azimuth was untouched).
+        self.yaw_track_error_deg = torch.rad2deg(torch.atan2(
+            torch.sin(yaw_ref - self.yaw), torch.cos(yaw_ref - self.yaw)))
+        self.pitch_track_error_deg = torch.rad2deg(pitch_ref - self.pitch)
         saturated = ((self.yaw_rate.abs() >= self.rate_max - 1e-6)
                      | (self.pitch_rate.abs() >= self.rate_max - 1e-6))
         self.saturated = self.saturated + saturated.float()
@@ -1228,6 +1237,9 @@ class ChainVecEnv:
             "center_hit_rate": float((self.center_hits / shots).mean()),
             "aim_error_deg": float(self.aim_error_deg.mean()),
             "tracking_error_deg": float(self.tracking_error_deg.mean()),
+            "yaw_tracking_error_deg": float(self.yaw_track_error_deg.abs().mean()),
+            "pitch_tracking_error_deg": float(self.pitch_track_error_deg.abs().mean()),
+            "miss_rate": float((self.misses / shots).mean()),
             "joint_limit_events": float(self.joint_limit_events.mean()),
             "fire_while_invalid": float(self.fire_while_invalid.mean()),
             "mean_episode_reward": float(self.ep_reward.mean()),

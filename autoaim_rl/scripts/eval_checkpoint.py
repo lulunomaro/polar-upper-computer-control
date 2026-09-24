@@ -64,7 +64,9 @@ def rollout(cfg: ChainVecCfg, fn, num_envs: int, steps: int, seed: int,
                ("shots_per_hit", "center_hit_rate", "damage_per_second", "time_to_first_hit_s",
                 "first_hit_fraction", "tracking_error_deg", "saturation_rate", "joint_limit_events",
                 "fire_while_invalid", "dropout_recovery_s", "measurement_valid_rate",
-                "mean_episode_reward")
+                "mean_episode_reward",
+                # goal 18's per-axis split and miss rate, so a bundle carries which axis lagged
+                "yaw_tracking_error_deg", "pitch_tracking_error_deg", "miss_rate")
                if k in info}}
 
 
