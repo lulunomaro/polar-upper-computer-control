@@ -23,16 +23,42 @@ if str(ROOT) not in sys.path:
 from common.config import load_config      # noqa: E402
 
 
+def axis_names(sweep: dict, baseline_key: str = "in_distribution") -> list[str]:
+    """The keys that are *measured axes*, in report order.
+
+    The report carries metadata next to the axes: ``scored_with`` records which base and which
+    distance buckets produced the numbers.  Reading the top level blindly made the gate try to treat
+    that metadata as an axis and die with ``KeyError: 'hit_rate'`` -- measured 2026-09-25, the gate
+    had been dead since the identity field landed, and nothing noticed because every test built its
+    own sweep dict instead of loading the committed report.  ``scored_with.axes`` is the report's own
+    statement of what it measured, so prefer it and verify it against the measured keys.
+    """
+
+    scored = sweep.get("scored_with")
+    declared = scored.get("axes") if isinstance(scored, dict) else None
+    if declared:
+        names = [str(name) for name in declared]
+        missing = [name for name in names if name not in sweep]
+        if missing:
+            raise KeyError(f"scored_with.axes claims {missing}, which the report does not measure")
+    else:
+        names = [name for name, value in sweep.items()
+                 if isinstance(value, dict) and "hit_rate" in value]
+    if baseline_key not in names:
+        raise KeyError(f"sweep has no {baseline_key!r} baseline")
+    return names
+
+
 def evaluate_budget(sweep: dict, budget: float, baseline_key: str = "in_distribution") -> list[dict]:
     """Return one row per OOD axis with its relative degradation and verdict."""
 
-    if baseline_key not in sweep:
-        raise KeyError(f"sweep has no {baseline_key!r} baseline")
+    names = axis_names(sweep, baseline_key)
     base = float(sweep[baseline_key]["hit_rate"])
     rows: list[dict] = []
-    for name, values in sweep.items():
+    for name in names:
         if name == baseline_key:
             continue
+        values = sweep[name]
         rate = float(values["hit_rate"])
         drop = 0.0 if base <= 0.0 else max(0.0, (base - rate) / base)
         rows.append({"axis": name, "hit_rate": rate, "relative_drop": drop,
@@ -58,6 +84,10 @@ def main(argv=None) -> int:
               else float(load_config("curriculum")["progression"]["ood_degradation_budget"]))
     rows = evaluate_budget(sweep, budget)
     base = float(sweep["in_distribution"]["hit_rate"])
+    scored = sweep.get("scored_with")
+    if isinstance(scored, dict):
+        print(f"[ood] scored_with base_lead={scored.get('base_lead')} "
+              f"near/far={scored.get('near_frac')}/{scored.get('far_frac')}")
     print(f"[ood] in-distribution hit={base:.3f}  budget=relative drop <= {budget:.0%}")
     print(f"{'axis':24s} {'hit':>6s} {'drop':>7s}  verdict")
     for row in rows:

@@ -15,7 +15,9 @@ whole historical archive.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,3 +55,19 @@ def test_the_generators_themselves_inject_identity():
     for script in ("make_reports.py", "final_comparison.py"):
         source = (ROOT / "scripts" / script).read_text(encoding="utf8")
         assert "scored_with" in source, script
+
+
+def test_the_conformance_index_points_at_the_current_delivery():
+    """The index claimed ``best_actor_v38_track_s7.pt`` *was* ``checkpoints/best_actor.pt`` for a day
+    after the delivery moved to v47 -- so a reader re-freezing from the documented command would have
+    rolled the delivery back a generation.  Measured 2026-09-25."""
+
+    doc = (ROOT / "docs" / "GOAL_CONFORMANCE.md").read_text(encoding="utf8")
+    declared = re.findall(r"`(best_actor_v[A-Za-z0-9_]*\.pt)`\s*（=\s*`checkpoints/best_actor\.pt`", doc)
+    assert declared, "the index must name which checkpoint checkpoints/best_actor.pt currently is"
+    current = hashlib.sha256((ROOT / "checkpoints" / "best_actor.pt").read_bytes()).hexdigest()
+    for name in set(declared):
+        path = ROOT / "checkpoints" / name
+        assert path.exists(), name
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == current, (
+            f"GOAL_CONFORMANCE.md equates checkpoints/best_actor.pt with {name}, but they differ")
