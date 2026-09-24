@@ -497,6 +497,14 @@ class ChainVecEnv:
         self.frame_countdown = torch.zeros(n, dtype=torch.long, device=dev)
         self.burst_left = torch.zeros(n, dtype=torch.long, device=dev)
         self.meas = self._f(n, 4)                 # x, y, z, armor_yaw
+        # Which armour plate the held measurement came from.  The sampler always knew this
+        # (``best`` in _sample_measurement); it was simply never exposed.  B1's rate channel can be
+        # reconstructed exactly from it -- ``armor_yaw - index * spacing`` is the ring phase -- which
+        # is the option the real bridge has too, because it consumes the tracker's ``armor_id``.
+        # Read-only: nothing in _obs() touches it and it draws no random numbers, so the stream every
+        # existing checkpoint was trained against is unchanged (tests/test_plant_damping.py pins that
+        # class of invariance for the neighbouring axis).
+        self.meas_plate_index = torch.zeros(n, dtype=torch.long, device=dev)
         self.meas_age = self._f(n)
         self.meas_valid = torch.zeros(n, dtype=torch.bool, device=dev)
         self.meas_prev = self._f(n, 3)            # previous valid measurement (for the CV lead)
@@ -861,6 +869,7 @@ class ChainVecEnv:
             perturbed = torch.where(active[:, None], muzzle + rotated, perturbed)
         self.meas = torch.where(keep[:, None], torch.cat((perturbed + self.xyz_bias, armor_yaw[:,
                                       None]), dim=-1), self.meas)
+        self.meas_plate_index = torch.where(keep, best, self.meas_plate_index)
         self.meas_valid = keep
         self.meas_age = torch.where(keep, age_steps.float() * cfg.dt,
                                     (self.meas_age + cfg.dt).clamp_max(cfg.max_latency_s))

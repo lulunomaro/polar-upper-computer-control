@@ -16,6 +16,7 @@ import numpy as np                                                          # no
 
 from common.estimators import LockOnRateEstimator, RotationRateEstimator     # noqa: E402
 from probe_identity_rate import collect                                      # noqa: E402
+from probe_rate_channel_options import IdPhaseEstimator, collect_with_truth    # noqa: E402
 
 
 class RotationRateTest(unittest.TestCase):
@@ -140,6 +141,38 @@ class LockOnRateTest(unittest.TestCase):
         est.reset()
         self.assertFalse(est.ready)
         self.assertEqual(est.rate, 0.0)
+
+    def test_plate_identity_survives_reversals_where_the_association_only_channel_does_not(self):
+        """The measured reason B1 should use the tracker's armor_id (B1_ASSOCIATION_LIMITS §5).
+
+        Reversals stay ON here: that is the regime the twin actually trains in (0.15/s) and the one the
+        association-only channel cannot follow above 11.78 rad/s.  Scoring is per frame against that
+        frame's true signed rate, so a reversal is scored as the sign change it is.  p90 is the
+        statistic that matters -- the association channel's *median* is fine, its tail is not.
+        """
+
+        spin = 20.0
+        frames = collect_with_truth(spin, 400, 64, 1)
+        with_id, lock_on = [], []
+        for series in frames:
+            if len(series) < 4:
+                continue
+            id_est = IdPhaseEstimator()
+            lone = LockOnRateEstimator()
+            for t, yaw, index, truth in series:
+                id_est.update(t, yaw, index)
+                lone.update(t, yaw)
+                with_id.append(abs(id_est.rate - truth))
+                lock_on.append(abs(lone.rate - truth))
+        self.assertGreater(len(with_id), 1000)
+        with_id_p90 = float(np.percentile(np.array(with_id), 90))
+        lock_on_p90 = float(np.percentile(np.array(lock_on), 90))
+        self.assertLessEqual(with_id_p90, 5.0,
+                             f"the id-carrying channel must stay usable at 20 rad/s, p90={with_id_p90:.2f}")
+        self.assertGreater(lock_on_p90, 20.0,
+                           "the association-only channel is expected to alias at 20 rad/s with "
+                           f"reversals on; if this now passes, the limit moved and the docs need "
+                           f"updating (p90={lock_on_p90:.2f})")
 
 
 if __name__ == "__main__":
