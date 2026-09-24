@@ -113,6 +113,34 @@
       "shots": 9.6953125,
       "recovery_s": 0.03888551642497381,
       "valid_rate": 0.29391926527023315
+    },
+    "measured_gimbal_bandwidth|spin_0": {
+      "hits_per_episode": 9.692708333333334,
+      "hit_rate": 0.6786441604296366,
+      "shots": 13.28125,
+      "recovery_s": 0.028233529378970463,
+      "valid_rate": 0.31647135814030963
+    },
+    "measured_gimbal_bandwidth|spin_10": {
+      "hits_per_episode": 5.0234375,
+      "hit_rate": 0.42828232049942017,
+      "shots": 11.106770833333334,
+      "recovery_s": 0.03628548483053843,
+      "valid_rate": 0.31403644879659015
+    },
+    "measured_bandwidth_lower|spin_0": {
+      "hits_per_episode": 9.270833333333334,
+      "hit_rate": 0.6628887057304382,
+      "shots": 13.018229166666666,
+      "recovery_s": 0.028311654925346375,
+      "valid_rate": 0.31703125437100727
+    },
+    "measured_bandwidth_lower|spin_10": {
+      "hits_per_episode": 4.705729166666667,
+      "hit_rate": 0.41203129291534424,
+      "shots": 10.78125,
+      "recovery_s": 0.03594401230414709,
+      "valid_rate": 0.3139713406562805
     }
   }
 }

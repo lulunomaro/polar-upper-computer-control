@@ -54,6 +54,10 @@ SCENARIOS: dict[str, dict] = {
     # operating, amplitude median 22.6 deg with a 3.5 % >90 deg tail, duration median 130 ms
     "real_false_targets": {"spurious_rate_per_s": 11.27 / 60.0},
     "real_false_targets_x3": {"spurious_rate_per_s": 3.0 * 11.27 / 60.0},
+    # the measured yaw loop, identified from 21.8k live samples (`analysis/agent_D_control.md`):
+    # 1.0-1.9 Hz closed-loop bandwidth (recommended 1.3 +- 0.5) against the twin's historical 0.6-4.0
+    "measured_gimbal_bandwidth": {"bandwidth_hz_range": (1.0, 1.9)},
+    "measured_bandwidth_lower": {"bandwidth_hz_range": (0.6, 1.3)},
 }
 
 

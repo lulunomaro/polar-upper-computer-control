@@ -125,6 +125,13 @@ class ChainVecCfg:
     spurious_tail_p: float = 0.035
     spurious_dur_median_s: float = 0.13
     spurious_dur_sigma: float = 0.93
+    # Closed-loop gimbal bandwidth.  The real yaw loop was identified from 21.8k samples of the 2026-09-22
+    # live logs (`analysis/agent_D_control.md` on origin/main) at **1.0-1.9 Hz** (recommended 1.3 +- 0.5,
+    # -45 deg at ~1.0 Hz, -90 deg at 1.6-2.5 Hz, gain 0.31 at 3.1 Hz) with an equivalent delay of
+    # 0.06-0.09 s.  The twin's historical range (0.6-4.0 Hz) is wider on the top end than the real plant;
+    # the default is kept so every earlier experiment reproduces, and callers pass the measured range
+    # when scoring against reality.
+    bandwidth_hz_range: tuple[float, float] = (0.6, 4.0)
     # Target-generator options from goal 9 that were missing from the twin:
     #   two_plate_frac : fraction of envs whose robot carries only 2 armor plates (the other two are
     #                    parked 100 m below the floor, so they are neither visible nor hittable)
@@ -558,7 +565,7 @@ class ChainVecEnv:
         # Wider than the measured 0.8-1.9 Hz on purpose: the twin's first-order lag and a real
         # PID-driven axis differ, and the sim2sim gap showed the policy must not depend on one
         # particular closed-loop shape.
-        self.bandwidth_hz[idx] = s((0.6, 4.0), n)
+        self.bandwidth_hz[idx] = s(cfg.bandwidth_hz_range, n)
         self.rate_max[idx] = s((1.6, 3.0), n)
         self.acc_max[idx] = s((60.0, 200.0), n)
         if cfg.dr_extra:
