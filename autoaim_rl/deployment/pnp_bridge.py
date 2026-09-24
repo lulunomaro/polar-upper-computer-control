@@ -100,6 +100,7 @@ class PnpActorBridge:
         self.builder = ObservationBuilder(max_measurement_age_s=0.25)
         self.solver = BallisticSolver(muzzle_offset_m=0.0)
         self.safety = safety or SafetyWrapper(load_limits())
+        self.position_sanity = PositionSanity()
         self.hidden_size = 128
         self._policy_fn = policy_fn
         self.session = None
@@ -189,6 +190,10 @@ class PnpActorBridge:
 
         fresh = sample is not None
         if fresh:
+            # every sample entering the bridge passes the position sanity check, so a pipeline that
+            # forwards a unit direction instead of a metric position is caught here rather than silently
+            # producing an observation whose range is always 1 m
+            self.position_sanity.observe(sample.position)
             self._held = sample
         held = self._held
         if held is None:
@@ -273,6 +278,43 @@ def command_to_shadow_fields(now: float, sample: PlateSample | None, command: Rl
         "traditional_fire": bool(traditional_fire),
         "rl_hit_x": float(hit[0]), "rl_hit_y": float(hit[1]), "rl_hit_z": float(hit[2]),
     }
+
+
+class PositionSanity:
+    """Catch an upstream that publishes unit directions where the contract wants metres.
+
+    `track_to_sample` derives the observation confidence from `1 - |position| / 12`, i.e. it assumes the
+    track's position is metric.  If a pipeline instead forwards the RMCS `control_direction` (a normalised
+    world direction), every sample lands at |p| ~ 1 and the actor is told the target is 1 m away regardless
+    of the truth -- the same defect that made an earlier offline replay meaningless
+    (``tests/test_replay_geometry.py``).
+
+    A single sample cannot discriminate (a real target at ~1 m has |p| ~ 1 too), so the test is
+    distributional: over a window, a metric range varies while a direction sits at exactly 1.000.
+    """
+
+    def __init__(self, window: int = 64, tolerance: float = 1e-3, fraction: float = 0.95) -> None:
+        self.window = int(window)
+        self.tolerance = float(tolerance)
+        self.fraction = float(fraction)
+        self._mags: list[float] = []
+
+    def observe(self, position) -> None:
+        norm = float(np.linalg.norm(np.asarray(position, dtype=float)))
+        if not np.isfinite(norm):
+            return
+        self._mags.append(norm)
+        if len(self._mags) > self.window:
+            self._mags.pop(0)
+        if len(self._mags) < self.window:
+            return
+        unit = sum(1 for m in self._mags if abs(m - 1.0) < self.tolerance) / len(self._mags)
+        if unit >= self.fraction:
+            raise ValueError(
+                f"{unit:.0%} of the last {len(self._mags)} positions have |p| = 1.000: this stream looks "
+                f"like unit DIRECTIONS, not metric positions.  The observation needs metres (the confidence "
+                f"term is 1 - |p|/12); forward the PnP position, or scale the direction by a range the "
+                f"upstream knows (docs/AUTOAIM_NJUST_INTERFACE.md section 1b)")
 
 
 def track_to_sample(track, now: float, hold_s: float = 0.25) -> PlateSample | None:
