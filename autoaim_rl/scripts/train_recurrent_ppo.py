@@ -160,6 +160,45 @@ def collapse_suspected(policy_hits: float, base_hits: float, floor: float = 0.35
     return float(policy_hits) < float(floor) * float(base_hits)
 
 
+def build_recipe(env, args, rl) -> dict:
+    """The run-defining configuration, recorded with every artefact (goal 15/36).
+
+    Extracted from `main` so a test can check it against a constructed environment instead of
+    paying for a training run.
+    """
+
+    return {
+        "base_lead": str(args.base_lead),
+        "near_frac": float(args.near_frac), "far_frac": float(args.far_frac),
+        "damping_ratio_range": list(env.cfg.damping_ratio_range),
+        "dropout_p": float(env.cfg.dropout_p), "dropout_p_max": float(env.cfg.dropout_p_max),
+        "target_motion": str(env.cfg.target_motion),
+        "target_heading_band_deg": float(env.cfg.target_heading_band_deg),
+        "spin_rad_s": list(env.cfg.spin_rad_s),
+        "spin_accel_max": float(env.cfg.spin_accel_max),
+        "static_frac": float(env.cfg.static_frac),
+        "two_plate_frac": float(env.cfg.two_plate_frac),
+        "dr_extra": bool(env.cfg.dr_extra), "dr_scale": float(env.cfg.dr_scale),
+        "motion_curriculum": bool(args.motion_curriculum),
+        "jerk_penalty": float(env.cfg.jerk_penalty),
+        "correction_penalty": float(env.cfg.correction_penalty),
+        "aim_quality_weight": float(env.cfg.aim_quality_weight),
+        "rollout_length": int(rl["rollout_length"]),
+        "stage_threshold_scale": float(args.stage_threshold_scale),
+        "stage_cap": int(args.stage_cap),
+    }
+
+
+def _damping_range(values) -> tuple[float, float]:
+    """One value pins zeta, two make a per-env range, none keeps the historical model (goal 12/21)."""
+
+    if not values:
+        return (1.0, 1.0)
+    if len(values) == 1:
+        return (float(values[0]), float(values[0]))
+    return (float(values[0]), float(values[1]))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--iterations", type=int, default=200)
@@ -259,6 +298,13 @@ def main(argv=None) -> int:
                     help="behaviour-cloning pull on the trigger towards 'fire' (see PpoCfg).  Measured: "
                          "the learned trigger skips 20-25% of the shots the gate allows, and the skipped "
                          "ones are better than the ones it takes")
+    ap.add_argument("--damping_ratio", type=float, nargs="+", default=None,
+                    help="closed-loop shape axis (goal 12/21): one value pins zeta, two make a per-env "
+                         "range.  1.0 is the historical first-order model that cannot overshoot at any "
+                         "bandwidth; below 1 opens the second-order branch that reproduces the real "
+                         "axis (25.8 %% on a 0.2 rad step).  Kept out of the recipe until 2026-09-24, "
+                         "which is why the delivered arms never saw it -- and why this flag had to be "
+                         "added before the shape experiment could be run at all")
     ap.add_argument("--dr_extra", action="store_true",
                     help="enable the DR axes that were configured but never wired (goal 12): "
                          "PID-gain-equivalent +-20%%, muzzle dispersion 0-3 mrad, 2%% gross outliers")
@@ -318,7 +364,8 @@ def main(argv=None) -> int:
                       two_plate_frac=float(args.two_plate_frac),
                       spin_accel_max=float(args.spin_accel_max),
                       target_motion=str(args.target_motion),
-                      static_frac=float(args.static_frac))
+                      static_frac=float(args.static_frac),
+                      damping_ratio_range=_damping_range(args.damping_ratio))
     env = ChainVecEnv(num_envs=args.num_envs, cfg=cfg, seed=args.seed, device=args.device)
     net_cfg = NetworkCfg(obs_dim=env.obs_dim, critic_obs_dim=env.critic_obs_dim,
                          gru_hidden=int(rl["gru_hidden_size"]),
@@ -425,6 +472,11 @@ def main(argv=None) -> int:
               f"(ratio {health['ratio']:.2f})"
               + ("  *** COLLAPSE SUSPECTED ***" if health["collapse_suspected"] else ""), flush=True)
     ppo.save(args.checkpoint, net_cfg)
+    # The recipe, recorded with the artefact.  Without it a run cannot prove which configuration produced
+    # it, which is the defect that has already produced one wrong verdict in this repo (a report quoting
+    # another arm's numbers because the JSON did not say which arm it was) -- and it is the prerequisite for
+    # attributing a single-axis experiment such as the closed-loop shape.
+    recipe = build_recipe(env, args, rl)
     report = {
         "iterations": args.iterations,
         "num_envs": args.num_envs,
@@ -439,6 +491,7 @@ def main(argv=None) -> int:
         "network": {"obs_dim": env.obs_dim, "critic_obs_dim": env.critic_obs_dim,
                     "gru_hidden": net_cfg.gru_hidden},
         "checkpoint": args.checkpoint,
+        "recipe": recipe,
     }
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
