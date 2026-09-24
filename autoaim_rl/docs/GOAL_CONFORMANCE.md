@@ -7,12 +7,12 @@
 * **部分** —— 有实现，但验收数字未达目标书的口径或仍有缺口（缺什么写在证据里）；
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
-更新时间 2026-09-24（交付件 v47_warmfire_s5）。总测试数 **234**（`cd autoaim_rl; python -m pytest tests`）。
+更新时间 2026-09-24（交付件 v47_warmfire_s5）。总测试数 **240**（`cd autoaim_rl; python -m pytest tests`）。
 
 ## 复现（三条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 234 项）
+# 1) 全量单测（当前 240 项）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m unittest discover -s tests
 
 # 2) 交付件的完整验收（§19 对照 + oracle + §23 门 + §22 十二行表）
@@ -42,7 +42,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §10 | Virtual PnP：距离相关深度噪声、偏置、置信度、延迟、抖动、丢帧/连丢、离群 | **完成** | `perception/virtual_pnp.py`（σ_depth=f(distance) 实测 8 m/1 m ≈ 8×，8.0±2.5）；`tests/test_phase5_virtual_pnp.py` 11 项 |
 | §11 | 真实延迟队列（不是加随机数）+ `measurement_age` 进观测 | **完成** | `perception/virtual_pnp.py` 的 `_queue`；`builder.build(..., age_s=...)`；`deployment/onnx_runtime.py` 里无新帧时 age 增长（`tests/test_phase10_deployment_runtime.py`） |
 | §12 | Strong DR 清单 | **完成（全部接线；4 轴取值待台架标定）** | twin 现在接线：距离、自转、反转、延迟、深度噪声、横向噪声、yaw 噪声、丢帧/连丢、弹速、火力延迟、惯量、摩擦、**PID 增益等价 ±20%、枪口散布 0–3 mrad、离群帧 2%、质量 0.7–1.3×、阻尼 0.4–2.0×、回齿 0–2 mrad、枪管安装误差 ±0.2°、枪口偏移 ±5 mm、2 板配置、自转加/减速**（后 9 项在 `--dr_extra` / 目标生成器开关下，默认关）。**质量/阻尼/回齿/枪口偏移的取值是工程假设**（`configs/domain_randomization.yaml` 的 `assumed` 标注），需要台架/实车数据校准。**2026-09-23 增补**：`eval_checkpoint.py --dr_extra`（+ `--two_plate_frac/--spin_accel_max/--static_frac/--target_motion`）让**任意检查点**都能在同一分布下打分，JSON 里记 `scored_with`；实测交付件在附加轴上 26.67 → **23.31** hits/ep（−12.6%），而它修正的解析基座 27.23 → 22.98（−15.6%），全 DR 下 spin≥5 每一行都高于 A/B/E —— `evaluation/reports/DR_COST_20260923.md`。**丢帧带（0–10%）也已接线**：`ChainVecCfg.dropout_p_max` + `--dropout_p_max` 让每个环境在 reset 时从 [2%, max] 抽自己的丢帧率（`tests/test_phase12_dropout_dr.py` 4 项；默认 0 时连 RNG 流都不动，历史结果可逐位复现）。**2026-09-24 补一轴（形状轴）**：现有 DR 只随机化带宽/速率/加速度，即"多快"，而 twin 的一阶闭环**任何带宽都不过冲**，真机却过冲 25.8%（§21 行）。新增 `damping_ratio_range`（zeta<1 才启用二阶分支）并做了双引擎实测：同一档形状 twin 掉 3.4/5.1/10.0%（zeta=0.8/0.6/0.4），而 MuJoCo 在 zeta=0.4 档直接崩到 0.073（−87%，三个种子全崩），zeta=0.6 档只掉 4.5%。即 **twin 把这个轴的敏感度低估约一个数量级，断裂点在指令增益1.17 与 1.75 之间**；结论是这条轴要开就必须把下界卡在 ~0.5（`evaluation/reports/PLANT_SHAPE_20260924.md`）。默认仍关闭（zeta==1，交付件评测逐位不变）。**崩溃形状已定位**：gain 1.75 时开火瞬间的总角只从 p95 4.95 涨到 5.31 度，但按轴拆开后**方位误差不动（0.27–0.49 度）、俯仰误差从 0.34 跳到 1.71 度**（三档几乎相同，是系统偏置），板高半径 6.25 cm 对应 0.8 度预算，所以"每发从板下方过去"——即该轴惩罚的是**基座+积分环节，不是 Actor**，MuJoCo 侧只需俯仰偏置补偿即可救，不必重训整个策略。**该补偿已实测且否掉了**：新增 `--elevation_trim_deg` 后，高增益档 −2 度把 0.051 拉回 0.170（3.3 倍，方向判断正确），但**交付配置里任何配平都是灾难**（0.526 → −1 度 0.017 → −2 度 0.000），且 −4 度时“均值误差”还在变小而命中率已是 0；结论是不做常数配平交付，偏差随负载刚度变化，要吃掉它只能开形状区间或做实车标定的自适应偏置 |
-| §13 | DR 强度课程 DR0→DR7，不许一上来全开 | **完成**（代码） | `ChainVecCfg.dr_scale`（0 = 全部塌到中点，任务轴不动）+ `--dr_curriculum` 按 `configs/curriculum.yaml` 的 DRx.scale 逐级升；`tests/test_phase8_chain_vec_env.py::DrCurriculumTests` 2 项 |
+| §13 | DR 强度课程 DR0→DR7，不许一上来全开 | **完成（本轮修一处漏网）** | `ChainVecCfg.dr_scale`（0 = 全部塌到中点，任务轴不动）+ `--dr_curriculum` 按 `configs/curriculum.yaml` 的 DRx.scale 逐级升。**2026-09-24 实测发现装甲环半径是唯一不听 `dr_scale` 的轴**：它在 `reset()` 里用裸 `u(0.92, 1.08)`，所以 DR0（"无随机化"）下半径仍在 ±8% 抖动。现改为声明式 `ring_radius_frac_range` + `_scaled()`：满强度下分布与原来一致（0.924–1.078，同 RNG 流，历史实验仍可复现），DR0 下精确塌到 1.0。新增 `tests/test_dr_axes_live.py` 6 项：逐轴验证"确实随环境变化"、至少 1/4 环境取到不同值、丢帧带是逐环境抽取、DR0 下所有偏离轴塌成单一值且落在满强度区间内、任务轴（自转）仍保持活跃——这条测试就是"配置里写着但其实没接线"这类缺陷的通用探测（丢帧带曾经就是这样） |
 | §14 | 奖励：命中/中心命中/伤害/有效开火 − 脱靶/弹药/饱和/限位/抖动 + 稠密 shaping，且 hit ≫ shaping | **完成（含一处修正）** | `chain_vec_env.py` 奖励项 + **逐分量记账**（`reward_*` 键）；新增 `aim_quality_weight`（§14 的 `impact_point_distance_reward`）与 `joint_limit_mode=event`。**实测缺陷**：限位罚分原本按"每步"计，近距 0.4 m 目标因弹道参考超俯仰限位被罚 −38/回合（是命中奖励的 8 倍），教出"近距是陷阱"——这正是 §23 近距 −81% 的成因；`tests/...::JointLimitModeTests` 钉住修正 |
 | §15 | 训练用弹道与评测用弹道**互相独立** | **完成** | 训练侧 = twin 的扫掠线段判定；评测侧 = `evaluation/projectile.py`（独立 RK4），MuJoCo 用它打分 |
 | §16 | 课程按成功率升级，不许按固定步数 | **完成（判据可核对；严格模式待跑）** | `configs/curriculum.yaml` + `train_recurrent_ppo.py::curriculum_ladder` + **`should_advance_stage`**：升级原因现在写进日志（`by gate` = 判据达标 / `by valve` = 安全阀到期），`--stage_cap 0` 关掉安全阀后只剩成功率一条路。**实测（2026-09-23）**：v34 的 stage 6/7 是 `gate 0.278 vs 0.42 by valve`，即那两次是**固定步数推动**的，不算达标；7 项新测试钉住判据（`tests/test_curriculum_advance.py`）。**2026-09-24 端到端验证**：`v53` 用 `--stage_cap 0`（关掉安全阀、阈值×0.55）跑了完整一轮 —— 三次升级**全部 `by gate`**（0.500 vs 0.50 / 0.474 vs 0.47 / 0.451 vs 0.44），随后在 5 rad/s 阶段**卡住不再升级**（约 440 轮都没过 0.4125）；该轮最终仍是强臂（27.80 命中/回合、动作头 +0.57），且大部分训练在 ≤5 rad/s 完成却把 10–20 rad/s 保持住（0.397–0.441）。结论：规则本身已验证；发布阶梯的阈值（0.90…0.55）高于本配方的逐阶段实测能力（静止段约 0.6–0.7、5 rad/s 起 0.35–0.45），严格达标需要按实测能力校准阈值或给更长预算；同时也说明**此前每轮的"到达 stage 8"都是安全阀推的**。见 `evaluation/reports/STRICT_CURRICULUM_20260924.md` |

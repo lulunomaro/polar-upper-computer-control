@@ -204,6 +204,10 @@ class ChainVecCfg:
     # a static target and 0.45 at 10 rad/s).
     base_lead: str = "cv"
     ring_history: int = 4
+    # Armour-ring radius as a fraction of the nominal.  This used to be a raw u(0.92, 1.08) inside
+    # reset(), which meant DR0 (dr_scale = 0, "no randomisation") still randomised it -- the one axis
+    # that ignored the curriculum.  As a declared range it collapses with everything else.
+    ring_radius_frac_range: tuple[float, float] = (0.92, 1.08)
     # Plant-model DR.  The second-order variant exists because the sim2sim trigger collapse is a
     # plant-shape sensitivity, but switching it on at 50% with a 2-12 Hz inner loop was *too* harsh
     # and cost real performance: with it, the policy scored 0.06-0.19 where the first-order model
@@ -583,7 +587,7 @@ class ChainVecEnv:
                 self.target_accel[idx, 2] = 0.0
             self.motion_omega[idx] = 2.0 * math.pi * u((0.2, 0.8), n)
             self.motion_duty[idx] = u((0.4, 0.6), n)
-        self.radius[idx] = cfg.ring_radius_m * u((0.92, 1.08), n)
+        self.radius[idx] = cfg.ring_radius_m * self._scaled(cfg.ring_radius_frac_range, n)
         # drawn last on purpose: adding an axis must not shift the random stream every earlier
         # experiment was measured with (the flip draw above is stream-sensitive)
         lo, hi = cfg.damping_ratio_range
