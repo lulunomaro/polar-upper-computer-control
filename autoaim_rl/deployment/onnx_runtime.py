@@ -209,6 +209,9 @@ def main(argv=None) -> int:
     ap.add_argument("--camera_hz", type=float, default=60.0)
     ap.add_argument("--rl_hz", type=float, default=100.0)
     ap.add_argument("--pid_hz", type=float, default=1000.0)
+    ap.add_argument("--out", default=None,
+                    help="write the run's statistics as JSON so the runtime's behaviour is part of the "
+                         "delivery record instead of a console line nobody keeps")
     args = ap.parse_args(argv)
     policy = OnnxActorRuntime(args.onnx)
     runner = RateDecoupledRunner(policy)
@@ -217,6 +220,15 @@ def main(argv=None) -> int:
           f"carries_hidden={policy.carries_hidden_state}")
     for key, value in stats.items():
         print(f"[runtime] {key:22s} {value}")
+    if args.out:
+        payload = {"checkpoint": "exports/actor.onnx", "onnx": Path(args.onnx).name,
+                   "obs_dim": int(policy.meta.obs_dim), "carries_hidden": bool(policy.carries_hidden_state),
+                   "camera_hz": float(args.camera_hz), "rl_hz": float(args.rl_hz),
+                   **{k: (float(v) if isinstance(v, (int, float)) else v) for k, v in stats.items()}}
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf8")
+        print(f"[runtime] wrote {out}")
     return 0
 
 

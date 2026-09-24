@@ -99,5 +99,39 @@ class DecoupledRateTests(unittest.TestCase):
         self.assertAlmostEqual(stats["confidence_stale_mean"], 0.0, delta=1e-6)
 
 
+class RuntimeDryRunArtifactTest(unittest.TestCase):
+    """The runtime's own behaviour belongs in the delivery record, not only in a console line.
+
+    ``deployment/onnx_runtime.py --out`` writes it (verified bit-identical across runs), and this
+    checks the committed artefact against a fresh run so it cannot rot while the export moves on.
+
+    One number in it is worth reading rather than just checking: ``mean_correction_m`` is about 0.42 m
+    for a *static* target at 3 m, i.e. 84 % of the 0.5 m contract limit.  That is the same liability the
+    offline ablation found (``CORRECTION_SCALE_20260924.md``: the weak rows want k = 0 and the static
+    ones are weak), showing up uninvited in the deployment runtime's own smoke test.
+    """
+
+    REPORTS = ROOT / "evaluation" / "reports"
+
+    def test_the_committed_dry_run_matches_a_fresh_run(self):
+        import json
+
+        from deployment.safety import load_limits
+
+        payload = json.loads((self.REPORTS / "runtime_dry_run.json").read_text(encoding="utf8"))
+        policy = OnnxActorRuntime(ROOT / "exports" / "actor.onnx")
+        stats = RateDecoupledRunner(policy).run(float(payload["seconds"]), float(payload["camera_hz"]),
+                                                float(payload["rl_hz"]))
+        for key in ("rl_ticks", "camera_frames", "stale_ticks", "valid_rate", "confidence_fresh_mean",
+                    "confidence_stale_mean", "mean_correction_m", "fire_ticks"):
+            self.assertAlmostEqual(float(stats[key]), float(payload[key]), places=9, msg=key)
+        self.assertEqual(int(payload["obs_dim"]), 21)
+        self.assertTrue(payload["carries_hidden"])
+        # the correction stays inside the contract limit the safety layer enforces from the config
+        limit = load_limits().max_hit_correction_m
+        self.assertGreater(float(payload["mean_correction_m"]), 0.0)
+        self.assertLessEqual(float(payload["mean_correction_m"]), limit)
+
+
 if __name__ == "__main__":
     unittest.main()

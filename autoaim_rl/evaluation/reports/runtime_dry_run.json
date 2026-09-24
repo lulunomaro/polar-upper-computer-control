@@ -1,0 +1,20 @@
+{
+  "checkpoint": "exports/actor.onnx",
+  "onnx": "actor.onnx",
+  "obs_dim": 21,
+  "carries_hidden": true,
+  "camera_hz": 60.0,
+  "rl_hz": 100.0,
+  "seconds": 0.5,
+  "rl_ticks": 50.0,
+  "camera_frames": 30.0,
+  "stale_ticks": 20.0,
+  "pid_ticks": 500.0,
+  "measurement_age_min": 0.04999999999999977,
+  "measurement_age_max": 0.15000000000000013,
+  "valid_rate": 0.6,
+  "confidence_fresh_mean": 0.7477531522055784,
+  "confidence_stale_mean": 0.0,
+  "mean_correction_m": 0.42091950868708367,
+  "fire_ticks": 5.0
+}
