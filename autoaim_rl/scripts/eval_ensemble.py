@@ -96,16 +96,21 @@ def main(argv=None) -> int:
                           base_lead=args.base_lead, near_frac=args.near_frac, far_frac=args.far_frac)
         row: dict = {}
         hits_row = {}
+        spread_row: dict = {}
         for name, policy in zip(names, policies):
             runs = [rollout(cfg, ensemble_action_fn([policy], args.combine), args.num_envs, args.steps, s)
                     for s in args.eval_seeds]
             row[name] = float(np.mean([r["hit_rate"] for r in runs]))
             hits_row[name] = float(np.mean([r["hits"] for r in runs]))
+            spread_row[name] = float(np.max([r["hits"] for r in runs])
+                                     - np.min([r["hits"] for r in runs]))
             totals[name] += hits_row[name]
         runs = [rollout(cfg, ensemble_action_fn(policies, args.combine), args.num_envs, args.steps, s)
                 for s in args.eval_seeds]
         row["ensemble"] = float(np.mean([r["hit_rate"] for r in runs]))
         hits_row["ensemble"] = float(np.mean([r["hits"] for r in runs]))
+        spread_row["ensemble"] = float(np.max([r["hits"] for r in runs])
+                                       - np.min([r["hits"] for r in runs]))
         totals["ensemble"] += hits_row["ensemble"]
         e_runs = [rollout(cfg, _straight, args.num_envs, args.steps, s, base_lead=None)
                   for s in args.eval_seeds]
@@ -113,7 +118,8 @@ def main(argv=None) -> int:
                   for s in args.eval_seeds]
         row["E_env_base"] = float(np.mean([r["hit_rate"] for r in e_runs]))
         row["B_ring"] = float(np.mean([r["hit_rate"] for r in b_runs]))
-        report["spins"][f"spin_{spin:g}_rad_s"] = {"hit_rate": row, "hits_per_episode": hits_row}
+        report["spins"][f"spin_{spin:g}_rad_s"] = {"hit_rate": row, "hits_per_episode": hits_row,
+                                                   "hits_spread": spread_row}
         print(f"{f'spin_{spin:g}':16s} "
               + " ".join(f"{row[n]:14.3f}" for n in names)
               + f" {row['ensemble']:14.3f} {row['E_env_base']:10.3f} {row['B_ring']:8.3f}")
