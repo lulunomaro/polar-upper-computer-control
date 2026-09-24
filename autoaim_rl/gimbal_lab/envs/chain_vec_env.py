@@ -25,6 +25,44 @@ import torch
 from common.config import load_config
 from common.measurement_model import FACING_COS_THRESHOLD, MAX_PLATE_RANGE_M
 
+
+def reward_defaults(config: dict | None = None) -> dict:
+    """The reward weights from ``configs/reward.yaml`` (goal 14/36: one home per number).
+
+    Measured 2026-09-25: nothing read ``reward.yaml`` -- the twin duplicated every weight as a dataclass
+    default and the two happened to agree field for field, which is exactly the state that produced the
+    safety-layer and field-tuning drift ("editing the yaml changed nothing").  The weights are the one
+    set of numbers where that matters most, because they decide what the policy optimises.
+
+    The literals below are the fallback for a stripped tree (the deployment container has no
+    ``configs/``); ``excessive_jerk_penalty`` maps to ``jerk_penalty`` because the yaml kept the
+    descriptive name and the field kept the short one.  ``damage_reward`` has no field: V1 scores a hit
+    instead, as the yaml says.
+    """
+
+    fallback = {"reward_scale": 0.05, "hit_reward": 10.0, "center_hit_reward": 2.0,
+                "miss_penalty": -3.0, "ammo_penalty": -0.05, "saturation_penalty": -0.1,
+                "joint_limit_penalty": -10.0, "jerk_penalty": -0.02, "impact_shaping": 0.05,
+                "fire_when_misaligned_penalty": -0.5, "valid_fire_reward": 0.2,
+                "misaligned_fire_threshold_deg": 3.0}
+    mapping = {"excessive_jerk_penalty": "jerk_penalty",
+               "impact_point_distance_reward": "impact_shaping"}
+    if config is None:
+        try:
+            config = load_config("reward")
+        except Exception:                              # noqa: BLE001 - deployment must stay usable
+            return fallback
+    data = config
+    out = dict(fallback)
+    for yaml_key, value in data.items():
+        field = mapping.get(yaml_key, yaml_key)
+        if field in out and isinstance(value, (int, float)) and not isinstance(value, bool):
+            out[field] = float(value)
+    return out
+
+
+REWARD = reward_defaults()
+
 N_ARMOR = 4
 # goal 9's translation modes, in one place so the config, the CLI and the step loop cannot drift apart
 TARGET_MOTION_MODES: tuple[str, ...] = ("static", "cv", "constant_accel", "s_curve", "stop_and_go",
@@ -74,13 +112,13 @@ class ChainVecCfg:
     bullet_speed_spread: float = 0.02
     fire_delay_s: float = 0.01
     max_hit_correction_m: float = 0.5
-    reward_scale: float = 0.05
-    hit_reward: float = 10.0
-    center_hit_reward: float = 2.0
-    miss_penalty: float = -3.0
-    ammo_penalty: float = -0.05
-    saturation_penalty: float = -0.1
-    joint_limit_penalty: float = -10.0
+    reward_scale: float = REWARD["reward_scale"]
+    hit_reward: float = REWARD["hit_reward"]
+    center_hit_reward: float = REWARD["center_hit_reward"]
+    miss_penalty: float = REWARD["miss_penalty"]
+    ammo_penalty: float = REWARD["ammo_penalty"]
+    saturation_penalty: float = REWARD["saturation_penalty"]
+    joint_limit_penalty: float = REWARD["joint_limit_penalty"]
     # "step" (default) charges the penalty on every control step whose reference is outside the joint
     # limits; "event" charges it once per crossing.  Measured 2026-09-23: at point-blank range the
     # ballistic reference for a 0.4-0.5 m target is outside the pitch limit, so the per-step form
@@ -172,8 +210,8 @@ class ChainVecCfg:
     target_heading_band_deg: float = 50.0
     target_box_m: tuple[float, float] = (4.0, 2.5)          # |lateral|, |depth drift|
     target_accel_mps2: tuple[float, float] = (0.5, 3.0)     # for target_motion="constant_accel"
-    jerk_penalty: float = -0.02
-    impact_shaping: float = 0.05
+    jerk_penalty: float = REWARD["jerk_penalty"]
+    impact_shaping: float = REWARD["impact_shaping"]
     # Dense shaping on the *quality of the commanded aim* (goal 14: `impact_point_distance_reward`).
     # The old `impact_shaping` term only rewarded the gimbal for tracking whatever the head asked
     # for -- it said nothing about whether that ask was good, and measured rewards show the head
@@ -192,11 +230,11 @@ class ChainVecCfg:
     # regime-specific price attacks the pathology directly: keep the correction free where it pays and
     # make the policy pay for it where it does not.
     static_correction_penalty: float = 0.0
-    fire_when_misaligned_penalty: float = -0.5
-    valid_fire_reward: float = 0.2        # configs/reward.yaml; wiring it makes "fire inside the
+    fire_when_misaligned_penalty: float = REWARD["fire_when_misaligned_penalty"]
+    valid_fire_reward: float = REWARD["valid_fire_reward"]   # configs/reward.yaml; wiring it makes "fire inside the
                                           # gate" a positive signal instead of only the negative
                                           # one, which is what conditions the trigger
-    misaligned_fire_threshold_deg: float = 3.0
+    misaligned_fire_threshold_deg: float = REWARD["misaligned_fire_threshold_deg"]
     # The deployment chain already gates the trigger (fresh measurement + aim error inside a
     # tolerance + cooldown, see configs/deployment.yaml).  Training the trigger *outside* that gate
     # asked the head to choose among moments it will never be offered on the robot, and the learned

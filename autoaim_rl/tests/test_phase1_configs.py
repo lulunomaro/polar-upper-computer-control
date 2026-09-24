@@ -116,6 +116,43 @@ class ConfigTests(unittest.TestCase):
             self.assertAlmostEqual(float(real_value), float(expected), places=9, msg=key)
             self.assertAlmostEqual(float(ours[key]), float(expected), places=9, msg=key)
 
+    def test_the_reward_weights_come_from_the_yaml(self):
+        """``reward.yaml`` was the one config nothing read (measured 2026-09-25).
+
+        The twin duplicated every weight as a ``ChainVecCfg`` default, so the document and the code
+        agreed only by luck -- the same state that produced the safety-layer and field-tuning drift, and
+        the worst place for it, because these numbers decide what the policy optimises.  They are wired
+        now; this checks both ends: the effective values equal the document, and a stripped tree (no
+        ``configs/``) still builds on the fallback.
+        """
+
+        import inspect
+
+        from gimbal_lab.envs import chain_vec_env
+        from gimbal_lab.envs.chain_vec_env import ChainVecCfg, reward_defaults
+
+        reward = self.all["reward"]
+        config = ChainVecCfg()
+        pairs = (("hit_reward", "hit_reward"), ("center_hit_reward", "center_hit_reward"),
+                 ("valid_fire_reward", "valid_fire_reward"), ("miss_penalty", "miss_penalty"),
+                 ("ammo_penalty", "ammo_penalty"), ("saturation_penalty", "saturation_penalty"),
+                 ("joint_limit_penalty", "joint_limit_penalty"),
+                 ("excessive_jerk_penalty", "jerk_penalty"),
+                 ("impact_point_distance_reward", "impact_shaping"),
+                 ("reward_scale", "reward_scale"),
+                 ("fire_when_misaligned_penalty", "fire_when_misaligned_penalty"),
+                 ("misaligned_fire_threshold_deg", "misaligned_fire_threshold_deg"))
+        for yaml_key, field in pairs:
+            self.assertAlmostEqual(float(getattr(config, field)), float(reward[yaml_key]), places=12,
+                                   msg=f"{yaml_key} -> {field}")
+        # V1 scores the hit instead of damage: the yaml says so and the environment has no such field
+        self.assertEqual(float(reward["damage_reward"]), 0.0)
+        self.assertFalse(hasattr(config, "damage_reward"))
+        # the fallback carries the same numbers, so a container without configs/ behaves identically
+        self.assertEqual(reward_defaults({}), reward_defaults(reward))
+        # and the wiring lives in the module, not in a comment
+        self.assertIn('load_config("reward")', inspect.getsource(chain_vec_env.reward_defaults))
+
     def test_deployment_limits_match_the_field_tuning_module(self):
         sys.path.insert(0, str(ROOT / "sim2real"))
         from autoaim_tuning import LIMITS
