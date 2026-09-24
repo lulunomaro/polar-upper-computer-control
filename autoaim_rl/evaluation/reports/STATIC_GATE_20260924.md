@@ -133,6 +133,29 @@ match are rare (near-stationary or spinning fast, not slowly drifting).
  is that the correction regime cannot be learned from this observation within this reward design, and the
  deployment gate (now safe thanks to the robust estimator) is the only mitigation worth shipping.
  
+ ## Verdict on the training-side levers: none of them works, and the reason is structural
+ 
+ `v52` (price 10.0, ~40 % of the hit reward on static environments) is the last one, measured on seed 7:
+ 
+ | arm | static | 5 | 10 | 15 | 20 | total | head |
+ |---|---|---|---|---|---|---|---|
+ | candidate `v47_warmfire_s5` | 9.70 | 4.48 | 5.17 | 4.72 | 4.22 | **28.29** | +1.06 |
+ | `v46_s7` (no price) | 8.47 | 4.84 | 5.23 | 4.80 | 4.40 | 27.74 | +0.51 |
+ | `v51_s7` (price 1.0) | 8.09 | 4.91 | 5.27 | 4.54 | 4.11 | 26.92 | -0.31 |
+ | `v52_s7` (price 10.0) | **8.76** | 4.34 | 4.76 | 4.34 | 3.92 | 26.12 | -1.11 |
+ 
+ The strong price buys +0.29 on the static row and pays 1.62 across the spinning rows.  It has to: the
+ head is regime-blind (mean |delta| 0.159 at 0 rad/s versus 0.158 at 10 rad/s, and the observation carries
+ no explicit ω), so "make the correction cheaper on static environments" can only shrink the one shared
+ output scale -- there is no regime-specific knob inside the network to turn.
+ 
+ Conclusion, after four measured levers (`--static_frac` v39/v50, the deployment gate before the robust
+ estimator, price 1.0, price 10.0): **the static deficit is not trainable away with this observation and
+ this reward design.**  What remains is the deployment gate -- cheap, now safe thanks to
+ `RotationRateEstimator`, but worth only about +0.01 hit rate in MuJoCo -- or accepting the deficit, which
+ is what the delivery does today (static row 9.70 against 10.45 in the twin, 0.722 against 0.652 in favour
+ of the policy in MuJoCo).
+ 
  ## Reproduce
 
 ```bash
