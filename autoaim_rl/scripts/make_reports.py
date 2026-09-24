@@ -25,6 +25,7 @@ if str(ROOT) not in sys.path:
 from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv   # noqa: E402
 from policies.networks import NetworkCfg, RecurrentActorCritic      # noqa: E402
 
+NL = "\n"
 REPORTS = ROOT / "evaluation" / "reports"
 
 
@@ -93,42 +94,104 @@ def ood_sweep(policy: RecurrentActorCritic, base_lead: str = "cv", near_frac: fl
     return out
 
 
-def write_sim2sim_report(train_json: str = "rl_train_400.json") -> None:
+def _twin_rows_from_eval(bundle: dict) -> dict:
+    """Per-row twin numbers from an eval bundle's Delta=0 ablation (twin 3x128x200).
+
+    Reading them from the bundle instead of the historical training log is what makes the table
+    internally consistent: the ``twin`` columns and the ``MuJoCo`` columns then describe the
+    *same* frozen policy, which the pre-2026-09-24 version could not guarantee.
+    """
+    return {key: {"policy": row["policy"]["mean"],
+                  "zero_delta": row["policy_zero_delta"]["mean"],
+                  "shots": row["policy"]["shots"],
+                  "hits": row["policy"]["hits_per_episode"]}
+            for key, row in bundle.get("ablation_delta_zero", {}).items()}
+
+
+def _twin_rows_from_train(train: dict | None) -> dict:
+    """Legacy source: pre/post-training hit rates of the run that produced the checkpoint."""
+    if not train:
+        return {}
+    before = train.get("scenarios_before_training", {})
+    after = train.get("scenarios_after_training", {})
+    return {key: {"before": before.get(key, {}).get("hit_rate"),
+                  "after": after.get(key, {}).get("hit_rate")}
+            for key in after}
+
+
+def _counts_line(prefix: str, shots_a, hits_a, mid: str, shots_b, hits_b, suffix: str) -> str:
+    """One sentence comparing two engines' shot/hit counts.  The MuJoCo bundle records the hit
+    *rate* per row, so its hit count is shots * rate -- exact, not an estimate."""
+    return (f"{prefix} {sum(shots_a):.0f} shots / {sum(hits_a):.0f} hits; {mid} "
+            f"{sum(shots_b):.0f} shots / {sum(hits_b):.0f} hits {suffix}")
+
+
+def write_sim2sim_report(train_json: str = "rl_train_400.json",
+                         eval_json: str | None = None) -> None:
     train = _load(train_json)
-    mujoco = _load("mujoco_eval.json")
-    forced = _load("mujoco_forced_fire.json")
-    delta0 = _load("mujoco_delta0.json")
-    baselines = _load("baselines.json")
+    bundle = _load(eval_json) if eval_json else None
     isaac = _load("isaac_gimbal_chain.json")
-    lines = ["# Sim2Sim 差异报告（Isaac/twin vs MuJoCo）", "",
-             "同一冻结策略、同一场景表；不同物理引擎。MuJoCo 用同一个 MJCF 资产与同一套 PID/观测/弹道代码，",
-             "只换引擎，因此表里的差就是**引擎/模型差**，不是两套玩具模型之差。", "",
-             "| 场景 | twin 训练前 | twin 训练后 | MuJoCo(ONNX, 学习开火) | MuJoCo(强制开火) |"
-             " MuJoCo(Δ=0) |",
-             "|---|---|---|---|---|---|"]
-    keys = ["spin_0_rad_s", "spin_5_rad_s", "spin_10_rad_s", "spin_15_rad_s", "spin_20_rad_s"]
-    for key in keys:
-        before = train["scenarios_before_training"][key]["hit_rate"] if train else None
-        after = train["scenarios_after_training"][key]["hit_rate"] if train else None
-        mj = mujoco["scenarios"][key]["hit_rate"] if mujoco and key in mujoco["scenarios"] else None
-        ff = (forced["scenarios"][key]["hit_rate"]
-              if forced and key in forced["scenarios"] else None)
-        d0 = (delta0["scenarios"][key]["hit_rate"]
-              if delta0 and key in delta0["scenarios"] else None)
-        fmt = lambda v: "-" if v is None else f"{v:.3f}"     # noqa: E731
-        lines.append(f"| {key} | {fmt(before)} | {fmt(after)} | {fmt(mj)} | {fmt(ff)} | "
-                     f"{fmt(d0)} |")
+    baselines = _load("baselines_best_actor.json") or _load("baselines.json")
+    from_eval = _twin_rows_from_eval(bundle) if bundle else {}
+    from_train = {} if from_eval else _twin_rows_from_train(train)
+    mujoco = (bundle or {}).get("mujoco", {})
+    keys = (list(from_eval) or list(from_train) or
+            ["spin_0_rad_s", "spin_5_rad_s", "spin_10_rad_s", "spin_15_rad_s", "spin_20_rad_s"])
+    onnx_name = (bundle or {}).get("onnx") or (bundle or {}).get("checkpoint") or "-"
+    scored = (bundle or {}).get("scored_with")
+    fmt = lambda v: "-" if v is None else f"{v:.3f}"     # noqa: E731
+    lines = ["# Sim2Sim difference report (Isaac/twin vs MuJoCo)", "",
+             "One frozen policy on one scenario table; only the physics engine differs.  MuJoCo uses the",
+             "same MJCF asset and the same PID / observation / ballistic code, so a gap is an",
+             "engine-or-model gap, not two different toy models.", ""]
+    if from_eval:
+        lines += [f"Sources: twin and MuJoCo columns both from `{eval_json or 'eval_best_actor.json'}`",
+                  f"(policy `{onnx_name}`, `scored_with` = `{json.dumps(scored, ensure_ascii=False)}`),",
+                  "so the twin columns describe the *same* checkpoint the MuJoCo columns do.", ""]
+    elif from_train:
+        lines += [f"WARNING: no eval bundle, so the twin columns come from `{train_json}` -- the run",
+                  "that produced the checkpoint -- while the MuJoCo columns come from the current ONNX.",
+                  "The two may describe different policies; do not read the gap as an engine gap.", ""]
+    if from_eval:
+        lines += ["| scenario | twin RL | twin Delta=0 | MuJoCo RL (learned fire) | MuJoCo Delta=0 | gap |",
+                  "|---|---|---|---|---|---|"]
+        for key in keys:
+            t, t0 = from_eval[key]["policy"], from_eval[key]["zero_delta"]
+            mj = mujoco.get(key, {}).get("learned_fire", {}).get("hit_rate")
+            m0 = mujoco.get(key, {}).get("delta0", {}).get("hit_rate")
+            gap = "-" if (mj is None or t is None) else f"{mj - t:+.3f}"
+            lines.append(f"| {key} | {fmt(t)} | {fmt(t0)} | {fmt(mj)} | {fmt(m0)} | {gap} |")
+        t_vals = [from_eval[k]["policy"] for k in keys]
+        t0_vals = [from_eval[k]["zero_delta"] for k in keys]
+        mj_pairs = [mujoco[k]["learned_fire"]["hit_rate"] for k in keys if k in mujoco]
+        lines += ["", f"Row mean (twin-only rows excluded): twin RL {np.mean(t_vals):.3f}, "
+                  f"twin Delta=0 {np.mean(t0_vals):.3f}; over the {len(mj_pairs)} rows MuJoCo also",
+                  f"ran, MuJoCo RL {np.mean(mj_pairs):.3f}.", ""]
+    else:
+        lines += ["| scenario | twin before | twin after | MuJoCo RL |", "|---|---|---|---|"]
+        for key in keys:
+            row = from_train.get(key, {})
+            mj = mujoco.get(key, {}).get("learned_fire", {}).get("hit_rate")
+            lines.append(f"| {key} | {fmt(row.get('before'))} | {fmt(row.get('after'))} | {fmt(mj)} |")
     if isaac:
-        lines += ["", "Isaac Lab 执行链验收（`isaac_gimbal_chain.json`）：",
-                  f"- 力矩探针：{isaac['torque_probe_acc_rad_s2']:.2f} rad/s²（0.5 N·m）",
-                  f"- 常数参考跟踪 p95：yaw {isaac['constant_reference']['p95_yaw_error_deg']:.3f}° "
-                  f"/ pitch {isaac['constant_reference']['p95_pitch_error_deg']:.3f}°",
-                  f"- 观测：{isaac['observation_dim']} 维，有限={isaac['observation_finite']}"]
-    if baselines:
+        lines += ["", "Isaac Lab execution-chain acceptance (`isaac_gimbal_chain.json`):",
+                  f"- torque probe: {isaac['torque_probe_acc_rad_s2']:.2f} rad/s^2 (0.5 N m)",
+                  f"- constant-reference p95: yaw {isaac['constant_reference']['p95_yaw_error_deg']:.3f} deg"
+                  f" / pitch {isaac['constant_reference']['p95_pitch_error_deg']:.3f} deg",
+                  f"- observation: {isaac['observation_dim']}-D, finite={isaac['observation_finite']}"]
+    base_ckpt = ((bundle or {}).get("checkpoint") or "").replace(chr(92), "/").split("/")[-1]
+    base_src = (baselines or {}).get("checkpoint") or ""
+    base_ok = bool(baselines) and base_src.replace(chr(92), "/").split("/")[-1] == base_ckpt
+    if baselines and not base_ok:
+        lines += ["", f"Baselines (goal 19): NOT shown -- `baselines.json` was produced with "
+                  f"`{base_src or 'unknown'}`, not the delivered `{base_ckpt or 'unknown'}`.",
+                  "Re-run `scripts/compare_baselines.py --checkpoint <delivered> --base_lead ring_track"
+                  " --far_frac 0.25` before quoting a baseline table next to this policy."]
+    if baselines and base_ok:
         has_z = all("baseline_Z_straight" in v for v in baselines["scenarios"].values())
-        lines += ["", "## 基线对照（goal §19，同一环境/同一门控/同一冻结点）", "",
-                  ("| 场景 | A: 匀速前推 | B: 环模型估计 | Z: Δ=0（直打测量点） | RL |"
-                   if has_z else "| 场景 | A: 匀速前推 | B: 环模型估计 | RL |"),
+        lines += ["", "## Baselines (goal 19, same env / same gate / same frozen point)", "",
+                  ("| scenario | A: CV lead | B: ring model | Z: Delta=0 | RL |" if has_z
+                   else "| scenario | A: CV lead | B: ring model | RL |"),
                   ("|---|---|---|---|---|" if has_z else "|---|---|---|---|")]
         for key, values in baselines["scenarios"].items():
             row = (f"| {key} | {values['baseline_A_constant_velocity']['hit_rate']:.3f} | "
@@ -142,44 +205,32 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json") -> None:
         z_vals = ([v["baseline_Z_straight"]["hit_rate"] for v in baselines["scenarios"].values()]
                   if has_z else [])
         lines += ["",
-                  f"读法（按当前 JSON 生成）：场景均值 A={np.mean(a_vals):.3f}、"
+                  f"Read (generated from the JSON): scenario mean A={np.mean(a_vals):.3f}, "
                   f"B={np.mean(b_vals):.3f}"
-                  + (f"、Z(Δ=0)={np.mean(z_vals):.3f}" if has_z else "")
-                  + f"、RL={np.mean(r_vals):.3f}；逐场景看，RL 目前只在"
-                  "中段自转（约 5 rad/s）占优，静止与 20 rad/s 落后，这是 §19 要暴露的结论，"
-                  "也是下一轮（更强的基座/DR）要改的地方。",
-                  "Baseline B 的已知限制：10 rad/s 时每 ~5 帧切板一次，纯最近邻关联会频繁复位，",
-                  "估计会退化到接近 Baseline A（完整解需要旋转模型 + 多假设跟踪，即参考实现的 EKF）。"]
-    mj_sc = (mujoco or {}).get("scenarios", {})
-    ff_sc = (forced or {}).get("scenarios", {})
-    twin_after = ([train["scenarios_after_training"][k]["hit_rate"] for k in mj_sc]
-                  if train and mj_sc else [])
-    lines += ["", "## 结论（按证据，不按期望）", "",
-              f"1. MuJoCo 里同一 ONNX：学习开火 {sum(v['shots'] for v in mj_sc.values()):.0f} 发 / "
-              f"{sum(v['hits'] for v in mj_sc.values()):.0f} 中；强制开火 "
-              f"{sum(v['shots'] for v in ff_sc.values()):.0f} 发 / "
-              f"{sum(v['hits'] for v in ff_sc.values()):.0f} 中。",
-              f"2. 同一批场景 twin 训练后均值 {np.mean(twin_after):.3f}（共 {len(twin_after)} 个），"
-              f"MuJoCo 均值 {np.mean([v['hit_rate'] for v in mj_sc.values()]):.3f}"
-              if twin_after and mj_sc else "2. twin / MuJoCo 两侧数据不齐，gap 暂不计算。",
-              (f"3. MuJoCo 里 Δ=0（只打测量点、不加修正）反而是最强的：均值 "
-               f"{np.mean([v['hit_rate'] for v in delta0['scenarios'].values()]):.3f}，"
-               f"高于学习开火 {np.mean([v['hit_rate'] for v in mj_sc.values()]):.3f} 与强制开火 "
-               f"{np.mean([v['hit_rate'] for v in ff_sc.values()]):.3f}。" if delta0 and mj_sc and ff_sc
-               else "3. 缺 Δ=0 对照的 JSON，MuJoCo 侧强弱暂不判断。"),
-              "4. 与 twin 侧同一现象（静止：A/B 0.77–0.82 vs RL 0.26–0.53）合起来看，当前动作头"
-              "学到的是一块**系统性偏置**而不是有用的提前量；下一轮应从零修正或环模型基座出发。",
-              "5. **不要现在 fine-tune**（goal §21）：先记录差异，等 MuJoCo 侧的开火门控/接触/时基"
-              "差异定位清楚；当前双引擎差异与 twin 内的高种子方差同量级（±0.1），单次差异不能指导调参。",
-              "",
-              "## 已知的口径差异（读表时必须知道）",
-              "",
-              "* twin 用实测闭环带宽（0.8–1.9 Hz）的一阶滞后代替 PID+plant；Isaac/MuJoCo 用真 PID。",
-              "* twin 的 `aim_error` 是「炮口 vs 当前板心」，策略在做提前量时这个数会偏大（15-19 度），",
-              "  它不是命中率的代理指标；MuJoCo 表里的 4–15° 与 twin 的 15–19° 因此不可直接比较。",
-              "* MuJoCo 每个场景 27 发（3 s、0.1 s 冷却），统计噪声约 ±9 个百分点。"]
-    (REPORTS / "sim2sim_report.md").write_text("\n".join(lines) + "\n", encoding="utf8")
-
+                  + (f", Z(Delta=0)={np.mean(z_vals):.3f}" if has_z else "")
+                  + f", RL={np.mean(r_vals):.3f}.",
+                  "Baseline B limitation: at 10 rad/s it re-associates roughly every ~5 frames, so the",
+                  "pure nearest-neighbour fit degrades towards Baseline A (a full solution needs a",
+                  "rotation model with multi-hypothesis tracking, i.e. the reference EKF)."]
+    if from_eval:
+        mj_rows = [mujoco[k] for k in keys if k in mujoco]
+        twin_head = np.mean([from_eval[k]["policy"] - from_eval[k]["zero_delta"] for k in keys])
+        lines += ["", "## Conclusions (from evidence, not expectation)", "",
+                  _counts_line(
+                      "1. Learned fire: MuJoCo ran",
+                      [v['learned_fire']['shots'] for v in mj_rows],
+                      [v['learned_fire']['shots'] * v['learned_fire']['hit_rate'] for v in mj_rows],
+                      "the same ONNX pooled",
+                      [from_eval[k]['shots'] for k in keys],
+                      [from_eval[k]['hits'] for k in keys],
+                      "in the twin bundle."),
+                  f"2. Row mean over the shared rows: twin RL {np.mean([from_eval[k]['policy'] for k in keys]):.3f} "
+                  f"vs MuJoCo RL {np.mean([v['learned_fire']['hit_rate'] for v in mj_rows]):.3f}.",
+                  f"3. Delta=0 ablation: twin mean head {twin_head:+.3f} "
+                  f"(policy minus its own analytic base) -- read it before claiming the correction helps.",
+                  "4. Anything below is only valid for the scenario table above; the sinusoidal and",
+                  "   OOD rows live in SPIN_SINE_MUJOCO_20260924.md / robustness_report.md."]
+    (REPORTS / "sim2sim_report.md").write_text(NL.join(lines) + NL, encoding="utf8")
 
 def write_robustness_report(policy: RecurrentActorCritic, base_lead: str = "cv",
                             near_frac: float = 0.0, far_frac: float = 0.0) -> dict:
@@ -210,9 +261,16 @@ def main(argv=None) -> int:
     ap.add_argument("--near_frac", type=float, default=0.0,
                     help="distance-bucket fraction the policy was trained with (e.g. 0.2 for v24)")
     ap.add_argument("--far_frac", type=float, default=0.0)
+    ap.add_argument("--eval_json", default=None,
+                    help="eval bundle whose Delta=0 ablation supplies the twin column; "
+                         "defaults to eval_<checkpoint stem>.json when it exists")
     args = ap.parse_args(argv)
     policy = load_policy(Path(args.checkpoint))
-    write_sim2sim_report(args.train_json)
+    eval_json = args.eval_json or f"eval_{Path(args.checkpoint).stem}.json"
+    if not (REPORTS / eval_json).exists():
+        print(f"[report] no {eval_json}; falling back to the training log for the twin column")
+        eval_json = None
+    write_sim2sim_report(args.train_json, eval_json)
     sweep = write_robustness_report(policy, args.base_lead, args.near_frac, args.far_frac)
     for name, values in sweep.items():
         print(f"[report] {name:22s} hit={values['hit_rate']:.3f} shots={values['shots']:.1f}")

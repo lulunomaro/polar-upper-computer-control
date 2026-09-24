@@ -117,6 +117,10 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--spins", type=float, nargs="+", default=[0.0, 5.0, 10.0, 15.0, 20.0])
     ap.add_argument("--out", default=str(ROOT / "evaluation" / "reports" / "baselines.json"))
+    ap.add_argument("--near_frac", type=float, default=0.0,
+                    help="distance buckets of the training distribution; the eval bundle and "
+                         "this table must use the same values or they measure different tasks")
+    ap.add_argument("--far_frac", type=float, default=0.0)
     ap.add_argument("--base_lead", default="cv", choices=("cv", "ring", "ring_track", "none"),
                     help="analytic base the *policy* corrects; also used for the E baseline (the "
                          "environment's own lead with delta=0), so the RL's base can be compared "
@@ -152,6 +156,7 @@ def main(argv=None) -> int:
     for spin in args.spins:
         cfg = ChainVecCfg(spin_rad_s=(spin, spin),
                           episode_seconds=args.steps / ChainVecCfg().control_hz,
+                          near_frac=args.near_frac, far_frac=args.far_frac,
                           base_lead=args.base_lead)
         key = f"spin_{spin:g}_rad_s"
         results[key] = {}
@@ -174,8 +179,11 @@ def main(argv=None) -> int:
                                   "hits": info["hits"]}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"checkpoint": args.checkpoint, "scenarios": results}, indent=2)
-                   + "\n", encoding="utf8")
+    out.write_text(json.dumps({"checkpoint": args.checkpoint,
+                              "scored_with": {"base_lead": args.base_lead,
+                                              "near_frac": args.near_frac,
+                                              "far_frac": args.far_frac},
+                              "scenarios": results}, indent=2) + "\n", encoding="utf8")
     header = (f"{'scenario':16s} {'A: CV':>10s} {'B: ring':>10s} {'Z: straight':>12s} "
               f"{'E: env base':>12s} {'RL':>10s}")
     print(header)

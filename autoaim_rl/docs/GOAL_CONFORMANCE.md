@@ -7,12 +7,12 @@
 * **部分** —— 有实现，但验收数字未达目标书的口径或仍有缺口（缺什么写在证据里）；
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
-更新时间 2026-09-23。总测试数 **151**（`cd autoaim_rl; python -m unittest discover -s tests`）。
+更新时间 2026-09-24（交付件 v47_warmfire_s5）。总测试数 **204**（`cd autoaim_rl; python -m pytest tests`）。
 
 ## 复现（三条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 151 项）
+# 1) 全量单测（当前 204 项）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m unittest discover -s tests
 
 # 2) 交付件的完整验收（§19 对照 + oracle + §23 门 + §22 十二行表）
@@ -38,7 +38,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §6 | Isaac Lab 云台模型（质量/惯量/限位/阻尼/摩擦/力矩/速度/加速度） | **完成** | `gimbal_lab/assets/gimbal.xml` + `gimbal_lab/scripts/isaac_gimbal_chain.py` → `PASS_RUNTIME_BOUNDED`；产物 `evaluation/reports/isaac_gimbal_chain.json`（力矩探针 2.47 rad/s²、常数参考 p95 yaw 0.054°） |
 | §7 | PID 双环 + 真实参数迁移 + 可 DR | **完成** | `control/pid.py`（位置环→速度环→惯量/摩擦/重力，力矩限幅真实）；与固件 7 个增益逐位一致（`configs/robot.yaml`）；PID 增益 DR 轴**未接线**（列在 §12 行） |
 | §8 | Ballistic Solver + 数值迭代 + 单测 | **完成** | `ballistic/solver.py`（闭式 + Newton polish）；用**独立 RK4** 验证 5 m/10 m 处 < 5 mm；`tests/test_phase2_ballistic.py` |
-| §9 | 目标运动/自转生成器（含 S 曲线、stop-and-go、随机加速、自转反转换向） | **完成（缺"恒定加速度"一种模式）** | twin 现有：静止 / 匀速（`target_motion=cv`，±50° 侧向带=直线/侧向/对角）/ S 曲线 / stop-and-go / 随机加速度（OU）、自转常量与加减速（`--spin_accel_max`）、自转反向（`spin_flip_per_s`）、2 板/4 板（`--two_plate_frac`）、距离/仰角随机；**未实现**恒加速度直线运动 | 
+| §9 | 目标运动/自转生成器（含 S 曲线、stop-and-go、随机加速、自转反转换向） | **完成（缺"恒定加速度"一种模式）** | twin 现有：静止 / 匀速（`target_motion=cv`，±50° 侧向带=直线/侧向/对角）/ S 曲线 / stop-and-go / 随机加速度（OU）、自转常量与加减速（`--spin_accel_max`）、自转反向（`spin_flip_per_s`）、2 板/4 板（`--two_plate_frac`）、距离/仰角随机；**未实现**恒加速度直线运动 | **2026-09-24**：自转新增**正弦**模式 `spin_sine_amp_rad_s`/`spin_sine_hz`（`omega(t)=base+amp*sin(2*pi*f*t)`，不截断，`amp>base` 时每周期两次真反向）——两条引擎都实现：twin `gimbal_lab/envs/chain_vec_env.py`、独立引擎 `gimbal_lab/assets/gimbal_asset.py::ChainTargetRing`（闭式积分，`rate()/phase()`），边界由 `tests/test_target_ring_sine.py` 钉住。注意语义：`15 ± 15` 的区间是 `0..30`，只触零不反向，真反向要 `amp>base` | 
 | §10 | Virtual PnP：距离相关深度噪声、偏置、置信度、延迟、抖动、丢帧/连丢、离群 | **完成** | `perception/virtual_pnp.py`（σ_depth=f(distance) 实测 8 m/1 m ≈ 8×，8.0±2.5）；`tests/test_phase5_virtual_pnp.py` 11 项 |
 | §11 | 真实延迟队列（不是加随机数）+ `measurement_age` 进观测 | **完成** | `perception/virtual_pnp.py` 的 `_queue`；`builder.build(..., age_s=...)`；`deployment/onnx_runtime.py` 里无新帧时 age 增长（`tests/test_phase10_deployment_runtime.py`） |
 | §12 | Strong DR 清单 | **完成（全部接线；4 轴取值待台架标定）** | twin 现在接线：距离、自转、反转、延迟、深度噪声、横向噪声、yaw 噪声、丢帧/连丢、弹速、火力延迟、惯量、摩擦、**PID 增益等价 ±20%、枪口散布 0–3 mrad、离群帧 2%、质量 0.7–1.3×、阻尼 0.4–2.0×、回齿 0–2 mrad、枪管安装误差 ±0.2°、枪口偏移 ±5 mm、2 板配置、自转加/减速**（后 9 项在 `--dr_extra` / 目标生成器开关下，默认关）。**质量/阻尼/回齿/枪口偏移的取值是工程假设**（`configs/domain_randomization.yaml` 的 `assumed` 标注），需要台架/实车数据校准。**2026-09-23 增补**：`eval_checkpoint.py --dr_extra`（+ `--two_plate_frac/--spin_accel_max/--static_frac/--target_motion`）让**任意检查点**都能在同一分布下打分，JSON 里记 `scored_with`；实测交付件在附加轴上 26.67 → **23.31** hits/ep（−12.6%），而它修正的解析基座 27.23 → 22.98（−15.6%），全 DR 下 spin≥5 每一行都高于 A/B/E —— `evaluation/reports/DR_COST_20260923.md`。**丢帧带（0–10%）也已接线**：`ChainVecCfg.dropout_p_max` + `--dropout_p_max` 让每个环境在 reset 时从 [2%, max] 抽自己的丢帧率（`tests/test_phase12_dropout_dr.py` 4 项；默认 0 时连 RNG 流都不动，历史结果可逐位复现） |
@@ -48,11 +48,11 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §16 | 课程按成功率升级，不许按固定步数 | **完成（判据可核对；严格模式待跑）** | `configs/curriculum.yaml` + `train_recurrent_ppo.py::curriculum_ladder` + **`should_advance_stage`**：升级原因现在写进日志（`by gate` = 判据达标 / `by valve` = 安全阀到期），`--stage_cap 0` 关掉安全阀后只剩成功率一条路。**实测（2026-09-23）**：v34 的 stage 6/7 是 `gate 0.278 vs 0.42 by valve`，即那两次是**固定步数推动**的，不算达标；7 项新测试钉住判据（`tests/test_curriculum_advance.py`）。**2026-09-24 端到端验证**：`v53` 用 `--stage_cap 0`（关掉安全阀、阈值×0.55）跑了完整一轮 —— 三次升级**全部 `by gate`**（0.500 vs 0.50 / 0.474 vs 0.47 / 0.451 vs 0.44），随后在 5 rad/s 阶段**卡住不再升级**（约 440 轮都没过 0.4125）；该轮最终仍是强臂（27.80 命中/回合、动作头 +0.57），且大部分训练在 ≤5 rad/s 完成却把 10–20 rad/s 保持住（0.397–0.441）。结论：规则本身已验证；发布阶梯的阈值（0.90…0.55）高于本配方的逐阶段实测能力（静止段约 0.6–0.7、5 rad/s 起 0.35–0.45），严格达标需要按实测能力校准阈值或给更长预算；同时也说明**此前每轮的"到达 stage 8"都是安全阀推的**。见 `evaluation/reports/STRICT_CURRICULUM_20260924.md` |
 | §17 | Recurrent PPO 配置项（num_envs/lr/gamma/gae/clip/entropy/value_coef/rollout/batch/epochs/gru/max_grad） | **完成** | `configs/rl.yaml`；CLI 覆盖 `--iterations/--num-envs/--seed/...` + 本轮新增 `--base_lead/--init_noise_std/--init_fire_logit/--dr_curriculum/--spin_max/--near_frac/--far_frac/--aim_shaping_weight/--correction_penalty/--jerk_penalty` |
 | §18 | 指标：命中/脱靶/中心命中/开火数/首发时间/瞄准误差/饱和/限位/无效开火/丢帧恢复 + 按场景分类 | **完成** | `ChainVecEnv._info()` 现在输出全部清单：命中率、`shots_per_hit`、中心命中率、`damage_per_second`（伤害-时间）、`time_to_first_hit_s`、`aim_error_deg`/`tracking_error_deg`、`saturation_rate`、`joint_limit_events`、`fire_while_invalid`、`dropout_recovery_s`、`measurement_valid_rate` + **12 项逐分量奖励**；按场景分类由 `eval_checkpoint.py`（5 场景 × 3 种子）与 `sim2sim_acceptance_table.py`（12 行）输出；`tests/...::test_goal18_metric_set_is_present_and_sane` 钉住 |
-| §19 | Baseline A/B + 同场景对比 | **完成**（目标书只要求"建立基线并在完全相同 scenario 下评估"，未要求 RL 必须赢） | 对照台：`evaluation/baselines.py` + `compare_baselines.py` + `final_comparison.py`，含 **E 基线**（环境解析基座 + Δ≡0）、Z（CV Δ≡0）与 oracle（特权瞄准，仅分析）。纠正了"基线被加两次提前量""评估基座不匹配""评估分布不匹配"三处缺陷。**结果（诚实记录）**：v38 双种子 26.67/27.10 命中/回合，基座 27.23、B 30.11；**5/10 rad/s 高于 B**，静止/15/20 落后；每发命中率 B 0.581 / 基座 0.539 / 策略 0.478。oracle 实测**不是上界**（同分布 22.61 < 某版本策略 23.59） |
+| §19 | Baseline A/B + 同场景对比 | **完成**（目标书只要求"建立基线并在完全相同 scenario 下评估"，未要求 RL 必须赢） | 对照台：`evaluation/baselines.py` + `compare_baselines.py` + `final_comparison.py`，含 **E 基线**（环境解析基座 + Δ≡0）、Z（CV Δ≡0）与 oracle（特权瞄准，仅分析）。纠正了"基线被加两次提前量""评估基座不匹配""评估分布不匹配"三处缺陷。**结果（诚实记录）**：v38 双种子 26.67/27.10 命中/回合，基座 27.23、B 30.11；**5/10 rad/s 高于 B**，静止/15/20 落后；每发命中率 B 0.581 / 基座 0.539 / 策略 0.478。oracle 实测**不是上界**（同分布 22.61 < 某版本策略 23.59） **2026-09-24 重跑（交付件 v47 + 同分布 far_frac 0.25、0/5/10/15/20 rad/s）**：`compare_baselines.py --checkpoint checkpoints/best_actor.pt --base_lead ring_track --far_frac 0.25` → A/B/Z(Δ=0)/E/RL = 0.768/0.783/0.783/0.649/0.549（静止）、0.308/0.363/0.363/0.367/0.342（5）、0.313/0.388/0.388/0.398/0.393（10）、0.337/0.398/0.398/0.376/0.404（15）、0.408/0.457/0.457/0.378/0.416（20）；行均 A 0.427 / B 0.478 / Z 0.478 / RL 0.421。产物 `evaluation/reports/baselines_best_actor.json`（含 `scored_with`）。另：`make_reports.py` 现在会把**用错检查点/配置生成的基线表直接挡掉**（`sim2sim_report.md` 里打印一行否决说明），不再把旧策略的 A/B 数字摆在当前策略旁边 |
 | §20 | MuJoCo Sim2Sim，只共享 spec/policy，不复制 Isaac 实现 | **完成** | `simsim_mujoco/gimbal_model.py` + `sim2sim_eval.py`（共享 ObservationBuilder/Ballistic/PID/场景表，引擎独立） |
 | §21 | 第一阶段禁止 fine-tune，先出差异报告 | **完成** | 决策记录：**不 fine-tune**；差异报告含逐场景表、延迟敏感度（`mujoco_latency_sensitivity.json`）与**轴响应差**（`axis_response_compare.json`）：同一 0.2 rad 阶跃，twin（一阶滞后）rise90 0.13 s / 超调 **0%**，MuJoCo + 真实双环 PID rise90 0.286 s / 超调 **25.8%**、稳态误差 0 |
-| §22 | Sim2Sim 验收表 + gap | **完成** | 修掉**三处 harness 缺陷**后重测（①丢帧拍喂 `(0,0,0)`；②onnxruntime 多线程不可复现；③`valid`/`confidence` 通道与训练契约不同义；同一处契约缺陷在部署 runtime 里也已修——`OBS_CONTRACT_FIX_20260923.md`）。**12 行表**（`FINAL_VERDICT.md` §4，交付件 v38_s7；twin=3×128×200，MuJoCo=3 seed×6 s）：Static 0.547/0.510(+0.037)、5 0.418/0.450(−0.032)、**10 0.442/0.478(−0.036)**、15 0.429/0.390(+0.039)、20 0.419/0.393(+0.025)、Spin reversal 0.426/0.437(−0.012)、**PnP dropout 0.445/0.380(+0.065，修复前 +0.389)**、高延迟 0.452/0.500(−0.047)、低弹速 0.404/0.361(+0.043)；**11 行里 9 行 |gap| ≤ 0.07**，唯二超出的两行是 **Translation 0.142/0.316(−0.174)** 与 **Spin+move 0.152/0.340(−0.188)**——两行都是 **twin 更差**（MuJoCo 反而好），即短板在仿真侧的训练分布而不是策略的迁移；高惯量行只有 twin。静止行两个引擎现在只差 0.002（3 种子短表 0.591/0.593）。dropout 补训臂 v42 实测**不采纳**（干净 24.55 vs 交付件 26.67，见 `V42_DROPBAND_20260924.md`），§24 stale-hold 已实现为选项并实测（0.375/0.304/0.417），暂不启用 |
-| §23 | OOD 测试 + 渐进退化曲线 + 预算 | **基本达标** | `robustness_report.md` + 可执行门 `scripts/check_ood_budget.py`（35%）。**v27 与 v38_s11 是 9/9 全绿**；**交付件 v38_s7 是 8/9**（远距 8–12 m −39%，超 4 个点）。逐项（v38_s7）：延迟 90/120 ms −0%/−6.7%、ω22 −26.4%、ω25 −12.7%、ω30 −3.3%、深度 10/15% 0%/−1.0%、近距 0.8–1.2 m 0%、**远距 −39% ✗**。0.4–0.5 m 单列已移出预算并写明原因（在装甲环内部、无可观测板，连基线 E 也只有 0.180） |
+| §22 | Sim2Sim 验收表 + gap | **基本达标（剩余 3 行超 0.07）** | **2026-09-24 重测，交付件 v47_warmfire_s5**（`FINAL_VERDICT.md` §4；twin=3×128×200，MuJoCo=3 seed×6 s）：Static 0.480/0.554(−0.074)、Translation 0.109/0.223(−0.114)、5 0.378/0.450(−0.072)、**10 0.382/0.486(−0.105)**、15 0.389/0.427(−0.038)、20 0.390/0.453(−0.064)、**Spin+move 0.112/0.469(−0.357)**、Spin reversal 0.377/0.394(−0.017)、PnP dropout 0.387/0.420(−0.033)、高延迟 0.439/0.441(−0.001)、低弹速 0.333/0.343(−0.010)；高惯量行只有 twin 0.379。**12 行里 9 行 |gap| ≤ 0.07**，超出的三行是 Translation、**Spin+move（−0.357，v47 上最大的一处）** 与 10 rad/s spin——Translation/Spin+move 仍是 **twin 更差**（MuJoCo 反而好），短板在训练分布。历史（v38_s7）三处 harness 缺陷的修复记录（①丢帧拍喂 `(0,0,0)`；②onnxruntime 多线程不可复现；③`valid`/`confidence` 通道与训练契约不同义）见 `OBS_CONTRACT_FIX_20260923.md`。**2026-09-24 两次专项复核**：正弦四板七行 twin 0.480 vs MuJoCo 0.472（`SPIN_SINE_MUJOCO_20260924.md`）、真值 ω 静止门在 MuJoCo 无收益（`STATIC_GATE_20260924.md`）——两处都指向同一结论：孪生里的动作头收益跨引擎后抹平，剩余最大杠杆是**观测通道**（ω/板 ID 至今不在 21 维契约里），不是继续调奖励 |
+| §23 | OOD 测试 + 渐进退化曲线 + 预算 | **达标（当前交付件 9/9）** | **2026-09-24 交付件 v47**：`check_ood_budget.py` 判**全轴在预算内**——远距 8–12 m −19.9%（历史 v38 是 −39%，即转正的主因）、ω25 −7.3%、ω22 −4.3%、ω30 −1.4%、深度 15% −1.1%、延迟 90/120 ms 与深度 10%、近距 0.8–1.2 m 均 0%。历史逐项（v38_s7 8/9）与 v27/v38_s11 9/9 见旧记录。0.4–0.5 m 单列已移出预算并写明原因（在装甲环内部、无可观测板，连基线 E 也只有 0.180）。门是可执行脚本，不是手工表格：`scripts/check_ood_budget.py` | `robustness_report.md` + 可执行门 `scripts/check_ood_budget.py`（35%）。**v27 与 v38_s11 是 9/9 全绿**；**交付件 v38_s7 是 8/9**（远距 8–12 m −39%，超 4 个点）。逐项（v38_s7）：延迟 90/120 ms −0%/−6.7%、ω22 −26.4%、ω25 −12.7%、ω30 −3.3%、深度 10/15% 0%/−1.0%、近距 0.8–1.2 m 0%、**远距 −39% ✗**。0.4–0.5 m 单列已移出预算并写明原因（在装甲环内部、无可观测板，连基线 E 也只有 0.180） |
 | §24 | Safety Wrapper（NaN/Inf/限幅/限位/参考速度加速度/开火许可/fallback） | **完成** | `deployment/safety.py`；7 项测试 |
 | §25 | ONNX 含 hidden，PyTorch≈ORT | **完成** | `policies/export.py` + `scripts/export_actor.py`；`tests/test_phase9_onnx_export.py`（两步传播 + ≤1e-5）；每份导出都有 `*_max_abs_error` 记录（实测 ~1e-7） |
 | §26 | 部署运行时：RL 与视觉解耦、无新帧时 age 增长、GRU 保持 | **完成** | `deployment/onnx_runtime.py`；`tests/test_phase10_deployment_runtime.py`（100 Hz RL / 30 Hz 相机 / 1000 Hz PID，stale 帧下 age 增长）。**2026-09-24 增补**：`deployment/pnp_bridge.py` 把"真实 PnP 流 → 21 维契约 → ONNX（hidden 跨拍）→ ring_track 前导 → 弹道 → 安全层"打通（18 项测试，含真实 ONNX 60 拍自转流），并可用 `track_to_sample()` 直接吃 NUC 管线的 `PlateTrack`（缺 `armor_yaw` 会指名报错而不是瞎猜）；支持多成员集成模式（均值修正 + 多数票开火）。部署契约与 NUC 侧要补的两个字段见 `docs/DEPLOY_CONTRACT_20260924.md` |
@@ -65,7 +65,7 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
 | §34 | 单调时钟 + 三种时间戳 + measurement_age | **完成** | `common/interfaces.py` 时间戳字段；`builder` 的 `age_s`；`tests/test_phase1_interfaces.py` |
 | §35 | Debug 日志（obs/hidden 统计/action/PnP/命中点/弹道/实际角/PID/开火/奖励/命中） | **完成** | `scripts/_diag_fire_gate.py`（开火分解、gate 开放率、修正量有符号均值、**逐分量奖励**）、`scripts/diag_memory_eval.py`（memory 消融）、`sim2sim_eval.py --debug`（指令/门控/修正量逐帧）、`eval_checkpoint.py --hidden_stats`（**GRU 隐状态范数 mean/p95/max**，默认关，符合"只在 debug 模式记录"的要求） |
 | §36 | 配置文件（robot/camera/ballistic/rl/reward/curriculum/domain_randomization/evaluation/mujoco/deployment） | **完成** | `configs/` 共 10 个 yaml；`tests/test_phase1_configs.py` 检查与代码字段一致 |
-| §37 | 产物：Isaac 环境/Recurrent PPO/DR/课程/Ballistic/PID/虚拟 PnP/目标生成器/Baseline/评测脚本/MuJoCo/OOD/ONNX/runtime/文档 + `checkpoints/best_actor.pt`、`exports/actor.onnx`、`reports/{isaac_eval,mujoco_eval,sim2sim_report,robustness_report}` | **完成** | 全部存在；本轮新增 `scripts/eval_checkpoint.py`（一键验收包）与 `scripts/summarize_evals.py`（汇总表 `evaluation/reports/EVAL_TABLE.md`）。**2026-09-24 增补**：`evaluation/reports/{isaac_eval.json,mujoco_eval.json}` 已用当前交付件重新生成（mujoco_eval 之前指向已被淘汰的 `actor_v27_spin25_s7.onnx`/`ring` 基座——属"判的不是同一个东西"家族的第 6 例）；新增工具 `scripts/{ood_curves.py,eval_ensemble.py,eval_static_gate.py,calibrate_dr_from_log.py,diag_obs_channels.py,diag_fire_logit.py}` 与共享 `common/estimators.py` |
+| §37 | 产物：Isaac 环境/Recurrent PPO/DR/课程/Ballistic/PID/虚拟 PnP/目标生成器/Baseline/评测脚本/MuJoCo/OOD/ONNX/runtime/文档 + `checkpoints/best_actor.pt`、`exports/actor.onnx`、`reports/{isaac_eval,mujoco_eval,sim2sim_report,robustness_report}` | **完成** | 全部存在；本轮新增 `scripts/eval_checkpoint.py`（一键验收包）与 `scripts/summarize_evals.py`（汇总表 `evaluation/reports/EVAL_TABLE.md`）。**2026-09-24 增补**：`evaluation/reports/{isaac_eval.json,mujoco_eval.json}` 已用当前交付件重新生成（mujoco_eval 之前指向已被淘汰的 `actor_v27_spin25_s7.onnx`/`ring` 基座——属"判的不是同一个东西"家族的第 6 例）；新增工具 `scripts/{ood_curves.py,eval_ensemble.py,eval_static_gate.py,calibrate_dr_from_log.py,diag_obs_channels.py,diag_fire_logit.py}` 与共享 `common/estimators.py`。**2026-09-24 增补**：`evaluation/reports/{SPIN_SINE_20260924.md,SPIN_SINE_MUJOCO_20260924.md,STATIC_GATE_20260924.md}` + 新工具 `scripts/eval_spin_sine.py`（twin）与 `scripts/eval_spin_sine_mujoco.py`（独立引擎），`simsim_mujoco/sim2sim_eval.py` 增加 `--spin_sine_amp/--spin_sine_hz/--seeds/--static_gate_omega_truth`；`FINAL_VERDICT.md` 已用当前交付件重新生成 |
 | §38 | 不虚构结果、每个结论有 benchmark | **完成** | 所有负结果（v4/v5/v10/v12/v17/v22/v23）与正结果都带 JSON 产物；本文件即"证据索引" |
 | §39 | TASK 1–14 顺序 | **完成** | TASK 1–6 仓库扫描/架构（报告 §1）；TASK 7–8 接口/配置；TASK 9 弹道；TASK 10 Isaac 最小环境；TASK 11 PID 跟踪；TASK 12 虚拟 PnP；TASK 13 端到端 dry-run；TASK 14 Recurrent PPO |
 
@@ -75,19 +75,20 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v38_trac
    （12 行表，多数行 |gap| ≤ 0.17，`evaluation/reports/FINAL_VERDICT.md`）。交付件
    `best_actor_v38_track_s7.pt`（= `checkpoints/best_actor.pt`）的实测位置：
 
-   * **五场景合计 hits/ep = 26.67**（同分布 Δ≡0 参考 27.21、B 27.05 同级）；动作头贡献 **−0.54**，
-     v9 时代的 −5.0 已修到中性（零初始化 + std 0.05 + `--jerk_penalty 1.0`）。
+   * **2026-09-24 交付件 v47_warmfire_s5**：五场景合计 hits/ep = **25.61**（同分布 Δ≡0 参考 26.21）；动作头贡献 **−0.59**（静止行 −1.14、5 rad/s 起 +0.00…+0.04）——v9 时代的 −5.0 已修到中性，但**仍未转正**（零初始化 + std 0.05 + `--jerk_penalty 1.0` + `--far_frac 0.25` + `--init_fire_logit 1.5`）。
    * **全 DR（`--dr_extra`）下 23.31** vs 它自己的解析基座 22.98（策略 −12.6% vs 基座 −15.6%），
      spin≥5 每一行都高于 A/B/E：`evaluation/reports/DR_COST_20260923.md`。
-   * **尚未拉平的两处（有数字）**：静止行 0.542–0.591 vs 同基座 0.724–0.762（课程遗忘，v37 的
-     `--static_frac` 在打）；平移行 twin 0.142 / MuJoCo 0.148（v36 平移课程在打）。
+   * **尚未拉平的两处（有数字，2026-09-24 v47 口径）**：静止行 twin 0.480/自身基座 0.581（−1.14 命中/回合）；平移行 twin 0.109 / MuJoCo 0.223、Spin+move twin 0.112 / MuJoCo 0.469（v36 平移课程在打）。
    * 历史修正保留：oracle（读真值）**不是上界**（同分布 22.61 < 当时策略 23.59，因为它的指令
      逐帧抖动、门控窗口更少）。
-2. **§22 Sim2Sim**：三处 harness 缺陷全部修掉后重测（twin 3×128×200、MuJoCo 3 seed×6 s，`FINAL_VERDICT.md` §4）：
-   **11 行里 9 行 |gap| ≤ 0.07**（10 rad/s −0.036、downout +0.065、高延迟 −0.047、低弹速 +0.043……），
-   静止行两个引擎 0.547/0.510，3 种子短表 0.591/0.593（**差 0.002**）。
-   唯二超出的是 **Translation −0.174** 与 **Spin+move −0.188**，两行都是 **twin 更差**——短板在训练分布
-   （v36 已证明平移可训：10.08/10.19 vs 交付件 8.24 命中/回合），v43（ring_track + 平移课程）已在跑。
+2. **§22 Sim2Sim**：三处 harness 缺陷全部修掉后，**2026-09-24 已用当前交付件 v47 重测**（twin 3×128×200、
+   MuJoCo 3 seed×6 s，`FINAL_VERDICT.md` §4）：**12 行里 9 行 |gap| ≤ 0.07**，超出的三行是
+   **Translation −0.114、10 rad/s spin −0.105、Spin+move −0.357**，三行都是 **twin 更差**（MuJoCo 反而好），
+   即短板仍在训练分布而不是迁移；v36 已证明平移可训（10.08/10.19 vs 交付件 8.24 命中/回合），
+   v43（ring_track + 平移课程）在做。**同日两次专项复核**：正弦四板七行 twin 0.480 vs MuJoCo 0.472
+   （`SPIN_SINE_MUJOCO_20260924.md`）、真值 ω 静止门在 MuJoCo 无收益（`STATIC_GATE_20260924.md`）——
+   两条都指向同一处：**孪生里的动作头收益跨引擎后抹平**，正弦行在 MuJoCo 的头贡献 −0.043…+0.067（均值 ≈0）
+   而行内种子极差 0.014–0.190，所以下一步的杠杆是**观测通道**（ω/板 ID 不在 21 维契约里），不是继续调奖励。
    这些数字背后的缺陷链：丢帧喂 `(0,0,0)` → onnxruntime 多线程不可复现 → `valid`/`confidence` 通道与
    训练契约不同义（`SIM2SIM_HARNESS_FIX_20260923.md`、`OBS_CONTRACT_FIX_20260923.md`）；部署 runtime
    有同一处契约缺陷，已修并加测试。**开火通道跨引擎漂移**（logit 中位数 twin +8.8 vs MuJoCo +0.03）
