@@ -59,5 +59,61 @@ class SpinSineTest(unittest.TestCase):
         self.assertTrue(torch.allclose(advance, torch.full_like(advance, 10.0), atol=0.15))
 
 
+def _sine_signature(text: str) -> tuple:
+    """The three numbers that identify a scenario, with the amplitude sign normalised away.
+
+    The report writes ``0 ±5 rad/s, 1 Hz`` and the JSON keys it ``sine 0 +-5 rad/s, 1 Hz``; both reduce
+    to (base, amplitude, frequency), so matching on the signature survives the two spellings.
+    """
+
+    import re
+
+    return tuple(abs(float(number)) for number in re.findall(r"\d+(?:\.\d+)?", text))
+
+
+def test_the_report_table_quotes_the_artefact_it_was_measured_with():
+    """The sinusoidal table is read off as evidence, so it must be derived from the JSON, not copied.
+
+    The same failure hit the B1 report: 2a3d5aa changed the twin's tracker bootstrap, the probe moved, and
+    the prose kept quoting the old task for hours because nothing compared the two.  Every cell of the
+    table is checked here against ``spin_sine_delivered.json``.
+    """
+
+    import json
+
+    reports = ROOT / "evaluation" / "reports"
+    data = json.loads((reports / "spin_sine_delivered.json").read_text(encoding="utf8"))
+    assert data["base_lead"] == "ring_track"
+    assert Path(data["checkpoint"]).name == "best_actor.pt"
+    rows = {_sine_signature(key): row for key, row in data["rows"].items()}
+    assert len(rows) == len(data["rows"]) == 7
+
+    text = (reports / "SPIN_SINE_20260924.md").read_text(encoding="utf8")
+    seen = 0
+    for line in text.splitlines():
+        if not line.startswith("| 正弦"):
+            continue
+        cells = [cell.strip().strip("*").strip() for cell in line.split("|")[1:-1]]
+        assert len(cells) == 6, cells
+        label, numbers = cells[0], cells[1:]
+        row = rows.get(_sine_signature(label))
+        assert row is not None, (label, sorted(rows))
+        seen += 1
+        assert numbers[0] == f"{row['policy_hit_rate']:.3f}", (label, numbers[0])
+        assert numbers[1] == f"{row['policy_hits']:.2f}", (label, numbers[1])
+        assert numbers[2] == f"{row['env_hits']:.2f}", (label, numbers[2])
+        assert numbers[3] == f"{row['baseline_b_hits']:.2f}", (label, numbers[3])
+        assert numbers[4] == f"{row['head']:+.2f}", (label, numbers[4])
+    assert seen == 7
+
+
+def test_the_two_recorded_sinusoidal_runs_are_identical():
+    """Bit-reproducible, so a shifted number means the task moved rather than the seed."""
+
+    reports = ROOT / "evaluation" / "reports"
+    assert (reports / "spin_sine_delivered.json").read_bytes() == \
+        (reports / "spin_sine_delivered_rerun.json").read_bytes()
+
+
 if __name__ == "__main__":
     unittest.main()
