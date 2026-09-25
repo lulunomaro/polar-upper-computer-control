@@ -7,15 +7,15 @@
 * **部分** —— 有实现，但验收数字未达目标书的口径或仍有缺口（缺什么写在证据里）；
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
-更新时间 2026-09-25（交付件 v47_warmfire_s5：`checkpoints/best_actor.pt` = `best_actor_v47_warmfire_s5.pt`，
-SHA256 前缀 `46c85dbc2a3a1c0d`）。第 2026-09-25 补：检查点现在会记录**训练任务**（`common/task_identity.py` 把 env cfg 全量写进 `checkpoint['task']`，`train_recurrent_ppo.py` 开始时打印一行任务身份），评测入口（`eval_checkpoint.py` / `sim2sim_acceptance_table.py`）在 `--base_lead` 与记录不符时**拒绝打分**（"scoring a different task"），并有测试 `tests/test_task_identity.py`。**交付的这个检查点早于该机制、没有 `task` 块**，所以评测会打印"基座不可验证"的警告——它的基座身份只能由 `eval_best_actor.json` 的 `scored_with` 与文档旁证。另记一条默认值陷阱：`train_recurrent_ppo.py` 的基座**默认仍是 `cv`**，交付配方必须显式传 `--base_lead ring_track`（这条以前没有任何提示，是本轮加守卫时才被发现的）。总测试数 **523**（两个套件：`tests` = twin 线、`isaac/autoaim/tests` = Isaac 线；`pytest.ini` 已把两者放进默认收集）
+更新时间 2026-09-26（交付件 v47_warmfire_s5：`checkpoints/best_actor.pt` = `best_actor_v47_warmfire_s5.pt`，
+SHA256 前缀 `46c85dbc2a3a1c0d`）。第 2026-09-25 补：检查点现在会记录**训练任务**（`common/task_identity.py` 把 env cfg 全量写进 `checkpoint['task']`，`train_recurrent_ppo.py` 开始时打印一行任务身份），评测入口（`eval_checkpoint.py` / `sim2sim_acceptance_table.py`）在 `--base_lead` 与记录不符时**拒绝打分**（"scoring a different task"），并有测试 `tests/test_task_identity.py`。**交付的这个检查点早于该机制、没有 `task` 块**，所以评测会打印"基座不可验证"的警告——它的基座身份只能由 `eval_best_actor.json` 的 `scored_with` 与文档旁证。另记一条默认值陷阱：`train_recurrent_ppo.py` 的基座**默认仍是 `cv`**，交付配方必须显式传 `--base_lead ring_track`（这条以前没有任何提示，是本轮加守卫时才被发现的）。总测试数 **549**（两个套件：`tests` = twin 线、`isaac/autoaim/tests` = Isaac 线；`pytest.ini` 已把两者放进默认收集）
 （`cd autoaim_rl; .venv-isaaclab/Scripts/python.exe -m pytest -q`）。
 **别用 `unittest discover`**：实测它只收集到 **207** 项，会静默跳过约 40% 的用例。
 
 ## 复现（六条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 523 项 + 11 subtests；**两个套件都跑**，`pytest.ini` 已设为默认收集）
+# 1) 全量单测（当前 549 项 + 11 subtests；**两个套件都跑**，`pytest.ini` 已设为默认收集）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m pytest -q
 
 # 2) §23 OOD 门（读已落盘的 robustness_report.json；退出码非 0 = 有轴超预算）
@@ -26,11 +26,15 @@ python scripts/check_sim2sim_gap.py
 
 # 4) 交付件的完整验收（§19 对照 + oracle + §23 门 + §22 十二行表）
 python scripts/final_verdict.py --checkpoint checkpoints/best_actor.pt \
-    --onnx exports/actor.onnx --base_lead ring_track --far_frac 0.25 --mujoco_seconds 6
+    --onnx exports/actor.onnx --base_lead ring_track --far_frac 0.25 --mujoco_seconds 6 \
+    --mujoco_distance_mix --distance_mix --twin_on_grid
 
 # 5) 重新冻结交付名（会**覆盖** best_actor.pt / actor.onnx / 两份报告）并打印 OOD 判定。
 #    参数必须与交付协议一致（ring_track + far_frac 0.25），否则报告会按别的分布重算；
 #    这里指向的必须是**当前**交付件——最初这行写的是 v38，照抄会把交付悄悄回滚一代。
+#    **先跑 4)**（它的 --twin_on_grid 同时刷新 eval bundle）：这一步的 make_reports.py 是*读* 已落盘的
+#    eval bundle，若 bundle 是旧口径，重建出来的 sim2sim_report.md 就是旧口径；脚本现在会打印
+#    `scored_with.twin_on_grid=` 并在缺失时 WARNING（2026-09-26 加，见 tests/test_artefact_identity.py）。
 python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v47_warmfire_s5.pt \
    --base_lead ring_track --far_frac 0.25 --train_json rl_train_v47_warmfire_s5.json
 
@@ -38,9 +42,11 @@ python scripts/finalize_delivery.py --checkpoint checkpoints/best_actor_v47_warm
 python scripts/check_deploy_bundle.py
 ```
 
-**口径铁律**（今天踩了 6 次同类坑，全部已在代码里修掉）：基座（`--base_lead`）与距离分布
-（`--near_frac/--far_frac`）必须**训练=评估=harness**一致；必须同时报"命中率、每回合命中数、
-Δ≡0 消融"；oracle 不是上界。
+**口径铁律**（踩过的同类坑全部已在代码里修掉）：基座（`--base_lead`）与距离分布
+（`--near_frac/--far_frac`）必须**训练=评估=harness**一致；**§19/§22 两列的 twin 与 MuJoCo 必须打同一张
+距离网格**（`--twin-on-grid`，见 `docs/SIM2SIM_DISTANCE_GRID_20260925.md`）；tracker 的锚点、命令通路、
+弹道包络等实现必须训练/评测/部署**同一套**（`docs/LATENCY_CURVE_20260926.md`、`docs/COMMAND_PATH_20260926.md`、
+`docs/REFERENCE_PARITY_20260926.md`）；必须同时报"命中率、每回合命中数、Δ≡0 消融"；oracle 不是上界。
 
 | 目标书 | 要求 | 状态 | 证据 |
 |---|---|---|---|

@@ -120,3 +120,13 @@ def test_the_rollback_archive_keeps_the_weights_its_graph_loads():
     weights = hashlib.sha256((ROOT / "exports" / "actor.onnx.data").read_bytes()).hexdigest()
     twin = hashlib.sha256((ROOT / "exports" / "actor_v38_track_s7.onnx.data").read_bytes()).hexdigest()
     assert weights == twin
+
+def test_the_refresh_paths_know_which_distance_protocol_the_reports_used():
+    """`finalize_delivery.py` rebuilds reports from the *existing* eval bundle, so it has to say what that
+    bundle was scored with -- and `final_verdict.py` has to be able to write the grid-matched one."""
+
+    finalize = (ROOT / "scripts" / "finalize_delivery.py").read_text(encoding="utf8")
+    assert "scored_with.twin_on_grid" in finalize
+    assert "WARNING" in finalize and "twin_on_grid" in finalize
+    verdict = (ROOT / "scripts" / "final_verdict.py").read_text(encoding="utf8")
+    assert "--twin_on_grid" in verdict and '"--twin_on_grid"' in verdict

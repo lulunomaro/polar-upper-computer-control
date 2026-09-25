@@ -48,6 +48,26 @@ def main(argv=None) -> int:
     src = Path(args.checkpoint)
     if not src.exists():
         raise SystemExit(f"checkpoint not found: {src}")
+    # `make_reports.py` *reads* the eval bundle rather than rebuilding it, so a refresh that runs without a
+    # matching `eval_checkpoint.py` first silently regenerates `sim2sim_report.md` from whatever protocol was
+    # scored last.  Measured 2026-09-26: the bundles written before `--twin_on_grid` exist are scored with the
+    # twin on its own distance draws and the MuJoCo column on four points, i.e. two different questions.
+    eval_json = ROOT / "evaluation" / "reports" / f"eval_{src.stem}.json"
+    protocol = {}
+    if eval_json.exists():
+        try:
+            protocol = (json.loads(eval_json.read_text(encoding="utf8")).get("scored_with") or {})
+        except Exception:                                    # noqa: BLE001 - a refresh must not die here
+            protocol = {}
+        print(f"[finalize] eval bundle: {eval_json.name}, scored_with.twin_on_grid="
+              f"{protocol.get('twin_on_grid')}")
+        if not protocol.get("twin_on_grid"):
+            print("[finalize] WARNING: that bundle was scored without --twin_on_grid (the twin on its own "
+                  "distance draws, MuJoCo on four points).  Re-run eval_checkpoint.py with --twin_on_grid "
+                  "before trusting the reports this step is about to rebuild.")
+    else:
+        print(f"[finalize] WARNING: no {eval_json.name} yet; make_reports.py will use whatever bundle "
+              f"exists, which may be a different protocol or a different arm")
     dst = ROOT / "checkpoints" / "best_actor.pt"
     shutil.copyfile(src, dst)
     print(f"[finalize] checkpoints/best_actor.pt <- {src.name}")
