@@ -49,3 +49,29 @@ def test_every_counted_shot_leaves_a_launch_state_in_the_log():
         assert len(shot["plates"]) == len(shot["normals"]) == 4
         assert shot["bullet_speed_mps"] > 0.0
         assert isinstance(shot["engine_hit"], bool)
+
+
+def test_the_harness_reports_goal_18s_metric_list():
+    """The metric list goal 18 asks for, in the twin's own definitions where the name is shared.
+
+    Before this the harness reported only hit rate, shots and two aim-error variants, one of which
+    (``mean_aim_error_deg``) is the bore against the straight line to the measurement -- it contains the
+    ballistic super-elevation and could never be compared with the twin's tracking error.  The
+    ``tracking_error_deg`` below is the bore against the *commanded reference*, which is what the twin
+    measures, so the two columns in ENGINE_DIFFERENCE_20260925.md finally mean the same thing.
+    """
+
+    import math
+
+    result = run_scenario(0.0, BaselinePolicy(), seconds=1.5, seed=0, base_lead="ring_track",
+                          distance_m=4.703)
+    assert result["shots"] > 0
+    assert abs(result["miss_rate"] - (1.0 - result["hit_rate"])) < 1e-9
+    assert result["center_hit_rate"] <= 1.0
+    assert math.isfinite(result["tracking_error_deg"])
+    if result["hits"]:
+        assert abs(result["shots_per_hit"] - result["shots"] / result["hits"]) < 1e-9
+        assert result["time_to_first_hit_s"] is not None
+        assert 0.0 < float(result["time_to_first_hit_s"]) <= float(result["seconds"])
+    else:
+        assert result["shots_per_hit"] is None

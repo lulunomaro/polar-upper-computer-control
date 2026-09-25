@@ -117,6 +117,17 @@ def aggregate(runs: list[dict]) -> dict:
         "hit_rate": (hits / shots) if shots else 0.0,
         "hit_miss_mm_p50": float(np.percentile(misses, 50)) if misses else None,
         "hit_miss_mm_p90": float(np.percentile(misses, 90)) if misses else None,
+        "miss_rate": float(np.nanmean([r.get("miss_rate", float("nan")) for r in runs])),
+        "center_hit_rate": float(np.mean([r.get("center_hit_rate", 0.0) for r in runs])),
+        "shots_per_hit": (float(np.mean([r["shots_per_hit"] for r in runs if r.get("shots_per_hit")]))
+                          if any(r.get("shots_per_hit") for r in runs) else None),
+        "time_to_first_hit_s": float(np.nanmean([
+            r["time_to_first_hit_s"] if r.get("time_to_first_hit_s") is not None else float("nan")
+            for r in runs])),
+        "tracking_error_deg": float(np.nanmean([r.get("tracking_error_deg", float("nan"))
+                                                for r in runs])),
+        "tracking_error_deg_p95": float(np.nanmean([
+            r.get("tracking_error_deg_p95", float("nan")) for r in runs])),
         "hit_rate_mean": float(np.mean(rates)),
         "hit_rate_spread": float(max(rates) - min(rates)),
         "mean_aim_error_deg": float(np.mean([r["mean_aim_error_deg"] for r in runs])),
@@ -200,6 +211,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     # frames hides a loop that is fine on average and ringing exactly when the trigger fires
     fire_errors = []
     hit_miss_mm: list = []          # see the shared metric in ENGINE_DIFFERENCE_20260925.md
+    center_hits = 0
+    first_hit_t: float | None = None
     # the plate is 13.5 cm x 12.5 cm at ~5 m, i.e. roughly 0.8 deg of angular budget, and the two
     # axes have very different budgets (half-height 6.25 cm vs half-width 6.75 cm) plus gravity acts
     # only on the vertical.  A single total-angle number cannot say which axis is spending the budget.
@@ -413,6 +426,12 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                                     math.sin(ref_pitch)])
                 on_target = math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir),
                                                                  -1.0, 1.0)))) <= 3.0
+                # goal 18's tracking error, in the twin's own sense: the bore against the *commanded
+                # reference* (which already contains the ballistic super-elevation), not against the
+                # straight line to the measurement -- the two differ by ~1.7 deg at 4.7 m, which is why
+                # the harness's mean_aim_error_deg could never be compared with the twin's number
+                track_errors.append(math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir),
+                                                                       -1.0, 1.0)))))
                 if debug and k < 40 and k % 5 == 0:
                     print(f"[debug] k={k:3d} ref_err={math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir), -1.0, 1.0)))):6.2f}deg "
                           f"gate={on_target} fire_req={fire_req} delta={np.round(delta,3).tolist()}")
@@ -452,6 +471,13 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 at_impact = ring.state(t + result.flight_time)[0]
                 hit_miss_mm.append(float(np.min(np.linalg.norm(at_impact - result.impact_point, axis=1)))
                                    * 1000.0)
+                hits += 1
+                episode_hit = True
+                if first_hit_t is None:
+                    first_hit_t = float(t)
+                miss_m = float(np.min(np.linalg.norm(at_impact - result.impact_point, axis=1)))
+                if miss_m <= 0.135 / 4.0:          # the twin's centre-hit half-size (goal 14/18)
+                    center_hits += 1
             if shot_log is not None:
                 # goal 21 difference report: the launch state, so this shot can be re-judged by the
                 # other engine's hit test offline instead of guessing which of the two disagreed
@@ -474,9 +500,6 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                                                        "two_plate": bool(ring.two_plate)},
                                             "t0": float(t)},
                                  "engine_hit": bool(result.hit)})
-            if result.hit:
-                hits += 1
-                episode_hit = True
         prev_action = [float(delta[0]), float(delta[1]), float(delta[2]),
                        1.0 if fire_req else -1.0]
     return {
@@ -492,6 +515,15 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         "hit_miss_mm": [float(value) for value in hit_miss_mm],
         "hit_miss_mm_p50": float(np.percentile(hit_miss_mm, 50)) if hit_miss_mm else None,
         "hit_miss_mm_p90": float(np.percentile(hit_miss_mm, 90)) if hit_miss_mm else None,
+        # the rest of goal 18's metric list, in the twin's own definitions so the two engines' columns in
+        # ENGINE_DIFFERENCE_20260925.md finally mean the same thing
+        "miss_rate": ((shots - hits) / shots) if shots else 0.0,
+        "center_hits": center_hits,
+        "center_hit_rate": (center_hits / hits) if hits else 0.0,
+        "shots_per_hit": (shots / hits) if hits else None,
+        "time_to_first_hit_s": first_hit_t,
+        "tracking_error_deg": float(np.mean(track_errors)) if track_errors else float("nan"),
+        "tracking_error_deg_p95": float(np.percentile(track_errors, 95)) if track_errors else float("nan"),
         "fire_error_deg_median": float(np.median(fire_errors)) if fire_errors else float("nan"),
         "fire_error_deg_p95": float(np.percentile(fire_errors, 95)) if fire_errors else float("nan"),
         "fire_error_deg_max": float(np.max(fire_errors)) if fire_errors else float("nan"),
