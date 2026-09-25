@@ -33,10 +33,16 @@ $PY scripts/train_recurrent_ppo.py `
 |---|---|---|---|
 | `--ring_track_capture_t` | tracker 把延迟报文锚在**到达**时刻 → 提前量少走 ω·L；锚到曝光后基座在 30/90/120 ms 从 0.316/0.399/0.405 升到 **0.409/0.442/0.465**，摆动 0.155→**0.062**（`docs/LATENCY_CURVE_20260926.md`） | 延迟轴变平 | 固定延迟扫描里基座摆动 ≤0.08 |
 | `--command_period_s 0.05 --cmd_latency_s 0.02` | NUC 控制环实测 19–20 Hz（`docs/COMMAND_PATH_20260926.md`） | 保真度修复，代价≈0 | 各行的 hit 相对交付臂 ±0.05 内 |
-| `--damping_ratio 0.5 1.0` | twin 一阶闭环**任何带宽都不过冲**，真机过冲 25.8%（`PLANT_SHAPE_20260924.md`） | 双引擎在形状轴上同题 | §22 的 10 rad/s 等行 |gap| 收窄 |
+| `--damping_ratio 0.5 1.0` | twin 一阶闭环**任何带宽都不过冲**，真机过冲 **25.8 % ≈ twin-ζ 0.4**（`evaluation/reports/axis_response_compare.json` 的 `mujoco_rigid_pid` 与 `twin_damping_sweep`） | **不是**"两引擎同题"：0.5–1.0 只覆盖 17.5 %→0 % 过冲，即训练一个**比真机软**的世界；下界卡 0.5 是妥协，因为 0.4 档 MuJoCo 列会因一个**俯仰偏置**崩到 0.073（`PLANT_SHAPE_20260924.md`：那是可用 −2° trim 救回的引擎伪影，但该 trim 在交付配置里是灾难） | 形状轴上的退化**方向**与真机一致（twin 的 ζ 扫描从"零损失"变成单调退化），且 MuJoCo 列不崩 |
 | `--ballistic_envelope` | solver 包络（0.30–20 m、\|pitch\|≤1.20）此前只有部署侧遵守（`docs/REFERENCE_PARITY_20260926.md`） | 训练世界与真机同题 | 贴脸桶"无解几何"发数 = 0 |
 | `--static_correction_penalty 0.5` | 静止行学习修正是纯噪声（部署侧规则关掉它 +0.035，等于解析基座；`STATIC_GATE_20260924.md`） | 策略学会在静止区不添噪声 | Static 行 policy ≥ 自身 Δ≡0 − 0.02 |
 | `--dr_curriculum --dr_extra` | §12 的 9 轴（质量/阻尼/回齿/枪口/枪管/PID/散布/离群/2 板）此前训练默认关 | 训练吃到 §12 | OOD 门仍 9/9，且相对退化 ≤35% |
+
+**形状轴的校准（2026-09-26 复核）**：两个引擎的旋钮**是同一个量**——harness 的 `--loop_damping` 内部按
+`gain = max(1, 0.7/ζ)` 映射（0.6↔1.17、0.4↔1.75），twin 的 `damping_ratio_range` 就是 ζ。但**真机的形状是
+ζ≈0.4**（过冲 25.8 %），而配方取 0.5 是**刻意的妥协**：再往下，MuJoCo 列会撞上一个俯仰偏置伪影（不是策略
+问题，可用 −2° trim 救，但那个 trim 在交付配置里会毁掉命中率）。所以这一项的预期是"**方向对、覆盖不满**"，
+不要读成"两引擎从此同题"。
 
 **两个判断项**（没有实测支撑，属工程取值，写在这里以免被当成结论）：
 `--static_correction_penalty 0.5`（依据是"代价 0.75–2.2 命中/回合"的定性结论，不是扫描出的最优值）；
