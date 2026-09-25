@@ -53,6 +53,30 @@ class RealConditionSwitchTest(unittest.TestCase):
         self.assertLess(median_deg, 45.0)
         self.assertGreater(float((torch.rad2deg(amps) > 90.0).float().mean()), 0.005)
 
+    def test_spurious_target_rate_band_is_per_environment(self):
+        """The measured *rate* is an interval (11.27/min operating, 49.1/min locked): one run should cover it.
+
+        Same band semantics as the dropout axis -- with `spurious_rate_max` unset the rate is the scalar and
+        the random stream is untouched, so every earlier seeded run reproduces.
+        """
+
+        scalar = 11.27 / 60.0
+        locked = 49.1 / 60.0
+        cfg = ChainVecCfg(spin_rad_s=(0.0, 0.0), spurious_rate_per_s=scalar, spurious_rate_max=locked)
+        env = ChainVecEnv(num_envs=256, cfg=cfg, seed=11, device="cpu")
+        env.reset()
+        rates = env.spurious_rate
+        self.assertGreaterEqual(float(rates.min()), scalar - 1e-6)
+        self.assertLessEqual(float(rates.max()), locked + 1e-6)
+        self.assertGreater(float(rates.max() - rates.min()), 0.3 * (locked - scalar),
+                           "the band has to actually spread the environments")
+
+        fixed = ChainVecEnv(num_envs=32, cfg=ChainVecCfg(spin_rad_s=(0.0, 0.0),
+                                                         spurious_rate_per_s=scalar),
+                            seed=11, device="cpu")
+        fixed.reset()
+        self.assertTrue(torch.allclose(fixed.spurious_rate, torch.full_like(fixed.spurious_rate, scalar)))
+
     def test_default_camera_range_is_unchanged(self):
         cfg = ChainVecCfg()
         env = ChainVecEnv(num_envs=64, cfg=cfg, seed=5, device="cpu")

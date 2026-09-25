@@ -23,16 +23,16 @@
 
 | 判定 | 条数 |
 |---|---|
-| `wired`（训练世界覆盖） | **16** |
-| `cfg-only`（建模但无入口） | 19 |
+| `wired`（训练世界覆盖） | **17** |
+| `cfg-only`（建模但无入口） | 18 |
 | `fixed`（固定值） | 16 |
 | `absent`（twin 不建模） | 34 |
 | 合计 | 85 |
 
-（一行速览：wired 16 | cfg-only 19 | fixed 16 | absent 34）
+（一行速览：wired 17 | cfg-only 18 | fixed 16 | absent 34）
 
-1. **训练世界能控的只有 16 条轴。** 这次把丢检带接上之后，实测过代价的轴都在里面了。
-2. **19 条轴 twin 建模了却没有任何入口能设**，其中 3 条（
+1. **训练世界能控的只有 17 条轴。** 这次把丢检带接上之后，实测过代价的轴都在里面了。
+2. **18 条轴 twin 建模了却没有任何入口能设**，其中 3 条（
    `pixel_sigma_px`, `update_hz`, `ring_radius_scale`）是"配置里抄了一份同样的区间"
    ——这就是两个家：yaml 改了，twin 的默认值不会跟着变。
 3. **34 条轴 twin 完全没有**，绝大多数是**力矩链、估计器误差与相机内参**：twin 的 `_close_loop`
@@ -101,7 +101,7 @@
 | `perception.blur_dropout_p` | wired | `dropout_p`, `dropout_p_max` | `--dropout_p_max` | the twin has one dropout channel, so blur and far share the flag |
 | `perception.false_angle_rad` | cfg-only | `spurious_amp_median_deg`, `spurious_amp_sigma_deg`, `spurious_tail_p` | — |  |
 | `perception.false_dur_s` | cfg-only | `spurious_dur_median_s`, `spurious_dur_sigma` | — |  |
-| `perception.false_per_s` | cfg-only | `spurious_rate_per_s` | — | the spurious-target process mirrors the measured p50 amplitude and 130 ms duration |
+| `perception.false_per_s` | wired | `spurious_rate_per_s`, `spurious_rate_max` | `--spurious_rate_per_s`, `--spurious_rate_max` | band semantics like the dropout axis: the real logs read 11.27/min while operating and 49.1/min conditional on being locked, so the recipe sets the band [0.188, 0.818] /s |
 | `perception.far_dropout_p` | wired | `dropout_p`, `dropout_p_max` | `--dropout_p_max` |  |
 | `perception.glitch_p` | cfg-only | `dropout_p`, `burst_frames` | — | single-frame glitches fold into the dropout/burst model |
 | `perception.hold_last_s` | absent | — | — | the twin coasts on the last aim direction with no configurable hold window |

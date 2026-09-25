@@ -181,6 +181,14 @@ class ChainVecCfg:
     # The twin's own `dr_extra` outlier is a single frame rotated by a fixed 30 deg, so this axis is
     # both weaker in amplitude and much shorter than reality.
     spurious_rate_per_s: float = 0.0
+    # Per-environment rate band, the same shape as the dropout band: with `spurious_rate_max` above
+    # `spurious_rate_per_s` every environment draws its own spurious-target rate from
+    # [spurious_rate_per_s, spurious_rate_max] at reset (scaled by `dr_scale`), so one run covers a measured
+    # *interval* instead of a point.  The real logs give two readings -- 11.27/min while operating and
+    # 49.1/min conditional on being locked (`evaluation/reports/REAL_FALSE_TARGETS_20260924.md`) -- and
+    # `configs/domain_randomization.yaml` carries 0.2-1.5 /s for `perception.false_per_s`.  0.0 keeps the
+    # historical single rate, and 0.0/0.0 keeps the axis off.
+    spurious_rate_max: float = 0.0
     spurious_amp_median_deg: float = 22.6
     spurious_amp_sigma_deg: float = 0.363
     spurious_tail_p: float = 0.035
@@ -723,6 +731,7 @@ class ChainVecEnv:
         self.spurious_left = self._f(n)
         self.spurious_wait = self._f(n)
         self.spurious_amp = self._f(n)
+        self.spurious_rate = self._f(n)
         self.backlash_rad = self._f(n)
         self.muzzle_offset = self._f(n, 3)
         self.bore_tilt = self._f(n, 2)
@@ -863,12 +872,22 @@ class ChainVecEnv:
         self.frame_period[idx] = (1.0 / u(cfg.camera_hz_range, n) / cfg.dt).round().long().clamp_min(1)
         self.frame_countdown[idx] = 0
         self.burst_left[idx] = 0
-        if cfg.spurious_rate_per_s > 0.0:
+        if cfg.spurious_rate_per_s > 0.0 or cfg.spurious_rate_max > 0.0:
             # a stationary Poisson process: no simultaneous burst of false targets at t = 0 (all envs
             # starting an episode on the first step would make the measured duty cycle ~4x too high)
+            # Band semantics match the dropout axis: with `spurious_rate_max` set, each env draws its own
+            # rate from [per_s, max] (scaled by dr_scale); with it unset this is exactly
+            # `spurious_rate_per_s * dr_scale` and the generator is not touched, so every earlier seeded
+            # run keeps its stream.
+            band = max(0.0, float(cfg.spurious_rate_max) - float(cfg.spurious_rate_per_s))
+            if band > 0.0:
+                self.spurious_rate[idx] = (float(cfg.spurious_rate_per_s) * scale
+                                           + band * scale * self._rand(n)).clamp_min(1e-6)
+            else:
+                self.spurious_rate[idx] = max(float(cfg.spurious_rate_per_s) * scale, 0.0)
             self.spurious_left[idx] = 0.0
-            self.spurious_wait[idx] = -torch.log(self._rand(n).clamp_min(1e-6)) / float(
-                cfg.spurious_rate_per_s)
+            self.spurious_wait[idx] = (-torch.log(self._rand(n).clamp_min(1e-6))
+                                       / self.spurious_rate[idx])
         self.meas[idx] = 0.0
         self.meas_age[idx] = cfg.max_latency_s
         self.meas_valid[idx] = False
@@ -1022,7 +1041,7 @@ class ChainVecEnv:
             rotated = torch.stack((rel[:, 0] * ca - rel[:, 1] * sa,
                                    rel[:, 0] * sa + rel[:, 1] * ca, rel[:, 2]), dim=-1)
             perturbed = torch.where(outlier[:, None], muzzle + rotated, perturbed)
-        if cfg.spurious_rate_per_s > 0.0:
+        if cfg.spurious_rate_per_s > 0.0 or cfg.spurious_rate_max > 0.0:
             # the measured spurious-target model (see the cfg docstring): episodes arrive as a Poisson
             # process, last tens to hundreds of milliseconds and rotate the reported direction by a
             # lognormal amplitude with a >90 deg tail.  Off by default.
@@ -1035,8 +1054,7 @@ class ChainVecEnv:
             amp_deg = torch.where(tail, 103.3 + 75.3 * self._rand(self.num_envs), amp_deg)
             dur = cfg.spurious_dur_median_s * torch.exp(cfg.spurious_dur_sigma
                                                         * self._randn(self.num_envs))
-            wait = -torch.log(self._rand(self.num_envs).clamp_min(1e-6)) / float(
-                cfg.spurious_rate_per_s)
+            wait = -torch.log(self._rand(self.num_envs).clamp_min(1e-6)) / self.spurious_rate.clamp_min(1e-6)
             self.spurious_amp = torch.where(start, torch.deg2rad(amp_deg), self.spurious_amp)
             self.spurious_left = torch.where(start, dur, self.spurious_left)
             self.spurious_wait = torch.where(start, wait, self.spurious_wait)

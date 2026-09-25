@@ -390,6 +390,16 @@ def main(argv=None) -> int:
                          "(evaluation/reports/DROPOUT_SENSITIVITY_20260924.md).")
     ap.add_argument("--two_plate_frac", type=float, default=0.0,
                     help="fraction of targets carrying only 2 armor plates (goal 9)")
+    ap.add_argument("--spurious_rate_per_s", type=float, default=0.0,
+                    help="enable the *measured* spurious-target model at this rate (goal 12; the model's "
+                         "amplitude/duration defaults are the measured p50s).  The real logs read 11.27/min "
+                         "while operating and 49.1/min conditional on being locked, i.e. 0.188-0.818 /s "
+                         "(evaluation/reports/REAL_FALSE_TARGETS_20260924.md), and the measured condition "
+                         "costs the delivered arm 7 %% (static) to 11 %% (10 rad/s) of its hits per episode.  "
+                         "0 keeps the axis off, which is what every earlier run did")
+    ap.add_argument("--spurious_rate_max", type=float, default=0.0,
+                    help="upper end of the per-environment rate band; with it above --spurious_rate_per_s "
+                         "each environment draws its own rate from the band, so one run covers it")
     ap.add_argument("--spin_accel_max", type=float, default=0.0,
                     help="|angular acceleration| cap in rad/s^2 (goal 9 spin accel/decel)")
     ap.add_argument("--static_frac", type=float, default=0.0,
@@ -454,6 +464,8 @@ def main(argv=None) -> int:
                       static_gate_estimator=str(args.static_gate_estimator),
                       dropout_p_max=float(args.dropout_p_max),
                       two_plate_frac=float(args.two_plate_frac),
+                      spurious_rate_per_s=float(args.spurious_rate_per_s),
+                      spurious_rate_max=float(args.spurious_rate_max),
                       spin_accel_max=float(args.spin_accel_max),
                       target_motion=str(args.target_motion),
                       static_frac=float(args.static_frac),

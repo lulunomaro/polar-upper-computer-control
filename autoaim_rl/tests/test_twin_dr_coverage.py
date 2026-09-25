@@ -57,9 +57,11 @@ COVERAGE: dict[str, tuple[str, tuple[str, ...], tuple[str, ...], str]] = {
                               "different parametrisation: a periodic outage length/period, not a loss "
                               "process with a rate"),
     "perception.loss_dur_s": ("cfg-only", ("outage_len_s",), (), "as above, the outage length"),
-    "perception.false_per_s": ("cfg-only", ("spurious_rate_per_s",), (),
-                               "the spurious-target process mirrors the measured p50 amplitude and 130 ms "
-                               "duration"),
+    "perception.false_per_s": ("wired", ("spurious_rate_per_s", "spurious_rate_max"),
+                               ("--spurious_rate_per_s", "--spurious_rate_max"),
+                               "band semantics like the dropout axis: the real logs read 11.27/min while "
+                               "operating and 49.1/min conditional on being locked, so the recipe sets the "
+                               "band [0.188, 0.818] /s"),
     "perception.false_angle_rad": ("cfg-only",
                                    ("spurious_amp_median_deg", "spurious_amp_sigma_deg",
                                     "spurious_tail_p"), (), ""),
