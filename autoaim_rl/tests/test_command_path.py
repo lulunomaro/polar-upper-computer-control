@@ -66,3 +66,38 @@ def test_the_transport_delay_applies_an_older_command():
     applied = [float(_push(env, k)[0][0]) for k in range(12)]
     # at each latch the applied command is the one from two ticks earlier (the transport), not the newest
     assert applied[0] == 0.0 and applied[5] == 3.0 and applied[10] == 8.0, applied
+
+def _tracker_env(capture_t: bool, latency: float = 0.06):
+    import numpy as np
+
+    env = ChainVecEnv(num_envs=4, cfg=ChainVecCfg(base_lead="ring_track", spin_rad_s=(10.0, 10.0),
+                                                  min_latency_s=latency, max_latency_s=latency,
+                                                  ring_track_capture_t=capture_t),
+                      seed=1, device="cpu")
+    env.reset()
+    action = np.zeros((4, 4), np.float32)
+    for _ in range(40):
+        env.step(action)
+        # wait until the delay buffer is deep enough that `late` really is the configured latency (on the
+        # first tick the history holds one entry, so the delay is clamped to zero)
+        if bool(env.meas_valid[0]) and len(env.sensor_history) > int(env.latency_steps[0]):
+            return env
+    raise AssertionError("no frame arrived")
+
+
+def test_the_coast_can_be_anchored_at_the_exposure_time():
+    """Goal 11: a delayed frame must not be treated as current.
+
+    Anchored at the arrival tick (the delivered arm's behaviour) the lead lags by exactly the vision
+    latency, and a 4-plate ring folds that lag modulo 90 deg.  Measured at 10 rad/s with a 30 ms latency:
+    the analytic base reads 0.316 anchored at arrival against 0.409 anchored at the exposure time, and the
+    base's swing over 5-120 ms shrinks from 0.155 to 0.062 (docs/LATENCY_CURVE_20260926.md).  Fixing it is
+    a task change -- the delivered actor was trained against the lagged base -- so the default stays False.
+    """
+
+    off = _tracker_env(capture_t=False)
+    assert abs(float(off.trk_anchor_t[0]) - float(off.t[0])) < 1e-6
+    on = _tracker_env(capture_t=True)
+    assert abs((float(on.t[0]) - float(on.trk_anchor_t[0])) - 0.06) < 1e-6, (
+        float(on.t[0]), float(on.trk_anchor_t[0]))
+    assert abs(float(on.trk_anchor_t[0]) - float(on.meas_capture_t[0])) < 1e-6

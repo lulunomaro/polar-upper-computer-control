@@ -262,6 +262,13 @@ class ChainVecCfg:
     # 0.135 m plate.  That is the section 22 Static row's -0.311 gap.  False reproduces the old form so the
     # pre-fix artefacts stay reproducible (A/B and the numbers above: docs/RING_TRACK_RATE_20260925.md).
     ring_track_frame_dt: bool = True
+    # Where the ring tracker's coast *starts*.  False (historical): at the tick the frame arrived, which
+    # makes a delayed frame look current and lags the lead by exactly the vision latency -- with a 4-plate
+    # ring that lag folds modulo 90 deg and produces the non-monotone hit-rate curve in
+    # docs/LATENCY_CURVE_20260926.md (10 rad/s swings 0.36 between 5 and 120 ms).  True anchors the coast at
+    # the *exposure* time, which the twin already knows (`meas_age`) and the robot gets from the message
+    # timestamp, so the lead advances by (latency + flight) instead of (elapsed + flight).
+    ring_track_capture_t: bool = False
     # Armour-ring radius as a fraction of the nominal.  This used to be a raw u(0.92, 1.08) inside
     # reset(), which meant DR0 (dr_scale = 0, "no randomisation") still randomised it -- the one axis
     # that ignored the curriculum.  As a declared range it collapses with everything else.
@@ -583,6 +590,7 @@ class ChainVecEnv:
         self.cmd_steps = torch.ones(n, dtype=torch.long, device=dev)
         self.cmd_latency_steps = torch.zeros(n, dtype=torch.long, device=dev)
         self.cmd_ref_timer = torch.zeros(n, dtype=torch.float32, device=dev)
+        self.meas_capture_t = torch.zeros(n, dtype=torch.float32, device=dev)
         self.depth_sigma = self._f(n)
         self.lateral_sigma = self._f(n)
         self.yaw_sigma = self._f(n)
@@ -826,6 +834,8 @@ class ChainVecEnv:
             self.trk_omega[idx] = 0.0
             self.trk_t[idx] = self.t[idx]
             self.trk_frame_t[idx] = self.t[idx]
+            self.trk_anchor_t = getattr(self, "trk_anchor_t", self.t.clone())
+            self.trk_anchor_t[idx] = self.t[idx]
         self.bullet_speed[idx] = cfg.bullet_speed_mps * (
             1.0 + cfg.bullet_speed_spread * float(cfg.dr_scale) * (2.0 * self._rand(n) - 1.0))
         self.fire_delay[idx] = s((0.0, 0.02), n)
@@ -985,6 +995,9 @@ class ChainVecEnv:
         self.meas_valid = keep
         self.meas_age = torch.where(keep, age_steps.float() * cfg.dt,
                                     (self.meas_age + cfg.dt).clamp_max(cfg.max_latency_s))
+        # the exposure time of the frame that just arrived: `age_steps` is the transport delay, so this is
+        # the same number the robot has in the message timestamp
+        self.meas_capture_t = torch.where(keep, self.t - age_steps.float() * cfg.dt, self.meas_capture_t)
 
     # -- weapons -----------------------------------------------------------------------------
     def _base_lead(self, flight: torch.Tensor) -> torch.Tensor:
@@ -1020,6 +1033,7 @@ class ChainVecEnv:
                 self.trk_t = self.t.clone()
                 # time of the last *fresh* frame: the rate's denominator (see cfg.ring_track_frame_dt)
                 self.trk_frame_t = self.t.clone()
+                self.trk_anchor_t = self.t.clone()
             radius = cfg.ring_radius_m
             yaw = self.meas[:, 3]
             normal = torch.stack((torch.cos(yaw), torch.sin(yaw), torch.zeros_like(yaw)), dim=-1)
@@ -1049,7 +1063,9 @@ class ChainVecEnv:
                 self.trk_centre = torch.where(fresh[:, None], centre, self.trk_centre)
                 self.trk_init = self.trk_init | fresh
                 self.trk_frame_t = torch.where(fresh, self.t, self.trk_frame_t)
-                now_phase = self.trk_frame_phase + self.trk_omega * (self.t - self.trk_frame_t)
+                anchor = self.meas_capture_t if cfg.ring_track_capture_t else self.t
+                self.trk_anchor_t = torch.where(fresh, anchor, self.trk_anchor_t)
+                now_phase = self.trk_frame_phase + self.trk_omega * (self.t - self.trk_anchor_t)
                 future = now_phase + self.trk_omega * flight[:, 0]
                 ahead = torch.cat((self.trk_centre[:, :2] + radius * torch.stack(
                     (torch.cos(future), torch.sin(future)), dim=-1), self.trk_centre[:, 2:3]), dim=-1)

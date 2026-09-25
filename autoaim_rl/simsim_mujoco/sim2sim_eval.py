@@ -173,6 +173,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  spin_accel_rad_s2: float = 0.0, spin_sine_amp_rad_s: float = 0.0,
                  spin_sine_hz: float = 0.0, dropout_p: float | None = None,
                  command_period_s: float = 0.0, cmd_latency_s: float = 0.0,
+                 ring_track_capture_t: bool = False,
                  max_age_s: float = 0.12, obs_log: list | None = None,
                  stale_hold_s: float | None = None,
                  static_gate_omega: float | None = None,
@@ -387,7 +388,14 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                                               if track["init"] else omega_meas)
                         else:
                             track["omega"] = 0.0
-                        track["phase"], track["centre"], track["t"] = phase, centre, t
+                        # goal 11: the coast has to start where the *image* was taken.  Anchoring it at
+                        # the arrival tick makes a delayed frame look current, so the lead lags by the
+                        # vision latency and a 4-plate ring folds that lag modulo 90 deg (the non-monotone
+                        # curve in docs/LATENCY_CURVE_20260926.md).  The twin's
+                        # `ring_track_capture_t` is the same switch; the delivered arm trained with the
+                        # arrival anchor, so False stays the default until the task is retrained.
+                        track["phase"], track["centre"] = phase, centre
+                        track["t"] = float(best.timestamp) if ring_track_capture_t else t
                         track["init"] = True
                     else:
                         velocity = (best.position() - prev_measurement) / (t - prev_measurement_t)
@@ -588,6 +596,10 @@ def main(argv=None) -> int:
                     help="ablation: ignore the learned trigger, fire whenever the gate allows")
     ap.add_argument("--camera_hz", type=float, default=30.0,
                     help="camera cadence of the harness; the twin runs 24-45 Hz")
+    ap.add_argument("--ring_track_capture_t", action="store_true",
+                    help="anchor the ring tracker's coast at the measurement's exposure time instead of the "
+                         "tick it arrived on (goal 11); the twin's ChainVecCfg.ring_track_capture_t is the "
+                         "same switch")
     ap.add_argument("--command_period_s", type=float, default=0.0,
                     help="command-path hold period in seconds (the NUC's control loop was measured at "
                          "19-20 Hz, i.e. 0.05); 0 keeps the historical 100 Hz command path")
@@ -641,6 +653,7 @@ def main(argv=None) -> int:
                             spin_accel_rad_s2=args.spin_accel,
                             spin_sine_amp_rad_s=args.spin_sine_amp,
                             command_period_s=args.command_period_s, cmd_latency_s=args.cmd_latency_s,
+                       ring_track_capture_t=args.ring_track_capture_t,
                        spin_sine_hz=args.spin_sine_hz, dropout_p=args.dropout_p,
                             static_gate_omega_truth=args.static_gate_omega_truth,
                             loop_damping=args.loop_damping,
@@ -664,6 +677,7 @@ def main(argv=None) -> int:
               "camera_hz": args.camera_hz,
               "latency_ms": args.latency_ms,
         "command_period_s": args.command_period_s,
+        "ring_track_capture_t": bool(args.ring_track_capture_t),
         "cmd_latency_s": args.cmd_latency_s,
               "base_lead": args.base_lead,
               "bullet_speed_mps": args.bullet_speed,

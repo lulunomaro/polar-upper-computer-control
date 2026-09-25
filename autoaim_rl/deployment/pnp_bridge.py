@@ -83,10 +83,16 @@ class PnpActorBridge:
                  base_lead: str = "ring_track", bullet_speed_mps: float = 25.0,
                  safety: SafetyWrapper | None = None, ring_radius_m: float = RING_RADIUS_M,
                  max_age_s: float = AGE_CEILING_S, dt: float = 0.01,
+                 ring_track_capture_t: bool = False,
                  static_gate_omega: float | None = None) -> None:
         if base_lead not in ("ring_track", "ring", "cv"):
             raise ValueError(f"base_lead {base_lead!r} is not one the actor was trained with")
         self.base_lead = base_lead
+        # goal §11: anchor the ring tracker's coast at the *exposure* time the message carries, or (the
+        # default, and what the delivered arm trained with) at the tick it arrived.  Flipping one side
+        # alone rebuilds a different base than the actor corrects -- see `_lead` and
+        # docs/LATENCY_CURVE_20260926.md.
+        self.ring_track_capture_t = bool(ring_track_capture_t)
         self.bullet_speed_mps = float(bullet_speed_mps)
         self.ring_radius_m = float(ring_radius_m)
         self.max_age_s = float(max_age_s)
@@ -141,7 +147,7 @@ class PnpActorBridge:
         self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
         self._held: PlateSample | None = None
         self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0,
-                            "frame_t": None, "frame_phase": None, "init": False}
+                            "frame_t": None, "frame_phase": None, "anchor_t": None, "init": False}
         # the gate's rate estimate (robust windowed fit); the *lead* keeps the smoothed dphase/dt above,
         # because the actor was trained against that exact base
         self._rate_est = RotationRateEstimator()
@@ -175,6 +181,7 @@ class PnpActorBridge:
             # from zero instead, which is both safe and the one tick the parity probe skips.
             st["phase"], st["centre"], st["t"] = phase, centre, float(now)
             st["frame_phase"], st["frame_t"] = phase, float(now)
+            st["anchor_t"] = float(now)
             st["omega"], st["init"] = 0.0, True
         else:
             # The rate is a phase change per *camera frame*, differenced against the *frame-time* phase:
@@ -192,10 +199,14 @@ class PnpActorBridge:
                 st["omega"] = (0.5 * float(st["omega"]) + 0.5 * omega_meas if st["init"]
                                else omega_meas)
                 st["frame_phase"], st["centre"] = phase, centre
-                st["phase"], st["t"] = phase, float(now)
+                st["phase"] = phase
+                # `capture_t` is the exposure time; `frame_t` stays the arrival so the *rate* keeps being a
+                # difference of arrivals.  Only the coast's starting point changes.
+                st["anchor_t"] = (float(sample.capture_t) if self.ring_track_capture_t else float(now))
                 st["frame_t"] = float(now)
         # the commanded lead is re-evaluated every control tick from the coasted phase, like the twin
-        st["phase"] = float(st["frame_phase"]) + float(st["omega"]) * (float(now) - float(st["frame_t"]))
+        anchor = float(st.get("anchor_t", st["frame_t"]))
+        st["phase"] = float(st["frame_phase"]) + float(st["omega"]) * (float(now) - anchor)
         st["t"] = float(now)
         future = float(st["phase"]) + float(st["omega"]) * flight
         ahead = np.asarray(st["centre"], dtype=float).copy()
