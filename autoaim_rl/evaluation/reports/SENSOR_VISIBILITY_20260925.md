@@ -83,7 +83,7 @@ twin 侧距离按训练桶采样（`far_frac 0.25`：四分之三环境 log-unif
 
 也就是说 5 m 单点让 MuJoCo 在自转行上**偏乐观约 0.12**——足以改变该行的胜负（10 rad/s 的引擎差从 −0.070 变成 +0.049）。这个偏差不能留在正式表里。
 
-机制已经做好并可复现：`scripts/sim2sim_acceptance_table.py --distance-mix` 会按 twin 的 base/near/far 三个桶的 log-uniform 分位数自动生成距离表（`distance_mix()`，`tests/test_sim2sim_gap_gate.py::test_the_distance_mix_reproduces_the_twin_bucket_mix` 钉住），`final_verdict.py --distance_mix` 透传，解析出的距离表写进产物 `scored_with.mujoco_distances`。整表已按这个协议重跑（4 距离 × 3 种子 × 11 行 × 2 策略，约 100 分钟）：**11 行可对照里只剩 2 行超预算**（`Static −0.338`、`Spin + move −0.200`），另有 **4 行反过来是 twin 更好**（10 rad/s +0.041、15 rad/s +0.107、反转 +0.050、高延迟 +0.087）。产物 `scored_with.mujoco_distances = [0.655, 1.755, 4.703, 9.612]`。
+机制已经做好并可复现：`scripts/sim2sim_acceptance_table.py --distance-mix` 会按 twin 的 base/near/far 三个桶的 log-uniform 分位数自动生成距离表（`distance_mix()`，`tests/test_sim2sim_gap_gate.py::test_the_distance_mix_reproduces_the_twin_bucket_mix` 钉住），`final_verdict.py --distance_mix` 透传，解析出的距离表写进产物 `scored_with.mujoco_distances`。整表已按这个协议重跑（4 距离 × 3 种子 × 11 行 × 2 策略，约 100 分钟）：**11 行可对照里只剩 2 行超预算**（`Static −0.338`、`Spin + move −0.200`），另有 **4 行反过来是 twin 更好**（10 rad/s +0.041、15 rad/s +0.107、反转 +0.050、高延迟 +0.087）。产物 `scored_with.mujoco_distances = [0.655, 1.755, 4.703, 9.612]`。（这两个数组随后又被两处修复取代——评估侧的移动板命中判定与 Static 行的距离拆解；当前判决见 §22 表：只剩 `Static −0.338` 一行超预算，其余 10 行都在 ±0.07 内。）
 
 ## 6 复现
 
