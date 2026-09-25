@@ -210,6 +210,15 @@ def build_recipe(env, args, rl) -> dict:
     }
 
 
+def _pair(values) -> tuple[float, float]:
+    """One or two floats -> a (lo, hi) range for the config (a single value is a degenerate range)."""
+
+    if values is None:
+        return (0.0, 0.0)
+    vals = [float(v) for v in values]
+    return (vals[0], vals[0]) if len(vals) == 1 else (vals[0], vals[1])
+
+
 def _damping_range(values) -> tuple[float, float]:
     """One value pins zeta, two make a per-env range, none keeps the historical model (goal 12/21)."""
 
@@ -336,6 +345,15 @@ def main(argv=None) -> int:
                          "0.30-20 m, |pitch| <= 1.20 rad) instead of aiming at geometries the robot cannot "
                          "solve; the bridge does this already, so training without it teaches the actor a "
                          "world the robot does not have")
+    ap.add_argument("--ring_track_capture_t", action="store_true",
+                    help="anchor the ring tracker's coast at the measurement's exposure time instead of the "
+                         "tick it arrived on (docs/LATENCY_CURVE_20260926.md: the base's latency swing drops "
+                         "from 0.155 to 0.062 and the 30 ms dip rises 0.316 -> 0.409)")
+    ap.add_argument("--command_period_s", type=float, nargs="+", default=None,
+                    help="command-path hold period(s) in seconds -- the NUC's loop was measured at 19-20 Hz, "
+                         "i.e. 0.05 (docs/COMMAND_PATH_20260926.md); one value or a lo hi pair")
+    ap.add_argument("--cmd_latency_s", type=float, nargs="+", default=None,
+                    help="command transport delay(s) (ROS -> CAN -> firmware), seconds")
     ap.add_argument("--dr_extra", action="store_true",
                     help="enable the DR axes that were configured but never wired (goal 12): "
                          "PID-gain-equivalent +-20%%, muzzle dispersion 0-3 mrad, 2%% gross outliers")
@@ -391,6 +409,9 @@ def main(argv=None) -> int:
                                         if args.joint_limit_mode is not None
                                         else ChainVecCfg().joint_limit_mode),
                       dr_extra=bool(args.dr_extra),
+                      ring_track_capture_t=bool(args.ring_track_capture_t),
+                      command_period_s=_pair(args.command_period_s),
+                      cmd_latency_s=_pair(args.cmd_latency_s),
                       ballistic_envelope=bool(args.ballistic_envelope),
                       dropout_p_max=float(args.dropout_p_max),
                       two_plate_frac=float(args.two_plate_frac),
