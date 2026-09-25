@@ -42,6 +42,9 @@ def main(argv=None) -> int:
     ap.add_argument("--mujoco_distance_mix", action="store_true",
                     help="forward the twin's range mix to the eval bundle's MuJoCo block")
     ap.add_argument("--skip_sim2sim", action="store_true")
+    ap.add_argument("--twin_on_grid", action="store_true",
+                    help="forward --twin-on-grid to the section 22 table: score the twin at the same "
+                         "distances as the MuJoCo column, so both columns describe one scenario")
     ap.add_argument("--distance_mix", action="store_true",
                     help="forward --distance-mix to the section 22 table: score MuJoCo over the twin's "
                          "own range mix instead of a single distance")
@@ -79,6 +82,7 @@ def main(argv=None) -> int:
                        "--far_frac", str(args.far_frac),
                        "--mujoco_seconds", str(args.mujoco_seconds),
                        *(["--distance-mix"] if args.distance_mix else []),
+                       *(["--twin-on-grid"] if args.twin_on_grid else []),
                        "--out", f"evaluation/reports/sim2sim_acceptance_{tag}.md"]).strip(),
                   "```", ""]
     out = ROOT / "evaluation" / "reports" / "FINAL_VERDICT.md"

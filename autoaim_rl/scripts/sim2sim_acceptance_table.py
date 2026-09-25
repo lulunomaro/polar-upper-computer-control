@@ -94,6 +94,44 @@ def twin_run(policy, cfg_kwargs: dict, steps: int = 200, num_envs: int = 128, se
     return {k: float(np.mean([r[k] for r in out])) for k in out[0]}
 
 
+def twin_on_grid(policy, cfg_kwargs: dict, distances, *, zero: bool, steps: int = 200,
+                  num_envs: int = 128, seeds=(1, 2, 3)) -> tuple[float, float]:
+    """The twin column scored at the *same* distances as the MuJoCo column (goal §22: one question).
+
+    Without this the two columns sample different distance sets: the twin draws every environment's range
+    continuously (``distance_m`` 0.4-7.7 m plus the far bucket) while MuJoCo takes one distance per run
+    through ``distance_mix``.  Measured 2026-09-25 on the Static row: the twin's own draw reads 0.762, the
+    *same* twin on the four-point grid reads 0.826, and the harness is insensitive to grid coarseness
+    (baseline 0.903 over four points, 0.904 over twelve) -- so much of what looked like a base gap was the
+    two columns asking about different distances.  The twin also has a point-blank regime the grid does not
+    sample (0.4-0.65 m: base 0.32-0.88), which is why its continuous draw reads harder.
+
+    Returns ``(hit_rate, hits_per_episode)``, both equal-weight means over ``distances``.
+    """
+
+    rates, per_episode = [], []
+    saved = (getattr(twin_run, "near_frac", 0.0), getattr(twin_run, "far_frac", 0.0),
+             getattr(twin_zero, "near_frac", 0.0), getattr(twin_zero, "far_frac", 0.0))
+    twin_run.near_frac = twin_zero.near_frac = 0.0
+    twin_run.far_frac = twin_zero.far_frac = 0.0
+    if not hasattr(twin_run, "base_lead"):          # direct calls outside main() (probes, tests)
+        twin_run.base_lead = twin_zero.base_lead = "ring_track"
+    try:
+        for distance in distances:
+            kwargs = dict(cfg_kwargs, distance_m=(float(distance), float(distance)))
+            if zero:
+                rates.append(twin_zero(policy, kwargs, steps=steps, num_envs=num_envs, seeds=seeds))
+            else:
+                row = twin_run(policy, kwargs, steps=steps, num_envs=num_envs, seeds=seeds)
+                rates.append(float(row["hit_rate"]))
+                per_episode.append(float(row["hits_per_episode"]))
+    finally:
+        (twin_run.near_frac, twin_run.far_frac,
+         twin_zero.near_frac, twin_zero.far_frac) = saved
+    hits = float(np.mean(per_episode)) if per_episode else float("nan")
+    return float(np.mean(rates)), hits
+
+
 def twin_zero(policy, cfg_kwargs: dict, steps: int = 200, num_envs: int = 128, seeds=(1, 2, 3)):
     inner = rl_action_fn(policy, memory=True)
 
@@ -175,6 +213,8 @@ def render_markdown(data: dict) -> str:
         f"基座 `{scored.get('base_lead', '?')}`、距离桶 near/far = "
         f"{float(scored.get('near_frac', 0.0)):g}/{float(scored.get('far_frac', 0.0)):g}"
         "（必须与训练一致）；两引擎同一冻结策略、同一门控、同一弹丸模型。", "",
+        ("twin 侧按与 MuJoCo 列**相同的距离网格**逐点评分（等权平均）" if scored.get("twin_on_grid")
+         else "twin 侧每个环境按训练分布自行抽距离") + "；"
         f"twin 侧 = 3 评估种子 x 128 环境 x 200 步；MuJoCo 侧 = {len(seeds)} 个种子 x "
         f"{float(scored.get('mujoco_seconds', 0.0)):g} s（每行 ~30-50 发，单种子噪声约 ±0.15，故取均值）。",
         "",
@@ -219,6 +259,11 @@ def main(argv=None) -> int:
                          "measured at 5 m only and the two engines no longer get the same question.")
     ap.add_argument("--base_lead", default="ring", choices=("cv", "ring", "ring_track"),
                     help="base the policy corrects; must match training")
+    ap.add_argument("--twin-on-grid", action="store_true",
+                    help="score the twin at the *same* distances as the MuJoCo column (equal-weight mean) "
+                         "instead of letting each twin environment draw its own range.  The two columns only "
+                         "describe one scenario when they sample the same distances: measured on the Static "
+                         "row, the twin's own draw reads 0.762 where the four-point grid reads 0.826")
     ap.add_argument("--distance-mix", action="store_true",
                     help="score MuJoCo over the twin's own range mix (log-uniform quantiles of its "
                          "base/near/far buckets) instead of the single --mujoco_distances list")
@@ -250,8 +295,13 @@ def main(argv=None) -> int:
     rows = scenario_rows()
     data: dict = {}
     for name, twin_kwargs, mj_kwargs in rows:
-        t_hit = twin_run(policy, twin_kwargs)
-        t_zero = twin_zero(policy, twin_kwargs)
+        if args.twin_on_grid:
+            t_hit_rate, t_hits = twin_on_grid(policy, twin_kwargs, args.mujoco_distances, zero=False)
+            t_hit = {"hit_rate": t_hit_rate, "hits_per_episode": t_hits}
+            t_zero = twin_on_grid(policy, twin_kwargs, args.mujoco_distances, zero=True)[0]
+        else:
+            t_hit = twin_run(policy, twin_kwargs)
+            t_zero = twin_zero(policy, twin_kwargs)
         if mj_kwargs is None:
             mj_hit = mj_zero = None
         else:
@@ -285,7 +335,8 @@ def main(argv=None) -> int:
                            "far_frac": args.far_frac, "mujoco_seconds": args.mujoco_seconds,
                            "mujoco_seeds": list(args.mujoco_seeds),
                            "mujoco_distances": list(args.mujoco_distances),
-                           "checkpoint": str(args.checkpoint), "onnx": str(args.onnx)}
+                           "checkpoint": str(args.checkpoint), "onnx": str(args.onnx),
+                           "twin_on_grid": bool(args.twin_on_grid)}
     out = Path(args.out)
     md_path = out.with_suffix(".md")
     json_path = out.with_suffix(".json")

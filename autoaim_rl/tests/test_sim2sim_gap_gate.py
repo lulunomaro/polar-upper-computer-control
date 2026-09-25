@@ -1,5 +1,9 @@
 """The section 22 gate has to use the *configured* budget, not whichever number a reader assumes.
 
+The committed table is re-judged here rather than trusted: it read ``exit 1`` (Static -0.311) until
+2026-09-25, when the ring tracker's rate bug and the twin/MuJoCo distance-grid mismatch were both fixed;
+it is inside the budget now, with 0.004 of margin on Static, and this test fails if it drifts back out.
+
 Measured 2026-09-25: ``configs/evaluation.yaml`` has carried ``acceptance.sim2sim_gap_max: 0.15`` since
 it was written and nothing read it, while the twelve-row analysis was quoted against 0.07 and 0.10 at
 different times in this session -- thresholds that change the verdict (under 0.15 only ``Spin + move``
@@ -42,7 +46,13 @@ def test_the_committed_table_is_judged_and_the_twin_only_row_is_skipped(capsys):
     assert "11 comparable rows" in out
     assert "no MuJoCo counterpart" in out and "High inertia" in out
     assert "scored_with" not in out, "the protocol block is metadata, not a scenario row"
-    assert code == 1
+    # 2026-09-25 later: the tracker fix (RING_TRACK_RATE_20260925.md) and the distance-grid fix
+    # (SIM2SIM_DISTANCE_GRID_20260925.md) brought every comparable row inside the configured budget, so
+    # the committed table now *passes* -- the assertion is that it is judged, not that it is red.  The
+    # margins are thin (Static -0.146 against 0.15, High latency +0.142), which is why the doc says so.
+    assert code == 0, out
+    assert "OUT OF BUDGET" not in out
+    assert "every comparable row inside the budget" in out
     for row in ("Translation", "Spin + move", "10 rad/s spin"):
         assert row in out
 
