@@ -115,6 +115,47 @@ def twin_zero(policy, cfg_kwargs: dict, steps: int = 200, num_envs: int = 128, s
     return float(np.mean(out))
 
 
+def scenario_rows() -> list:
+    """The section 22 scenario list, in one place.
+
+    The acceptance table and the engine-difference report have to describe the same rows; the list
+    used to live inside ``main``, which is exactly the shape that drifts.  Each entry is
+    ``(name, twin cfg kwargs, MuJoCo kwargs or None for the twin-only row)``.
+    """
+
+    rows = [
+        ("Static", {"spin_rad_s": (0.0, 0.0)}, dict(spin_rad_s=0.0)),
+        # both sides must describe the SAME target: the independent engine's (0, v, 0) is a purely
+        # lateral constant velocity, so the twin's speed is pinned to it and its heading band closed to
+        # zero.  Without this the twin sampled 0.5-5 m/s (mean 2.75) against a fixed 1.5 m/s, and the
+        # row's gap mixed a scenario difference into what reads as an engine difference -- measured:
+        # aligning them does NOT close the gap (0.083 twin against 0.223 MuJoCo at 1.5 m/s), so the
+        # twins weakness is real, but the number has to mean one scenario either way.
+        ("Translation", {"spin_rad_s": (0.0, 0.0), "target_motion": "cv",
+                         "target_speed_mps": (1.5, 1.5), "target_heading_band_deg": 0.0},
+         dict(spin_rad_s=0.0, target_velocity_mps=(0.0, 1.5, 0.0))),
+        ("5 rad/s spin", {"spin_rad_s": (5.0, 5.0)}, dict(spin_rad_s=5.0)),
+        ("10 rad/s spin", {"spin_rad_s": (10.0, 10.0)}, dict(spin_rad_s=10.0)),
+        ("15 rad/s spin", {"spin_rad_s": (15.0, 15.0)}, dict(spin_rad_s=15.0)),
+        ("20 rad/s spin", {"spin_rad_s": (20.0, 20.0)}, dict(spin_rad_s=20.0)),
+        ("Spin + move", {"spin_rad_s": (10.0, 10.0), "target_motion": "cv",
+                         "target_speed_mps": (1.0, 1.0), "target_heading_band_deg": 0.0},
+         dict(spin_rad_s=10.0, target_velocity_mps=(0.0, 1.0, 0.0))),
+        ("Spin reversal", {"spin_rad_s": (5.0, 5.0), "spin_flip_per_s": 1.0},
+         dict(spin_rad_s=5.0, spin_accel_rad_s2=-5.0)),
+        ("PnP dropout 10%", {"spin_rad_s": (10.0, 10.0), "dropout_p": 0.10},
+         dict(spin_rad_s=10.0, dropout_p=0.10)),
+        ("High latency 120 ms", {"spin_rad_s": (10.0, 10.0), "min_latency_s": 0.12,
+                                 "max_latency_s": 0.12},
+         dict(spin_rad_s=10.0, latency_ms=120.0)),
+        ("Low bullet speed 18 m/s", {"spin_rad_s": (10.0, 10.0), "bullet_speed_mps": 18.0},
+         dict(spin_rad_s=10.0, bullet_speed_mps=18.0)),
+        ("High inertia (0.7-1.3x, twin only)", {"spin_rad_s": (10.0, 10.0), "dr_extra": True},
+         None),
+    ]
+    return rows
+
+
 def render_markdown(data: dict) -> str:
     """The markdown view of a table JSON, and the only place the .md is produced from.
 
@@ -204,36 +245,7 @@ def main(argv=None) -> int:
     policy = RecurrentActorCritic(NetworkCfg(**payload["network"]))
     policy.load_state_dict(payload["policy"])
     policy.eval()
-    rows = [
-        ("Static", {"spin_rad_s": (0.0, 0.0)}, dict(spin_rad_s=0.0)),
-        # both sides must describe the SAME target: the independent engine's (0, v, 0) is a purely
-        # lateral constant velocity, so the twin's speed is pinned to it and its heading band closed to
-        # zero.  Without this the twin sampled 0.5-5 m/s (mean 2.75) against a fixed 1.5 m/s, and the
-        # row's gap mixed a scenario difference into what reads as an engine difference -- measured:
-        # aligning them does NOT close the gap (0.083 twin against 0.223 MuJoCo at 1.5 m/s), so the
-        # twins weakness is real, but the number has to mean one scenario either way.
-        ("Translation", {"spin_rad_s": (0.0, 0.0), "target_motion": "cv",
-                         "target_speed_mps": (1.5, 1.5), "target_heading_band_deg": 0.0},
-         dict(spin_rad_s=0.0, target_velocity_mps=(0.0, 1.5, 0.0))),
-        ("5 rad/s spin", {"spin_rad_s": (5.0, 5.0)}, dict(spin_rad_s=5.0)),
-        ("10 rad/s spin", {"spin_rad_s": (10.0, 10.0)}, dict(spin_rad_s=10.0)),
-        ("15 rad/s spin", {"spin_rad_s": (15.0, 15.0)}, dict(spin_rad_s=15.0)),
-        ("20 rad/s spin", {"spin_rad_s": (20.0, 20.0)}, dict(spin_rad_s=20.0)),
-        ("Spin + move", {"spin_rad_s": (10.0, 10.0), "target_motion": "cv",
-                         "target_speed_mps": (1.0, 1.0), "target_heading_band_deg": 0.0},
-         dict(spin_rad_s=10.0, target_velocity_mps=(0.0, 1.0, 0.0))),
-        ("Spin reversal", {"spin_rad_s": (5.0, 5.0), "spin_flip_per_s": 1.0},
-         dict(spin_rad_s=5.0, spin_accel_rad_s2=-5.0)),
-        ("PnP dropout 10%", {"spin_rad_s": (10.0, 10.0), "dropout_p": 0.10},
-         dict(spin_rad_s=10.0, dropout_p=0.10)),
-        ("High latency 120 ms", {"spin_rad_s": (10.0, 10.0), "min_latency_s": 0.12,
-                                 "max_latency_s": 0.12},
-         dict(spin_rad_s=10.0, latency_ms=120.0)),
-        ("Low bullet speed 18 m/s", {"spin_rad_s": (10.0, 10.0), "bullet_speed_mps": 18.0},
-         dict(spin_rad_s=10.0, bullet_speed_mps=18.0)),
-        ("High inertia (0.7-1.3x, twin only)", {"spin_rad_s": (10.0, 10.0), "dr_extra": True},
-         None),
-    ]
+    rows = scenario_rows()
     data: dict = {}
     for name, twin_kwargs, mj_kwargs in rows:
         t_hit = twin_run(policy, twin_kwargs)
