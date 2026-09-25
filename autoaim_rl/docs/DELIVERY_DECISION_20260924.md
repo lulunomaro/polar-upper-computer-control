@@ -38,11 +38,15 @@ Evidence: `V47_WARM_RECIPE_20260924.md` (four-seed table), `V44_FAR_20260924.md`
 **Correction (same day, after measuring it in the second engine): the four-member ensemble must not be
 shipped as built.**  Two of its members are dead in MuJoCo -- `v46_warmfire_s11` fires 38-44 shots and
 hits none, `v47_warmfire_s3` never opens the gate -- while reading 25.18 and 23.10 hits/episode in the
-twin, and they drag the ensemble below its best member on every row (MuJoCo 0.578 / 0.325 / 0.366
-against `v47_warmfire_s5`'s 0.722 / 0.537 / 0.439).  **Members must be screened in the engine that
+twin, and they drag the ensemble below its best member on every row (MuJoCo 0.458 / 0.329 / 0.292
+against `v47_warmfire_s5`'s 0.909 / 0.397 / 0.416 on the corrected harness).  **Members must be screened in the engine that
 matters**: `scripts/eval_ensemble_mujoco.py` now prints a KEEP/DROP screen, and the filtered
 three-member composition (incumbent + `v47_warmfire_s5` + `v46_warmfire_s7`) is the shippable one:
-MuJoCo 0.646 / 0.481 / 0.540, twin 27.94 hits/episode.  Details in `ENSEMBLE_WARM4_20260924.md`.
+MuJoCo 0.892 / 0.411 / 0.444 (static worse than the best member, both spin rows better), twin 27.94
+hits/episode.  Details in `ENSEMBLE_WARM4_20260924.md`, including the 2026-09-25 re-measurement: the
+"ensembles are always dominated" half of this paragraph does not survive the corrected harness -- what is
+left is that the delivered single arm is best-or-tied except for a 0.038 deficit on 10 rad/s, which is inside
+the sampling noise and is why the single arm still ships.
 
 This also strengthens the case for `v47_warmfire_s5` on its own: it is the only member that is top-tier
 in *both* engines (twin 28.29, MuJoCo 0.722 / 0.537 / 0.439).

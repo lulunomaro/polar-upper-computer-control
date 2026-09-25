@@ -35,9 +35,9 @@ The twin numbers above are not the whole story.  The same combination rule run t
 
 | spin | ensemble | `v47_s5` | `v46_s7` | `v46_s11` | `v47_s3` |
 |---|---|---|---|---|---|
-| 0 | 0.578 | **0.722** | 0.387 | **0.000** | **0.000** |
-| 10 | 0.325 | **0.537** | 0.440 | **0.000** | **0.000** |
-| 20 | 0.366 | 0.439 | **0.588** | **0.000** | **0.000** |
+| 0 | 0.458 | **0.909** | 0.000 | **0.000** | **0.000** |
+| 10 | 0.329 | **0.397** | 0.233 | **0.000** | **0.000** |
+| 20 | 0.292 | 0.416 | **0.431** | **0.000** | **0.000** |
 
 Two of the four members are dead in the independent engine while reading 25.18 and 23.10 hits/episode in
 the twin:
@@ -48,8 +48,8 @@ the twin:
   0 shots), i.e. its aim never gets inside the 3 deg window.
 
 They drag the ensemble below its best member on every row.  Filtering them out -- the incumbent plus
-`v47_s5` and `v46_s7` -- gives a *competitive* ensemble instead: **0.646 / 0.481 / 0.540**, beating the
-incumbent on two rows and the best member on one.
+`v47_s5` and `v46_s7` -- gives *0.892 / 0.411 / 0.444*: worse than the best member on static, better on the
+two spin rows.
 
 Rule that follows, and that `eval_ensemble_mujoco.py` now prints as a KEEP/DROP screen: **members must be
 screened in the engine that matters.**  The twin score cannot filter -- it rated two MuJoCo-dead
@@ -75,3 +75,5 @@ $PY scripts/eval_ensemble.py --checkpoints checkpoints/best_actor_v47_warmfire_s
     checkpoints/best_actor_v47_warmfire_s3.pt --base_lead ring_track --ood \
     --out evaluation/reports/eval_ensemble_warm4.json
 ```
+
+**2026-09-25 复测（评估侧四处修复之后）**：这一族结论里**一半要改**。绝对值全部变了——当时的 harness 还有三处内容级缺陷（非新帧清零前导、传感器在测相机看不见的板、把目标冻结在发射时刻）外加丢帧率与训练分布不一致（0% vs 2%）。**仍然成立**：warm4 的四个成员里有两个在独立引擎里是死的（`v46_s11`/`v47_s3` 三行 0.000），四臂均值因此被拖到 0.458/0.329/0.292（最好成员 0.909/0.397/0.416），所以"成员必须在真正要用的引擎里筛选"这条不变。**不再成立**："集成在每一行都低于最好成员"。筛选后的组合是分行权衡而非被支配——{s5,s13} 0.921/0.344/0.328（静止 +0.012，10/20 更差）、{s5,s13,s7} 0.892/0.411/0.444（静止 −0.017，10/20 更好 +0.014/+0.028）、六臂 0.909/0.435/0.417（静止持平、10 rad/s +0.038、20 rad/s 持平）。也就是说交付单臂的理由现在落在**抽样噪声（±0.03–0.08）与部署复杂度（多个 ONNX + 多数表决 + 路由）**上，而不是"集成一定更差"。

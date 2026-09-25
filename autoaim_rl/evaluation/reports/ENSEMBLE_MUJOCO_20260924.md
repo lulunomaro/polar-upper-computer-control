@@ -4,17 +4,17 @@ The delivered recipe's seeds disagree in *which regime* they are strong:
 
 | policy | MuJoCo static | 10 rad/s | 20 rad/s | twin hits/ep |
 |---|---|---|---|---|
-| delivered `v47_warmfire_s5` | **0.722** | **0.537** | 0.439 | 28.29 |
-| `v54_delivered_s13` (new seed, gate 9/9) | **0.736** | 0.434 | 0.423 | 25.74 |
-| `v46_warmfire_s7` (far specialist) | 0.387 | 0.440 | **0.588** | 27.74 |
+| delivered `v47_warmfire_s5` | **0.909** | 0.397 | 0.416 | 28.29 |
+| `v54_delivered_s13` (new seed, gate 9/9) | 0.902 | 0.295 | 0.400 | 25.74 |
+| `v46_warmfire_s7` (far specialist) | 0.000 | 0.233 | **0.431** | 27.74 |
 
 So the obvious move was to ensemble them (`scripts/eval_ensemble_mujoco.py`, mean of the members'
 hit-point corrections, majority trigger, one hidden state per member, 3 seeds x 6 s):
 
 | combination | static | 10 rad/s | 20 rad/s |
 |---|---|---|---|
-| {s5, s13} | 0.691 | 0.405 | **0.529** |
-| {s5, s13, s7} | 0.591 | 0.425 | 0.502 |
+| {s5, s13} | **0.921** | 0.344 | 0.328 |
+| {s5, s13, s7} | 0.892 | **0.411** | **0.444** |
 
 ## Reading
 
@@ -47,3 +47,5 @@ $PY scripts/eval_ensemble_mujoco.py --onnx exports/actor.onnx exports/actor_v54_
     exports/actor_v46_warmfire_s7.onnx --base_lead ring_track \
     --out evaluation/reports/ensemble_s5_s13_s7_mujoco.json
 ```
+
+**2026-09-25 复测（评估侧四处修复之后）**：这一族结论里**一半要改**。绝对值全部变了——当时的 harness 还有三处内容级缺陷（非新帧清零前导、传感器在测相机看不见的板、把目标冻结在发射时刻）外加丢帧率与训练分布不一致（0% vs 2%）。**仍然成立**：warm4 的四个成员里有两个在独立引擎里是死的（`v46_s11`/`v47_s3` 三行 0.000），四臂均值因此被拖到 0.458/0.329/0.292（最好成员 0.909/0.397/0.416），所以"成员必须在真正要用的引擎里筛选"这条不变。**不再成立**："集成在每一行都低于最好成员"。筛选后的组合是分行权衡而非被支配——{s5,s13} 0.921/0.344/0.328（静止 +0.012，10/20 更差）、{s5,s13,s7} 0.892/0.411/0.444（静止 −0.017，10/20 更好 +0.014/+0.028）、六臂 0.909/0.435/0.417（静止持平、10 rad/s +0.038、20 rad/s 持平）。也就是说交付单臂的理由现在落在**抽样噪声（±0.03–0.08）与部署复杂度（多个 ONNX + 多数表决 + 路由）**上，而不是"集成一定更差"。
