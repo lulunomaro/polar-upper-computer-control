@@ -1,0 +1,21 @@
+{
+  "distance_m": 4.703,
+  "seconds": 4.0,
+  "base_lead": "ring_track",
+  "twin": {
+    "shots": 30.140625,
+    "hit_rate": 0.6986202001571655,
+    "referee_hit_rate": 0.73,
+    "miss_mm_p50": 44.63850216221465,
+    "miss_mm_p90": 4402.836155197337,
+    "shots_logged": 3845
+  },
+  "mujoco": {
+    "shots": 33.0,
+    "hit_rate": 0.8787878787878788,
+    "referee_hit_rate": 0.8787878787878788,
+    "miss_mm_p50": 22.25619225927505,
+    "miss_mm_p90": 1408.709622631876,
+    "shots_logged": 99
+  }
+}

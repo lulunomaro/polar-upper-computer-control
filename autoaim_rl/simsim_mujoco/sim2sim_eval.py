@@ -163,7 +163,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  static_gate_omega: float | None = None,
                  static_gate_omega_truth: float | None = None,
                  loop_damping: float | None = None,
-                 elevation_trim_deg: float = 0.0, two_plate: bool = False) -> dict:
+                 elevation_trim_deg: float = 0.0, two_plate: bool = False,
+                 shot_log: list | None = None) -> dict:
     # goal 12 "dynamics errors": the twin's shape axis (zeta) changes how fast its closed loop may
     # overshoot, so the independent engine needs the equivalent knob.  A purely proportional
     # controller with more gain integrates further before the error reverses, so scaling the *command*
@@ -440,6 +441,15 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             # step).  ``t`` is the launch time and ``ring`` is deterministic, so the callable is exact.
             result = simulate_shot(muzzle, new_state["yaw"], new_state["pitch"], bullet_speed_mps,
                                    plates, normals, plates_fn=lambda since: ring.state(t + since))
+            if shot_log is not None:
+                # goal 21 difference report: the launch state, so this shot can be re-judged by the
+                # other engine's hit test offline instead of guessing which of the two disagreed
+                shot_log.append({"t": float(t), "muzzle": np.array(muzzle, dtype=float).tolist(),
+                                 "yaw": float(new_state["yaw"]), "pitch": float(new_state["pitch"]),
+                                 "bullet_speed_mps": float(bullet_speed_mps),
+                                 "plates": np.array(plates, dtype=float).tolist(),
+                                 "normals": np.array(normals, dtype=float).tolist(),
+                                 "engine_hit": bool(result.hit)})
             if result.hit:
                 hits += 1
                 episode_hit = True
