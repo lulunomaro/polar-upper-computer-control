@@ -139,7 +139,8 @@ def test_the_doc_axis_split_is_the_artifacts_axis_split():
     The first version quoted 0.49 -> 0.28 deg of azimuth and 0.37 -> 1.74 deg of elevation; no file in
     the repository contains those numbers.  The values the artefacts do carry are the per-seed
     ``fire_az_deg_absmean`` / ``fire_el_deg_absmean`` (about 2.6 deg of azimuth, flat, against
-    0.58 -> 1.83 deg of elevation).  The qualitative claim survives; the numbers had to be replaced.
+    0.63 -> 1.89 deg of elevation after the 2026-09-25 re-run; it was 0.58 -> 1.83 before the harness
+    fixes).  The qualitative claim survives; the numbers had to be replaced.
     """
 
     rows = _markdown_rows(_AXIS_HEADER)
@@ -157,7 +158,10 @@ def test_the_doc_axis_split_is_the_artifacts_axis_split():
         assert abs(float(cells[4]) - az) < 0.006, (gain, spin, cells[4], az)
         assert abs(float(cells[5]) - el) < 0.006, (gain, spin, cells[5], el)
         assert abs(float(cells[2]) - float(scenario["hit_rate"])) < 0.001, (gain, spin, cells[2])
-    assert rows[-1][5] == "1.83" and rows[0][5] == "0.58", "the pitch bias story changed shape"
+    # the shape, not the exact digits: elevation near 0.6 deg at the delivered gain, near 1.9 deg at the
+    # collapsed one, and all three spin rows of a gain within one rounding step of each other
+    assert abs(float(rows[0][5]) - 0.63) < 0.01 and abs(float(rows[-1][5]) - 1.89) < 0.01, "the pitch bias story changed shape"
+    assert len({rows[-3][5], rows[-2][5], rows[-1][5]}) <= 2, "the three spin rows must share one bias"
 
 
 def test_the_shape_scores_say_which_shape_they_were_measured_at():

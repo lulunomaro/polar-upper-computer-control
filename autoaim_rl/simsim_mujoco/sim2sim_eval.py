@@ -123,7 +123,7 @@ def aggregate(runs: list[dict]) -> dict:
                           if any(r.get("shots_per_hit") for r in runs) else None),
         "time_to_first_hit_s": float(np.nanmean([
             r["time_to_first_hit_s"] if r.get("time_to_first_hit_s") is not None else float("nan")
-            for r in runs])),
+            for r in runs])) if any(r.get("time_to_first_hit_s") is not None for r in runs) else None,
         "tracking_error_deg": float(np.nanmean([r.get("tracking_error_deg", float("nan"))
                                                 for r in runs])),
         "tracking_error_deg_p95": float(np.nanmean([
