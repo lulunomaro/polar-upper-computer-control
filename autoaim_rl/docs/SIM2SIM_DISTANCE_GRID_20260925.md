@@ -63,6 +63,9 @@ harness baseline 在同 4 点：1.000 / 0.993 / 0.916 / 0.700。
   （A2/C1b/A3，等你拍板），目标是把 Static 的修正做成不打折（≥0.82）。
 * 这一行曾经是 −0.311：上一轮的 tracker 缺陷贡献 +0.125（`RING_TRACK_RATE_20260925.md`），本轮的距离
   网格贡献 +0.040，剩下的 −0.146 是**同距离下真实的引擎差**（基座 0.826 对 0.902）。
+* **同类不对称还有一处没修**：`eval_best_actor.json`（§19 对照 + 它的 MuJoCo 块）仍是"twin 连续抽距离、
+  MuJoCo 打 4 点"的老口径（`scripts/eval_checkpoint.py --mujoco_distance_mix`）。它不喂门禁，但读它的
+  `sim2sim_report.md` 里那三行 gap 同样带着这个偏差；下一次动那条链时应与本次一样逐点对齐。
 
 ## 复现
 
