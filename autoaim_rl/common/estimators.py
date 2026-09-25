@@ -275,3 +275,124 @@ class IdPhaseEstimator:
             self._rate = robust_slope(times, phases, min_samples=self.min_samples,
                                       outlier_mad=self.outlier_mad, max_rate_rad_s=self.max_rate)
         return self._rate
+
+class BatchedIdPhaseEstimator:
+    """The tensor twin of :class:`IdPhaseEstimator`: one id-carrying rate per environment, vectorised.
+
+    The twin runs thousands of environments, so the scalar estimator's Python loop is not usable there, and
+    the regime gate has to read the *same* channel the deployment bridge does (goal §3: one implementation,
+    two spellings).  Same window, same id-derived phase, same robust re-fit after dropping MAD outliers --
+    :func:`tests.test_estimators` compares the two on one stream and requires them to agree.
+
+    The phases are float32 tensors, so the agreement with the scalar version is ~1e-6 rather than exact.
+    """
+
+    def __init__(self, num_envs: int, device, spacing: float = math.pi / 2.0, window: int = 10,
+                 min_samples: int = 4, outlier_mad: float = 3.0, max_rate_rad_s: float = 40.0) -> None:
+        import torch
+
+        if window < min_samples:
+            raise ValueError("window must be >= min_samples")
+        if spacing <= 0.0:
+            raise ValueError("spacing must be positive")
+        self._torch = torch
+        self.spacing = float(spacing)
+        self.window = int(window)
+        self.min_samples = int(min_samples)
+        self.outlier_mad = float(outlier_mad)
+        self.max_rate = float(max_rate_rad_s)
+        self.num_envs = int(num_envs)
+        self.device = device
+        self._t = torch.zeros((num_envs, self.window), device=device)
+        self._p = torch.zeros((num_envs, self.window), device=device)
+        self._count = torch.zeros(num_envs, dtype=torch.long, device=device)
+        self._next = torch.zeros(num_envs, dtype=torch.long, device=device)
+        self._phase = torch.zeros(num_envs, device=device)
+        self._started = torch.zeros(num_envs, dtype=torch.bool, device=device)
+        self.rate = torch.zeros(num_envs, device=device)
+
+    @property
+    def ready(self):
+        """Per environment: the window holds at least ``min_samples`` frames, so `rate` is a fit."""
+
+        return self._count >= self.min_samples
+
+    def reset(self, mask=None) -> None:
+        torch = self._torch
+        if mask is None:
+            self._count.zero_()
+            self._next.zero_()
+            self._phase.zero_()
+            self._started.zero_()
+            self.rate.zero_()
+            return
+        self._count[mask] = 0
+        self._next[mask] = 0
+        self._started[mask] = False
+        self.rate[mask] = 0.0
+
+    def update(self, t, armor_yaw, index, mask=None):
+        """One detection per environment that has one: ``(t, armor_yaw, index)``, shape ``(n,)``.
+
+        ``mask`` selects which environments actually received a detection this frame (the twin's camera
+        fires on ~1/3 of its control ticks and per environment); the others keep the phase, the window and
+        the rate they had.
+        """
+
+        torch = self._torch
+        rows = torch.arange(self.num_envs, device=self.device)
+        m = torch.ones_like(self._started) if mask is None else mask
+        raw = torch.remainder(armor_yaw - index.to(armor_yaw.dtype) * self.spacing + math.pi,
+                              2.0 * math.pi) - math.pi
+        current = torch.remainder(self._phase + math.pi, 2.0 * math.pi) - math.pi
+        step = torch.remainder(raw - current + math.pi, 2.0 * math.pi) - math.pi
+        fresh_phase = self._phase + step
+        # the first detection of an environment seeds the phase outright (as the scalar one does)
+        self._phase = torch.where(m & self._started, fresh_phase, torch.where(m, raw, self._phase))
+        self._started = self._started | m
+
+        slot = self._next[:, None]
+        written_t = self._t.gather(1, slot).squeeze(1)
+        written_p = self._p.gather(1, slot).squeeze(1)
+        self._t = self._t.scatter(1, slot, torch.where(m, t, written_t)[:, None])
+        self._p = self._p.scatter(1, slot, torch.where(m, self._phase, written_p)[:, None])
+        self._next = torch.where(m, (self._next + 1) % self.window, self._next)
+        self._count = torch.where(m, (self._count + 1).clamp_max(self.window), self._count)
+
+        ready = self._count >= self.min_samples
+        if not bool(ready.any()):
+            return self.rate
+        # the window's unwritten slots hold zeros; they must not enter the fit (a four-sample window read
+        # 6.73 rad/s against the scalar's 5.00 until this mask existed)
+        slots = torch.arange(self.window, device=self.device)[None, :]
+        valid = (slots < self._count[:, None]) & m[:, None]
+        times = self._t - t[:, None]
+        phases = self._p - self._phase[:, None]
+        weights = valid.to(times.dtype)
+        slope = self._slope(times, phases, weights=weights)
+        residuals = phases - slope[:, None] * times
+        residuals = torch.where(valid, residuals, torch.zeros_like(residuals))
+        median = residuals.median(dim=1).values
+        mad = (residuals - median[:, None]).abs().median(dim=1).values
+        keep = torch.where(mad[:, None] > 1e-9,
+                           (residuals - median[:, None]).abs() <= self.outlier_mad * mad[:, None],
+                           torch.ones_like(residuals, dtype=torch.bool))
+        weights = (keep & valid).to(times.dtype)
+        enough = weights.sum(dim=1) >= self.min_samples
+        refit = self._slope(times, phases, weights=weights)
+        new_rate = torch.where(enough, refit, slope).clamp(-self.max_rate, self.max_rate)
+        self.rate = torch.where(m & ready, new_rate, self.rate)
+        return self.rate
+
+    def _slope(self, times, phases, weights=None):
+        torch = self._torch
+        w = torch.ones_like(times) if weights is None else weights
+        n = w.sum(dim=1).clamp_min(1e-6)
+        mean_t = (w * times).sum(dim=1) / n
+        mean_p = (w * phases).sum(dim=1) / n
+        dt = times - mean_t[:, None]
+        dp = phases - mean_p[:, None]
+        denom = (w * dt * dt).sum(dim=1)
+        numer = (w * dt * dp).sum(dim=1)
+        return torch.where(denom > 1e-12, numer / denom.clamp_min(1e-12),
+                           torch.zeros_like(denom))

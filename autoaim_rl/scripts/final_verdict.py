@@ -49,7 +49,22 @@ def main(argv=None) -> int:
     ap.add_argument("--distance_mix", action="store_true",
                     help="forward --distance-mix to the section 22 table: score MuJoCo over the twin's "
                          "own range mix instead of a single distance")
+    # The deployment regime rule lives in configs/deployment.yaml, so an acceptance run has to score it --
+    # both columns and both bundles -- or the verdict describes a chain the robot does not run.
+    ap.add_argument("--static_gate_omega", type=float, default=None,
+                    help="score with the deployment regime rule on (shipped: 0.5 rad/s, 0.2 s dwell, id "
+                         "channel); unset scores the pre-2026-09-26 world")
+    ap.add_argument("--static_gate_dwell_s", type=float, default=0.2)
+    ap.add_argument("--gate_estimator", default="id", choices=("id", "naive"))
     args = ap.parse_args(argv)
+    gate_eval = ([] if args.static_gate_omega is None else
+                 ["--static_gate_omega", str(args.static_gate_omega),
+                  "--static_gate_dwell_s", str(args.static_gate_dwell_s),
+                  "--static_gate_estimator", "id" if args.gate_estimator == "id" else "tracker"])
+    gate_table = ([] if args.static_gate_omega is None else
+                  ["--static_gate_omega", str(args.static_gate_omega),
+                   "--static_gate_dwell_s", str(args.static_gate_dwell_s),
+                   "--gate_estimator", args.gate_estimator])
     tag = Path(args.checkpoint).stem
     parts = [f"# FINAL VERDICT -- {tag}", "",
              f"checkpoint `{args.checkpoint}`, onnx `{args.onnx}`, base_lead `{args.base_lead}`, "
@@ -60,6 +75,7 @@ def main(argv=None) -> int:
                    "--near_frac", str(args.near_frac), "--far_frac", str(args.far_frac),
                    *(["--mujoco_distance_mix"] if args.mujoco_distance_mix else []),
                    *(["--twin_on_grid"] if args.twin_on_grid else []),
+                   *gate_eval,
                    "--out", f"evaluation/reports/eval_{tag}.json"]).strip(), "```", ""]
     parts += ["## 2. Privileged-aim ceiling (analysis only)", "```",
               run([PY, "scripts/oracle_ceiling.py", "--checkpoint", args.checkpoint,
@@ -85,6 +101,7 @@ def main(argv=None) -> int:
                        "--mujoco_seconds", str(args.mujoco_seconds),
                        *(["--distance-mix"] if args.distance_mix else []),
                        *(["--twin-on-grid"] if args.twin_on_grid else []),
+                       *gate_table,
                        "--out", f"evaluation/reports/sim2sim_acceptance_{tag}.md"]).strip(),
                   "```", ""]
     out = ROOT / "evaluation" / "reports" / "FINAL_VERDICT.md"

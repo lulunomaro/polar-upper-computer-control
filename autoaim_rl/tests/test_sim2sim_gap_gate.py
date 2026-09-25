@@ -2,7 +2,10 @@
 
 The committed table is re-judged here rather than trusted: it read ``exit 1`` (Static -0.311) until
 2026-09-25, when the ring tracker's rate bug and the twin/MuJoCo distance-grid mismatch were both fixed;
-it is inside the budget now, with 0.004 of margin on Static, and this test fails if it drifts back out.
+2026-09-26 then put the deployment regime rule (``configs/deployment.yaml`` -> ``regime``) into *both*
+columns, which is what the robot actually runs -- that moved Static to -0.114, i.e. 0.036 of margin (the
+gate-off control at ``sim2sim_acceptance_best_actor_gate_off.json`` sits at 0.004), and the tightest row is
+now High latency at +0.145.  This test fails if any comparable row drifts back out.
 
 Measured 2026-09-25: ``configs/evaluation.yaml`` has carried ``acceptance.sim2sim_gap_max: 0.15`` since
 it was written and nothing read it, while the twelve-row analysis was quoted against 0.07 and 0.10 at

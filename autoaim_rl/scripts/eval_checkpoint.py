@@ -201,6 +201,13 @@ def main(argv=None) -> int:
                     help="anchor the ring tracker's coast at the measurement's exposure time instead of the "
                          "tick it arrived on (docs/LATENCY_CURVE_20260926.md: the base's latency swing drops "
                          "from 0.155 to 0.062 and the 30 ms dip rises 0.316 -> 0.409)")
+    ap.add_argument("--static_gate_omega", type=float, default=None,
+                    help="model the deployment regime rule (configs/deployment.yaml -> regime) on the twin "
+                         "side: while the estimated ring rate stays below this for --static_gate_dwell_s the "
+                         "learned correction is dropped.  Unset scores the pre-2026-09-26 world")
+    ap.add_argument("--static_gate_dwell_s", type=float, default=0.2)
+    ap.add_argument("--static_gate_estimator", default="id", choices=("id", "tracker"),
+                    help="'id' is the shipped plate-id channel; 'tracker' is the twin's coasting tracker")
     ap.add_argument("--command_period_s", type=float, nargs="+", default=None,
                     help="command-path hold period(s) in seconds -- the NUC's loop was measured at 19-20 Hz, "
                          "i.e. 0.05 (docs/COMMAND_PATH_20260926.md); one value or a lo hi pair")
@@ -280,7 +287,16 @@ def main(argv=None) -> int:
                                     # it was measured on: on 2026-09-24 the four eval_damping_* totals
                                     # were re-added by hand, three came out ~1 hit/episode too high, and
                                     # the headline claim had to be retracted.
-                                    "damping_ratio_range": list(_damping_range(args.damping_ratio))}}
+                                    "damping_ratio_range": list(_damping_range(args.damping_ratio)),
+                                    # the deployment regime rule, when it is modelled at all.  It has to be
+                                    # scored in *both* columns of this bundle: a gated twin against an
+                                    # ungated MuJoCo block is the "two different questions" family again.
+                                    "static_gate_omega": args.static_gate_omega,
+                                    "static_gate_dwell_s": (float(args.static_gate_dwell_s)
+                                                            if args.static_gate_omega is not None else None),
+                                    "static_gate_estimator": (args.static_gate_estimator
+                                                              if args.static_gate_omega is not None
+                                                              else None)}}
     grid: list = ([float(d) for d in args.mujoco_distances] if args.twin_on_grid else [None])
     for spin in args.spins:
         key = f"spin_{spin:g}_rad_s"
@@ -299,6 +315,9 @@ def main(argv=None) -> int:
                           command_period_s=_pair(args.command_period_s),
                           cmd_latency_s=_pair(args.cmd_latency_s),
                           ballistic_envelope=bool(args.ballistic_envelope),
+                          static_gate_omega=args.static_gate_omega,
+                          static_gate_dwell_s=float(args.static_gate_dwell_s),
+                          static_gate_estimator=str(args.static_gate_estimator),
                               spin_accel_max=float(args.spin_accel_max),
                               static_frac=float(args.static_frac),
                               dropout_p_max=float(args.dropout_p_max),
@@ -320,6 +339,11 @@ def main(argv=None) -> int:
     if args.onnx and not args.skip_mujoco and Path(args.onnx).exists():
         from simsim_mujoco.sim2sim_eval import BaselinePolicy, ForceFirePolicy, OnnxPolicy, run_scenario
 
+        # the same rule in this column as in the twin columns (see `scored_with` above)
+        gate_mj = ({} if args.static_gate_omega is None else
+                   {"static_gate_omega": args.static_gate_omega,
+                    "gate_dwell_s": args.static_gate_dwell_s,
+                    "gate_estimator": "id" if args.static_gate_estimator == "id" else "naive"})
         for spin in (0.0, 10.0, 20.0):
             key = f"spin_{spin:g}_rad_s"
             # the MuJoCo block must use the same base as the twin block, otherwise a ring_track policy
@@ -328,7 +352,7 @@ def main(argv=None) -> int:
             # average three seeds and keep the spread next to the number
             def _runs(factory, seeds=(0, 1, 2)):
                 return [run_scenario(spin, factory(), seconds=3.0, camera_hz=30.0, seed=int(s),
-                                     base_lead=args.base_lead, distance_m=float(d))
+                                     base_lead=args.base_lead, distance_m=float(d), **gate_mj)
                         for s in seeds for d in args.mujoco_distances]
 
             learned = _runs(lambda: OnnxPolicy(args.onnx))

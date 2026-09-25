@@ -8,13 +8,13 @@ checkpoint `checkpoints\best_actor.pt`, onnx `exports\actor.onnx`, base_lead `ri
 [task] this checkpoint records no task identity (pre-2026-09-25 file): the base you passed (ring_track) cannot be verified against training
 [eval] scored_with base_lead=ring_track dr_extra=False two_plate_frac=0 spin_accel_max=0 static_frac=0 target_motion=static near/far=0/0.25
 scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
-spin_0_rad_s      0.826  0.847  0.847  0.826   0.709   0.826        10.96       12.91      12.91
-spin_5_rad_s      0.352  0.396  0.396  0.392   0.371   0.392         3.91        3.75       3.75
-spin_10_rad_s     0.329  0.395  0.395  0.399   0.377   0.399         4.22        3.94       3.94
-spin_15_rad_s     0.380  0.451  0.451  0.453   0.454   0.453         4.76        4.36       4.36
-spin_20_rad_s     0.411  0.481  0.481  0.463   0.449   0.463         4.09        4.10       4.10
+spin_0_rad_s      0.838  0.847  0.847  0.826   0.784   0.826        12.04       12.91      12.91
+spin_5_rad_s      0.352  0.396  0.396  0.392   0.368   0.392         3.93        3.75       3.75
+spin_10_rad_s     0.329  0.395  0.395  0.399   0.379   0.399         4.23        3.94       3.94
+spin_15_rad_s     0.380  0.451  0.451  0.453   0.453   0.453         4.74        4.36       4.36
+spin_20_rad_s     0.411  0.481  0.481  0.463   0.447   0.463         4.11        4.10       4.10
 mujoco           learned  forced     d0
-spin_0_rad_s       0.729   0.729  0.790
+spin_0_rad_s       0.786   0.786  0.790
 spin_10_rad_s      0.365   0.365  0.346
 spin_20_rad_s      0.435   0.435  0.421
 [eval] wrote evaluation\reports\eval_best_actor.json
@@ -62,21 +62,13 @@ omega_30                  0.414    0.0%  ok
 ```
 [table] distance mix for near/far = 0/0.25: [0.655, 1.755, 4.703, 9.612]
 [task] this checkpoint records no task identity (pre-2026-09-25 file): the base you passed (ring_track) cannot be verified against training
-twin �ఴ�� MuJoCo ��**��ͬ�ľ�������**������֣���Ȩƽ������twin �� = 3 �������� x 128 ���� x 200 ����MuJoCo �� = 3 ������ x 6 s��ÿ�� ~30-50 ��������������Լ ��0.15����ȡ��ֵ����
 
-| ���� | twin ������ | twin ����0 | twin ����/�غ� | MuJoCo ������ | MuJoCo ����0 | ����� |
-|---|---|---|---|---|---|---|
-| Static | 0.709 | 0.826 | 10.96 | 0.854 | 0.902 | -0.146 |
-| Translation | 0.059 | 0.131 | 0.73 | 0.090 | 0.126 | -0.032 |
-| 5 rad/s spin | 0.371 | 0.392 | 3.91 | 0.347 | 0.335 | +0.024 |
-| 10 rad/s spin | 0.377 | 0.399 | 4.22 | 0.355 | 0.352 | +0.022 |
-| 15 rad/s spin | 0.454 | 0.453 | 4.76 | 0.400 | 0.478 | +0.054 |
-| 20 rad/s spin | 0.449 | 0.463 | 4.09 | 0.432 | 0.455 | +0.017 |
-| Spin + move | 0.152 | 0.246 | 1.56 | 0.227 | 0.228 | -0.075 |
-| Spin reversal | 0.393 | 0.407 | 4.09 | 0.351 | 0.493 | +0.042 |
-| PnP dropout 10% | 0.387 | 0.397 | 3.80 | 0.362 | 0.364 | +0.025 |
-| High latency 120 ms | 0.578 | 0.496 | 6.39 | 0.437 | 0.476 | +0.142 |
-| Low bullet speed 18 m/s | 0.390 | 0.413 | 3.87 | 0.357 | 0.406 | +0.033 |
-| High inertia (0.7-1.3x, twin only) | 0.363 | 0.368 | 3.97 | - | - | - |
-[table] wrote sim2sim_acceptance_best_actor.md and sim2sim_acceptance_best_actor.json
+[stderr]
+Traceback (most recent call last):
+  File "D:\claude2\fangzhen\refs\polar-upper-computer-control\autoaim_rl\scripts\sim2sim_acceptance_table.py", line 396, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\claude2\fangzhen\refs\polar-upper-computer-control\autoaim_rl\scripts\sim2sim_acceptance_table.py", line 390, in main
+    print("\n".join(markdown.splitlines()[4:]))
+UnicodeEncodeError: 'gbk' codec can't encode character '\u0302' in position 17: illegal multibyte sequence
 ```

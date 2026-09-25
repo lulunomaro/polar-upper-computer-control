@@ -17,7 +17,7 @@ import numpy as np                                                          # no
 
 from common.estimators import LockOnRateEstimator, RotationRateEstimator     # noqa: E402
 from probe_identity_rate import collect                                      # noqa: E402
-from common.estimators import IdPhaseEstimator
+from common.estimators import BatchedIdPhaseEstimator, IdPhaseEstimator
 from probe_rate_channel_options import collect_with_truth    # noqa: E402
 
 
@@ -228,3 +228,22 @@ def test_the_id_channel_follows_a_reversal():
     rates = [ident.update(t, yaw, index) for t, yaw, index in stream]
     tail = rates[-8:]
     assert all(rate < -10.0 for rate in tail), tail
+
+
+def test_the_batched_id_estimator_matches_the_scalar_one():
+    """The twin needs the id channel per environment (thousands of them); it has to read the same number the
+    deployment bridge's scalar `IdPhaseEstimator` does, or the regime gate becomes a third opinion."""
+
+    import torch
+
+    for spin in (0.0, 5.0, 17.0):
+        stream = _ring_stream(spin, frames=40)
+        scalar = IdPhaseEstimator()
+        batched = BatchedIdPhaseEstimator(num_envs=1, device="cpu")
+        for t, armor_yaw, index in stream:
+            scalar_rate = scalar.update(t, armor_yaw, index)
+            torch_t = torch.tensor([t])
+            batched_rate = float(batched.update(torch_t,
+                                               torch.tensor([armor_yaw]),
+                                               torch.tensor([index]))[0])
+            assert abs(batched_rate - scalar_rate) < 1e-4, (spin, t, batched_rate, scalar_rate)

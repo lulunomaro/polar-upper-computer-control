@@ -349,6 +349,16 @@ def main(argv=None) -> int:
                     help="anchor the ring tracker's coast at the measurement's exposure time instead of the "
                          "tick it arrived on (docs/LATENCY_CURVE_20260926.md: the base's latency swing drops "
                          "from 0.155 to 0.062 and the 30 ms dip rises 0.316 -> 0.409)")
+    ap.add_argument("--static_gate_omega", type=float, default=None,
+                    help="train inside the deployment regime rule: while the estimated ring rate stays below "
+                         "this for --static_gate_dwell_s the bridge drops the learned correction and flies "
+                         "the analytic base (configs/deployment.yaml -> regime; shipped 0.5 with 0.2 s).  "
+                         "Unset keeps the historical world, where every correction reaches the gimbal")
+    ap.add_argument("--static_gate_dwell_s", type=float, default=0.2,
+                    help="how long the estimate must stay low before the gate shuts (shipped: 0.2 s)")
+    ap.add_argument("--static_gate_estimator", default="id", choices=("id", "tracker"),
+                    help="which rate channel the gate reads: 'id' is the shipped plate-id one, which does "
+                         "not fold at spin; 'tracker' is the twin's coasting tracker rate")
     ap.add_argument("--command_period_s", type=float, nargs="+", default=None,
                     help="command-path hold period(s) in seconds -- the NUC's loop was measured at 19-20 Hz, "
                          "i.e. 0.05 (docs/COMMAND_PATH_20260926.md); one value or a lo hi pair")
@@ -413,6 +423,9 @@ def main(argv=None) -> int:
                       command_period_s=_pair(args.command_period_s),
                       cmd_latency_s=_pair(args.cmd_latency_s),
                       ballistic_envelope=bool(args.ballistic_envelope),
+                      static_gate_omega=args.static_gate_omega,
+                      static_gate_dwell_s=float(args.static_gate_dwell_s),
+                      static_gate_estimator=str(args.static_gate_estimator),
                       dropout_p_max=float(args.dropout_p_max),
                       two_plate_frac=float(args.two_plate_frac),
                       spin_accel_max=float(args.spin_accel_max),

@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 import torch
 
 from common.config import load_config
+from common.estimators import BatchedIdPhaseEstimator
 from common.measurement_model import FACING_COS_THRESHOLD, MAX_PLATE_RANGE_M
 
 
@@ -294,6 +295,19 @@ class ChainVecCfg:
     # twin holds the last in-envelope reference and blocks the trigger there, i.e. trains the world the robot
     # actually has.  False keeps the historical behaviour (the delivered arm's task).
     ballistic_envelope: bool = False
+    # The deployment regime rule (`configs/deployment.yaml` -> `regime`; measured in
+    # `evaluation/reports/STATIC_GATE_20260924.md`, the channel fix in `..._20260926.md`): while the
+    # *estimated* ring rate stays below `static_gate_omega` for `static_gate_dwell_s`, the bridge drops the
+    # learned correction and flies the analytic base alone (`deployment/pnp_bridge.py`).  Neither the twin's
+    # training world nor its section 22 column modelled it, so the "Static" row was answering a question the
+    # robot never asks (twin 0.543 against MuJoCo 0.854 in `evaluation/reports/sim2sim_acceptance.json`).
+    # None (default) keeps every artefact trained before 2026-09-26 bit-identical.
+    static_gate_omega: float | None = None
+    static_gate_dwell_s: float = 0.0
+    # "id" is the shipped channel: the estimator consumes the plate id, which is the one that does not fold
+    # at spin.  "tracker" reads the twin's own coasting tracker rate, i.e. the analogue of the bridge's
+    # `_lead_state["omega"]` fallback rather than a copy of its `RotationRateEstimator`.
+    static_gate_estimator: str = "id"
     # Armour-ring radius as a fraction of the nominal.  This used to be a raw u(0.92, 1.08) inside
     # reset(), which meant DR0 (dr_scale = 0, "no randomisation") still randomised it -- the one axis
     # that ignored the curriculum.  As a declared range it collapses with everything else.
@@ -342,6 +356,19 @@ class ChainVecCfg:
         if self.target_motion not in TARGET_MOTION_MODES:
             raise ValueError(f"unknown target_motion {self.target_motion!r}; "
                              f"expected one of {TARGET_MOTION_MODES}")
+        if self.static_gate_estimator not in ("id", "tracker"):
+            raise ValueError(f"unknown static_gate_estimator {self.static_gate_estimator!r}; "
+                             f"expected 'id' or 'tracker'")
+        if self.static_gate_omega is not None:
+            if not self.static_gate_omega > 0.0:
+                raise ValueError("static_gate_omega must be positive when set")
+            if self.static_gate_dwell_s < 0.0:
+                raise ValueError("static_gate_dwell_s must be >= 0")
+            # the bridge and the harness both gate only the ring bases (the analytic base is what the
+            # correction is measured against); a gate on "cv"/"none" would silently never apply
+            if self.base_lead not in ("ring", "ring_track"):
+                raise ValueError("static_gate_omega only applies to the ring bases "
+                                 f"(base_lead={self.base_lead!r})")
         for name in ("distance_m", "spin_rad_s", "depth_sigma_frac", "lateral_sigma_px",
                      "yaw_sigma_deg"):
             lo, hi = getattr(self, name)
@@ -861,6 +888,11 @@ class ChainVecEnv:
             self.trk_frame_t[idx] = self.t[idx]
             self.trk_anchor_t = getattr(self, "trk_anchor_t", self.t.clone())
             self.trk_anchor_t[idx] = self.t[idx]
+        if hasattr(self, "gate_closed_steps"):
+            # The gate's own clock, window and dwell deliberately survive a reset -- the robot's estimator
+            # is one sliding window over a continuous stream -- but the *metric* is per episode like every
+            # other number `_info()` reports.
+            self.gate_closed_steps[idx] = 0.0
         self.bullet_speed[idx] = cfg.bullet_speed_mps * (
             1.0 + cfg.bullet_speed_spread * float(cfg.dr_scale) * (2.0 * self._rand(n) - 1.0))
         self.fire_delay[idx] = s((0.0, 0.02), n)
@@ -1145,6 +1177,62 @@ class ChainVecEnv:
         return torch.where(self.meas_has_prev[:, None], ahead - self.meas[:, :3],
                            torch.zeros_like(self.meas[:, :3]))
 
+    def _apply_static_gate(self, delta: torch.Tensor) -> torch.Tensor:
+        """The bridge's static-regime rule, on the twin's own measurement channel (goal §22/§24).
+
+        ``deployment/pnp_bridge.py`` drops the learned correction -- and only the correction, never the
+        trigger -- while the *estimated* ring rate has stayed below ``static_gate_omega`` for
+        ``static_gate_dwell_s``.  The twin did not model the rule, so a policy whose correction is harmful at
+        low spin (the "Static" pathology) was scored here as if that correction reached the gimbal.  The
+        estimate is the plate-id channel, which the twin has always carried (``meas_plate_index``); before
+        the window fills, the rate falls back to the coasting tracker, as the bridge falls back to
+        ``_lead_state["omega"]`` before its estimator reports ready.
+
+        Returns the correction the gimbal actually receives.  The caller keeps the *requested* delta for the
+        correction penalties: the policy is charged for what it asks for, and the gate describes the world it
+        acts in rather than being a licence to emit corrections for free.
+
+        The gate keeps its *own* clock and never resets: the robot's estimator is one sliding window over a
+        continuous stream, while the twin's ``self.t`` restarts at every episode.  Sharing ``self.t`` would
+        mix a fresh episode's times with the previous episode's samples and turn the fit into noise (and it
+        would re-close the gate for 0.2 s on every reset of a *spinning* target, which the robot never does).
+        """
+
+        cfg = self.cfg
+        if not hasattr(self, "gate_closed"):
+            self.gate_t = torch.zeros(self.num_envs, device=self.device)
+            self.gate_low_since = torch.full((self.num_envs,), -1.0, device=self.device)
+            self.gate_closed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+            self.gate_closed_steps = torch.zeros(self.num_envs, device=self.device)
+            if cfg.static_gate_estimator == "id":
+                self.gate_est = BatchedIdPhaseEstimator(num_envs=self.num_envs, device=self.device)
+        self.gate_t = self.gate_t + cfg.dt
+        now = self.gate_t
+        tracker_rate = getattr(self, "trk_omega", None)
+        if tracker_rate is None:                      # base_lead == "ring": no coasting tracker state
+            tracker_rate = torch.zeros(self.num_envs, device=self.device)
+        if cfg.static_gate_estimator == "id":
+            # only a *fresh* frame carries a phase; `meas` keeps the last one and its plate index with it
+            self.gate_est.update(now, self.meas[:, 3], self.meas_plate_index, mask=self.meas_valid)
+            gate_rate = torch.where(self.gate_est.ready, self.gate_est.rate, tracker_rate)
+        else:
+            gate_rate = tracker_rate
+        low = gate_rate.abs() < float(cfg.static_gate_omega)
+        if cfg.static_gate_dwell_s > 0.0:
+            # the dwell is what keeps the gate open through a spin *reversal*, where the true rate really
+            # does cross zero for an instant (20 rad/s: 0.458 -> 0.409 without it, STATIC_GATE_20260926.md)
+            never = torch.full_like(self.gate_low_since, -1.0)
+            self.gate_low_since = torch.where(low & (self.gate_low_since < 0.0), now,
+                                              torch.where(low, self.gate_low_since, never))
+            low_for = torch.where(self.gate_low_since >= 0.0, now - self.gate_low_since,
+                                  torch.zeros_like(now))
+            closed = low_for >= float(cfg.static_gate_dwell_s) - 1e-12
+        else:
+            closed = low
+        self.gate_closed = closed
+        self.gate_closed_steps = self.gate_closed_steps + closed.float()
+        return torch.where(closed[:, None], torch.zeros_like(delta), delta)
+
     def _spawn_pending(self, trigger: torch.Tensor) -> torch.Tensor:
         """Arm a shot: the muzzle state is captured now, the ball leaves after ``fire_delay``."""
 
@@ -1309,11 +1397,16 @@ class ChainVecEnv:
         flight = ((self.meas[:, :3] - muzzle).norm(dim=-1, keepdim=True)
                   / self.bullet_speed[:, None])
         lead = self._base_lead(flight)
+        # The deployment regime rule the robot actually runs (`configs/deployment.yaml` -> `regime`).  Off
+        # by default: with `static_gate_omega = None` nothing below allocates state or touches the tensors.
+        gate_on = cfg.static_gate_omega is not None and cfg.base_lead in ("ring", "ring_track")
+        delta_applied = self._apply_static_gate(delta) if gate_on else delta
+        self.delta_applied = delta_applied        # what the gimbal gets; the request stays in `delta`
         fresh_valid = self.meas_valid & due
         self.meas_prev = torch.where(fresh_valid[:, None], self.meas[:, :3], self.meas_prev)
         self.meas_prev_t = torch.where(fresh_valid, self.t, self.meas_prev_t)
         self.meas_has_prev = self.meas_has_prev | fresh_valid
-        d = (self.meas[:, :3] + lead + delta) - muzzle
+        d = (self.meas[:, :3] + lead + delta_applied) - muzzle
         # A missing frame leaves ``meas`` at its reset value (0,0,0) and ``meas_valid`` False -- for a
         # target inside the armor ring no plate is visible at all.  Aiming at the origin sent the
         # reference ~46 deg down, pinned the pitch at its lower limit and charged the joint-limit
@@ -1449,7 +1542,7 @@ class ChainVecEnv:
             * (self.spin.abs() < cfg.static_spin_max_rad_s).float(),
             "rc_saturation": cfg.saturation_penalty * saturated.float(),
             "rc_joint_limit": cfg.joint_limit_penalty * charge.float(),
-            "rc_jerk": cfg.jerk_penalty * (delta - self.prev_action[:, :3]).norm(dim=-1),
+            "rc_jerk": cfg.jerk_penalty * (delta_applied - self.prev_action[:, :3]).norm(dim=-1),
             "rc_impact_shaping": cfg.impact_shaping * torch.where(
                 self.meas_valid, -self.tracking_error_deg / 90.0,
                 torch.zeros_like(self.tracking_error_deg)),
@@ -1465,7 +1558,9 @@ class ChainVecEnv:
         self.first_hit_time = torch.where(first, self.t, self.first_hit_time)
         reward = reward * cfg.reward_scale
         self.ep_reward = self.ep_reward + reward
-        self.prev_action = a
+        # The bridge builds its `previous_action` from the *post-gate* delta, so the gate has to be visible
+        # on that channel too; ungated, this is still exactly `a`.
+        self.prev_action = torch.cat((delta_applied, a[:, 3:4]), dim=-1) if gate_on else a
         obs = self._obs()
         critic_obs = self._critic_obs(obs)
         terminated = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
@@ -1510,6 +1605,10 @@ class ChainVecEnv:
              (getattr(self, "envelope_blocked",
                       torch.zeros(self.num_envs, device=self.device)).float().mean()
               if self.cfg.ballistic_envelope else torch.zeros((), device=self.device))),
+            # how much of the episode the deployment regime rule was shut for (0.0 when it is not modelled)
+            ("gate_closed_rate",
+             (getattr(self, "gate_closed_steps", torch.zeros((), device=self.device))
+              / self.step_count.clamp_min(1).float()).mean()),
             ("joint_limit_events", self.joint_limit_events.mean()),
             ("fire_while_invalid", self.fire_while_invalid.mean()),
             ("mean_episode_reward", self.ep_reward.mean()),
@@ -1530,5 +1629,3 @@ class ChainVecEnv:
         scalars += [(f"reward_{name[3:]}", getattr(self, name).mean()) for name in reward_names]
         values = torch.stack([value.reshape(()) for _, value in scalars]).tolist()
         return {name: float(value) for (name, _), value in zip(scalars, values)}
-
-

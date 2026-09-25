@@ -213,6 +213,15 @@ def render_markdown(data: dict) -> str:
         f"基座 `{scored.get('base_lead', '?')}`、距离桶 near/far = "
         f"{float(scored.get('near_frac', 0.0)):g}/{float(scored.get('far_frac', 0.0)):g}"
         "（必须与训练一致）；两引擎同一冻结策略、同一门控、同一弹丸模型。", "",
+        # Two tables that differ only in the deployment regime rule look identical without this line: the
+        # rule is what decides whether the learned correction reaches the gimbal at all, and it is set in
+        # configs/deployment.yaml, not in the policy.
+        ("部署区制门：**开**，门槛 |ω̂| < "
+         f"{float(scored.get('static_gate_omega')):g} rad/s 持续 {float(scored.get('static_gate_dwell_s')):g} s"
+         f"（通道 `{scored.get('gate_estimator')}`，configs/deployment.yaml -> regime）"
+         if scored.get("static_gate_omega") is not None else
+         "部署区制门：**关**（该表未建模 configs/deployment.yaml 的 `regime` 规则，即策略的修正无条件到达云台）"),
+        "",
         ("twin 侧按与 MuJoCo 列**相同的距离网格**逐点评分（等权平均）" if scored.get("twin_on_grid")
          else "twin 侧每个环境按训练分布自行抽距离") + "；"
         f"twin 侧 = 3 评估种子 x 128 环境 x 200 步；MuJoCo 侧 = {len(seeds)} 个种子 x "
@@ -267,6 +276,21 @@ def main(argv=None) -> int:
     ap.add_argument("--distance-mix", action="store_true",
                     help="score MuJoCo over the twin's own range mix (log-uniform quantiles of its "
                          "base/near/far buckets) instead of the single --mujoco_distances list")
+    ap.add_argument("--static_gate_omega", type=float, default=None,
+                    help="model the deployment regime rule in *both* columns: while the estimated ring "
+                         "rate stays below this for --static_gate_dwell_s the learned correction is dropped "
+                         "(configs/deployment.yaml -> regime.static_gate_omega_rad_s).  Off by default: that "
+                         "is the protocol every artefact before 2026-09-26 was scored with")
+    ap.add_argument("--static_gate_dwell_s", type=float, default=0.0,
+                    help="how long the estimate has to stay low before the gate shuts (the shipped value "
+                         "is 0.2 s; without a dwell the gate also shuts through spin reversals)")
+    ap.add_argument("--gate_estimator", default="id", choices=("id", "naive"),
+                    help="rate channel the gate reads.  'id' is the shipped one (plate id, does not fold at "
+                         "spin); 'naive' is the twin's coasting tracker rate, the analogue of the bridge's "
+                         "RotationRateEstimator rather than a copy of it")
+    ap.add_argument("--twin_only", action="store_true",
+                    help="score the twin columns only.  The MuJoCo half is the expensive one, so a paired A/B "
+                         "of a twin-side switch should use this and then confirm the winner in both engines")
     args = ap.parse_args(argv)
     if args.distance_mix:
         args.mujoco_distances = distance_mix(args.near_frac, args.far_frac)
@@ -292,9 +316,20 @@ def main(argv=None) -> int:
     policy = RecurrentActorCritic(NetworkCfg(**payload["network"]))
     policy.load_state_dict(payload["policy"])
     policy.eval()
+    # The regime rule is a property of the *deployment*, so when it is scored both columns have to run it;
+    # the twin spells the channel "tracker" where the bridge/harness spell it "naive".
+    gate_twin = ({} if args.static_gate_omega is None else
+                 {"static_gate_omega": args.static_gate_omega,
+                  "static_gate_dwell_s": args.static_gate_dwell_s,
+                  "static_gate_estimator": "id" if args.gate_estimator == "id" else "tracker"})
+    gate_mj = ({} if args.static_gate_omega is None else
+               {"static_gate_omega": args.static_gate_omega,
+                "gate_dwell_s": args.static_gate_dwell_s,
+                "gate_estimator": args.gate_estimator})
     rows = scenario_rows()
     data: dict = {}
     for name, twin_kwargs, mj_kwargs in rows:
+        twin_kwargs = {**twin_kwargs, **gate_twin}
         if args.twin_on_grid:
             t_hit_rate, t_hits = twin_on_grid(policy, twin_kwargs, args.mujoco_distances, zero=False)
             t_hit = {"hit_rate": t_hit_rate, "hits_per_episode": t_hits}
@@ -302,20 +337,20 @@ def main(argv=None) -> int:
         else:
             t_hit = twin_run(policy, twin_kwargs)
             t_zero = twin_zero(policy, twin_kwargs)
-        if mj_kwargs is None:
+        if mj_kwargs is None or args.twin_only:
             mj_hit = mj_zero = None
         else:
             spin = float(mj_kwargs["spin_rad_s"])
             rest = {k: v for k, v in mj_kwargs.items() if k != "spin_rad_s"}
             mj_runs = [run_scenario(spin, OnnxPolicy(args.onnx), seconds=args.mujoco_seconds,
                                     camera_hz=30.0, seed=int(s), base_lead=args.base_lead,
-                                    distance_m=float(d), **rest)
+                                    distance_m=float(d), **rest, **gate_mj)
                        for s in args.mujoco_seeds for d in args.mujoco_distances]
             # the MuJoCo delta=0 reference is the harness's own baseline policy (aim at the
             # measurement, fire whenever the gate allows)
             mj_zero_runs = [run_scenario(spin, BaselinePolicy(), seconds=args.mujoco_seconds,
                                          camera_hz=30.0, seed=int(s), base_lead=args.base_lead,
-                                         distance_m=float(d), **rest)
+                                         distance_m=float(d), **rest, **gate_mj)
                             for s in args.mujoco_seeds for d in args.mujoco_distances]
             hits = [float(r["hit_rate"]) for r in mj_runs]
             mj_hit = float(np.mean(hits))
@@ -336,7 +371,16 @@ def main(argv=None) -> int:
                            "mujoco_seeds": list(args.mujoco_seeds),
                            "mujoco_distances": list(args.mujoco_distances),
                            "checkpoint": str(args.checkpoint), "onnx": str(args.onnx),
-                           "twin_on_grid": bool(args.twin_on_grid)}
+                           "twin_on_grid": bool(args.twin_on_grid),
+                           "twin_only": bool(args.twin_only),
+                           # the deployment regime rule, when it was scored at all: a table run with and
+                           # without it answers two different questions and the two must not be compared
+                           # cell by cell (the gate only exists on the ring bases)
+                           "static_gate_omega": args.static_gate_omega,
+                           "static_gate_dwell_s": (args.static_gate_dwell_s
+                                                   if args.static_gate_omega is not None else None),
+                           "gate_estimator": (args.gate_estimator
+                                              if args.static_gate_omega is not None else None)}
     out = Path(args.out)
     md_path = out.with_suffix(".md")
     json_path = out.with_suffix(".json")
