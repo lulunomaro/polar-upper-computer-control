@@ -85,6 +85,10 @@ def twin_log_for(cfg_kwargs: dict, seconds: float, num_envs: int, seed: int, dr_
                               "normals": entry["normals"][:entry["n"]]}
     return shots, {"shots_per_episode": float(info.get("shots", 0.0)),
                    "hit_rate": float(info.get("hit_rate", 0.0)),
+                   "tracking_error_deg": float(info.get("tracking_error_deg", float("nan"))),
+                   "shots_per_hit": float(info.get("shots_per_hit", float("nan"))),
+                   "time_to_first_hit_s": float(info.get("time_to_first_hit_s", float("nan"))),
+                   "center_hit_rate": float(info.get("center_hit_rate", float("nan"))),
                    "trajectories": sum(1 for shot in shots if shot.get("motion"))}
 
 
@@ -106,7 +110,11 @@ def main(argv=None) -> int:
     for name, twin_kwargs, mj_kwargs in scenario_rows():
         twin_shots, twin_own = twin_log_for(twin_kwargs, args.seconds, args.num_envs, args.seed,
                                             args.dr_scale)
-        entry = {"twin_own_hit": twin_own["hit_rate"], "twin_shots": len(twin_shots)}
+        entry = {"twin_own_hit": twin_own["hit_rate"], "twin_shots": len(twin_shots),
+                 "twin_tracking_error_deg": twin_own["tracking_error_deg"],
+                 "twin_shots_per_hit": twin_own["shots_per_hit"],
+                 "twin_time_to_first_hit_s": twin_own["time_to_first_hit_s"],
+                 "twin_center_hit_rate": twin_own["center_hit_rate"]}
         if twin_shots:
             verdict, miss, crossed = referee(twin_shots, has_velocity=True,
                                              limit=args.referee_shots,
@@ -121,6 +129,10 @@ def main(argv=None) -> int:
             continue
         log: list = []
         hits = shots_total = 0
+        track_errs: list = []
+        shots_per_hit_run: list = []
+        first_hit_run: list = []
+        center_run: list = []
         spin = float(mj_kwargs["spin_rad_s"])
         rest = {k: v for k, v in mj_kwargs.items() if k != "spin_rad_s"}
         # the same range mix the section 22 table scores on, so the two artifacts describe one protocol
@@ -131,12 +143,23 @@ def main(argv=None) -> int:
                                       shot_log=log, **rest)
                 hits += int(result["hits"])
                 shots_total += int(result["shots"])
+                track_errs.append(float(result.get("tracking_error_deg", float("nan"))))
+                if result.get("shots_per_hit"):
+                    shots_per_hit_run.append(float(result["shots_per_hit"]))
+                if result.get("time_to_first_hit_s") is not None:
+                    first_hit_run.append(float(result["time_to_first_hit_s"]))
+                center_run.append(float(result.get("center_hit_rate", float("nan"))))
         if shots_total != len(log):
             # the first version accumulated outside the distance loop and silently reported only the
             # farthest distance's rate; the log is the ground truth for "how many shots were fired"
             raise SystemExit(f"{name}: pooled shots {shots_total} != logged {len(log)}")
         entry["mujoco_own_hit"] = (hits / shots_total) if shots_total else None
         entry["mujoco_shots"] = len(log)
+        entry["mujoco_tracking_error_deg"] = float(np.nanmean(track_errs)) if track_errs else None
+        entry["mujoco_shots_per_hit"] = (float(np.mean(shots_per_hit_run)) if shots_per_hit_run
+                                         else None)
+        entry["mujoco_time_to_first_hit_s"] = (float(np.mean(first_hit_run)) if first_hit_run else None)
+        entry["mujoco_center_hit_rate"] = float(np.nanmean(center_run)) if center_run else None
         if log:
             verdict, miss, crossed = referee(log, has_velocity=False, limit=args.referee_shots,
                                              use_motion=True)    # same ruler: impact-time armour
@@ -148,10 +171,13 @@ def main(argv=None) -> int:
         twin_miss = entry.get("twin_miss_mm_p50")
         mj_miss = entry.get("mujoco_miss_mm_p50")
         print(f"{name:32s} twin own {entry['twin_own_hit']:.3f} ref "
-              f"{entry.get('twin_referee_hit', float('nan')):.3f} miss {twin_miss if twin_miss else float('nan'):6.0f} | "
+              f"{entry.get('twin_referee_hit', float('nan')):.3f} "
+              f"miss {twin_miss if twin_miss else float('nan'):6.0f} "
+              f"trk {entry['twin_tracking_error_deg']:5.2f} | "
               f"mj own {entry['mujoco_own_hit'] if entry['mujoco_own_hit'] is not None else float('nan'):.3f} "
-              f"ref {entry.get('mujoco_referee_hit', float('nan')):.3f} miss "
-              f"{mj_miss if mj_miss else float('nan'):6.0f}")
+              f"ref {entry.get('mujoco_referee_hit', float('nan')):.3f} "
+              f"miss {mj_miss if mj_miss else float('nan'):6.0f} "
+              f"trk {entry['mujoco_tracking_error_deg'] if entry['mujoco_tracking_error_deg'] else float('nan'):5.2f}")
 
     payload = {"seconds": args.seconds, "num_envs": args.num_envs, "base_lead": args.base_lead,
                "far_frac": args.far_frac, "dr_scale": args.dr_scale,
