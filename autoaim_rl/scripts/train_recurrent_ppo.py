@@ -229,6 +229,20 @@ def _damping_range(values) -> tuple[float, float]:
     return (float(values[0]), float(values[1]))
 
 
+def measured_dropout_band() -> tuple[float, float]:
+    """The measured PnP dropout band, from the one place that owns it (configs/domain_randomization.yaml).
+
+    `perception.far_dropout_p` was moved from `assumed` to `measured` on 2026-09-24: the real archive had
+    17.9 % of output ticks with no usable target (`evaluation/reports/DR_CALIBRATION_REAL_20260924.md`).
+    The twin trainer never read that file, so every twin-line artefact -- including the delivered one -- was
+    trained at a fixed 2 %, and the difference is measured at 16.6 % of hits per episode
+    (`evaluation/reports/DROPOUT_SENSITIVITY_20260924.md`).  The Isaac line does read it.
+    """
+
+    band = load_config("domain_randomization")["perception"]["far_dropout_p"]
+    return float(band.get("min", 0.0)), float(band.get("max", 0.0))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--iterations", type=int, default=200)
@@ -369,8 +383,11 @@ def main(argv=None) -> int:
                          "PID-gain-equivalent +-20%%, muzzle dispersion 0-3 mrad, 2%% gross outliers")
     ap.add_argument("--dropout_p_max", type=float, default=0.0,
                     help="goal 12/13's sensor-DR band: with a value above `--dropout` (2%%) each "
-                         "environment draws its own PnP dropout rate from [2%%, max] at reset, so "
-                         "one run covers the configured 0-10%% range.  0 keeps the old fixed rate.")
+                         "environment draws its own PnP dropout rate from [2%%, max] at reset.  The "
+                         "measured band is `perception.far_dropout_p` in configs/domain_randomization.yaml "
+                         "(0-17.9%%, real archive 2026-09-24); 0 keeps the fixed rate the delivered arm was "
+                         "trained at, and that gap is worth 16.6%% of hits per episode "
+                         "(evaluation/reports/DROPOUT_SENSITIVITY_20260924.md).")
     ap.add_argument("--two_plate_frac", type=float, default=0.0,
                     help="fraction of targets carrying only 2 armor plates (goal 9)")
     ap.add_argument("--spin_accel_max", type=float, default=0.0,
@@ -400,6 +417,15 @@ def main(argv=None) -> int:
         print(f"[train] note: {args.num_envs} envs gives ~{int(round(args.num_envs * 24))} transitions "
               f"per update; measured training throughput at 2048 envs is ~5.8x the 256-env rate, so the "
               f"lever here is --num-envs, not --device")
+
+    # One home per number: the band comes from the shared DR config, so this note cannot drift from it.
+    band_lo, band_hi = measured_dropout_band()
+    if float(args.dropout_p_max) <= float(ChainVecCfg().dropout_p):
+        print(f"[train] note: PnP dropout is fixed at {ChainVecCfg().dropout_p:.1%}; the *measured* band is "
+              f"{band_lo:.1%}-{band_hi:.1%} (configs/domain_randomization.yaml, real archive 2026-09-24) and "
+              f"the delivered arm trained the same way.  The measured cost of that gap is -16.6 % hits per "
+              f"episode (evaluation/reports/DROPOUT_SENSITIVITY_20260924.md); pass "
+              f"--dropout_p_max {band_hi:g} to train inside the measured band.")
 
     rl = load_config("rl")
     torch.manual_seed(args.seed)

@@ -99,7 +99,7 @@ MuJoCo 0.510 → 0.529。注意 bundle 与 §22 表**协议不同**（bundle 每
   门关那份保留为 `..._gate_off.{json,md}` 做 A/B 对照，两份都在 `scored_with` 与 `.md` 头部标明门配置。
   换协议的理由是**它描述机器人**（规则本来就在 `configs/deployment.yaml` 里），不是因为能让哪一行过——
   门关那份本来就是全绿（Static 余量 0.004）。
-* 测试数 555 → **564**（`tests/test_estimators.py` +1 批量 parity，新增 `tests/test_twin_static_gate.py` 5 条：
+* 测试数 555 → **567**（`tests/test_estimators.py` +1 批量 parity，新增 `tests/test_twin_static_gate.py` 5 条：
   默认关且不分配状态、静止丢修正且 `gate_closed_rate` 落在实测区间、20 rad/s 不关、门开着时世界逐位不变、
   驻留让反转行的关闭率降到 1/2 以下）。
 

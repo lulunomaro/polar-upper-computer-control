@@ -17,7 +17,7 @@ $PY scripts/train_recurrent_ppo.py `
     --ballistic_envelope `
     --static_gate_omega 0.5 --static_gate_dwell_s 0.2 --static_gate_estimator id `
     --static_correction_penalty 0.5 `
-    --dr_curriculum --dr_extra `
+    --dr_curriculum --dr_extra --dropout_p_max 0.179 `
     --stage_cap 0 --stage_threshold_scale 0.55 `
     --out evaluation/reports/rl_train_retrain_20260926.json `
     --checkpoint checkpoints/best_actor_retrain_20260926.pt
@@ -26,7 +26,7 @@ $PY scripts/train_recurrent_ppo.py `
 冒烟时检查点的 `task` 块逐项记录了：`base_lead=ring_track`、`ring_track_capture_t=True`、
 `static_gate_omega=0.5`/`static_gate_dwell_s=0.2`/`static_gate_estimator=id`、
 `command_period_s=(0.05,0.05)`、`cmd_latency_s=(0.02,0.02)`、`ballistic_envelope=True`、
-`damping_ratio_range=(0.5,1.0)`、`dr_extra=True`、`static_correction_penalty=0.5` —— 之后任何评测入口
+`damping_ratio_range=(0.5,1.0)`、`dr_extra=True`、`dropout_p_max=0.179`、`static_correction_penalty=0.5` —— 之后任何评测入口
 拿错基座都会被 `common/task_identity.py` 拒绝。
 
 ## 每一项为什么在
@@ -37,6 +37,7 @@ $PY scripts/train_recurrent_ppo.py `
 | `--command_period_s 0.05 --cmd_latency_s 0.02` | NUC 控制环实测 19–20 Hz（`docs/COMMAND_PATH_20260926.md`） | 保真度修复，代价≈0 | 各行的 hit 相对交付臂 ±0.05 内 |
 | `--damping_ratio 0.5 1.0` | twin 一阶闭环**任何带宽都不过冲**，真机过冲 **25.8 % ≈ twin-ζ 0.4**（`evaluation/reports/axis_response_compare.json` 的 `mujoco_rigid_pid` 与 `twin_damping_sweep`） | **不是**"两引擎同题"：0.5–1.0 只覆盖 17.5 %→0 % 过冲，即训练一个**比真机软**的世界；下界卡 0.5 是妥协，因为 0.4 档 MuJoCo 列会因一个**俯仰偏置**崩到 0.073（`PLANT_SHAPE_20260924.md`：那是可用 −2° trim 救回的引擎伪影，但该 trim 在交付配置里是灾难） | 形状轴上的退化**方向**与真机一致（twin 的 ζ 扫描从"零损失"变成单调退化），且 MuJoCo 列不崩 |
 | `--ballistic_envelope` | solver 包络（0.30–20 m、\|pitch\|≤1.20）此前只有部署侧遵守（`docs/REFERENCE_PARITY_20260926.md`） | 训练世界与真机同题 | 贴脸桶"无解几何"发数 = 0 |
+| `--dropout_p_max 0.179` | 实车归档实测 **17.9 %** 的输出节拍没有可用目标（4671 拍里 836 拍，23 段、p95 107 帧；`evaluation/reports/DR_CALIBRATION_REAL_20260924.md`），`configs/domain_randomization.yaml` 已把 `perception.far_dropout_p` 从 `assumed` 改成 `measured`（上界收到 0.179）。但 **twin 训练入口从不读那个文件**，交付臂因此是在固定 2 % 下训的，实测代价 **−16.6 % 命中/回合**（`evaluation/reports/DROPOUT_SENSITIVITY_20260924.md`）；训练入口现在会在没开这个开关时**打印这条差距**（`measured_dropout_band()` 读同一个配置，不许各写一个数） | 训练分布吃掉实测丢检 | 0.179 档相对 0.02 档不崩、曲线单调无断崖 |
 | `--static_gate_omega 0.5 --static_gate_dwell_s 0.2 --static_gate_estimator id` | 部署链的 `regime` 规则此前**只存在于桥与 harness**，twin 一行都没有（`docs/STATIC_GATE_TWIN_20260926.md`）。不训练它，策略就能在"到机器人上会被丢掉的修正"上花容量 | 训练世界 = 机器人运行的规则 | 交付件配对实测：Static 行 +0.076 ± 0.003，自转四行 −0.002 ± 0.003（中性）；重训后 Static 行 policy ≥ 自身 Δ≡0 − 0.02 |
 | `--static_correction_penalty 0.5` | 静止行学习修正是纯噪声（部署侧规则关掉它 +0.035，等于解析基座；`STATIC_GATE_20260924.md`） | 策略学会在静止区不添噪声 | Static 行 policy ≥ 自身 Δ≡0 − 0.02 |
 | `--dr_curriculum --dr_extra` | §12 的 9 轴（质量/阻尼/回齿/枪口/枪管/PID/散布/离群/2 板）此前训练默认关 | 训练吃到 §12 | OOD 门 9/9，且相对退化 ≤35% —— 交付件在**部署链世界**是 8/9（`far_8_12m` 37.3 %，见 `docs/STATIC_GATE_TWIN_20260926.md` §6），所以这一项同时是"重训必须带上命令通路"的判据 |
@@ -55,11 +56,11 @@ $PY scripts/train_recurrent_ppo.py `
 ## 跑完之后的验收（顺序固定）
 
 ```powershell
-$PY -m pytest -q                                        # 期望 564+ 全绿
+$PY -m pytest -q                                        # 期望 567+ 全绿
 $PY scripts/final_verdict.py --checkpoint checkpoints/best_actor_retrain_20260926.pt `
     --onnx exports/actor_retrain_20260926.onnx --base_lead ring_track --far_frac 0.25 `
     --mujoco_seconds 6 --mujoco_distance_mix --distance_mix --twin_on_grid `
-    --ring_track_capture_t --command_period_s 0.05 --cmd_latency_s 0.02 --ballistic_envelope --damping_ratio 0.5 1.0 `
+    --ring_track_capture_t --damping_ratio 0.5 1.0 `
     --static_gate_omega 0.5 --static_gate_dwell_s 0.2 --gate_estimator id `
     --command_period_s 0.05 --cmd_latency_s 0.02 --ballistic_envelope
 $PY scripts/check_sim2sim_gap.py                        # 期望 exit 0，且 Static 余量 >0.03
@@ -72,7 +73,8 @@ $PY scripts/check_deploy_bundle.py                      # 交付清单闭合（�
 **预登记的判决规则**（跑之前定好，避免事后挑口径）：新臂只有在下面四条**同时**成立时才替换交付件——
 ① §22 十一行全部在 0.15 预算内且 **Static 余量 >0.03**（交付件只有 0.004）；
 ② Static 行的策略**不再低于自身解析基座**（交付臂是 0.709 vs 0.826）；
-③ OOD 门 9/9 且最差轴相对退化 ≤35%（交付件 −24.0%）；
+③ OOD 门 9/9 且最差轴相对退化 ≤35%（交付件在**部署链世界**是 8/9，`far_8_12m` 37.3 %，见
+`docs/STATIC_GATE_TWIN_20260926.md` §6）；  
 ④ 自转四行（5/10/15/20 rad/s）相对交付臂**不退化**（各自 ±0.03 内）。
 
 ## 不在配方里的（等用户拍板）
