@@ -82,3 +82,19 @@ $PY scripts/probe_engine_gap_by_distance.py --spin 0
 $PY simsim_mujoco/sim2sim_eval.py --policy onnx --onnx exports/actor.onnx --spins 20 \
     --seconds 6 --seeds 0 1 2 --base_lead ring_track --distances 0.655 1.755 4.703 9.612
 ```
+
+## 8 下一步：两引擎的"瞄准误差"目前不同义
+
+新增 `scripts/probe_fire_time_error.py` 记录 twin 在**开火拍**的跟踪误差（`fire_timer` 跳变判定），
+4.703 m、dr_scale 0、一直开火：**中位 1.489°、p95 2.826°**，命中率 0.719。
+
+harness 同一距离的 `mean_aim_error_deg` 是 **1.75°**（p95 约 4.9°）。两边看着可比，其实**不是同一个量**：
+harness 的量是「炮口指向 vs 直接连到测量点的直线」（`to_plate` 那行），而 4.7 m 处必要的弹道抬升角本身就有约
+1.7°，所以它的均值几乎全是**合法抬升**而不是误差；twin 的 `tracking_error_deg` 则是「炮口指向 vs 命令参考」，
+抬升已含在参考里。两者相减没有意义。
+
+要回答"twin 的 Static 行为什么低"，需要换一个**两引擎都能算、且与命中直接相关**的度量：**板平面上的脱靶
+距离**（mm）。做法：在 twin 的开火拍记录炮口状态（位置/偏航/俯仰/弹速），用评估侧积分器离线复算落点与板心
+距离——这样同一批发射状态可以同时给出"twin 判的命中/未命中"和"评估侧判的命中/未命中"，把差异定位到**判定**
+还是**瞄准**。这条尚未实现，是这一族里唯一还没做完的测量。
+
