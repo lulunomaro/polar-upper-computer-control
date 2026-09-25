@@ -43,6 +43,17 @@ def ood_report_path(tag: str) -> str:
             else f"evaluation/reports/robustness_{tag}.json")
 
 
+def real_conditions_path(tag: str) -> str:
+    """Where the measured-real-conditions table goes for this checkpoint (tagged for candidates).
+
+    The delivered arm's committed copy is `real_conditions_best_actor_chain.json`; a candidate gets its own
+    file for the same reason the OOD sweep does -- one path, one arm.
+    """
+
+    return ("evaluation/reports/real_conditions_best_actor_chain.json" if tag == "best_actor"
+            else f"evaluation/reports/real_conditions_{tag}.json")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
@@ -146,6 +157,14 @@ def main(argv=None) -> int:
                        *gate_table,
                        "--out", f"evaluation/reports/sim2sim_acceptance_{tag}.md"]).strip(),
                   "```", ""]
+    # 5. The measured-real-conditions table: the closest offline prediction of the field, scored inside the
+    # same chain.  It is what a reader needs before a robot session, and it used to be a script someone had
+    # to remember to run.
+    parts += ["## 5. Measured real conditions (camera latency, usable rate, outages, false targets)",
+              "```",
+              run([PY, "scripts/eval_real_conditions.py", "--checkpoint", args.checkpoint,
+                   "--base_lead", args.base_lead, *gate_table, *chain,
+                   "--out", real_conditions_path(tag)]).strip(), "```", ""]
     out = ROOT / "evaluation" / "reports" / "FINAL_VERDICT.md"
     out.write_text("\n".join(parts), encoding="utf8")
     print(f"[verdict] wrote {out}")

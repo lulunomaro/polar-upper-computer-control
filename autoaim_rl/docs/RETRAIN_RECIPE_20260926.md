@@ -59,7 +59,7 @@ $PY scripts/train_recurrent_ppo.py `
 ## 跑完之后的验收（顺序固定）
 
 ```powershell
-$PY -m pytest -q                                        # 期望 583+ 全绿
+$PY -m pytest -q                                        # 期望 584+ 全绿
 $PY scripts/final_verdict.py --checkpoint checkpoints/best_actor_retrain_20260926.pt `
     --onnx exports/actor_retrain_20260926.onnx --base_lead ring_track --far_frac 0.25 `
     --mujoco_seconds 6 --mujoco_distance_mix --distance_mix --twin_on_grid `
@@ -76,6 +76,10 @@ $PY scripts/export_actor.py --checkpoint checkpoints/best_actor_retrain_20260926
     --out exports/actor_retrain_20260926.onnx --base_lead ring_track
 $PY scripts/check_deploy_bundle.py                      # 交付清单闭合（新 ONNX 需入清单）
 ```
+
+`final_verdict.py` 现在也跑第 5 步：**实测条件表**（相机延迟 / 可用率 / 失明段 / 假目标 / 带宽），
+在同一套链开关下打分，候选写 `evaluation/reports/real_conditions_<tag>.json`——它就是上真机前最该看的那张表，
+以前要人手记着单独跑。
 
 **预登记的判决规则**（跑之前定好，避免事后挑口径）：新臂只有在下面四条**同时**成立时才替换交付件——
 ① §22 十一行全部在 0.15 预算内且 **Static 余量 >0.03**（门关世界的交付件只有 0.004；部署链世界是 0.036）；

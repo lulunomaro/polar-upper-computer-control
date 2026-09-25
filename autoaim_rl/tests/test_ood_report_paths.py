@@ -32,6 +32,16 @@ def test_the_delivered_arm_owns_the_default_ood_path():
         "evaluation/reports/robustness_best_actor_retrain_20260926.json")
 
 
+def test_the_real_conditions_table_is_tagged_the_same_way():
+    """The verdict's step 5 writes the field-prediction table; a candidate must not land on the delivered
+    arm's file either."""
+
+    assert final_verdict.real_conditions_path("best_actor") == (
+        "evaluation/reports/real_conditions_best_actor_chain.json")
+    assert final_verdict.real_conditions_path("candidate_s9") == (
+        "evaluation/reports/real_conditions_candidate_s9.json")
+
+
 def test_the_sweep_writes_where_it_is_told_and_leaves_the_delivered_file_alone(tmp_path, monkeypatch):
     sweep = {"in_distribution": {"hit_rate": 0.5, "shots": 10.0},
              "far_8_12m": {"hit_rate": 0.4, "shots": 9.0}}
