@@ -2,20 +2,10 @@
   {
     "trace": "..\\build_artifacts\\aa_trace_ab3_post.csv",
     "rows": 11769,
-    "valid_fraction": 0.6349732347693092,
-    "delta_abs_max_mean": 0.3079372818600515,
-    "delta_abs_max_p95": 0.44800915718078616,
-    "delta_abs_max_max": 0.5,
-    "fire_requests": 0,
-    "fire_rate": 0.0,
-    "reasons": {
-      "ok": 7490,
-      "too_close": 4278,
-      "pitch_limit": 1
-    },
-    "hidden_norm_max": 0.9752568602561951,
-    "log_err_median_deg": -6.737983670738481,
     "geometry": "direction_only",
-    "geometry_note": "dx,dy,dz is a unit direction scaled by an UNKNOWN range: these numbers are not a policy evaluation and must not be quoted as one"
+    "replay": "refused",
+    "refusal": "100% of the last 64 positions have |p| = 1.000: this stream looks like unit DIRECTIONS, not metric positions.  The observation needs metres (the confidence term is 1 - |p|/12); forward the PnP position, or scale the direction by a range the upstream knows (docs/AUTOAIM_NJUST_INTERFACE.md section 1b)",
+    "policy_numbers": null,
+    "geometry_note": "the trace stores a unit direction with no range; the bridge refuses it, so no policy numbers exist for this file -- see FIELD_CAPTURE_CHECKLIST.md for the range column the capture needs"
   }
 ]

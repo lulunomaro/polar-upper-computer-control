@@ -65,7 +65,11 @@ def test_the_written_artefact_declares_its_geometry():
                          .read_text(encoding="utf8"))
     row = payload[0] if isinstance(payload, list) else payload
     assert row["geometry"] == "direction_only"
-    assert "not a policy evaluation" in row["geometry_note"]
+    # 2026-09-25: the bridge's position-sanity guard refuses the stream outright, so the artefact records a
+    # refusal with no policy numbers instead of a nominal-1 m run that could be misread as an evaluation
+    assert row["replay"] == "refused" and row["policy_numbers"] is None
+    assert "unit DIRECTIONS" in row["refusal"]
+    assert "FIELD_CAPTURE_CHECKLIST" in row["geometry_note"]
 
 
 def test_the_tool_refuses_by_default_rather_than_pretending():

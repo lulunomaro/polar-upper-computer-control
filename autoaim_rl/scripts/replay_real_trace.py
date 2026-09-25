@@ -98,8 +98,8 @@ def replay(path: Path, onnx: str, base_lead: str, max_rows: int | None = None,
         raise SystemExit(
             f"{path.name}: {warning}.\n"
             f"  The archived traces store a unit direction, so the observation cannot be built faithfully.\n"
-            f"  Pass --allow-direction-only to run anyway; the output JSON will record that the geometry is\n"
-            f"  direction-only and that the numbers are NOT a policy evaluation.")
+            f"  The bridge refuses such a stream outright (it needs metres), so the output JSON now records\n"
+            f"  that refusal instead of a nominal-scale run.  See FIELD_CAPTURE_CHECKLIST.md.")
     geometry_mode = "direction_only" if warning else "position"
     bridge = PnpActorBridge(onnx, base_lead=base_lead)
     bridge.reset()
@@ -156,7 +156,19 @@ def replay(path: Path, onnx: str, base_lead: str, max_rows: int | None = None,
         # one of the reasons the first replay produced clamped corrections.  The joint *rate* is
         # frame-independent and is kept.
         gimbal_yaw, gimbal_pitch = (0.0, 0.0) if frame == "bore" else (row["yaw"], row["pitch"])
-        cmd = bridge.step(t, sample, yaw=gimbal_yaw, pitch=gimbal_pitch, yaw_rate=row["yaw_vel"])
+        try:
+            cmd = bridge.step(t, sample, yaw=gimbal_yaw, pitch=gimbal_pitch, yaw_rate=row["yaw_vel"])
+        except ValueError as exc:
+            # The bridge's position-sanity guard (added after this script) refuses a direction-only stream
+            # outright, so the old "run it anyway under --allow-direction-only" path can no longer produce
+            # numbers.  Record the refusal as the artifact instead of crashing: that is the honest result,
+            # and it names what the field capture has to add (a metric range).
+            return {"trace": str(path), "rows": len(rows), "geometry": geometry_mode,
+                    "replay": "refused", "refusal": str(exc),
+                    "policy_numbers": None,
+                    "geometry_note": ("the trace stores a unit direction with no range; the bridge refuses "
+                                      "it, so no policy numbers exist for this file -- see "
+                                      "FIELD_CAPTURE_CHECKLIST.md for the range column the capture needs")}
         obs_rows.append(np.asarray(cmd.obs, dtype=float))
         deltas.append(float(np.abs(cmd.delta).max()))
         fires += int(cmd.fire)
@@ -198,9 +210,9 @@ def main(argv=None) -> int:
                          "the bridge's own `err = wrap(yaw_world - att_yaw)` relation; 'world' takes the "
                          "columns at face value (what the first replay attempt did, and it saturates)")
     ap.add_argument("--allow-direction-only", action="store_true",
-                    help="run even though dx,dy,dz is a unit direction (see the module docstring); the "
-                         "output records that the geometry is direction-only and that the numbers are not "
-                         "a policy evaluation")
+                    help="skip this script's own refusal.  The *bridge* still refuses a direction-only "
+                         "stream (it needs metres), so the run records that refusal as the artefact "
+                         "instead of producing numbers under a nominal scale")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     reports = []
@@ -217,6 +229,9 @@ def main(argv=None) -> int:
                         allow_direction_only=args.allow_direction_only,
                         frame=args.frame)
         reports.append(report)
+        if report.get("replay") == "refused":
+            print(f"{path.name:34s} {report['rows']:6d} REFUSED: {report['refusal'][:90]}")
+            continue
         print(f"{path.name:34s} {report['rows']:6d} {report['valid_fraction']:6.2f} "
               f"{report['delta_abs_max_mean']:8.3f} {report['delta_abs_max_p95']:7.3f} "
               f"{report['delta_abs_max_max']:7.3f} {report['fire_requests']:6d} "
