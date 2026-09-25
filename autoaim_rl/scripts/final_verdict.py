@@ -43,8 +43,9 @@ def main(argv=None) -> int:
                     help="forward the twin's range mix to the eval bundle's MuJoCo block")
     ap.add_argument("--skip_sim2sim", action="store_true")
     ap.add_argument("--twin_on_grid", action="store_true",
-                    help="forward --twin-on-grid to the section 22 table: score the twin at the same "
-                         "distances as the MuJoCo column, so both columns describe one scenario")
+                    help="forward --twin_on-grid/--twin_on_grid to the section 19 bundle and the section 22 "
+                         "table: score the twin at the same distances as the MuJoCo columns, so both sides "
+                         "of each comparison describe one scenario")
     ap.add_argument("--distance_mix", action="store_true",
                     help="forward --distance-mix to the section 22 table: score MuJoCo over the twin's "
                          "own range mix instead of a single distance")
@@ -58,6 +59,7 @@ def main(argv=None) -> int:
                    "--onnx", args.onnx, "--base_lead", args.base_lead,
                    "--near_frac", str(args.near_frac), "--far_frac", str(args.far_frac),
                    *(["--mujoco_distance_mix"] if args.mujoco_distance_mix else []),
+                   *(["--twin_on_grid"] if args.twin_on_grid else []),
                    "--out", f"evaluation/reports/eval_{tag}.json"]).strip(), "```", ""]
     parts += ["## 2. Privileged-aim ceiling (analysis only)", "```",
               run([PY, "scripts/oracle_ceiling.py", "--checkpoint", args.checkpoint,

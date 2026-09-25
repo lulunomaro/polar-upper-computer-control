@@ -116,6 +116,49 @@ def _damping_range(values) -> tuple[float, float]:
         return (float(values[0]), float(values[0]))
     return (float(values[0]), float(values[1]))
 
+def twin_rows_for(cfg: ChainVecCfg, policy: RecurrentActorCritic, args) -> dict:
+    """Every twin column for one configuration: one spin, one distance setting.
+
+    Extracted so ``--twin_on_grid`` can run the whole set once per distance and average it, which is the
+    only way the twin columns and the MuJoCo block describe one scenario (goal §20-§22): the MuJoCo block
+    takes one distance per run, so a twin column scored on its own continuous distance draw is answering
+    a different question (measured 2026-09-25, docs/SIM2SIM_DISTANCE_GRID_20260925.md).
+    """
+
+    row: dict = {}
+    for name, fn, base in (("A_cv", _constant_velocity, False),
+                           ("B_ring", _ring_model, False),
+                           ("Z_delta0", _straight, False),
+                           # E = the environment's own analytic lead with delta=0, always firing:
+                           # the base the actor is handed, so "did the RL add value on top of what
+                           # it was given" has a number.
+                           ("E_env_base", _straight, True),
+                           ("policy", rl_action_fn(policy, memory=True), None),
+                           ("policy_zero_delta", zero_delta_fn(policy), None)):
+        norm_log: list[float] = []
+        if name == "policy" and args.hidden_stats:
+            fn = instrumented_policy_fn(policy, norm_log)
+        if name == "E_env_base":
+            runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=None)
+                    for s in args.eval_seeds]
+        else:
+            runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=base)
+                    for s in args.eval_seeds]
+        rates = [r["hit_rate"] for r in runs]
+        row[name] = {"mean": float(np.mean(rates)), "spread": float(np.max(rates)
+                                                                    - np.min(rates)),
+                     "shots": float(np.mean([r["shots"] for r in runs])),
+                     # hit_rate is hits/shots, so a policy that fires rarely can look good while
+                     # doing less damage.  The goal's objective is damage per time, so the
+                     # absolute hit count per episode is reported next to it (goal 14/18).
+                     "hits_per_episode": float(np.mean([r["hits"] for r in runs]))}
+        if norm_log:
+            row[name]["hidden_norm_mean"] = float(np.mean(norm_log))
+            row[name]["hidden_norm_p95"] = float(np.percentile(norm_log, 95))
+            row[name]["hidden_norm_max"] = float(np.max(norm_log))
+    return row
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
@@ -173,6 +216,11 @@ def main(argv=None) -> int:
                     help="distances the MuJoCo block is scored at (mean over them).  The twin side "
                          "samples whatever distance distribution the arm trained on, so an arm with "
                          "--near_frac/--far_frac buckets must be scored at more than one distance.")
+    ap.add_argument("--twin_on_grid", action="store_true",
+                    help="score every twin column at the *same* distances as the MuJoCo block (equal-weight "
+                         "mean over --mujoco_distances) instead of letting each environment draw its own "
+                         "range.  Without it the two halves of this file answer different distance "
+                         "questions: docs/SIM2SIM_DISTANCE_GRID_20260925.md")
     ap.add_argument("--mujoco_distance_mix", action="store_true",
                     help="score the MuJoCo block over the twin's own range mix (the log-uniform quantiles "
                          "of its bucket config) instead of the single --mujoco_distances list.  Without "
@@ -200,6 +248,7 @@ def main(argv=None) -> int:
                                     "target_motion": args.target_motion,
                                     "near_frac": float(args.near_frac),
                                     "far_frac": float(args.far_frac),
+                                     "twin_on_grid": bool(args.twin_on_grid),
                                     # the MuJoCo block's own protocol: it runs shorter episodes than the
                                     # acceptance table (3 s against 6 s) and, with --mujoco_distance_mix,
                                     # the twin's range mix instead of a single 5 m column
@@ -211,52 +260,34 @@ def main(argv=None) -> int:
                                     # were re-added by hand, three came out ~1 hit/episode too high, and
                                     # the headline claim had to be retracted.
                                     "damping_ratio_range": list(_damping_range(args.damping_ratio))}}
+    grid: list = ([float(d) for d in args.mujoco_distances] if args.twin_on_grid else [None])
     for spin in args.spins:
         key = f"spin_{spin:g}_rad_s"
-        cfg = ChainVecCfg(spin_rad_s=(spin, spin),
-                          episode_seconds=args.steps / ChainVecCfg().control_hz,
-                          base_lead=args.base_lead,
-                          near_frac=args.near_frac,
-                          far_frac=args.far_frac,
-                          dr_extra=bool(args.dr_extra),
-                          two_plate_frac=float(args.two_plate_frac),
-                          spin_accel_max=float(args.spin_accel_max),
-                          static_frac=float(args.static_frac),
-                          dropout_p_max=float(args.dropout_p_max),
-                          **({} if args.dropout_p is None else {"dropout_p": float(args.dropout_p)}),
-                          target_motion=args.target_motion,
-                          damping_ratio_range=_damping_range(args.damping_ratio))
-        row: dict = {}
-        for name, fn, base in (("A_cv", _constant_velocity, False),
-                               ("B_ring", _ring_model, False),
-                               ("Z_delta0", _straight, False),
-                               # E = the environment's own analytic lead with delta=0, always firing:
-                               # the base the actor is handed, so "did the RL add value on top of what
-                               # it was given" has a number.
-                               ("E_env_base", _straight, True),
-                               ("policy", rl_action_fn(policy, memory=True), None),
-                               ("policy_zero_delta", zero_delta_fn(policy), None)):
-            norm_log: list[float] = []
-            if name == "policy" and args.hidden_stats:
-                fn = instrumented_policy_fn(policy, norm_log)
-            if name == "E_env_base":
-                runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=None)
-                        for s in args.eval_seeds]
-            else:
-                runs = [rollout(cfg, fn, args.num_envs, args.steps, s, base_lead=base)
-                        for s in args.eval_seeds]
-            rates = [r["hit_rate"] for r in runs]
-            row[name] = {"mean": float(np.mean(rates)), "spread": float(np.max(rates)
-                                                                        - np.min(rates)),
-                         "shots": float(np.mean([r["shots"] for r in runs])),
-                         # hit_rate is hits/shots, so a policy that fires rarely can look good while
-                         # doing less damage.  The goal's objective is damage per time, so the
-                         # absolute hit count per episode is reported next to it (goal 14/18).
-                         "hits_per_episode": float(np.mean([r["hits"] for r in runs]))}
-            if norm_log:
-                row[name]["hidden_norm_mean"] = float(np.mean(norm_log))
-                row[name]["hidden_norm_p95"] = float(np.percentile(norm_log, 95))
-                row[name]["hidden_norm_max"] = float(np.max(norm_log))
+        per_distance: list = []
+        for distance in grid:
+            cfg = ChainVecCfg(spin_rad_s=(spin, spin),
+                              episode_seconds=args.steps / ChainVecCfg().control_hz,
+                              base_lead=args.base_lead,
+                              near_frac=(0.0 if distance is not None else args.near_frac),
+                              far_frac=(0.0 if distance is not None else args.far_frac),
+                              **({} if distance is None
+                                 else {"distance_m": (float(distance), float(distance))}),
+                              dr_extra=bool(args.dr_extra),
+                              two_plate_frac=float(args.two_plate_frac),
+                              spin_accel_max=float(args.spin_accel_max),
+                              static_frac=float(args.static_frac),
+                              dropout_p_max=float(args.dropout_p_max),
+                              **({} if args.dropout_p is None else {"dropout_p": float(args.dropout_p)}),
+                              target_motion=args.target_motion,
+                              damping_ratio_range=_damping_range(args.damping_ratio))
+            per_distance.append(twin_rows_for(cfg, policy, args))
+        if len(per_distance) == 1:
+            row = per_distance[0]
+        else:
+            # every field is a rate or a count per episode, so the equal-weight mean over the grid is the
+            # same reduction the MuJoCo block does over its distances
+            row = {name: {field: float(np.mean([entry[name][field] for entry in per_distance]))
+                          for field in per_distance[0][name]} for name in per_distance[0]}
         report["strict"][key] = {k: v for k, v in row.items()
                                  if k in ("A_cv", "B_ring", "Z_delta0", "E_env_base", "policy")}
         report["ablation_delta_zero"][key] = {"policy": row["policy"],

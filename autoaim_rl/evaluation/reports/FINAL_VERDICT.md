@@ -8,11 +8,11 @@ checkpoint `checkpoints\best_actor.pt`, onnx `exports\actor.onnx`, base_lead `ri
 [task] this checkpoint records no task identity (pre-2026-09-25 file): the base you passed (ring_track) cannot be verified against training
 [eval] scored_with base_lead=ring_track dr_extra=False two_plate_frac=0 spin_accel_max=0 static_frac=0 target_motion=static near/far=0/0.25
 scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
-spin_0_rad_s      0.765  0.782  0.782  0.762   0.668   0.762        10.37       11.92      11.92
-spin_5_rad_s      0.334  0.352  0.352  0.352   0.360   0.352         4.06        3.66       3.66
-spin_10_rad_s     0.319  0.354  0.354  0.391   0.371   0.391         4.25        4.09       4.09
-spin_15_rad_s     0.339  0.407  0.407  0.418   0.405   0.418         4.07        4.07       4.07
-spin_20_rad_s     0.384  0.433  0.433  0.419   0.401   0.419         3.87        3.82       3.82
+spin_0_rad_s      0.826  0.847  0.847  0.826   0.709   0.826        10.96       12.91      12.91
+spin_5_rad_s      0.352  0.396  0.396  0.392   0.371   0.392         3.91        3.75       3.75
+spin_10_rad_s     0.329  0.395  0.395  0.399   0.377   0.399         4.22        3.94       3.94
+spin_15_rad_s     0.380  0.451  0.451  0.453   0.454   0.453         4.76        4.36       4.36
+spin_20_rad_s     0.411  0.481  0.481  0.463   0.449   0.463         4.09        4.10       4.10
 mujoco           learned  forced     d0
 spin_0_rad_s       0.729   0.729  0.790
 spin_10_rad_s      0.365   0.365  0.346

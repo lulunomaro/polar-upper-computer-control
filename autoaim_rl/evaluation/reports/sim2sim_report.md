@@ -5,18 +5,18 @@ same MJCF asset and the same PID / observation / ballistic code, so a gap is an
 engine-or-model gap, not two different toy models.
 
 Sources: twin and MuJoCo columns both from `eval_best_actor.json`
-(policy `checkpoints\best_actor.pt`, `scored_with` = `{"base_lead": "ring_track", "dr_extra": false, "two_plate_frac": 0.0, "spin_accel_max": 0.0, "static_frac": 0.0, "dropout_p_max": 0.0, "dropout_p": null, "target_motion": "static", "near_frac": 0.0, "far_frac": 0.25, "mujoco_seconds": 3.0, "mujoco_distances": [0.655, 1.755, 4.703, 9.612], "damping_ratio_range": [1.0, 1.0]}`),
+(policy `checkpoints\best_actor.pt`, `scored_with` = `{"base_lead": "ring_track", "dr_extra": false, "two_plate_frac": 0.0, "spin_accel_max": 0.0, "static_frac": 0.0, "dropout_p_max": 0.0, "dropout_p": null, "target_motion": "static", "near_frac": 0.0, "far_frac": 0.25, "twin_on_grid": true, "mujoco_seconds": 3.0, "mujoco_distances": [0.655, 1.755, 4.703, 9.612], "damping_ratio_range": [1.0, 1.0]}`),
 so the twin columns describe the *same* checkpoint the MuJoCo columns do.
 
 | scenario | twin RL | twin Delta=0 | MuJoCo RL (learned fire) | MuJoCo Delta=0 | gap |
 |---|---|---|---|---|---|
-| spin_0_rad_s | 0.668 | 0.762 | 0.729 | 0.790 | +0.061 |
-| spin_5_rad_s | 0.360 | 0.352 | - | - | - |
-| spin_10_rad_s | 0.371 | 0.391 | 0.365 | 0.346 | -0.006 |
-| spin_15_rad_s | 0.405 | 0.418 | - | - | - |
-| spin_20_rad_s | 0.401 | 0.419 | 0.435 | 0.421 | +0.034 |
+| spin_0_rad_s | 0.709 | 0.826 | 0.729 | 0.790 | +0.021 |
+| spin_5_rad_s | 0.371 | 0.392 | - | - | - |
+| spin_10_rad_s | 0.377 | 0.399 | 0.365 | 0.346 | -0.012 |
+| spin_15_rad_s | 0.454 | 0.453 | - | - | - |
+| spin_20_rad_s | 0.449 | 0.463 | 0.435 | 0.421 | -0.013 |
 
-Row mean (twin-only rows excluded): twin RL 0.441, twin Delta=0 0.468; over the 3 rows MuJoCo also
+Row mean (twin-only rows excluded): twin RL 0.472, twin Delta=0 0.507; over the 3 rows MuJoCo also
 ran, MuJoCo RL 0.510.
 
 
@@ -42,8 +42,8 @@ rotation model with multi-hypothesis tracking, i.e. the reference EKF).
 
 ## Conclusions (from evidence, not expectation)
 
-1. Learned fire: MuJoCo ran 53 shots / 29 hits; the same ONNX pooled 56 shots / 27 hits in the twin bundle.
-2. Row mean over the shared rows: twin RL 0.441 vs MuJoCo RL 0.510.
-3. Delta=0 ablation: twin mean head -0.027 (policy minus its own analytic base) -- read it before claiming the correction helps.
+1. Learned fire: MuJoCo ran 53 shots / 29 hits; the same ONNX pooled 58 shots / 28 hits in the twin bundle.
+2. Row mean over the shared rows: twin RL 0.472 vs MuJoCo RL 0.510.
+3. Delta=0 ablation: twin mean head -0.035 (policy minus its own analytic base) -- read it before claiming the correction helps.
 4. Anything below is only valid for the scenario table above; the sinusoidal and
    OOD rows live in SPIN_SINE_MUJOCO_20260924.md / robustness_report.md.
