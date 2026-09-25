@@ -1,2 +1,0 @@
-{"iteration": 1, "mean_reward": -0.002280117478221655, "policy_loss": -0.004849080415442586, "value_loss": 0.0009317825970356353, "kl": 0.0003953782996784838, "train_hit_rate": 0.0, "spin_max_rad_s": 20.0, "stage": 0, "wall_s": 1.4386993999942206}
-{"iteration": 2, "mean_reward": -0.004996336530894041, "policy_loss": -0.0009391251020133496, "value_loss": 0.030127574829384683, "kl": 0.0009496390047086578, "train_hit_rate": 0.0078125, "spin_max_rad_s": 20.0, "stage": 0, "wall_s": 2.8951636999845505}
