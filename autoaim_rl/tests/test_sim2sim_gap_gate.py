@@ -60,6 +60,23 @@ def test_the_committed_table_is_judged_and_the_twin_only_row_is_skipped(capsys):
         assert row in out
 
 
+def test_the_index_status_cell_quotes_the_committed_table():
+    """Measured 2026-09-26: the section 22 *status cell* still carried the pre-gate numbers (Static -0.146,
+    margin 0.004) after the table had been re-scored in the deployment world (-0.114, margin 0.036), and the
+    section 23 row has had exactly this pin since 2026-09-25.  A reader trusts the index, so the two numbers
+    it quotes have to come from the artefact the gate reads.
+    """
+
+    budget = float(load_config("evaluation")["acceptance"]["sim2sim_gap_max"])
+    table = json.loads(TABLE.read_text(encoding="utf8"))
+    static = next(r for r in gap_rows(table, budget) if r["row"] == "Static")
+    doc = (ROOT / "docs" / "GOAL_CONFORMANCE.md").read_text(encoding="utf8")
+    status = next(line for line in doc.splitlines() if line.startswith("| §22 ")).split("|")[3]
+    flat = status.replace("−", "-")            # the index writes the Unicode minus
+    assert f"{static['gap']:+.3f}" in flat, (static["gap"], status)
+    assert f"{budget - abs(static['gap']):.3f}" in flat, (budget - abs(static["gap"]), status)
+
+
 def test_the_committed_table_declares_the_protocol_it_was_scored_on():
     """The first committed version carried no protocol at all -- and had the wrong base in it.
 

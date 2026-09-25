@@ -59,7 +59,7 @@ $PY scripts/train_recurrent_ppo.py `
 ## 跑完之后的验收（顺序固定）
 
 ```powershell
-$PY -m pytest -q                                        # 期望 584+ 全绿
+$PY -m pytest -q                                        # 期望 585+ 全绿
 $PY scripts/final_verdict.py --checkpoint checkpoints/best_actor_retrain_20260926.pt `
     --onnx exports/actor_retrain_20260926.onnx --base_lead ring_track --far_frac 0.25 `
     --mujoco_seconds 6 --mujoco_distance_mix --distance_mix --twin_on_grid `
