@@ -3,177 +3,210 @@
     "twin_hit": 0.5431268811225891,
     "twin_zero_delta": 0.6427699327468872,
     "twin_hits_per_episode": 7.877604166666667,
-    "mujoco_hit": 0.92,
-    "mujoco_zero_delta": 0.9066666666666667,
+    "mujoco_hit": 0.8806648936170213,
+    "mujoco_zero_delta": 0.9060859929078015,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.0
+    "mujoco_spread": 0.375
   },
   "Translation": {
     "twin_hit": 0.05962603663404783,
     "twin_zero_delta": 0.13439288238684335,
     "twin_hits_per_episode": 0.7213541666666666,
-    "mujoco_hit": 0.3630890182614321,
-    "mujoco_zero_delta": 0.35507246376811596,
+    "mujoco_hit": 0.17475042933247267,
+    "mujoco_zero_delta": 0.40931499817752975,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.13852813852813856
+    "mujoco_spread": 0.5714285714285714
   },
   "5 rad/s spin": {
     "twin_hit": 0.3722636302312215,
     "twin_zero_delta": 0.3864788015683492,
     "twin_hits_per_episode": 4.4296875,
-    "mujoco_hit": 0.4491991991991992,
-    "mujoco_zero_delta": 0.42225274725274725,
+    "mujoco_hit": 0.4951989169856792,
+    "mujoco_zero_delta": 0.46008533831411896,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.06981981981981983
+    "mujoco_spread": 0.7555555555555555
   },
   "10 rad/s spin": {
     "twin_hit": 0.3975585997104645,
     "twin_zero_delta": 0.3984709580739339,
     "twin_hits_per_episode": 4.7734375,
-    "mujoco_hit": 0.4671171171171171,
-    "mujoco_zero_delta": 0.4922570654277971,
+    "mujoco_hit": 0.35688279618850727,
+    "mujoco_zero_delta": 0.38792149386388936,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.19864864864864867
+    "mujoco_spread": 0.7435897435897436
   },
   "15 rad/s spin": {
     "twin_hit": 0.3946385085582733,
     "twin_zero_delta": 0.3855152328809102,
     "twin_hits_per_episode": 4.549479166666667,
-    "mujoco_hit": 0.4015054033413887,
-    "mujoco_zero_delta": 0.45162916745446524,
+    "mujoco_hit": 0.2880666332291719,
+    "mujoco_zero_delta": 0.3864162845108617,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.3995229576624925
+    "mujoco_spread": 0.5897435897435898
   },
   "20 rad/s spin": {
     "twin_hit": 0.37549153963724774,
     "twin_zero_delta": 0.3835255404313405,
     "twin_hits_per_episode": 4.041666666666667,
-    "mujoco_hit": 0.4947753396029258,
-    "mujoco_zero_delta": 0.5053868645973909,
+    "mujoco_hit": 0.45861048248939434,
+    "mujoco_zero_delta": 0.5355418731694129,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.25705329153605017
+    "mujoco_spread": 1.0
   },
   "Spin + move": {
     "twin_hit": 0.15019596119721731,
     "twin_zero_delta": 0.219305157661438,
     "twin_hits_per_episode": 1.7395833333333333,
-    "mujoco_hit": 0.3757716049382716,
-    "mujoco_zero_delta": 0.4166666666666667,
+    "mujoco_hit": 0.35021189174690787,
+    "mujoco_zero_delta": 0.35399838503161735,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.29629629629629634
+    "mujoco_spread": 0.36834733893557425
   },
   "Spin reversal": {
     "twin_hit": 0.3887748221556346,
     "twin_zero_delta": 0.387175718943278,
     "twin_hits_per_episode": 4.471354166666667,
-    "mujoco_hit": 0.4589518668466037,
-    "mujoco_zero_delta": 0.46341463414634143,
+    "mujoco_hit": 0.33912929777884865,
+    "mujoco_zero_delta": 0.5023134565088435,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.09615384615384609
+    "mujoco_spread": 0.18192219679633864
   },
   "PnP dropout 10%": {
     "twin_hit": 0.4027994970480601,
     "twin_zero_delta": 0.3909435272216797,
     "twin_hits_per_episode": 4.268229166666667,
-    "mujoco_hit": 0.4685185185185185,
-    "mujoco_zero_delta": 0.4423610213083897,
+    "mujoco_hit": 0.4134416781475605,
+    "mujoco_zero_delta": 0.41795982082359795,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.09444444444444444
+    "mujoco_spread": 0.5634920634920635
   },
   "High latency 120 ms": {
     "twin_hit": 0.4355016350746155,
     "twin_zero_delta": 0.35185455282529193,
     "twin_hits_per_episode": 5.065104166666667,
-    "mujoco_hit": 0.4887914230019493,
-    "mujoco_zero_delta": 0.48739316239316244,
+    "mujoco_hit": 0.34804724774111845,
+    "mujoco_zero_delta": 0.41267453369689805,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.2719298245614035
+    "mujoco_spread": 0.4679144385026738
   },
   "Low bullet speed 18 m/s": {
     "twin_hit": 0.34485819935798645,
     "twin_zero_delta": 0.3567977746327718,
     "twin_hits_per_episode": 3.7395833333333335,
-    "mujoco_hit": 0.45614035087719307,
-    "mujoco_zero_delta": 0.47781037960755546,
+    "mujoco_hit": 0.35342144533863196,
+    "mujoco_zero_delta": 0.40808245128459397,
     "mujoco_seeds": [
       0,
       1,
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
-    "mujoco_spread": 0.23684210526315796
+    "mujoco_spread": 0.6435897435897436
   },
   "High inertia (0.7-1.3x, twin only)": {
     "twin_hit": 0.389755775531133,
@@ -187,7 +220,10 @@
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
     "mujoco_spread": null
   },
@@ -202,7 +238,10 @@
       2
     ],
     "mujoco_distances": [
-      5.0
+      0.655,
+      1.755,
+      4.703,
+      9.612
     ],
     "checkpoint": "checkpoints\\best_actor.pt",
     "onnx": "exports\\actor.onnx"

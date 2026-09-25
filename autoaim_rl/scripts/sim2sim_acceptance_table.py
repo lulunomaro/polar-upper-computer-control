@@ -34,6 +34,48 @@ from policies.networks import NetworkCfg, RecurrentActorCritic             # noq
 from simsim_mujoco.sim2sim_eval import BaselinePolicy, OnnxPolicy, run_scenario  # noqa: E402
 
 
+def _log_quantiles(bucket: tuple[float, float], draws: int) -> list[float]:
+    """Centred, evenly spaced quantiles of a log-uniform bucket -- how the twin draws its ranges."""
+
+    lo, hi = float(bucket[0]), float(bucket[1])
+    ratio = max(hi / max(lo, 1e-9), 1.0)
+    return [lo * ratio ** ((i + 0.5) / draws) for i in range(draws)]
+
+
+def distance_mix(near_frac: float, far_frac: float, draws: int = 4,
+                 base_range: tuple[float, float] | None = None,
+                 near_range: tuple[float, float] | None = None,
+                 far_range: tuple[float, float] | None = None) -> list[float]:
+    """MuJoCo distances whose uniform mean mirrors the twin's per-environment bucket mix (goal 9/12).
+
+    The twin draws each environment's range log-uniformly from ``distance_m`` and then moves ``near_frac``
+    / ``far_frac`` of them into the near / far buckets (``chain_vec_env`` reset).  The independent engine
+    takes one fixed distance per run and this table averages over the list, so the two columns ask the
+    same question only when the list carries the same *number of draws per bucket*: for the delivered arm
+    (``far_frac 0.25``) that is three quantiles of the base bucket plus the far bucket's median.
+
+    Measured 2026-09-25 on the Static row: 5 m alone reads 0.920, the mix reads 0.881 -- a 0.04 effect
+    that flips no verdict but is the difference between "the same question" and "the same nominal row".
+    """
+
+    cfg = ChainVecCfg()
+    base_range = tuple(base_range if base_range is not None else cfg.distance_m)
+    near_range = tuple(near_range if near_range is not None else cfg.near_range_m)
+    far_range = tuple(far_range if far_range is not None else cfg.far_range_m)
+    buckets: list[tuple[float, tuple[float, float]]] = []
+    if float(far_frac) > 0.0:
+        buckets.append((float(far_frac), far_range))
+    if float(near_frac) > 0.0:
+        buckets.append((float(near_frac), near_range))
+    base = max(0.0, 1.0 - float(near_frac) - float(far_frac))
+    if base > 0.0:
+        buckets.append((base, base_range))
+    out: list[float] = []
+    for frac, bucket in buckets:
+        out += _log_quantiles(bucket, max(1, int(round(frac * draws))))
+    return sorted(round(value, 3) for value in out)
+
+
 def twin_run(policy, cfg_kwargs: dict, steps: int = 200, num_envs: int = 128, seeds=(1, 2, 3)):
     out = []
     for seed in seeds:
@@ -135,7 +177,14 @@ def main(argv=None) -> int:
                          "measured at 5 m only and the two engines no longer get the same question.")
     ap.add_argument("--base_lead", default="ring", choices=("cv", "ring", "ring_track"),
                     help="base the policy corrects; must match training")
+    ap.add_argument("--distance-mix", action="store_true",
+                    help="score MuJoCo over the twin's own range mix (log-uniform quantiles of its "
+                         "base/near/far buckets) instead of the single --mujoco_distances list")
     args = ap.parse_args(argv)
+    if args.distance_mix:
+        args.mujoco_distances = distance_mix(args.near_frac, args.far_frac)
+        print(f"[table] distance mix for near/far = {args.near_frac:g}/{args.far_frac:g}: "
+              f"{args.mujoco_distances}")
     if args.render_md:
         path = Path(args.render_md)
         payload = json.loads(path.read_text(encoding="utf8"))

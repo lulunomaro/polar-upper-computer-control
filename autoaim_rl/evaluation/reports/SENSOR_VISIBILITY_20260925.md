@@ -70,12 +70,20 @@ if true_range > MAX_PLATE_RANGE_M or facing <= FACING_COS_THRESHOLD:
 `Static −0.377`、`Translation −0.303`、`Spin + move −0.226`。也就是说：三处内容级缺陷修掉之后，**孪生不再
 比 harness 乐观，而是处处更悲观**——这更像"训练分布比评测更狠"，而不是"策略跨引擎掉下来"。
 
-## 5 仍未对齐的一处（下一步，别当成已解决）
+## 5 距离轴（已量化，开关已就绪）
 
-twin 侧距离按训练桶采样（`far_frac 0.25`：四分之一环境在 8–12 m），而 §22 的 MuJoCo 列只跑 **5 m**。
-验收脚本自己的 help 就写着这样两列"不再是同一个问题"（"pass e.g. `1.0 5.0 9.5` for a far-bucket arm"）。
-这一处会让 MuJoCo 偏乐观，必须把 `--mujoco_distances` 设成覆盖训练桶的多个距离（或让 harness 按同一分布
-抽距离）之后重跑本表，才算真正同题。
+twin 侧距离按训练桶采样（`far_frac 0.25`：四分之三环境 log-uniform 0.4–7.7 m，四分之一 7.7–12 m），而 §22 的 MuJoCo 列一直只跑 **5 m**。验收脚本自己的 help 就写着这样两列"不再是同一个问题"。
+
+按训练桶的分位数（0.655 / 1.755 / 4.703 / 9.612 m，均匀平均即 75 %/25 % 的桶权重）实测：
+
+| 行 | 5 m 单点 | 训练桶分位数 | Δ |
+|---|---|---|---|
+| Static | 0.920 | **0.881** | −0.039 |
+| 10 rad/s spin | 0.470 | **0.349** | **−0.121** |
+
+也就是说 5 m 单点让 MuJoCo 在自转行上**偏乐观约 0.12**——足以改变该行的胜负（10 rad/s 的引擎差从 −0.070 变成 +0.049）。这个偏差不能留在正式表里。
+
+机制已经做好并可复现：`scripts/sim2sim_acceptance_table.py --distance-mix` 会按 twin 的 base/near/far 三个桶的 log-uniform 分位数自动生成距离表（`distance_mix()`，`tests/test_sim2sim_gap_gate.py::test_the_distance_mix_reproduces_the_twin_bucket_mix` 钉住），`final_verdict.py --distance_mix` 透传，解析出的距离表写进产物 `scored_with.mujoco_distances`。整表已按这个协议重跑（4 距离 × 3 种子 × 11 行 × 2 策略，约 100 分钟）：**11 行可对照里只剩 2 行超预算**（`Static −0.338`、`Spin + move −0.200`），另有 **4 行反过来是 twin 更好**（10 rad/s +0.041、15 rad/s +0.107、反转 +0.050、高延迟 +0.087）。产物 `scored_with.mujoco_distances = [0.655, 1.755, 4.703, 9.612]`。
 
 ## 6 复现
 

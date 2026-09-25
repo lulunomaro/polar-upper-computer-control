@@ -131,3 +131,29 @@ def test_the_verdict_regenerates_the_table_with_the_same_base():
     assert invocations, "final_verdict.py no longer runs the acceptance table"
     for literals in invocations:
         assert "--base_lead" in literals, literals
+
+
+def test_the_distance_mix_reproduces_the_twin_bucket_mix():
+    """The delivered arm trains with ``far_frac 0.25``, so a single 5 m column is a different question.
+
+    The twin draws each environment's range log-uniformly and moves a quarter of them into the 7.7-12 m
+    bucket; the independent engine takes one fixed distance per run, so the list has to carry the same
+    number of draws per bucket.  Measured 2026-09-25 on the Static row: 0.920 at 5 m alone against 0.881
+    over the mix.
+    """
+
+    from sim2sim_acceptance_table import distance_mix
+
+    mix = distance_mix(0.0, 0.25)
+    assert len(mix) == 4                      # three quantiles of the base bucket, one of the far bucket
+    assert mix[0] < 1.0 < mix[1] < 2.5 < mix[2] < 7.7 < mix[3] <= 12.0
+    base_only = distance_mix(0.0, 0.0)
+    assert len(base_only) == 4 and base_only[-1] < 7.7
+    with_near = distance_mix(0.2, 0.25)
+    assert len(with_near) == 4 and with_near[0] < 1.2
+
+
+def test_the_table_exposes_the_distance_mix_switch():
+    source = (ROOT / "scripts" / "sim2sim_acceptance_table.py").read_text(encoding="utf8")
+    assert '"--distance-mix"' in source
+    assert "distance_mix(args.near_frac" in source

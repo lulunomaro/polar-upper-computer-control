@@ -40,6 +40,9 @@ def main(argv=None) -> int:
     ap.add_argument("--far_frac", type=float, default=0.0)
     ap.add_argument("--mujoco_seconds", type=float, default=6.0)
     ap.add_argument("--skip_sim2sim", action="store_true")
+    ap.add_argument("--distance_mix", action="store_true",
+                    help="forward --distance-mix to the section 22 table: score MuJoCo over the twin's "
+                         "own range mix instead of a single distance")
     args = ap.parse_args(argv)
     tag = Path(args.checkpoint).stem
     parts = [f"# FINAL VERDICT -- {tag}", "",
@@ -72,6 +75,7 @@ def main(argv=None) -> int:
                        "--near_frac", str(args.near_frac),
                        "--far_frac", str(args.far_frac),
                        "--mujoco_seconds", str(args.mujoco_seconds),
+                       *(["--distance-mix"] if args.distance_mix else []),
                        "--out", f"evaluation/reports/sim2sim_acceptance_{tag}.md"]).strip(),
                   "```", ""]
     out = ROOT / "evaluation" / "reports" / "FINAL_VERDICT.md"
