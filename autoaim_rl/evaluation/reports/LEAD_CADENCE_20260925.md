@@ -51,14 +51,11 @@
 3. 因此 §22 的结论从「只有 Spin + move 超预算（−0.325）」变成「**三行超预算**：Translation −0.261、
    Spin + move −0.245、10 rad/s −0.170」，而 Static 从 MuJoCo 领先 −0.179 翻成 twin 领先 +0.253。
 
-## 3 尚未解释的部分（下一件事，不要当成已解决）
+## 3 Static 掉 0.43 的成因（2026-09-25 当天查清，前面那个假设是错的）
 
-Static 掉 0.43 不能归给"修复引入 bug"：静态目标上 ω≈0，coast 项本该几乎为零。剩下的解释是
-**harness 的跟踪器噪声比 twin 大**——PnP 噪声让 `omega_meas` 抖动，coast 把它放大成相位漂移（5 m、
-0.135 m 靶板，0.32 m 半径下每 1 rad/s 的 ω̂ 误差、33 ms 就对应约 1 cm 的瞄准偏移）。twin 侧同一路径
-也在抖，但 twin 的 Δ≡0 参考（0.643）说明它抖得少。要坐实这一点，下一步应把 harness 的
-`VirtualPnPSensor` 逐通道噪声与 twin 的 `_sample_measurement` 对齐后再看 Static 行，而不是回头去改前导
-的拍子。
+写这一节时的假设是"harness 的跟踪器噪声比 twin 大"。**这个假设被实测推翻**，真因在测量环节：共享的 `VirtualPnPSensor` 只按"在画面内 + 距离 ≤ 12 m"过滤，把四块板全部发出来，而 `run_scenario` 取 confidence 最高的那块；四块板到枪口的距离几乎相同，confidence 由噪声项主导，于是选择近似随机。实测（`scripts/probe_harness_plate_selection.py`）：与"最正面那块"的一致率只有 **51–62%**，**25–39% 的帧**测的是 twin 会判为不可见的板（facing ≤ 0.3，甚至 −1）。静态目标上 coast 项本该≈0，但把"环另一侧、背对相机的那块板"当成测量值，等于让策略对着一块不在视线里的板修正。
+
+修法：把相机模型自己的可见性规则放进共享传感器（`common/measurement_model` 的 `FACING_COS_THRESHOLD` / `MAX_PLATE_RANGE_M`，twin 与机器人侧适配器本来就用这两个常量），修完探针里"不可见帧"降到 **0%**。同协议（6 s、3 种子、5 m、ring_track）MuJoCo Static **0.290 → 0.920**、平均瞄准误差 3.25° → 1.87°；而 5/10/15 rad/s 各行反而降了约 0.06——旧数字里混着"随便瞄哪块板、弹道都会穿过环"的运气成分。详见 `SENSOR_VISIBILITY_20260925.md`。
 
 ## 4 复现
 

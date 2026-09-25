@@ -31,13 +31,20 @@ def plate_at(x: float, y: float = 0.0, z: float = 0.35) -> np.ndarray:
     return np.array([x, y, z], dtype=np.float64)
 
 
+# A plate in front of the muzzle faces *back* at it: its outward normal points along -x, i.e.
+# ``armor_yaw = pi``, the same convention the ring's near plate and the twin's face-on test use.  These
+# tests used yaw = 0, which is the plate's back -- the sensor now applies the camera model's
+# visibility rule (common/measurement_model) and correctly refuses to measure it.
+FACING_YAW = math.pi
+
+
 # The gimbal (camera) sits at firing height, exactly like the real robot, so the plates are on the
 # optical axis instead of 19 deg above it (which the real camera would not even see at 1 m).
 MUZZLE = [0.0, 0.0, 0.35]
 
 
 def step_at(sensor: VirtualPnPSensor, t: float, x: float, y: float = 0.0, z: float = 0.35):
-    return sensor.step(t, [plate_at(x, y, z)], [0.0], 0.0, 0.0, muzzle_world=MUZZLE)
+    return sensor.step(t, [plate_at(x, y, z)], [FACING_YAW], 0.0, 0.0, muzzle_world=MUZZLE)
 
 
 class NoiseModelTests(unittest.TestCase):
@@ -125,9 +132,32 @@ class PipelineBehaviourTests(unittest.TestCase):
         sensor = VirtualPnPSensor(config=clean_cfg(), seed=19)
         self.assertEqual(step_at(sensor, 0.0, -4.0), [])                            # behind
         wide = plate_at(4.0 * math.cos(math.radians(60)), 4.0 * math.sin(math.radians(60)))
-        self.assertEqual(sensor.step(0.01, [wide], [0.0], 0.0, 0.0, muzzle_world=MUZZLE), [])
+        self.assertEqual(sensor.step(0.01, [wide], [FACING_YAW], 0.0, 0.0, muzzle_world=MUZZLE), [])
         near_axis = plate_at(4.0, 0.4)
-        self.assertEqual(len(sensor.step(0.02, [near_axis], [0.0], 0.0, 0.0, muzzle_world=MUZZLE)), 1)
+        self.assertEqual(
+            len(sensor.step(0.02, [near_axis], [FACING_YAW], 0.0, 0.0, muzzle_world=MUZZLE)), 1)
+
+    def test_a_plate_whose_back_faces_the_camera_is_not_measured(self):
+        """The camera model's visibility rule, the one the twin selects with (goal §10).
+
+        Measured 2026-09-25: without this gate the sensor emitted edge-on and back-facing plates, and
+        the harness's "highest confidence" then picked one of those in 25-39 % of frames -- which is how
+        the MuJoCo Static row read 0.290 while the twin read 0.543.  With the gate the harness measures
+        the plate a detector can actually see, and Static reads 0.920 at 6 s.
+        """
+
+        sensor = VirtualPnPSensor(config=clean_cfg(), seed=41)
+        in_front = plate_at(4.0)
+        # yaw 0 puts the plate's outward normal along +x, i.e. pointing away from the muzzle: the
+        # detector sees the back of it, not the face.
+        self.assertEqual(sensor.step(0.0, [in_front], [0.0], 0.0, 0.0, muzzle_world=MUZZLE), [])
+        # and the two side plates of a ring, whose normals are perpendicular to the line of sight
+        self.assertEqual(
+            sensor.step(0.01, [plate_at(4.0, 0.3205)], [FACING_YAW - 0.5 * math.pi],
+                        0.0, 0.0, muzzle_world=MUZZLE), [])
+        # the face-on plate, same position, is measured
+        self.assertEqual(
+            len(sensor.step(0.02, [in_front], [FACING_YAW], 0.0, 0.0, muzzle_world=MUZZLE)), 1)
 
     def test_timestamp_jitter_is_bounded_and_confidence_falls_with_range(self):
         cfg = clean_cfg(jitter_s=0.002)
@@ -143,7 +173,8 @@ class PipelineBehaviourTests(unittest.TestCase):
 
     def test_observation_feeds_the_shared_builder(self):
         sensor = VirtualPnPSensor(config=clean_cfg(), seed=31)
-        obs = sensor.step(0.0, [plate_at(4.0, 0.2)], [0.3], 0.02, -0.01, muzzle_world=MUZZLE)[0]
+        obs = sensor.step(0.0, [plate_at(4.0, 0.2)], [FACING_YAW + 0.3], 0.02, -0.01,
+                          muzzle_world=MUZZLE)[0]
         gimbal = GimbalObservation(timestamp=0.0, yaw=0.02, pitch=-0.01, yaw_velocity=0.0,
                                    pitch_velocity=0.0, imu_yaw_rate=0.0, imu_pitch_rate=0.0)
         builder = ObservationBuilder()
@@ -168,7 +199,7 @@ class PipelineBehaviourTests(unittest.TestCase):
     def test_bad_timestamp_is_rejected(self):
         sensor = VirtualPnPSensor(config=clean_cfg(), seed=37)
         with self.assertRaises(ValueError):
-            sensor.step(float("nan"), [plate_at(1.0)], [0.0], 0.0, 0.0, muzzle_world=MUZZLE)
+            sensor.step(float("nan"), [plate_at(1.0)], [FACING_YAW], 0.0, 0.0, muzzle_world=MUZZLE)
 
 
 if __name__ == "__main__":

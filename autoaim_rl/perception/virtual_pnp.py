@@ -21,6 +21,7 @@ from typing import Sequence
 import numpy as np
 
 from common.interfaces import PnPObservation
+from common.measurement_model import FACING_COS_THRESHOLD, MAX_PLATE_RANGE_M
 from common.transforms import CAMERA_TO_BORE, world_to_yaw
 
 
@@ -200,7 +201,16 @@ class VirtualPnPSensor:
             if not self.camera.in_frame(uv):
                 continue                                   # behind the camera or outside the frame
             true_range = float(np.linalg.norm(rel_world))
-            if true_range > self.cfg.max_range_m:
+            # The camera can only see a plate whose normal points back at the muzzle, and only inside
+            # the engagement range.  These are the same two numbers the twin selects with and the robot
+            # side rebuilds with (``common.measurement_model``); without the facing test the sensor
+            # emitted edge-on and back-facing plates, the harness's "highest confidence" then picked
+            # one of those about a quarter of the time, and the policy was handed a plate no detector
+            # could see.  Measured before the gate: agreement with the camera model 51-62 %, invisible
+            # plates 25-39 % of frames (scripts/probe_harness_plate_selection.py).
+            normal = np.array([math.cos(float(yaws[i])), math.sin(float(yaws[i])), 0.0])
+            facing = float(normal @ (-rel_world / max(true_range, 1e-9)))
+            if true_range > MAX_PLATE_RANGE_M or facing <= FACING_COS_THRESHOLD:
                 continue
             # depth: multiplicative, distance-scaled error (+ per-run bias)
             depth = true_range * (1.0 + self.depth_bias_frac
