@@ -28,6 +28,7 @@ Contract notes (the parts that must not drift):
 from __future__ import annotations
 
 from dataclasses import dataclass
+import dataclasses
 import json
 import math
 from pathlib import Path
@@ -84,6 +85,7 @@ class PnpActorBridge:
                  safety: SafetyWrapper | None = None, ring_radius_m: float = RING_RADIUS_M,
                  max_age_s: float = AGE_CEILING_S, dt: float = 0.01,
                  ring_track_capture_t: bool = False,
+                 tuning=None,
                  static_gate_omega: float | None = None) -> None:
         if base_lead not in ("ring_track", "ring", "cv"):
             raise ValueError(f"base_lead {base_lead!r} is not one the actor was trained with")
@@ -93,6 +95,17 @@ class PnpActorBridge:
         # alone rebuilds a different base than the actor corrects -- see `_lead` and
         # docs/LATENCY_CURVE_20260926.md.
         self.ring_track_capture_t = bool(ring_track_capture_t)
+        # Goal §30's field tuning.  The other line already consumes it (sim2real/autoaim_pipeline.py);
+        # this bridge did not, so on the twin line the hot-reloadable knobs a range session adjusts
+        # (bullet speed, lead time scale, policy rate scale, aim bias, trigger cooldown/tolerance) were
+        # inert.  ``tuning`` is a ``FieldTuning`` or anything with ``get()`` (``TuningFile``, mtime-based
+        # hot reload); None keeps every knob at the config's value.
+        self._tuning_source = tuning
+        self._tuning = None
+        self.lead_time_scale = 1.0
+        self.policy_rate_scale = 1.0
+        self.aim_bias_yaw_rad = 0.0
+        self.aim_bias_pitch_rad = 0.0
         self._last_aim: tuple[float, float, float] | None = None
         self.bullet_speed_mps = float(bullet_speed_mps)
         self.ring_radius_m = float(ring_radius_m)
@@ -140,6 +153,30 @@ class PnpActorBridge:
         self.session = self.sessions[0] if self.sessions else None
         self.obs_dim = int(self.builder.obs_dim)
         self.reset()
+        self.poll_tuning()          # adopt the file's knobs before the first tick (goal §30)
+
+    def poll_tuning(self) -> None:
+        '''Adopt the latest field tuning (hot reload).  A no-op when no source is configured.'''
+
+        source = self._tuning_source
+        if source is None:
+            return
+        tuning = source.get() if hasattr(source, "get") else source
+        if tuning is self._tuning:
+            return
+        self._tuning = tuning
+        self.bullet_speed_mps = float(tuning.bullet_speed_mps)
+        self.lead_time_scale = float(tuning.lead_time_scale)
+        self.policy_rate_scale = float(tuning.policy_rate_scale)
+        self.aim_bias_yaw_rad, self.aim_bias_pitch_rad = tuning.aim_bias_rad()
+        # the safety limits are frozen dataclasses: rebuild them with the tuned fire permission
+        limits = self.safety.limits
+        self.safety.limits = dataclasses.replace(
+            limits,
+            fire=dataclasses.replace(limits.fire,
+                                     cooldown_s=float(tuning.fire_cooldown_s),
+                                     max_aim_error_deg=float(tuning.fire_angle_tol_deg),
+                                     max_measurement_age_s=float(tuning.fresh_s)))
 
     # -- lifecycle ---------------------------------------------------------------------------
     def reset(self) -> None:
@@ -268,8 +305,12 @@ class PnpActorBridge:
             ShooterObservation(float(bullet_speed_mps or self.bullet_speed_mps), 0.01),
             now=float(now), dt=self.dt, previous_action=self.previous_action,
             age_s=min(raw_age, self.max_age_s))
+        self.poll_tuning()
         mean, logit = self._run_policy(obs)
-        delta, info = self.safety.filter_action(np.concatenate([mean, [logit]]))
+        # goal §30: the range's policy-rate trim scales the actor's request *before* the safety clamp, so
+        # the clamp stays the last line of defence
+        delta, info = self.safety.filter_action(
+            np.concatenate([mean * self.policy_rate_scale, [logit]]))
         tracking = held is not None
         if not tracking or info["fallback"]:
             # zeroed like the twin's `prev_action` (ChainVecEnv.reset): the trigger slot's training values
@@ -281,6 +322,7 @@ class PnpActorBridge:
                        / max(float(bullet_speed_mps or self.bullet_speed_mps), 1e-6))
         lead = (self._lead(held, float(now), flight) if self.base_lead in ("ring", "ring_track")
                 else np.zeros(3))
+        lead = np.asarray(lead, dtype=float) * self.lead_time_scale      # goal §30's lead trim
         if fresh and self.base_lead in ("ring", "ring_track") and self._lead_state["phase"] is not None:
             self._rate_est.update(float(now), float(self._lead_state["phase"]))
         if (self.static_gate_omega is not None
@@ -322,7 +364,9 @@ class PnpActorBridge:
         # for the contract, and it matters exactly when the gate or the safety layer is holding the trigger.
         self.previous_action = np.array([delta[0], delta[1], delta[2],
                                          1.0 if logit > 0.0 else 0.0])
-        return RlCommand(delta[:3], float(solution.yaw), float(solution.pitch),
+        cmd_yaw = float(solution.yaw) + self.aim_bias_yaw_rad
+        cmd_pitch = float(solution.pitch) + self.aim_bias_pitch_rad
+        return RlCommand(delta[:3], cmd_yaw, cmd_pitch,
                          float(solution.flight_time), bool(fire), True, obs,
                          "ok" if solution.valid else solution.reason,
                          hit_point=np.asarray(hit_point, dtype=float))

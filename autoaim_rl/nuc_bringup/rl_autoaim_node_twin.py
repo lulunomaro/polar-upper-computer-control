@@ -48,6 +48,7 @@ from common.config import load_config                                      # noq
 from deployment.autoaim_loop import AutoAimLoop                            # noqa: E402
 from deployment.njust_frame import parse_frame                             # noqa: E402
 from deployment.pnp_bridge import PnpActorBridge, command_to_shadow_fields  # noqa: E402
+from sim2real.autoaim_tuning import deployment_field_tuning                 # noqa: E402
 from deployment.shadow_mode import ShadowLogger, ShadowRecord              # noqa: E402
 
 STOP_FILE = "/tmp/rl_aa/stop"
@@ -65,7 +66,10 @@ class TwinAutoAimNode(Node):
         self.stop_file = stop_file
         self.logger = logger
         gate = float(cfg.get("regime", {}).get("static_gate_omega_rad_s", 0.0) or 0.0)
-        self.bridge = PnpActorBridge(onnx_path=onnx,
+        # goal §30's field tuning: the same TuningFile the other line uses (hot-reloaded from the path
+        # configs/deployment.yaml declares).  Until 2026-09-26 this node never read it, so the knobs a
+        # range session adjusts were inert on the twin line.
+        self.bridge = PnpActorBridge(onnx_path=onnx, tuning=deployment_field_tuning(),
                                      static_gate_omega=(gate if gate > 0.0 else None))
         self.loop = AutoAimLoop(self.bridge)
         self.traditional = (0.0, 0.0, False)          # yaw, pitch, fire from /sentry/autoaim_out

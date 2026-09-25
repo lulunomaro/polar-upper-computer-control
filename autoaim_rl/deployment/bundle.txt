@@ -7,7 +7,14 @@
 # Data files are checked for existence too -- the safety limits come from configs/deployment.yaml, the
 # actor from exports/actor.onnx plus its sidecar.
 
-# -- the control loop (the eventual rclpy node wraps these) --
+# -- the robot entry point --
+# The rclpy node is the file the robot actually launches; it wraps the loop below.  It was missing from
+# this manifest until 2026-09-26, so the import walk never covered the one file whose imports cost a trip
+# when a range session forgets one (the node also pulls in sim2real/autoaim_tuning.py for goal §30's field
+# knobs).
+nuc_bringup/rl_autoaim_node_twin.py
+
+# -- the control loop (the node wraps these) --
 deployment/autoaim_loop.py
 deployment/njust_frame.py
 deployment/pnp_bridge.py
@@ -16,6 +23,8 @@ deployment/safety.py
 deployment/shadow_mode.py
 
 # -- what those import --
+# goal §30's field tuning: the node and the bridge both read the same FieldTuning/TuningFile
+sim2real/autoaim_tuning.py
 common/config/__init__.py
 common/estimators.py
 common/interfaces.py
