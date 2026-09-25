@@ -1,6 +1,6 @@
 # 实车自瞄与执行器记录：RL 域随机化参考
 
-本目录归档了 2026-09-22 至 2026-09-24 的 136 份实车 CSV。`RL_DR_MANIFEST.csv` 列出每份文件的路径、字节数、SHA-256 和原始列名；可用 `python analysis/build_rl_dr_manifest.py` 重建。仓库中的 `analysis/D_*.csv` 和 `analysis/sim/` 已另行版本化，属于**分析/仿真派生数据**，请勿当作独立实测样本重复训练。
+本目录归档了 2026-09-22 至 2026-09-25 的 151 份实车 CSV。`RL_DR_MANIFEST.csv` 列出每份文件的路径、字节数、SHA-256 和原始列名；可用 `python analysis/build_rl_dr_manifest.py` 重建。仓库中的 `analysis/D_*.csv` 和 `analysis/sim/` 已另行版本化，属于**分析/仿真派生数据**，请勿当作独立实测样本重复训练。
 
 | 路径 | 内容 | 使用提示 |
 | --- | --- | --- |
@@ -9,6 +9,7 @@
 | `pitch*.csv`, `yaw*.csv`, `pitchcal*/`, `pitchdir/`, `pitchhand/`, `signcheck/` | 云台方向、重力、阶跃、软限位和校准 | 其中有短时辨识试验，不代表正常自瞄模式 |
 | `rc_gimbal_20260924/*.csv` | ROS `GimbalState` 原始 echo 转换的手动 1.8/2.0/2.2 rad/s 及自瞄 2.0 rad/s 记录 | `ros_stamp_ns` 是消息 ROS 时间戳；每份文件含启停前后样本，按 `output_active` 过滤；2.2 自瞄数据见下一行 |
 | `autoaim_20260924_22/`, `autoaim_20260924_10px_kp18_22/`, `autoaim_20260924_coast12_10px_22/`, `autoaim_20260924_coast15_10px_22/` | 2.2 rad/s 自瞄与 10 px 视觉边缘带、短时丢检滑行的对比记录 | 含输出关闭时段；逐轮运动方式未标定，不能把检出率差异直接当参数收益。详见 `analysis/AUTOAIM_20260924_YAW.md` |
+| `autoaim_multi_ekf_single_20260925/`, `autoaim_multi_ekf_single_repeat_20260925/`, `autoaim_multi_ekf_single_synced_20260925/` | 多板模式下仅一块实体板的三轮视觉、目标与云台状态记录 | 全部云台输出关闭；前两轮动作与记录不同步，只能用于诊断采集问题。第三轮同步移动约 14 秒，可验证单板回退输出连续性，不能证明真实多板关联或闭环性能。详见 `analysis/AUTOAIM_MULTI_EKF_20260925.md` |
 | `bench_motor_sweep/`, `bench_motor_longsweep/` | M3508+C620 空载电机电流/转速与摩擦辨识 | **不是云台 GM6020 的测量**；只可作为模型形式或宽泛先验，不应照抄摩擦系数 |
 
 `*_clock.json`、`*_metrics.json`、配置 YAML 和台架报告与 CSV 同目录，保留采集条件及已知时间基准。逐帧数据的 `exposure_ns` 在部分采集中可能是**接收时间的占位值**；例如 `camera_diagnostic_v5_clock.json` 明确记录只有 RTSP 接收时间、未标定传输延迟。不能仅凭列名把所有 `exposure_ns` 视为真实曝光时刻，也不能直接跨不同机器的单调时钟相减。`t` 通常是单次记录的相对/单调秒，`ros_ns` 与 `ros_stamp_ns` 属 ROS 时钟；具体以采集脚本和配套 clock 文件为准。

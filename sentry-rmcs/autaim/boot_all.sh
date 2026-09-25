@@ -37,6 +37,11 @@ if [ -f "$DEPLOY/autaim/autoaim_config.yaml" ]; then
         fi
     fi
 fi
+if [ -d "$DEPLOY/autaim/overrides/src" ]; then
+    if ! bash "$DEPLOY/autaim/sync_autoaim_overrides_on_nuc.sh"; then
+        echo "警告：aa_cam 源码覆盖集编译失败，未自动启用新版本" >&2
+    fi
+fi
 if [ -f "$DEPLOY/autaim/streamer/mediamtx.yml" ]; then
     # 容器可能由 restart=unless-stopped 提前拉起；同步页面/API 并重启串流。
     bash "$DEPLOY/autaim/start_streamer_on_nuc.sh" >/dev/null || true

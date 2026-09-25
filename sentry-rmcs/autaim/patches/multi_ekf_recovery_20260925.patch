@@ -1,0 +1,170 @@
+diff --git a/src/kernel/tracker.cpp b/src/kernel/tracker.cpp
+index cda3cd3..566be37 100644
+--- a/src/kernel/tracker.cpp
++++ b/src/kernel/tracker.cpp
+@@ -306,11 +306,21 @@ struct Tracker::Impl {
+             frames_raw_empty = frames_filtered = frames_pnp_missing = 0;
+         }
+ 
+-        // 单板降级：只看到一块 3D 装甲板时，直接跟踪板中心。
+-        // 这避免了 4 个像素测量约束 11 状态 RobotModel 的结构性弱观测问题，
+-        // 也保证“检测框有、tracking 一直 false”不会再出现。
+-        if (runtime_mode_ == RuntimeTrackingMode::Single && !stored.armor3ds.empty()) {
++        // 多板模式仅有一块有效 3D 板时，整车中心/旋转不可观测；沿用已经
++        // 实测稳定的单板测量路径。短暂只见一块板时保留 EKF 航迹，
++        // 两块板重新出现后再用当前观测校正（长缺口会重新初始化）。
++        const auto track_direct = [&]() -> Trackable::Unique {
++            if (stored.armor3ds.empty()) return {};
++            const auto locked_genre = runtime_mode_ == RuntimeTrackingMode::MultiEkf
++                    && aim_intent && track_genre != DeviceId::UNKNOWN
++                ? track_genre : DeviceId::UNKNOWN;
++            if (locked_genre != DeviceId::UNKNOWN
++                && std::ranges::none_of(stored.armor3ds,
++                    [&](const auto& armor) { return armor.genre == locked_genre; }))
++                return {};
+             const auto score = [&](const auto& armor) {
++                if (locked_genre != DeviceId::UNKNOWN && armor.genre != locked_genre)
++                    return std::numeric_limits<double>::max();
+                 const auto yaw = std::atan2(armor.translation.y, armor.translation.x);
+                 if (direct_armor_direction_ && armor.genre == direct_armor_genre_) {
+                     const auto old_yaw = std::atan2(
+@@ -332,10 +342,15 @@ struct Tracker::Impl {
+                 const double dt = std::chrono::duration<double> {
+                     timestamp - direct_armor_stamp_,
+                 }.count();
+-                const bool same = armor.genre == direct_armor_genre_ && armor.color == direct_armor_color_;
++                const auto& previous = *direct_armor_direction_;
++                const double angle_change = std::abs(std::remainder(
++                    std::atan2(raw_direction.y, raw_direction.x)
++                        - std::atan2(previous.y, previous.x), 2.0 * std::numbers::pi));
++                const bool same = armor.genre == direct_armor_genre_
++                    && armor.color == direct_armor_color_
++                    && (runtime_mode_ == RuntimeTrackingMode::Single || angle_change < 0.35);
+                 const double alpha_xy = direct_armor_alpha(dt, same, 0.02);
+                 const double alpha_z = direct_armor_alpha(dt, same, 0.05);
+-                const auto& previous = *direct_armor_direction_;
+                 direction.x = previous.x + alpha_xy * (raw_direction.x - previous.x);
+                 direction.y = previous.y + alpha_xy * (raw_direction.y - previous.y);
+                 direction.z = previous.z + alpha_z * (raw_direction.z - previous.z);
+@@ -351,12 +366,15 @@ struct Tracker::Impl {
+ 
+             track_genre = armor.genre;
+             addition.tracked3d.push_back(armor);
+-            return Trackable::Unique {
+-                make_trackable(timestamp, DirectArmorState { direction, direct_yaw_velocity_ }, armor.genre),
+-            };
++            return make_trackable(timestamp,
++                DirectArmorState { direction, direct_yaw_velocity_ }, armor.genre);
++        };
++        if (runtime_mode_ == RuntimeTrackingMode::Single && !stored.armor3ds.empty()) {
++            return track_direct();
++        }
++        if (runtime_mode_ == RuntimeTrackingMode::MultiEkf && stored.armor3ds.size() == 1) {
++            return track_direct();
+         }
+-        direct_armor_direction_.reset();
+-        direct_yaw_velocity_ = 0.0;
+ 
+         { // 前哨站观测超时
+             const auto dt = std::chrono::duration<double> {
+@@ -486,7 +504,9 @@ struct Tracker::Impl {
+         }
+         // 迭代机器人 Model
+         for (const auto& [id, target] : seen) {
+-            if (id == DeviceId::OUTPOST) {
++            // 仅有灯条而没有完整装甲板时无法校正模型；不能把预测当成新观测
++            // 刷新 robot_stamps，否则旧模型可在丢检期间无限续命。
++            if (id == DeviceId::OUTPOST || target.armor2ds.empty()) {
+                 continue;
+             }
+             if (robot_models.contains(id) == false) {
+@@ -515,8 +535,18 @@ struct Tracker::Impl {
+                     .translation = camera.translation,
+                     .orientation = camera.orientation,
+                 });
+-                model.predict(dt.count());
+-                model.correct(target.armor2ds, target.bars);
++                // 超过短丢检窗口后，旧速度和板编号预测已不可靠；从本帧板
++                // 重新建航迹。短丢检仍按原 EKF 连续预测处理。
++                if (dt.count() > 0.25) {
++                    if (!model.init(target.armor2ds)) {
++                        robot_models.erase(id);
++                        robot_stamps.erase(id);
++                        continue;
++                    }
++                } else {
++                    model.predict(dt.count());
++                    model.correct(target.armor2ds, target.bars);
++                }
+ 
+                 if (model.diverged()) {
+                     const auto state = model.state();
+@@ -631,8 +661,37 @@ struct Tracker::Impl {
+                 if (locked && id != track_genre) {
+                     continue;
+                 }
++                // 不输出无完整板观测的旧航迹；桥侧短丢检补偿负责平滑过渡。
++                const auto observed = seen.find(id);
++                if (observed == seen.end() || observed->second.armor3ds.empty()) continue;
+                 if (model.converge()) {
+                     const auto state = model.state();
++                    // 输出门控只影响指令，不拒绝 EKF 更新。快速运动时仍允许
++                    // 当前帧修正模型；如果模型与所有真实 3D 板都相差过大，
++                    // 本帧退回直接观测，避免重捕时突然指向错误的虚拟板。
++                    bool agrees_with_observation = false;
++                    for (const auto& predicted : state.get_aimpoints()) {
++                        const double predicted_range = std::hypot(
++                            predicted.x, predicted.y, predicted.z);
++                        if (!(predicted_range > 1e-3)) continue;
++                        for (const auto& actual : observed->second.armor3ds) {
++                            const double actual_range = std::hypot(
++                                actual.translation.x, actual.translation.y,
++                                actual.translation.z);
++                            if (!(actual_range > 1e-3)
++                                || std::abs(predicted_range - actual_range) > 0.5 * actual_range)
++                                continue;
++                            const double dot = predicted.x * actual.translation.x
++                                + predicted.y * actual.translation.y
++                                + predicted.z * actual.translation.z;
++                            if (dot > std::cos(0.55) * predicted_range * actual_range) {
++                                agrees_with_observation = true;
++                                break;
++                            }
++                        }
++                        if (agrees_with_observation) break;
++                    }
++                    if (!agrees_with_observation) continue;
+                     const auto score = calculate(id, state.get_direction());
+                     if (better > score) {
+                         better = score;
+@@ -668,6 +727,12 @@ struct Tracker::Impl {
+         if (!locked) {
+             track_genre = device;
+         }
++        if (runtime_mode_ == RuntimeTrackingMode::MultiEkf && !result
++            && !stored.armor3ds.empty()) {
++            return track_direct();
++        }
++        direct_armor_direction_.reset();
++        direct_yaw_velocity_ = 0.0;
+         return result;
+     }
+ };
+diff --git a/src/module/tracker/model/robot.cpp b/src/module/tracker/model/robot.cpp
+index 68d3adc..ee08d6c 100644
+--- a/src/module/tracker/model/robot.cpp
++++ b/src/module/tracker/model/robot.cpp
+@@ -618,7 +618,12 @@ public:
+             }
+         }
+ 
+-        if (!anchor_armor) return;
++        // 可见性预测与当前完整板都无法关联时，不能继续保留上次航迹并
++        // 假装本帧已校正；从当前观测重建，下一帧再进入 EKF。
++        if (!anchor_armor) {
++            init(armors);
++            return;
++        }
+ 
+         // Step 2: 收集全部观测灯条，按 upper.x 排序
+         for (const auto& armor : armors) {
