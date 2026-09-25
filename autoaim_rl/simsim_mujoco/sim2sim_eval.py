@@ -178,7 +178,12 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  static_gate_omega_truth: float | None = None,
                  loop_damping: float | None = None,
                  elevation_trim_deg: float = 0.0, two_plate: bool = False,
-                 shot_log: list | None = None) -> dict:
+                 # RK4 step for the shot integration.  The plates_fn callable costs one Python call per
+                 # step, so 1e-4 runs 4.9x faster than the 2e-5 default; measured 2026-09-25 the two
+                 # steps agreed exactly on a static row (50 shots) and differed by one shot in 35 on the
+                 # 20 rad/s row.  It also matches the referee's step (scripts/probe_shot_replay.py), so
+                 # the harness and the referee now integrate with the same scheme.
+                 shot_log: list | None = None, shot_dt: float = 1.0e-4) -> dict:
     # goal 12 "dynamics errors": the twin's shape axis (zeta) changes how fast its closed loop may
     # overshoot, so the independent engine needs the equivalent knob.  A purely proportional
     # controller with more gain integrates further before the error reverses, so scaling the *command*
@@ -463,7 +468,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             # where the plate no longer is as a hit (the training twin sweeps the moving plate every
             # step).  ``t`` is the launch time and ``ring`` is deterministic, so the callable is exact.
             result = simulate_shot(muzzle, new_state["yaw"], new_state["pitch"], bullet_speed_mps,
-                                   plates, normals, plates_fn=lambda since: ring.state(t + since))
+                                   plates, normals, dt=shot_dt,
+                                   plates_fn=lambda since: ring.state(t + since))
             if result.hit:
                 # the shared metric of ENGINE_DIFFERENCE_20260925.md: for a shot that crossed a plate
                 # plane, how far from the plate's centre did it land?  Same definition the twin is scored

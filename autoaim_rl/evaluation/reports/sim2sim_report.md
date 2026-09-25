@@ -14,7 +14,7 @@ so the twin columns describe the *same* checkpoint the MuJoCo columns do.
 | spin_5_rad_s | 0.372 | 0.386 | - | - | - |
 | spin_10_rad_s | 0.398 | 0.398 | 0.414 | 0.353 | +0.016 |
 | spin_15_rad_s | 0.395 | 0.386 | - | - | - |
-| spin_20_rad_s | 0.375 | 0.384 | 0.314 | 0.298 | -0.061 |
+| spin_20_rad_s | 0.375 | 0.384 | 0.314 | 0.333 | -0.061 |
 
 Row mean (twin-only rows excluded): twin RL 0.417, twin Delta=0 0.439; over the 3 rows MuJoCo also
 ran, MuJoCo RL 0.523.
