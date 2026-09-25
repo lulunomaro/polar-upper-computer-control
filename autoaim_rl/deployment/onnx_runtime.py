@@ -43,6 +43,29 @@ class ActorMeta:
     obs_dim: int = 21
     hidden_size: int = 128
     max_correction_m: float = 0.5
+    base_lead: str = ""
+
+    def verify_base(self, requested: str, *, stream=None) -> bool:
+        """Refuse to run the actor on a base its sidecar does not name (goal 0.15 / deployment side).
+
+        The actor emits a residual on top of the analytic base, so the base is part of the task.  A sidecar
+        written before 2026-09-25 records none: warn (the caller may still be right) but never assert.
+        """
+
+        import sys as _sys
+
+        stream = _sys.stdout if stream is None else stream
+        if not self.base_lead:
+            print("[deploy] the ONNX sidecar records no base_lead (pre-2026-09-25 export): the bridge's "
+                  f"{requested!r} cannot be verified against the artefact", file=stream)
+            return False
+        if self.base_lead != requested:
+            raise ValueError(
+                f"the actor was exported for base_lead={self.base_lead!r} but the bridge was built with "
+                f"{requested!r}: the correction is a residual on that base, so this would run a different "
+                f"task on the robot")
+        print(f"[deploy] base_lead {self.base_lead!r} matches the ONNX sidecar", file=stream)
+        return True
 
     @staticmethod
     def load(onnx_path: Path) -> "ActorMeta":
@@ -69,7 +92,8 @@ class ActorMeta:
         del clip
         return ActorMeta(obs_dim=int(payload["obs_dim"]),
                          hidden_size=int(payload.get("hidden_size", 128)),
-                         max_correction_m=max_correction)
+                         max_correction_m=max_correction,
+                         base_lead=str(payload.get("base_lead", "")))
 
 
 class OnnxActorRuntime:

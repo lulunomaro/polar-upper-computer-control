@@ -25,5 +25,9 @@ ballistic/solver.py
 
 # -- data --
 configs/deployment.yaml
+# exports/actor.onnx is a renamed export: the graph names the weights file of the run it came from, not
+# one named after itself, so that file travels with it.  check_deploy_bundle.py reads the location back
+# out of the graph instead of guessing it from the file names.
 exports/actor.onnx
+exports/actor_v47_warmfire_s5.onnx.data
 exports/actor.json

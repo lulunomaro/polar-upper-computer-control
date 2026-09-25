@@ -104,3 +104,19 @@ def test_the_isaac_reports_name_the_plant_they_measured():
         plant = (ROOT / payload["plant_path"]).read_bytes()
         assert payload["plant_sha256"] == hashlib.sha256(plant).hexdigest(), name
         assert payload["physics_engine"] == "isaac_lab_physx", name
+
+def test_the_rollback_archive_keeps_the_weights_its_graph_loads():
+    """``exports/actor_incumbent_v38_s7.onnx`` loads its weights from ``exports/actor.onnx.data``.
+
+    That is the rollback pair of DELIVERY_DECISION_20260924 (the incumbent was a copy of ``actor.onnx`` before
+    the delivered arm took the name), and ONNX never checksums external data: re-exporting to
+    ``--out exports/actor.onnx`` overwrites the weights of the *archived* arm without touching its graph.  The
+    swap was measured on 2026-09-25: the incumbent went from 1.19e-7 m aim error to 1.67e-1 m and its fire
+    logit moved by 5.4, silently.  The two archives of that arm must stay byte-identical.
+    """
+
+    graph = (ROOT / "exports" / "actor_incumbent_v38_s7.onnx").read_bytes()
+    assert {m.decode() for m in re.findall(rb"[A-Za-z0-9_.\-]+\.onnx\.data", graph)} == {"actor.onnx.data"}
+    weights = hashlib.sha256((ROOT / "exports" / "actor.onnx.data").read_bytes()).hexdigest()
+    twin = hashlib.sha256((ROOT / "exports" / "actor_v38_track_s7.onnx.data").read_bytes()).hexdigest()
+    assert weights == twin

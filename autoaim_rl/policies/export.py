@@ -33,7 +33,7 @@ class _ActorGraph(nn.Module):
 
 
 def export_actor_onnx(policy: RecurrentActorCritic, path: str | Path, opset: int = 17,
-                      max_correction_m: float = 0.5) -> dict:
+                      max_correction_m: float = 0.5, base_lead: str = "") -> dict:
     """Export and numerically verify (torch vs onnxruntime).  Returns the metadata dict."""
 
     out = Path(path)
@@ -67,6 +67,11 @@ def export_actor_onnx(policy: RecurrentActorCritic, path: str | Path, opset: int
         "deterministic_use": "take aim_mean directly (it is the distribution mean)",
         "critic_included": False,
     }
+    if base_lead:
+        # goal 0.15 / the deployment side of the task-identity guard: the actor emits a residual on top of
+        # this base, so the sidecar has to say which one -- PnpActorBridge verifies it against its own
+        # `base_lead` and refuses a mismatch (see common/task_identity.py for the incident)
+        metadata["base_lead"] = str(base_lead)
     metadata.update(_verify(policy, out))
     out.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf8")
     return metadata

@@ -40,6 +40,7 @@ from common.interfaces import GimbalObservation, PnPObservation, ShooterObservat
 from common.observations.builder import ObservationBuilder
 from common.estimators import RotationRateEstimator
 from deployment.safety import SafetyWrapper, load_limits
+from deployment.onnx_runtime import ActorMeta
 
 RING_RADIUS_M = 0.3205
 AGE_CEILING_S = 0.12              # must match ChainVecCfg.max_latency_s
@@ -121,9 +122,14 @@ class PnpActorBridge:
                                                           providers=["CPUExecutionProvider"]))
                 meta = Path(str(path)).with_suffix(".json")
                 if meta.exists():
-                    self.hidden_size = max(self.hidden_size, int(
-                        json.loads(meta.read_text(encoding="utf8")).get("hidden_size",
-                                                                       self.hidden_size)))
+                    payload = json.loads(meta.read_text(encoding="utf8"))
+                    self.hidden_size = max(self.hidden_size, int(payload.get("hidden_size",
+                                                                             self.hidden_size)))
+                    # goal 0.15: the correction is a residual on the analytic base, so the sidecar's own
+                    # record has to agree with the bridge's choice -- refusing here is cheaper than
+                    # discovering it on the robot (common/task_identity.py has the incident)
+                    ActorMeta(obs_dim=int(payload.get("obs_dim", self.builder.obs_dim)),
+                              base_lead=str(payload.get("base_lead", ""))).verify_base(self.base_lead)
         self.session = self.sessions[0] if self.sessions else None
         self.obs_dim = int(self.builder.obs_dim)
         self.reset()

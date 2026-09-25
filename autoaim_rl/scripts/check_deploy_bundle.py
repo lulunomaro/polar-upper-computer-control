@@ -9,7 +9,9 @@ line has no node yet, but its loop, its adaptor and the bridge are written; this
 a copy of a list rather than a memory exercise.
 
 Exits 1 when the manifest is missing something (and prints what to add) or names a file that does not
-exist; data files (the ONNX, the sidecar, the configs the loaders read) are checked for existence too.
+exist; data files (the ONNX, the sidecar, the configs the loaders read) are checked for existence too,
+and the external-data files an ONNX graph names are read back out of the graph itself, because a
+renamed export keeps pointing at the ``.onnx.data`` file of the run that produced it.
 """
 
 from __future__ import annotations
@@ -60,6 +62,31 @@ def resolve(name: str) -> Path:
     return candidate / "__init__.py"
 
 
+def external_weights(onnx_path: Path) -> set[str]:
+    """The ``.onnx.data`` files a saved graph names, as paths relative to the repository root.
+
+    Naming a graph ``actor.onnx`` does not make it look for ``actor.onnx.data``: the location is baked into
+    the file, and the delivered actor is a renamed export, so its graph still names the weights of the run it
+    came from.  Nothing on the robot machine can guess that, which is why the manifest has to carry it.
+    """
+
+    try:
+        import onnx                                                    # noqa: PLC0415 (optional wheel)
+
+        model = onnx.load(str(onnx_path), load_external_data=False)
+    except ImportError:                                                # pragma: no cover
+        import re                                                      # noqa: PLC0415
+
+        raw = onnx_path.read_bytes()
+        return {m.decode() for m in re.findall(rb"[A-Za-z0-9_./\\-]+\.onnx\.data", raw)}
+    names = set()
+    for tensor in model.graph.initializer:
+        for entry in tensor.external_data:
+            if entry.key == "location":
+                names.add(entry.value)
+    return names
+
+
 def closure(entries: list[str]) -> set[str]:
     """Every local module file reachable from the manifest's python entries."""
 
@@ -97,6 +124,19 @@ def main(argv=None) -> int:
     needed = closure(entries)
     declared = {e for e in entries if e.endswith(".py")}
     gaps = sorted(needed - declared)
+    weight_gaps, weight_missing = [], []
+    for entry in entries:
+        if not entry.endswith(".onnx"):
+            continue
+        graph = ROOT / entry
+        if not graph.exists():
+            continue
+        for name in sorted(external_weights(graph)):
+            relative = (Path(entry).parent / name).as_posix()
+            if not (ROOT / relative).exists():
+                weight_missing.append((entry, relative))
+            elif relative not in entries:
+                weight_gaps.append((entry, relative))
     print(f"[bundle] {manifest_path.name}: {len(entries)} entries, {len(needed)} python modules reachable")
     for entry in entries:
         print(f"[bundle]   {entry}")
@@ -104,9 +144,13 @@ def main(argv=None) -> int:
         print(f"[bundle] MISSING FILE: {path}")
     for path in gaps:
         print(f"[bundle] NOT DECLARED (imported by a declared module): {path}")
-    if missing_files or gaps:
+    for graph, path in weight_missing:
+        print(f"[bundle] MISSING WEIGHTS: {path} (named by {graph} for its external data)")
+    for graph, path in weight_gaps:
+        print(f"[bundle] NOT DECLARED (external data of {graph}): {path}")
+    if missing_files or gaps or weight_missing or weight_gaps:
         return 1
-    print("[bundle] closed: every local import is accounted for")
+    print("[bundle] closed: every local import and every external ONNX weight file is accounted for")
     return 0
 
 

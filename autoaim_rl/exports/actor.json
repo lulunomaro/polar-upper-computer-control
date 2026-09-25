@@ -1,5 +1,5 @@
 {
-  "file": "actor_v47_warmfire_s5.onnx",
+  "file": "actor.onnx",
   "obs_dim": 21,
   "obs_fields": [
     "target_x",
@@ -44,9 +44,10 @@
   "action_note": "aim mean is a hit-point correction in metres, clamped to +/-0.5 m by the safety layer; fire = logit > 0",
   "deterministic_use": "take aim_mean directly (it is the distribution mean)",
   "critic_included": false,
+  "base_lead": "ring_track",
   "aim_mean_max_abs_error": 5.960464477539063e-08,
   "fire_logit_max_abs_error": 4.76837158203125e-07,
   "hidden_max_abs_error": 3.2782554626464844e-07,
   "within_tolerance": true,
-  "checkpoint": "checkpoints\\best_actor_v47_warmfire_s5.pt"
+  "checkpoint": "checkpoints\\best_actor.pt"
 }

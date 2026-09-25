@@ -16,7 +16,7 @@ for _p in (ROOT, ROOT / "scripts"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from check_deploy_bundle import MANIFEST, closure, main, read_manifest          # noqa: E402
+from check_deploy_bundle import MANIFEST, closure, external_weights, main, read_manifest   # noqa: E402
 
 
 def test_the_committed_bundle_is_closed_under_its_own_imports(capsys):
@@ -24,7 +24,7 @@ def test_the_committed_bundle_is_closed_under_its_own_imports(capsys):
 
     assert main([]) == 0
     out = capsys.readouterr().out
-    assert "closed: every local import is accounted for" in out
+    assert "closed: every local import and every external ONNX weight file is accounted for" in out
 
 
 def test_the_bundle_names_the_loop_the_adaptor_and_the_actor():
@@ -53,3 +53,28 @@ def test_a_nonexistent_entry_is_reported(tmp_path, capsys):
     manifest.write_text("deployment/not_a_file.py\nexports/actor.onnx\n", encoding="utf8")
     assert main(["--manifest", str(manifest)]) == 1
     assert "MISSING FILE" in capsys.readouterr().out
+
+def test_the_external_weights_the_graph_names_travel_with_it():
+    """goal §26: the delivered graph is a renamed export, so copying the graph alone gives a model that will
+    not load.  ``exports/actor.onnx`` names ``actor_v47_warmfire_s5.onnx.data`` *inside* the file; no amount
+    of guessing from the file names finds that, so the manifest has to carry it and the checker reads the
+    location back out of the graph.
+    """
+
+    entries = set(read_manifest(MANIFEST))
+    for entry in entries:
+        if not entry.endswith(".onnx"):
+            continue
+        for name in external_weights(ROOT / entry):
+            assert (Path(entry).parent / name).as_posix() in entries, (entry, name)
+
+
+def test_a_manifest_that_forgets_the_external_weights_fails(tmp_path, capsys):
+    """The failure that motivated the check: a copy of the listed files that loads everywhere except the robot."""
+
+    manifest = tmp_path / "bundle.txt"
+    manifest.write_text("exports/actor.onnx\n", encoding="utf8")
+    assert main(["--manifest", str(manifest)]) == 1
+    out = capsys.readouterr().out
+    assert "NOT DECLARED (external data of exports/actor.onnx)" in out
+    assert "exports/actor_v47_warmfire_s5.onnx.data" in out

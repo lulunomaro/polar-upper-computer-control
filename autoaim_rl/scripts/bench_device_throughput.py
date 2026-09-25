@@ -7,9 +7,27 @@ SLOWER than CPU.  Run this before choosing --device or --num-envs.
 
     python scripts/bench_device_throughput.py
 
-Measured here (RTX 3060, 256 envs): CPU 4.8 ms/step against CUDA 9-10 ms/step, with only about 11 % of
-the CUDA wall time being real kernel time (~500 launches and 34 reductions per step).  At 8192 envs the
-same GPU wins by roughly 1.8x.  So the lever is the batch size, not the device flag.
+Measured here (RTX 3060, torch 2.10.0+cu128, 2026-09-25, 15 steps each):
+
+    device   envs    ms/step    env-steps/s
+       cpu    256       4.89          52326
+       cuda   256       8.40          30471
+       cpu   1024       7.53         135973
+       cuda  1024      10.96          93473
+       cpu   1536       8.88         172989
+       cuda  1536      10.36         148266
+       cpu   2048      10.69         191587
+       cuda  2048      10.53         194461
+       cpu   8192      21.68         377777
+       cuda  8192       8.84         926944
+
+The crossover is the batch size: CPU wins to ~1536 envs, the GPU takes over at 2048 and wins 2.5x at 8192.
+The reason is in the profile, not the FLOPs -- a CUDA step issues 678 kernel launches, 12 synchronisations
+and 10 device-to-host copies, and only 1.09 ms of its 11.19 ms wall time is kernel execution (9.7 %; 1.63 of
+10.85 ms at 8192 envs).  The step is launch-bound, so the GPU idles (nvidia-smi: 0-25 % at 256 envs) while a
+single host thread feeds it, and that thread is the CPU load you see.  The same code on ``--device cpu`` runs
+on 16 threads at 1599 % CPU.  The lever is ``--num-envs``, not ``--device``.  See
+``docs/CPU_VS_GPU_20260925.md`` for the full measurement, including the full-training-loop numbers (C1a/C1b).
 """
 
 from __future__ import annotations
