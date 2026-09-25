@@ -145,7 +145,9 @@ class PnpActorBridge:
     def reset(self) -> None:
         self.hidden = [np.zeros((1, 1, self.hidden_size), np.float32)
                        for _ in self.sessions] or [np.zeros((1, 1, self.hidden_size), np.float32)]
-        self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
+        # zeroed like the twin's `prev_action` (ChainVecEnv.reset): the channel's training values are a
+        # 0/1 trigger plus metre-scale corrections, so -1 in the trigger slot is off-contract
+        self.previous_action = np.zeros(4)
         self._held: PlateSample | None = None
         self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0,
                             "frame_t": None, "frame_phase": None, "anchor_t": None, "init": False}
@@ -270,7 +272,9 @@ class PnpActorBridge:
         delta, info = self.safety.filter_action(np.concatenate([mean, [logit]]))
         tracking = held is not None
         if not tracking or info["fallback"]:
-            self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
+            # zeroed like the twin's `prev_action` (ChainVecEnv.reset): the trigger slot's training values
+            # are 0/1, so a -1 here is off-contract
+            self.previous_action = np.zeros(4)
             return RlCommand(np.zeros(3), float(yaw), float(pitch), 0.0, False, False, obs,
                              "no_measurement" if not tracking else "fallback")
         flight = float(np.linalg.norm(np.asarray(held.position, dtype=float))
@@ -307,7 +311,17 @@ class PnpActorBridge:
                                        # raw age on purpose: obs[7] is clipped to max_age_s, so it can
                                        # never exceed a limit expressed *above* that ceiling
                                        measurement_age_s=float(raw_age))
-        self.previous_action = np.array([delta[0], delta[1], delta[2], 1.0 if fire else -1.0])
+        # The observation's `prev_fire_logit` channel carries the *policy's own decision*, not whether the
+        # safety layer granted it: training feeds `GaussianBernoulli.mode()/sample()`, i.e. a 0/1 value
+        # derived from the logit, and `HitPointAction.from_vector` passes it through untouched.  This line
+        # used to store `-1.0` when the trigger was off (and `-1.0` also when the *safety layer* blocked a
+        # requested shot), i.e. a value the policy never saw plus the wrong meaning -- the same "one channel,
+        # two meanings" family as the `valid`/`confidence` incident.  Measured 2026-09-26 on the delivered
+        # arm: feeding +/-1 instead of 0/1 changes nothing on the twin's rows (0.668/0.360/0.371/0.401 at
+        # spin 0/5/10/20, shots identical), because the actor's logit is almost always positive; the fix is
+        # for the contract, and it matters exactly when the gate or the safety layer is holding the trigger.
+        self.previous_action = np.array([delta[0], delta[1], delta[2],
+                                         1.0 if logit > 0.0 else 0.0])
         return RlCommand(delta[:3], float(solution.yaw), float(solution.pitch),
                          float(solution.flight_time), bool(fire), True, obs,
                          "ok" if solution.valid else solution.reason,

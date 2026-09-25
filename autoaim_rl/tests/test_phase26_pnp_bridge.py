@@ -40,7 +40,9 @@ class ContractTests(unittest.TestCase):
             GimbalObservation(timestamp=1.02, yaw=0.0, pitch=0.03, yaw_velocity=0.0,
                               pitch_velocity=0.0, imu_yaw_rate=0.0, imu_pitch_rate=0.0),
             ShooterObservation(25.0, 0.01), now=1.02, dt=0.01,
-            previous_action=np.array([0.0, 0.0, 0.0, -1.0]), age_s=0.02)
+            # the bridge's reset row is zeros like the twin's `prev_action`; it used to write -1.0 into the
+            # trigger slot, a value the policy never saw (tests/test_obs_fire_channel.py, 2026-09-26)
+            previous_action=np.zeros(4), age_s=0.02)
         self.assertEqual(cmd.obs.shape, (21,))
         np.testing.assert_allclose(cmd.obs, expected, atol=1e-9)
 
