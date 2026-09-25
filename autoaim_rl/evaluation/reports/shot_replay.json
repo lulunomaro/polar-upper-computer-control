@@ -1,21 +1,21 @@
 {
   "distance_m": 4.703,
-  "seconds": 4.0,
+  "seconds": 3.0,
   "base_lead": "ring_track",
   "twin": {
-    "shots": 30.140625,
-    "hit_rate": 0.6986202001571655,
-    "referee_hit_rate": 0.73,
-    "miss_mm_p50": 44.63850216221465,
-    "miss_mm_p90": 4402.836155197337,
-    "shots_logged": 3845
+    "shots": 22.453125,
+    "hit_rate": 0.6790586709976196,
+    "referee_hit_rate": 0.7225,
+    "miss_mm_p50": NaN,
+    "miss_mm_p90": NaN,
+    "shots_logged": 2874
   },
   "mujoco": {
-    "shots": 33.0,
-    "hit_rate": 0.8787878787878788,
-    "referee_hit_rate": 0.8787878787878788,
-    "miss_mm_p50": 22.25619225927505,
-    "miss_mm_p90": 1408.709622631876,
-    "shots_logged": 99
+    "shots": 25.0,
+    "hit_rate": 0.84,
+    "referee_hit_rate": 0.84,
+    "miss_mm_p50": NaN,
+    "miss_mm_p90": NaN,
+    "shots_logged": 75
   }
 }

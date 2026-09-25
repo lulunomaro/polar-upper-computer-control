@@ -92,6 +92,22 @@ def motion_from(spec):
         from gimbal_lab.assets.gimbal_asset import ChainTargetRing
         ring = ChainTargetRing(**spec["params"])
         return lambda tau: ring.state(float(spec["t0"]) + tau)
+    if spec["kind"] == "trajectory":
+        # the twin's ring flips spin_dir at random times, so it cannot be rebuilt from one tick; the
+        # probe samples the env's own _plates() every control step instead (10 ms, ~1.6 mm of chord
+        # error at 20 rad/s) and this interpolates between those samples
+        times = np.asarray(spec["t"], dtype=float)
+        plates = np.asarray(spec["plates"], dtype=float)
+        normals = np.asarray(spec["normals"], dtype=float)
+        def state(tau: float):
+            target = times[0] + tau
+            j = int(np.clip(np.searchsorted(times, target, side="right") - 1, 0, len(times) - 1))
+            k = min(j + 1, len(times) - 1)
+            if k == j or times[k] <= times[j]:
+                return plates[j].copy(), normals[j].copy()
+            w = float(np.clip((target - times[j]) / (times[k] - times[j]), 0.0, 1.0))
+            return (1.0 - w) * plates[j] + w * plates[k], (1.0 - w) * normals[j] + w * normals[k]
+        return state
     if spec["kind"] == "twin":
         phase0 = float(spec["phase"])
         spin = float(spec["spin_signed"])
@@ -118,11 +134,15 @@ def referee(shots, has_velocity: bool, limit: int = 400, seed: int = 0, use_moti
     referee would judge the two engines with different rulers -- the mistake this whole family of
     reports exists to avoid.
     """
+    if use_motion:
+        # only the shots whose armour motion was logged can be judged against the impact-time plate;
+        # sampling from that pool keeps one ruler for every shot in the row
+        shots = [shot for shot in shots if shot.get("motion")]
     if len(shots) > limit:
         rng = np.random.default_rng(seed)
         picks = sorted(rng.choice(len(shots), size=limit, replace=False).tolist())
         shots = [shots[i] for i in picks]
-    verdicts, misses = [], []
+    verdicts, misses, crossed = [], [], []
     for shot in shots:
         if has_velocity:
             vel = np.asarray(shot["vel"], dtype=float)
@@ -141,8 +161,15 @@ def referee(shots, has_velocity: bool, limit: int = 400, seed: int = 0, use_moti
         verdicts.append(bool(result.hit))
         at_impact = (motion(result.flight_time)[0] if motion is not None
                      else np.asarray(shot["plates"], dtype=float))
-        misses.append(float(np.min(np.linalg.norm(at_impact - result.impact_point, axis=1))) * 1000.0)
-    return np.array(verdicts), np.array(misses)
+        # the miss distance is only defined for a shot that actually crossed a plate *plane*; a shot
+        # that flies past the ring ends on the ground metres away and would otherwise dominate the p50
+        # (measured 2026-09-25: spinning rows read 2-5 m p50 before this distinction, which says
+        # "they missed completely", not "how well they aimed")
+        ok = result.reason == "ok"
+        crossed.append(bool(ok))
+        misses.append(float(np.min(np.linalg.norm(at_impact - result.impact_point, axis=1))) * 1000.0
+                      if ok else float("nan"))
+    return np.array(verdicts), np.array(misses), np.array(crossed)
 
 
 def main(argv=None) -> int:
@@ -161,19 +188,20 @@ def main(argv=None) -> int:
                                     args.dr_scale)
     harness_log, harness_own = harness_shots(args.distance, args.seconds, args.mujoco_seeds,
                                              args.base_lead)
-    twin_verdict, twin_miss = referee(twin_log, has_velocity=True)
-    harness_verdict, harness_miss = referee(harness_log, has_velocity=False)
+    twin_verdict, twin_miss, twin_crossed = referee(twin_log, has_velocity=True)
+    harness_verdict, harness_miss, harness_crossed = referee(harness_log, has_velocity=False)
 
     print(f"distance {args.distance:g} m, {args.seconds:g} s, twin dr_scale={args.dr_scale:g}, "
           f"base_lead={args.base_lead}")
-    for name, own, verdict, miss in (("twin  ", twin_own, twin_verdict, twin_miss),
-                                     ("mujoco", harness_own, harness_verdict, harness_miss)):
+    for name, own, verdict, miss, crossed in (
+            ("twin  ", twin_own, twin_verdict, twin_miss, twin_crossed),
+            ("mujoco", harness_own, harness_verdict, harness_miss, harness_crossed)):
         if verdict.size == 0:
             print(f"  {name}: no shots")
             continue
         print(f"  {name}: own hit {own['hit_rate']:.3f} | referee hit {verdict.mean():.3f} | "
-              f"miss mm p50/p90/p95 {np.percentile(miss, 50):.0f}/{np.percentile(miss, 90):.0f}/"
-              f"{np.percentile(miss, 95):.0f}")
+              f"crossed {crossed.mean():.3f} | miss mm p50/p90 (crossed only) "
+              f"{np.nanpercentile(miss, 50):.0f}/{np.nanpercentile(miss, 90):.0f}")
     payload = {"distance_m": args.distance, "seconds": args.seconds, "base_lead": args.base_lead,
                "twin": {**twin_own, "referee_hit_rate": float(twin_verdict.mean()) if twin_verdict.size
                         else None, "miss_mm_p50": float(np.percentile(twin_miss, 50)) if twin_miss.size

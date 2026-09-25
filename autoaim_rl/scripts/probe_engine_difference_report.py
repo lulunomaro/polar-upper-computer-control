@@ -47,21 +47,35 @@ def twin_log_for(cfg_kwargs: dict, seconds: float, num_envs: int, seed: int, dr_
                          and cfg.spin_sine_amp_rad_s == 0.0)
     shots, info = [], {}
     prev_timer = env.fire_timer.clone()
-    for _ in range(int(round(seconds / dt))):
+    pending: list = []                  # shots whose flight window is still being sampled
+    tracked: dict = {}                  # env -> shots tracked so far (bounded)
+    for step in range(int(round(seconds / dt))):
         _, _, _, _, _, info = env.step(action)
+        t_now = (step + 1) * dt
         spawned = env.fire_timer > prev_timer + 1e-6
         prev_timer = env.fire_timer.clone()
+        plates, normals = env._plates()
+        for entry in pending:
+            entry["t"].append(t_now)
+            entry["plates"].append(plates[entry["env"]].tolist())
+            entry["normals"].append(normals[entry["env"]].tolist())
+        pending = [entry for entry in pending if len(entry["t"]) < 36]
         if not bool(spawned.any()):
             continue
-        plates, normals = env._plates()
         for e in torch.nonzero(spawned).flatten().tolist():
             slot = int(torch.argmin(env.proj_age[e]))
             vel = env.proj_vel[e, slot] + torch.tensor([0.0, 0.0, GRAVITY * dt])
             pos = env.proj_pos[e, slot] - vel * dt
-            motion = ({"kind": "twin", "phase": float(env.phase[e]),
-                       "spin_signed": float(env.spin[e] * env.spin_dir[e]),
-                       "radius": float(env.radius[e]), "centre": env.centre[e].tolist(),
-                       "target_vel": env.target_vel[e].tolist()} if constant_spin else None)
+            motion = None
+            if e < 128 and tracked.get(e, 0) < 8:
+                # sample the twin's own plate state every tick for the next ~0.35 s: that is the only
+                # deterministic reading of a ring whose spin_dir flips at random times
+                tracked[e] = tracked.get(e, 0) + 1
+                entry = {"env": e, "t": [t_now], "plates": [plates[e].tolist()],
+                         "normals": [normals[e].tolist()]}
+                pending.append(entry)
+                motion = {"kind": "trajectory", "t": entry["t"], "plates": entry["plates"],
+                          "normals": entry["normals"]}
             shots.append({"muzzle": pos.tolist(), "vel": vel.tolist(),
                           "plates": plates[e].tolist(), "normals": normals[e].tolist(),
                           "motion": motion})
@@ -90,11 +104,13 @@ def main(argv=None) -> int:
                                             args.dr_scale)
         entry = {"twin_own_hit": twin_own["hit_rate"], "twin_shots": len(twin_shots)}
         if twin_shots:
-            verdict, miss = referee(twin_shots, has_velocity=True, limit=args.referee_shots,
-                                    use_motion=False)   # see referee()'s docstring: the twin's ring flips
+            verdict, miss, crossed = referee(twin_shots, has_velocity=True,
+                                             limit=args.referee_shots,
+                                             use_motion=True)   # sampled trajectories
             entry.update({"twin_referee_hit": float(verdict.mean()),
-                          "twin_miss_mm_p50": float(np.percentile(miss, 50)),
-                          "twin_miss_mm_p90": float(np.percentile(miss, 90))})
+                          "twin_crossed_rate": float(crossed.mean()),
+                          "twin_miss_mm_p50": float(np.nanpercentile(miss, 50)),
+                          "twin_miss_mm_p90": float(np.nanpercentile(miss, 90))})
         if mj_kwargs is None:
             entry["mujoco_own_hit"] = None
             rows_out[name] = entry
@@ -118,11 +134,12 @@ def main(argv=None) -> int:
         entry["mujoco_own_hit"] = (hits / shots_total) if shots_total else None
         entry["mujoco_shots"] = len(log)
         if log:
-            verdict, miss = referee(log, has_velocity=False, limit=args.referee_shots,
-                                    use_motion=False)   # same ruler for both engines, on purpose
+            verdict, miss, crossed = referee(log, has_velocity=False, limit=args.referee_shots,
+                                             use_motion=True)    # same ruler: impact-time armour
             entry.update({"mujoco_referee_hit": float(verdict.mean()),
-                          "mujoco_miss_mm_p50": float(np.percentile(miss, 50)),
-                          "mujoco_miss_mm_p90": float(np.percentile(miss, 90))})
+                          "mujoco_crossed_rate": float(crossed.mean()),
+                          "mujoco_miss_mm_p50": float(np.nanpercentile(miss, 50)),
+                          "mujoco_miss_mm_p90": float(np.nanpercentile(miss, 90))})
         rows_out[name] = entry
         twin_miss = entry.get("twin_miss_mm_p50")
         mj_miss = entry.get("mujoco_miss_mm_p50")
