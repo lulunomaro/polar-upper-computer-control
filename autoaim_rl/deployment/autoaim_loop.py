@@ -12,9 +12,11 @@ Conventions kept from the existing node, because the robot does not care which p
 * the loop only moves while the feed is fresh (``frame_timeout_s``, the NUC node used 0.20 s); a stale
   feed holds the last reference instead of chasing a frozen measurement -- that failure mode is exactly
   what made the NUC trial sweep the gimbal across the map;
-* the reference is velocity- and acceleration-limited (``configs/deployment.yaml``'s
-  ``safety.max_reference_velocity_rad_s`` / ``max_reference_accel_rad_s2``, 3.0/2.5 rad/s and
-  200/150 rad/s^2), so a bad frame cannot produce a step command;
+* the reference is velocity-, acceleration- **and joint-range** limited, by the bridge's
+  ``SafetyWrapper.filter_reference`` (``configs/deployment.yaml``'s ``safety.*`` via ``load_limits``), so a
+  bad frame cannot produce a step command or an out-of-travel reference.  This loop used to carry its own
+  copy of the ramp with the numbers as constructor defaults; since 2026-09-26 it delegates, so the yaml is
+  the single source of truth;
 * anything non-finite, or a halt (the NUC node's ``/tmp/rl_aa/stop`` file), holds the reference and
   forbids firing.
 
@@ -127,13 +129,30 @@ class AutoAimLoop:
                                    self._yaw_rate, self._pitch_rate)
         if not (math.isfinite(command.yaw_ref) and math.isfinite(command.pitch_ref)):
             return self._hold("nonfinite_reference")
-        yaw_ref = self._limit(0, command.yaw_ref, dt)
-        pitch_ref = self._limit(1, command.pitch_ref, dt)
+        yaw_ref, pitch_ref = self._limit_pair(command.yaw_ref, command.pitch_ref, dt)
         self._ref = [yaw_ref, pitch_ref]
         return LoopCommand(yaw_ref=yaw_ref, pitch_ref=pitch_ref, fire=bool(command.fire),
                            tracking=bool(command.tracking), reason="ok",
                            telemetry={"delta": command.delta, "flight_time": command.flight_time,
                                       "bridge_reason": command.reason})
+
+    def _limit_pair(self, yaw_target: float, pitch_target: float, dt: float):
+        """Ramp both axes under the *wrapper's* limits -- one implementation for the whole chain.
+
+        ``SafetyWrapper.filter_reference`` already implements goal §24's velocity, acceleration **and
+        absolute joint-range** limits from ``configs/deployment.yaml`` (``load_limits``), and until
+        2026-09-26 nothing in the hot path called it: this loop carried its own copy with the numbers as
+        constructor defaults (so editing the yaml changed nothing) and never applied the joint range at
+        all -- a bad frame could command a pitch outside the mechanical stop and only the firmware would
+        catch it.  A bridge without a wrapper (bare unit tests) still falls back to the local ramp.
+        """
+
+        safety = getattr(self.bridge, "safety", None)
+        if safety is not None and dt > 0.0:
+            yaw, pitch = safety.filter_reference(yaw_target, pitch_target, dt)
+            self._ref_rate = [float(safety.state.yaw_rate), float(safety.state.pitch_rate)]
+            return yaw, pitch
+        return self._limit(0, yaw_target, dt), self._limit(1, pitch_target, dt)
 
     def _limit(self, axis: int, target: float, dt: float) -> float:
         """Move one reference axis towards ``target`` under the velocity and acceleration caps.
@@ -159,5 +178,11 @@ class AutoAimLoop:
     def _hold(self, reason: str) -> LoopCommand:
         self.holds += 1
         self._ref_rate = [0.0, 0.0]
+        safety = getattr(self.bridge, "safety", None)
+        if safety is not None:
+            # the ramp lives in the wrapper now: stopping means zeroing its rates too, or the next tick
+            # would resume from the speed it had when the feed went stale
+            safety.state.yaw_rate = 0.0
+            safety.state.pitch_rate = 0.0
         return LoopCommand(yaw_ref=self._ref[0], pitch_ref=self._ref[1], fire=False,
                            tracking=False, reason=reason)

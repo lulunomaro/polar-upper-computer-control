@@ -30,10 +30,10 @@ def _bridge():
                           base_lead="ring_track")
 
 
-def _ring_frame(distance: float, capture_t: float) -> NjustFrame:
-    """A ring whose centre is ``distance`` ahead along +x, with the near plate facing the muzzle."""
+def _ring_frame(distance: float, capture_t: float, y: float = 0.0) -> NjustFrame:
+    """A ring whose centre is ``distance`` ahead (+x, optionally offset in y) with a plate facing the muzzle."""
 
-    centre = np.array([distance, 0.0, 0.0])
+    centre = np.array([distance, y, 0.0])
     state = np.zeros(N_STATE)
     state[:3] = centre
     points = []
@@ -120,3 +120,40 @@ def test_an_unlocked_or_out_of_range_frame_produces_no_sample():
     assert loop.on_frame(_ring_frame(4.0, 0.0)) is True
     assert loop.on_frame(_ring_frame(40.0, 0.01)) is False     # beyond the trained range
     assert loop.tick(0.02).reason == "stale_feed"
+
+def test_the_wrapper_owns_the_reference_limits_and_the_joint_range(tmp_path):
+    """Goal §24's limits have one implementation now, and the joint range is part of it.
+
+    Before 2026-09-26 the loop ramped with its own copy (`_limit`, numbers from constructor defaults, so
+    editing `configs/deployment.yaml` changed nothing) and never clamped the absolute travel -- only the
+    firmware would have caught an out-of-range pitch.  Here the wrapper is given a deliberately narrow
+    travel, which the loop's old defaults knew nothing about.
+    """
+
+    from deployment.safety import SafetyLimits, SafetyWrapper
+
+    limits = SafetyLimits(yaw_limits_rad=(-0.05, 0.05), pitch_limits_rad=(-0.02, 0.02))
+    bridge = PnpActorBridge(policy_fn=lambda obs, hidden: (np.zeros(3), 1.0, hidden),
+                            base_lead="ring_track", safety=SafetyWrapper(limits=limits))
+    loop = AutoAimLoop(bridge)
+    loop.on_gimbal(0.0, 0.0, 0.0)
+    for k in range(1, 60):
+        loop.on_frame(_ring_frame(4.703, k * 0.01))
+        command = loop.tick(k * 0.01)
+        assert -0.05 - 1e-9 <= command.yaw_ref <= 0.05 + 1e-9, command.yaw_ref
+        assert -0.02 - 1e-9 <= command.pitch_ref <= 0.02 + 1e-9, command.pitch_ref
+
+
+def test_a_hold_stops_the_ramp_instead_of_resuming_at_speed():
+    loop = AutoAimLoop(_bridge())
+    loop.on_gimbal(0.0, 0.0, 0.0)
+    for k in range(1, 12):                                   # build up some reference speed
+        loop.on_frame(_ring_frame(4.703, k * 0.01, y=1.0))    # off-axis: the yaw reference moves
+        loop.tick(k * 0.01)
+    rate_before = float(loop.bridge.safety.state.yaw_rate)
+    assert abs(rate_before) > 0.0
+    loop.on_gimbal(1.0, 0.0, 0.0)
+    held = loop.tick(2.0)                                    # a two-second gap: stale, so hold
+    assert held.reason == "stale_feed"
+    assert float(loop.bridge.safety.state.yaw_rate) == 0.0
+    assert float(loop.bridge.safety.state.pitch_rate) == 0.0
