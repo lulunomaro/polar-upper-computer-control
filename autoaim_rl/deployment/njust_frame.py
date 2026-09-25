@@ -115,4 +115,5 @@ def selected_sample(frame: NjustFrame, muzzle: np.ndarray | None = None,
     point = frame.points[index]
     return PlateSample(position=np.asarray(point, dtype=float),
                        armor_yaw=armor_yaw(point, frame.centre),
-                       confidence=float(confidence), capture_t=float(frame.capture_t))
+                       confidence=float(confidence), capture_t=float(frame.capture_t),
+                       armor_id=int(index))

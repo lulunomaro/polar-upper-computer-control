@@ -37,6 +37,12 @@ regime:
   # 0.0 = 关闭（历史行为）。注意 §22 验收表的**两列都还没开**这条规则（twin 侧没有对应开关），
   # 所以表里的数字是"纯策略"，而真机跑的是"策略 + 本规则"；把 twin 也加上同一规则属于重训项。
   static_gate_omega_rad_s: 0.5
+  # 2026-09-26：门读哪条速率通道。`id` 把几何里本来就带着的板 ID 喂给 IdPhaseEstimator；plain 估计量在
+  # ~5 rad/s 以上会折叠（p50 误差 5.1/10.1/19.9 rad/s），于是它在目标**正在自转**时也关门 ✗——那不是这条
+  # 规则想说的。配对实测（6 种子 × 4 距离）：id 通道在自转四行**精确中性**（门不关），静止行与 plain 持平。
+  # gate_dwell_s 防的是"反转瞬间真速率确实过零"，避免把值得保留的修正丢掉。
+  gate_estimator: id
+  gate_dwell_s: 0.2
 field_tuning:
   module: sim2real/autoaim_tuning.py
   file: /etc/autoaim/tuning.json

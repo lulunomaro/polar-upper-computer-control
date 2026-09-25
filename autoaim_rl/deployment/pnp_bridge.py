@@ -39,7 +39,7 @@ import numpy as np
 from ballistic.solver import BallisticSolver
 from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation
 from common.observations.builder import ObservationBuilder
-from common.estimators import RotationRateEstimator
+from common.estimators import IdPhaseEstimator, RotationRateEstimator
 from deployment.safety import SafetyWrapper, load_limits
 from deployment.onnx_runtime import ActorMeta
 
@@ -55,6 +55,10 @@ class PlateSample:
     armor_yaw: float
     confidence: float
     capture_t: float
+    # Which plate of the ring this is.  The detector reports it with every point, and the regime gate's
+    # id-carrying rate channel needs it: without the index that channel folds exactly like the plain
+    # estimator (common/estimators.IdPhaseEstimator; evaluation/reports/rate_channel_options.json).
+    armor_id: int = 0
 
 
 @dataclass(frozen=True)
@@ -86,6 +90,7 @@ class PnpActorBridge:
                  max_age_s: float = AGE_CEILING_S, dt: float = 0.01,
                  ring_track_capture_t: bool = False,
                  tuning=None,
+                 gate_estimator: str = "naive", gate_dwell_s: float = 0.0,
                  static_gate_omega: float | None = None) -> None:
         if base_lead not in ("ring_track", "ring", "cv"):
             raise ValueError(f"base_lead {base_lead!r} is not one the actor was trained with")
@@ -95,6 +100,14 @@ class PnpActorBridge:
         # alone rebuilds a different base than the actor corrects -- see `_lead` and
         # docs/LATENCY_CURVE_20260926.md.
         self.ring_track_capture_t = bool(ring_track_capture_t)
+        # Which rate channel the static gate reads (see `reset` for why the choice matters), and how long
+        # the estimate has to stay low before the correction is dropped.  Both default to the behaviour the
+        # delivered arm was shipped with.
+        if gate_estimator not in ("naive", "id"):
+            raise ValueError(f"unknown gate_estimator {gate_estimator!r}")
+        self.gate_estimator = str(gate_estimator)
+        self.gate_dwell_s = float(gate_dwell_s)
+        self._gate_low_since: float | None = None
         # Goal §30's field tuning.  The other line already consumes it (sim2real/autoaim_pipeline.py);
         # this bridge did not, so on the twin line the hot-reloadable knobs a range session adjusts
         # (bullet speed, lead time scale, policy rate scale, aim bias, trigger cooldown/tolerance) were
@@ -189,8 +202,13 @@ class PnpActorBridge:
         self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0,
                             "frame_t": None, "frame_phase": None, "anchor_t": None, "init": False}
         # the gate's rate estimate (robust windowed fit); the *lead* keeps the smoothed dphase/dt above,
-        # because the actor was trained against that exact base
-        self._rate_est = RotationRateEstimator()
+        # because the actor was trained against that exact base.  "naive" is `RotationRateEstimator`:
+        # accurate at zero spin (p50 0.14 rad/s, which is why the gate works there) but folding at spin
+        # (p50 5.1 / 10.1 / 19.9 rad/s at 5 / 10 / 20), so it also closes while the target *is* rotating --
+        # not what the rule says.  "id" feeds `IdPhaseEstimator` the plate index the detector reports
+        # (p50 0.16, p90 <= 2.14, evaluation/reports/rate_channel_options.json).
+        self._gate_low_since = None
+        self._rate_est = IdPhaseEstimator() if self.gate_estimator == "id" else RotationRateEstimator()
         self._last_aim = None
         self.safety.reset()
 
@@ -324,11 +342,25 @@ class PnpActorBridge:
                 else np.zeros(3))
         lead = np.asarray(lead, dtype=float) * self.lead_time_scale      # goal §30's lead trim
         if fresh and self.base_lead in ("ring", "ring_track") and self._lead_state["phase"] is not None:
-            self._rate_est.update(float(now), float(self._lead_state["phase"]))
-        if (self.static_gate_omega is not None
-                and abs(float(self._rate_est.rate if self._rate_est.ready
-                              else self._lead_state["omega"])) < self.static_gate_omega):
-            delta = np.array([0.0, 0.0, 0.0, delta[3]])      # keep the trigger, drop the correction
+            if self.gate_estimator == "id":
+                self._rate_est.update(float(now), float(sample.armor_yaw), int(sample.armor_id))
+            else:
+                self._rate_est.update(float(now), float(self._lead_state["phase"]))
+        gate_rate = float(self._rate_est.rate if self._rate_est.ready
+                          else self._lead_state["omega"])
+        if self.static_gate_omega is not None:
+            if self.gate_dwell_s > 0.0:
+                low = abs(gate_rate) < self.static_gate_omega
+                if low and self._gate_low_since is None:
+                    self._gate_low_since = float(now)
+                elif not low:
+                    self._gate_low_since = None
+                close = (self._gate_low_since is not None
+                         and float(now) - self._gate_low_since >= self.gate_dwell_s)
+            else:
+                close = abs(gate_rate) < self.static_gate_omega
+            if close:
+                delta = np.array([0.0, 0.0, 0.0, delta[3]])  # keep the trigger, drop the correction
         hit_point = np.asarray(held.position, dtype=float) + lead + delta[:3]
         solution = self.solver.solve(hit_point, float(bullet_speed_mps or self.bullet_speed_mps))
         if solution.valid:

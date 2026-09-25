@@ -65,12 +65,15 @@ class TwinAutoAimNode(Node):
         self.shadow = bool(shadow)
         self.stop_file = stop_file
         self.logger = logger
-        gate = float(cfg.get("regime", {}).get("static_gate_omega_rad_s", 0.0) or 0.0)
+        regime = cfg.get("regime", {}) or {}
+        gate = float(regime.get("static_gate_omega_rad_s", 0.0) or 0.0)
         # goal §30's field tuning: the same TuningFile the other line uses (hot-reloaded from the path
         # configs/deployment.yaml declares).  Until 2026-09-26 this node never read it, so the knobs a
         # range session adjusts were inert on the twin line.
         self.bridge = PnpActorBridge(onnx_path=onnx, tuning=deployment_field_tuning(),
-                                     static_gate_omega=(gate if gate > 0.0 else None))
+                                     static_gate_omega=(gate if gate > 0.0 else None),
+                                     gate_estimator=str(regime.get("gate_estimator", "naive")),
+                                     gate_dwell_s=float(regime.get("gate_dwell_s", 0.0) or 0.0))
         self.loop = AutoAimLoop(self.bridge)
         self.traditional = (0.0, 0.0, False)          # yaw, pitch, fire from /sentry/autoaim_out
         self.frames = 0
