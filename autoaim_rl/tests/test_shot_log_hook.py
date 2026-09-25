@@ -18,6 +18,19 @@ for _p in (ROOT, ROOT / "scripts"):
 from simsim_mujoco.sim2sim_eval import BaselinePolicy, run_scenario      # noqa: E402
 
 
+def test_a_hit_reports_how_far_from_the_plate_centre_it_landed():
+    """The shared metric of ENGINE_DIFFERENCE_20260925.md, now also in the section 37 mujoco_eval.json."""
+
+    result = run_scenario(0.0, BaselinePolicy(), seconds=1.2, seed=0, base_lead="ring_track",
+                          distance_m=4.703)
+    if not result["hits"]:
+        assert result["hit_miss_mm_p50"] is None
+        return
+    assert len(result["hit_miss_mm"]) == result["hits"]
+    assert 0.0 <= float(result["hit_miss_mm_p50"]) <= 200.0     # inside the plate, in millimetres
+    assert float(result["hit_miss_mm_p90"]) >= float(result["hit_miss_mm_p50"])
+
+
 def test_every_counted_shot_leaves_a_launch_state_in_the_log():
     log: list = []
     result = run_scenario(0.0, BaselinePolicy(), seconds=0.6, seed=0, base_lead="ring_track",

@@ -108,12 +108,15 @@ def aggregate(runs: list[dict]) -> dict:
     rates = [float(r["hit_rate"]) for r in runs]
     fire_p95 = [float(r.get("fire_error_deg_p95", float("nan"))) for r in runs]
     first_hits = [float(r.get("first_hit_fraction", float("nan"))) for r in runs]
+    misses = [value for run in runs for value in run.get("hit_miss_mm", [])]
     return {
         "spin_rad_s": runs[0]["spin_rad_s"],
         "seconds": runs[0].get("seconds", None),
         "hits": hits,
         "shots": shots,
         "hit_rate": (hits / shots) if shots else 0.0,
+        "hit_miss_mm_p50": float(np.percentile(misses, 50)) if misses else None,
+        "hit_miss_mm_p90": float(np.percentile(misses, 90)) if misses else None,
         "hit_rate_mean": float(np.mean(rates)),
         "hit_rate_spread": float(max(rates) - min(rates)),
         "mean_aim_error_deg": float(np.mean([r["mean_aim_error_deg"] for r in runs])),
@@ -196,6 +199,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     # the error *at the moment a shot leaves*, which is what the plates actually see: a mean over all
     # frames hides a loop that is fine on average and ringing exactly when the trigger fires
     fire_errors = []
+    hit_miss_mm: list = []          # see the shared metric in ENGINE_DIFFERENCE_20260925.md
     # the plate is 13.5 cm x 12.5 cm at ~5 m, i.e. roughly 0.8 deg of angular budget, and the two
     # axes have very different budgets (half-height 6.25 cm vs half-width 6.75 cm) plus gravity acts
     # only on the vertical.  A single total-angle number cannot say which axis is spending the budget.
@@ -441,6 +445,13 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
             # step).  ``t`` is the launch time and ``ring`` is deterministic, so the callable is exact.
             result = simulate_shot(muzzle, new_state["yaw"], new_state["pitch"], bullet_speed_mps,
                                    plates, normals, plates_fn=lambda since: ring.state(t + since))
+            if result.hit:
+                # the shared metric of ENGINE_DIFFERENCE_20260925.md: for a shot that crossed a plate
+                # plane, how far from the plate's centre did it land?  Same definition the twin is scored
+                # with, so the two engines can finally be compared on one ruler
+                at_impact = ring.state(t + result.flight_time)[0]
+                hit_miss_mm.append(float(np.min(np.linalg.norm(at_impact - result.impact_point, axis=1)))
+                                   * 1000.0)
             if shot_log is not None:
                 # goal 21 difference report: the launch state, so this shot can be re-judged by the
                 # other engine's hit test offline instead of guessing which of the two disagreed
@@ -476,6 +487,11 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         "hits": hits,
         "hit_rate": (hits / shots) if shots else 0.0,
         "mean_aim_error_deg": float(np.mean(aim_errors)) if aim_errors else float("nan"),
+        # ENGINE_DIFFERENCE_20260925.md's shared metric: for a shot that crossed a plate plane, how far
+        # from the plate's centre did it land?  Same definition the twin's shots are scored with.
+        "hit_miss_mm": [float(value) for value in hit_miss_mm],
+        "hit_miss_mm_p50": float(np.percentile(hit_miss_mm, 50)) if hit_miss_mm else None,
+        "hit_miss_mm_p90": float(np.percentile(hit_miss_mm, 90)) if hit_miss_mm else None,
         "fire_error_deg_median": float(np.median(fire_errors)) if fire_errors else float("nan"),
         "fire_error_deg_p95": float(np.percentile(fire_errors, 95)) if fire_errors else float("nan"),
         "fire_error_deg_max": float(np.max(fire_errors)) if fire_errors else float("nan"),

@@ -31,24 +31,26 @@ from simsim_mujoco.sim2sim_eval import BaselinePolicy, run_scenario          # n
 
 
 def twin_log_for(cfg_kwargs: dict, seconds: float, num_envs: int, seed: int, dr_scale: float):
-    """Launch state of every shot the twin fires under ``cfg_kwargs``, plus its own hit bookkeeping."""
+    """Launch state of every shot the twin fires under ``cfg_kwargs``, plus its own hit bookkeeping.
+
+    Every shot carries a sampled plate trajectory.  The twin's ring reverses ``spin_dir`` at random times
+    (``spin_flip_per_s``), so it cannot be rebuilt from one tick the way the harness's ``ChainTargetRing``
+    can; sampling the env's own ``_plates()`` at every control step is what lets one referee judge both
+    engines against the armour at impact time.  Arrays are preallocated, so tracking every shot costs about
+    7 kB each instead of a Python list per sample.
+    """
 
     dt = 1.0 / ChainVecCfg().control_hz
+    samples = 36                      # 0.36 s at the control step: longer than any flight in this range
     cfg = ChainVecCfg(episode_seconds=seconds, near_frac=0.0, far_frac=0.0, base_lead="ring_track",
                       dr_scale=dr_scale, **cfg_kwargs)
     env = ChainVecEnv(num_envs=num_envs, cfg=cfg, seed=seed, device="cpu")
     env.reset()
     action = np.zeros((num_envs, 4), np.float32)
     action[:, 3] = 1.0                      # the delta=0, always-fire ablation
-    # the twin's ring advances phase += spin * spin_dir * dt and centre += target_vel * dt, so a
-    # constant-spin row can be rebuilt exactly; the reversal row flips spin_dir at random times and is
-    # marked, not approximated
-    constant_spin = bool(cfg.spin_flip_per_s == 0.0 and cfg.spin_accel_max == 0.0
-                         and cfg.spin_sine_amp_rad_s == 0.0)
     shots, info = [], {}
     prev_timer = env.fire_timer.clone()
-    pending: list = []                  # shots whose flight window is still being sampled
-    tracked: dict = {}                  # env -> shots tracked so far (bounded)
+    pending: list = []
     for step in range(int(round(seconds / dt))):
         _, _, _, _, _, info = env.step(action)
         t_now = (step + 1) * dt
@@ -56,32 +58,34 @@ def twin_log_for(cfg_kwargs: dict, seconds: float, num_envs: int, seed: int, dr_
         prev_timer = env.fire_timer.clone()
         plates, normals = env._plates()
         for entry in pending:
-            entry["t"].append(t_now)
-            entry["plates"].append(plates[entry["env"]].tolist())
-            entry["normals"].append(normals[entry["env"]].tolist())
-        pending = [entry for entry in pending if len(entry["t"]) < 36]
+            count = entry["n"]
+            if count < samples:
+                entry["t"][count] = t_now
+                entry["plates"][count] = plates[entry["env"]].numpy()
+                entry["normals"][count] = normals[entry["env"]].numpy()
+                entry["n"] = count + 1
+        pending = [entry for entry in pending if entry["n"] < samples]
         if not bool(spawned.any()):
             continue
         for e in torch.nonzero(spawned).flatten().tolist():
             slot = int(torch.argmin(env.proj_age[e]))
             vel = env.proj_vel[e, slot] + torch.tensor([0.0, 0.0, GRAVITY * dt])
             pos = env.proj_pos[e, slot] - vel * dt
-            motion = None
-            if e < 128 and tracked.get(e, 0) < 8:
-                # sample the twin's own plate state every tick for the next ~0.35 s: that is the only
-                # deterministic reading of a ring whose spin_dir flips at random times
-                tracked[e] = tracked.get(e, 0) + 1
-                entry = {"env": e, "t": [t_now], "plates": [plates[e].tolist()],
-                         "normals": [normals[e].tolist()]}
-                pending.append(entry)
-                motion = {"kind": "trajectory", "t": entry["t"], "plates": entry["plates"],
-                          "normals": entry["normals"]}
+            entry = {"env": e, "n": 0, "t": np.zeros(samples),
+                     "plates": np.zeros((samples, 4, 3)), "normals": np.zeros((samples, 4, 3))}
+            pending.append(entry)
             shots.append({"muzzle": pos.tolist(), "vel": vel.tolist(),
                           "plates": plates[e].tolist(), "normals": normals[e].tolist(),
-                          "motion": motion})
+                          "_entry": entry})
+    for shot in shots:
+        entry = shot.pop("_entry", None)
+        if entry is not None and entry["n"] >= 2:
+            shot["motion"] = {"kind": "trajectory", "t": entry["t"][:entry["n"]],
+                              "plates": entry["plates"][:entry["n"]],
+                              "normals": entry["normals"][:entry["n"]]}
     return shots, {"shots_per_episode": float(info.get("shots", 0.0)),
                    "hit_rate": float(info.get("hit_rate", 0.0)),
-                   "motion_exact": constant_spin}
+                   "trajectories": sum(1 for shot in shots if shot.get("motion"))}
 
 
 def main(argv=None) -> int:
