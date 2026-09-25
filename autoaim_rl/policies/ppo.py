@@ -268,10 +268,15 @@ class RecurrentPPO:
         return totals or {}
 
     # -- persistence ----------------------------------------------------------------------
-    def save(self, path: str | Path, network_cfg: NetworkCfg | None = None) -> None:
+    def save(self, path: str | Path, network_cfg: NetworkCfg | None = None,
+             task: dict | None = None) -> None:
         state = self.ema_state_dict() or self.policy.state_dict()
         payload = {"policy": state, "cfg": self.cfg.__dict__,
                    "network": (network_cfg or self.policy.cfg).__dict__}
+        if task is not None:
+            # goal 0.15: the file has to say which task it is, or an evaluation can silently score a
+            # different one -- see common/task_identity.py for the incident that motivated this
+            payload["task"] = task
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         torch.save(payload, str(path))
 

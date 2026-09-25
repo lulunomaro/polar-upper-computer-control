@@ -32,6 +32,7 @@ from final_comparison import rl_action_fn                                  # noq
 from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv         # noqa: E402
 from policies.networks import NetworkCfg, RecurrentActorCritic             # noqa: E402
 from simsim_mujoco.sim2sim_eval import BaselinePolicy, OnnxPolicy, run_scenario  # noqa: E402
+from common.task_identity import verify_task                                     # noqa: E402
 
 
 def _log_quantiles(bucket: tuple[float, float], draws: int) -> list[float]:
@@ -242,6 +243,7 @@ def main(argv=None) -> int:
     twin_zero.far_frac = args.far_frac
     twin_zero.base_lead = args.base_lead
     payload = torch.load(args.checkpoint, map_location="cpu", weights_only=False)
+    verify_task(payload, args.base_lead)   # goal 0.15: the base is part of the task, not a preference
     policy = RecurrentActorCritic(NetworkCfg(**payload["network"]))
     policy.load_state_dict(payload["policy"])
     policy.eval()

@@ -37,10 +37,12 @@ from compare_baselines import _constant_velocity, _ring_model, _straight   # noq
 from final_comparison import rl_action_fn                                  # noqa: E402
 from gimbal_lab.envs.chain_vec_env import ChainVecCfg, ChainVecEnv         # noqa: E402
 from policies.networks import NetworkCfg, RecurrentActorCritic             # noqa: E402
+from common.task_identity import verify_task                               # noqa: E402
 
 
-def load_policy(path: str) -> RecurrentActorCritic:
+def load_policy(path: str, base_lead: str = "ring_track") -> RecurrentActorCritic:
     payload = torch.load(path, map_location="cpu", weights_only=False)
+    verify_task(payload, base_lead)      # goal 0.15: refuse to score a different task silently
     policy = RecurrentActorCritic(NetworkCfg(**payload["network"]))
     policy.load_state_dict(payload["policy"])
     return policy.eval()
@@ -182,7 +184,7 @@ def main(argv=None) -> int:
         from sim2sim_acceptance_table import distance_mix
         args.mujoco_distances = distance_mix(args.near_frac, args.far_frac)
         print(f"[eval] MuJoCo distances from the twin's bucket mix: {args.mujoco_distances}")
-    policy = load_policy(args.checkpoint)
+    policy = load_policy(args.checkpoint, args.base_lead)
     report: dict = {"checkpoint": args.checkpoint, "num_envs": args.num_envs,
                     "steps": args.steps, "eval_seeds": args.eval_seeds, "strict": {},
                     "ablation_delta_zero": {}, "mujoco": {},

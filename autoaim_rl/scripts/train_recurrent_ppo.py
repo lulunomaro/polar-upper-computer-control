@@ -497,7 +497,16 @@ def main(argv=None) -> int:
         print(f"[rl] health: policy={policy_hits:.2f} hits/ep vs base={base_hits:.2f} "
               f"(ratio {health['ratio']:.2f})"
               + ("  *** COLLAPSE SUSPECTED ***" if health["collapse_suspected"] else ""), flush=True)
-    ppo.save(args.checkpoint, net_cfg)
+    import dataclasses
+    # goal 0.15: say out loud which task this checkpoint is.  Measured 2026-09-25: the *default* base here is
+    # `cv` while the delivered recipe trains `ring_track`, so a bare run trains a different task -- nothing
+    # said so before, and an evaluation could then score the wrong one (the guard in common/task_identity.py
+    # now refuses that combination, but the operator should see it at training time too).
+    print("[rl] task: " + ", ".join(f"{key}={value}" for key, value in
+                                    (("base_lead", cfg.base_lead), ("near_frac", cfg.near_frac),
+                                     ("far_frac", cfg.far_frac), ("dropout_p", cfg.dropout_p),
+                                     ("spin_rad_s", cfg.spin_rad_s))))
+    ppo.save(args.checkpoint, net_cfg, task=dataclasses.asdict(cfg))
     # The recipe, recorded with the artefact.  Without it a run cannot prove which configuration produced
     # it, which is the defect that has already produced one wrong verdict in this repo (a report quoting
     # another arm's numbers because the JSON did not say which arm it was) -- and it is the prerequisite for
