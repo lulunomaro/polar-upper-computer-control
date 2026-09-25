@@ -78,7 +78,46 @@ def harness_shots(distance: float, seconds: float, seeds, base_lead: str):
                  "hit_rate": (own_hits / own_shots) if own_shots else 0.0}
 
 
-def referee(shots, has_velocity: bool, limit: int = 400, seed: int = 0):
+def motion_from(spec):
+    """(plates, normals) at ``tau`` seconds after launch, from either engine's logged kinematics.
+
+    Logging the ring means the referee can judge a shot against the armour *at impact time* instead of the
+    launch snapshot -- which for a 20 rad/s target is 4 rad of travel and made every spinning row's miss
+    distance meaningless.  Both engines are deterministic, so this is a rebuild, not an approximation.
+    """
+
+    if spec is None:
+        return None
+    if spec["kind"] == "ring":
+        from gimbal_lab.assets.gimbal_asset import ChainTargetRing
+        ring = ChainTargetRing(**spec["params"])
+        return lambda tau: ring.state(float(spec["t0"]) + tau)
+    if spec["kind"] == "twin":
+        phase0 = float(spec["phase"])
+        spin = float(spec["spin_signed"])
+        radius = float(spec["radius"])
+        centre = np.asarray(spec["centre"], dtype=float)
+        velocity = np.asarray(spec["target_vel"], dtype=float)
+        offsets = np.arange(4) * (math.pi / 2.0)
+        def state(tau: float):
+            ang = phase0 + spin * tau + offsets
+            normals = np.stack([np.cos(ang), np.sin(ang), np.zeros_like(ang)], axis=-1)
+            moved = centre + velocity * tau
+            moved[2] = centre[2]                     # the twin keeps the plate height fixed
+            return moved + radius * normals, normals
+        return state
+    raise ValueError(f"unknown motion kind {spec['kind']!r}")
+
+
+def referee(shots, has_velocity: bool, limit: int = 400, seed: int = 0, use_motion: bool = False):
+    """One ruler for both engines: the launch-time plate snapshot unless ``use_motion`` is set.
+
+    ``use_motion`` rebuilds the armour from the logged kinematics and is exact for the harness's ring.
+    It is off by default because the *twin* cannot be rebuilt that way: ``spin_flip_per_s = 0.15``
+    reverses its ring at random times (about 45 % of 4 s episodes per the B1 work), so a motion-aware
+    referee would judge the two engines with different rulers -- the mistake this whole family of
+    reports exists to avoid.
+    """
     if len(shots) > limit:
         rng = np.random.default_rng(seed)
         picks = sorted(rng.choice(len(shots), size=limit, replace=False).tolist())
@@ -94,12 +133,15 @@ def referee(shots, has_velocity: bool, limit: int = 400, seed: int = 0):
             yaw, pitch, speed = shot["yaw"], shot["pitch"], shot["bullet_speed_mps"]
         # 1e-4 is still RK4 and five times cheaper than the 2e-5 default; the two agreements measured
         # in test_projectile_engine_agreement.py are two orders of magnitude coarser than that
+        motion = motion_from(shot.get("motion")) if use_motion else None
         result = simulate_shot(np.asarray(shot["muzzle"], dtype=float), yaw, pitch, speed,
                                np.asarray(shot["plates"], dtype=float),
-                               np.asarray(shot["normals"], dtype=float), dt=1.0e-4)
+                               np.asarray(shot["normals"], dtype=float), dt=1.0e-4,
+                               plates_fn=motion)
         verdicts.append(bool(result.hit))
-        plates = np.asarray(shot["plates"], dtype=float)
-        misses.append(float(np.min(np.linalg.norm(plates - result.impact_point, axis=1))) * 1000.0)
+        at_impact = (motion(result.flight_time)[0] if motion is not None
+                     else np.asarray(shot["plates"], dtype=float))
+        misses.append(float(np.min(np.linalg.norm(at_impact - result.impact_point, axis=1))) * 1000.0)
     return np.array(verdicts), np.array(misses)
 
 

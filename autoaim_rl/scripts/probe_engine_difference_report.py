@@ -40,6 +40,11 @@ def twin_log_for(cfg_kwargs: dict, seconds: float, num_envs: int, seed: int, dr_
     env.reset()
     action = np.zeros((num_envs, 4), np.float32)
     action[:, 3] = 1.0                      # the delta=0, always-fire ablation
+    # the twin's ring advances phase += spin * spin_dir * dt and centre += target_vel * dt, so a
+    # constant-spin row can be rebuilt exactly; the reversal row flips spin_dir at random times and is
+    # marked, not approximated
+    constant_spin = bool(cfg.spin_flip_per_s == 0.0 and cfg.spin_accel_max == 0.0
+                         and cfg.spin_sine_amp_rad_s == 0.0)
     shots, info = [], {}
     prev_timer = env.fire_timer.clone()
     for _ in range(int(round(seconds / dt))):
@@ -53,10 +58,16 @@ def twin_log_for(cfg_kwargs: dict, seconds: float, num_envs: int, seed: int, dr_
             slot = int(torch.argmin(env.proj_age[e]))
             vel = env.proj_vel[e, slot] + torch.tensor([0.0, 0.0, GRAVITY * dt])
             pos = env.proj_pos[e, slot] - vel * dt
+            motion = ({"kind": "twin", "phase": float(env.phase[e]),
+                       "spin_signed": float(env.spin[e] * env.spin_dir[e]),
+                       "radius": float(env.radius[e]), "centre": env.centre[e].tolist(),
+                       "target_vel": env.target_vel[e].tolist()} if constant_spin else None)
             shots.append({"muzzle": pos.tolist(), "vel": vel.tolist(),
-                          "plates": plates[e].tolist(), "normals": normals[e].tolist()})
+                          "plates": plates[e].tolist(), "normals": normals[e].tolist(),
+                          "motion": motion})
     return shots, {"shots_per_episode": float(info.get("shots", 0.0)),
-                   "hit_rate": float(info.get("hit_rate", 0.0))}
+                   "hit_rate": float(info.get("hit_rate", 0.0)),
+                   "motion_exact": constant_spin}
 
 
 def main(argv=None) -> int:
@@ -79,7 +90,8 @@ def main(argv=None) -> int:
                                             args.dr_scale)
         entry = {"twin_own_hit": twin_own["hit_rate"], "twin_shots": len(twin_shots)}
         if twin_shots:
-            verdict, miss = referee(twin_shots, has_velocity=True, limit=args.referee_shots)
+            verdict, miss = referee(twin_shots, has_velocity=True, limit=args.referee_shots,
+                                    use_motion=False)   # see referee()'s docstring: the twin's ring flips
             entry.update({"twin_referee_hit": float(verdict.mean()),
                           "twin_miss_mm_p50": float(np.percentile(miss, 50)),
                           "twin_miss_mm_p90": float(np.percentile(miss, 90))})
@@ -106,7 +118,8 @@ def main(argv=None) -> int:
         entry["mujoco_own_hit"] = (hits / shots_total) if shots_total else None
         entry["mujoco_shots"] = len(log)
         if log:
-            verdict, miss = referee(log, has_velocity=False, limit=args.referee_shots)
+            verdict, miss = referee(log, has_velocity=False, limit=args.referee_shots,
+                                    use_motion=False)   # same ruler for both engines, on purpose
             entry.update({"mujoco_referee_hit": float(verdict.mean()),
                           "mujoco_miss_mm_p50": float(np.percentile(miss, 50)),
                           "mujoco_miss_mm_p90": float(np.percentile(miss, 90))})

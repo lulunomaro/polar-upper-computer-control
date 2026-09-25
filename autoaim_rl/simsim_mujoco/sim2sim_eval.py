@@ -449,6 +449,19 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                                  "bullet_speed_mps": float(bullet_speed_mps),
                                  "plates": np.array(plates, dtype=float).tolist(),
                                  "normals": np.array(normals, dtype=float).tolist(),
+                                 # the ring is deterministic, so a referee can rebuild the armour at
+                                 # impact time instead of judging against the launch snapshot
+                                 "motion": {"kind": "ring",
+                                            "params": {"distance_m": float(ring.distance),
+                                                       "height_m": float(ring.height),
+                                                       "ring_radius_m": float(ring.radius),
+                                                       "spin_rad_s": float(ring.spin),
+                                                       "velocity_mps": [float(v) for v in ring.velocity],
+                                                       "spin_accel_rad_s2": float(ring.spin_accel),
+                                                       "spin_sine_amp_rad_s": float(ring.spin_sine_amp),
+                                                       "spin_sine_hz": float(ring.spin_sine_hz),
+                                                       "two_plate": bool(ring.two_plate)},
+                                            "t0": float(t)},
                                  "engine_hit": bool(result.hit)})
             if result.hit:
                 hits += 1

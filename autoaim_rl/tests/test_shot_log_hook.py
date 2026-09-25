@@ -26,7 +26,12 @@ def test_every_counted_shot_leaves_a_launch_state_in_the_log():
     assert len(log) == result["shots"]
     for shot in log:
         assert set(shot) == {"t", "muzzle", "yaw", "pitch", "bullet_speed_mps",
-                             "plates", "normals", "engine_hit"}
+                             "plates", "normals", "motion", "engine_hit"}
+        # the ring's kinematics travel with the shot so a referee can judge it against the armour at
+        # impact time instead of the launch snapshot (goal 21's difference report)
+        assert shot["motion"]["kind"] == "ring"
+        assert shot["motion"]["params"]["ring_radius_m"] > 0.0
+        assert shot["motion"]["t0"] == shot["t"]
         assert len(shot["muzzle"]) == 3
         assert len(shot["plates"]) == len(shot["normals"]) == 4
         assert shot["bullet_speed_mps"] > 0.0
