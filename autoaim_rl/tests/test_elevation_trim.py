@@ -21,6 +21,22 @@ def test_elevation_trim_defaults_to_zero():
 def test_trim_is_applied_to_the_pitch_reference_and_the_gate():
     src = inspect.getsource(run_scenario)
     assert "ref_pitch = solution.pitch + math.radians(elevation_trim_deg)" in src
-    # the gate must compare against the trimmed reference, else a trimmed shot is gated out
-    assert "math.cos(ref_pitch)" in src and "math.sin(ref_pitch)" in src
+    # The gate must compare against the trimmed reference, else a trimmed shot is gated out.  Since
+    # 2026-09-26 the command path (goal §11) may hold or delay that reference, so the gate reads
+    # `cmd_pitch` -- which is the trimmed reference or an older one, i.e. the trim has to enter the
+    # command history rather than bypass it.
+    assert "cmd_history.append((solution.yaw, ref_pitch))" in src
+    assert "math.cos(cmd_pitch)" in src and "math.sin(cmd_pitch)" in src
+
+
+def test_the_trim_survives_the_command_path_in_a_real_run():
+    """A behavioural guard: a trimmed, held command must still open the gate (a source check cannot see
+    a loop that never fires)."""
+
+    from simsim_mujoco.sim2sim_eval import BaselinePolicy
+
+    result = run_scenario(0.0, BaselinePolicy(), seconds=1.0, camera_hz=30.0, seed=0,
+                          base_lead="ring_track", distance_m=4.703, elevation_trim_deg=-2.0,
+                          command_period_s=0.05, cmd_latency_s=0.02)
+    assert int(result["shots"]) > 0, result
 

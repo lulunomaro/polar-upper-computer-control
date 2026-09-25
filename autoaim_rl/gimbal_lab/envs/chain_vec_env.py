@@ -281,6 +281,14 @@ class ChainVecCfg:
     # "record the difference").  zeta == 1 keeps the model exactly as it was; the underdamped tail
     # only exists when the range is opened below 1.
     damping_ratio_range: tuple[float, float] = (1.0, 1.0)
+    # Command path (goal §11's four latency channels, §12's "CAN latency", §13's "CAN delay 0-20 ms").
+    # The NUC's control loop was measured at 19-20 Hz (configs/domain_randomization.yaml
+    # command_path.control_hz), so the firmware *holds* each reference for ~50 ms, and the command crosses
+    # ROS -> CAN -> firmware with another 0-30 ms.  Both engines used to run the whole chain at the 100 Hz
+    # control tick, i.e. the actuator never saw a held command and the loop was 5x faster than the robot's.
+    # (0.0, 0.0) keeps that historical behaviour byte for byte (the delivered checkpoint's task).
+    command_period_s: tuple[float, float] = (0.0, 0.0)
+    cmd_latency_s: tuple[float, float] = (0.0, 0.0)
     max_projectiles: int = 4
     live_dr_axes: tuple[str, ...] = ("distance", "spin", "spin_reversal", "latency", "depth_noise",
                                      "lateral_noise", "yaw_noise", "dropout", "bullet_speed",
@@ -371,6 +379,42 @@ class ChainVecEnv:
     def _pid_gains(self, axis: str) -> tuple[dict, dict]:
         block = self.robot["gimbal"][axis]
         return block["angle_pid"], block["velocity_pid"]
+
+    def _command_path(self, yaw_ref: torch.Tensor,
+                      pitch_ref: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        """Zero-order hold plus transport on the reference the firmware receives (goal §11/§12/§13).
+
+        The delivered chain is NUC (measured 19-20 Hz) -> ROS -> CAN -> firmware, so what the actuator
+        actually gets is the *last command that arrived*, held until the next one: the reference is not a
+        100 Hz signal.  Both engines used to feed the policy's reference straight into the loop at the
+        control rate, so the training world had a 5x faster command path than the robot.
+
+        The hold and the transport both apply to the command, so the applied reference is also what the
+        loop, the tracking-error metric and the fire gate should use -- on the robot the gate runs on the
+        NUC, i.e. against the command it sent.  ``(0.0, 0.0)`` returns the input untouched.
+        """
+
+        cfg = self.cfg
+        if cfg.command_period_s == (0.0, 0.0) and cfg.cmd_latency_s == (0.0, 0.0):
+            return yaw_ref, pitch_ref
+        if not hasattr(self, "cmd_ref_yaw"):
+            self.cmd_ref_yaw = yaw_ref.clone()
+            self.cmd_ref_pitch = pitch_ref.clone()
+        self.cmd_ref_history.append(torch.stack((yaw_ref, pitch_ref), dim=-1))
+        keep = int(self.cmd_latency_steps.max().item()) + 2
+        while len(self.cmd_ref_history) > keep:
+            self.cmd_ref_history.pop(0)
+        self.cmd_ref_timer = self.cmd_ref_timer - 1.0
+        due = self.cmd_ref_timer <= 0.0
+        depth = len(self.cmd_ref_history)
+        source = (depth - 1 - self.cmd_latency_steps).clamp_min(0)
+        delayed = torch.stack(self.cmd_ref_history, dim=0)[source,
+                                                           torch.arange(self.num_envs,
+                                                                        device=self.device)]
+        self.cmd_ref_yaw = torch.where(due, delayed[:, 0], self.cmd_ref_yaw)
+        self.cmd_ref_pitch = torch.where(due, delayed[:, 1], self.cmd_ref_pitch)
+        self.cmd_ref_timer = torch.where(due, self.cmd_steps.float(), self.cmd_ref_timer)
+        return self.cmd_ref_yaw, self.cmd_ref_pitch
 
     def _close_loop(self, yaw_ref: torch.Tensor, pitch_ref: torch.Tensor, dt: float) -> None:
         """Track the reference through the *measured* closed-loop lag.
@@ -536,6 +580,9 @@ class ChainVecEnv:
         self.damping_ratio = self._f(n)
         # sensor
         self.latency_steps = torch.zeros(n, dtype=torch.long, device=dev)
+        self.cmd_steps = torch.ones(n, dtype=torch.long, device=dev)
+        self.cmd_latency_steps = torch.zeros(n, dtype=torch.long, device=dev)
+        self.cmd_ref_timer = torch.zeros(n, dtype=torch.float32, device=dev)
         self.depth_sigma = self._f(n)
         self.lateral_sigma = self._f(n)
         self.yaw_sigma = self._f(n)
@@ -729,6 +776,14 @@ class ChainVecEnv:
         self.rate_bandwidth_hz[idx] = s(cfg.rate_bandwidth_hz, n)
         self.latency_steps[idx] = (s((cfg.min_latency_s, cfg.max_latency_s), n)
                                    / cfg.dt).round().long()
+        if cfg.command_period_s != (0.0, 0.0) or cfg.cmd_latency_s != (0.0, 0.0):
+            # Only draw when the axis is on.  ``_scaled`` consumes the generator even for a zero-width
+            # range, and every draw after it shifts: adding two calls here unconditionally moved the
+            # Static row from 0.668 to 0.707 on the same seeds.  The project's rule is that an axis which
+            # is off must not touch the RNG stream, so the recorded artefacts stay reproducible.
+            self.cmd_steps[idx] = (s(cfg.command_period_s, n) / cfg.dt).round().long().clamp_min(1)
+            self.cmd_latency_steps[idx] = (s(cfg.cmd_latency_s, n) / cfg.dt).round().long().clamp_min(0)
+        self.cmd_ref_timer[idx] = 0.0
         self.depth_sigma[idx] = s(cfg.depth_sigma_frac, n)
         self.lateral_sigma[idx] = s(cfg.lateral_sigma_px, n)
         self.yaw_sigma[idx] = torch.deg2rad(s(cfg.yaw_sigma_deg, n))
@@ -795,6 +850,7 @@ class ChainVecEnv:
         # the origin (see step(): when meas_valid is False the measurement still holds the reset value)
         self.aim_dir_last[idx] = torch.tensor([1.0, 0.0, 0.0], device=self.device)
         self.sensor_history = []
+        self.cmd_ref_history: list[torch.Tensor] = []
         self.refresh_loop_flags()
         obs = self._obs()
         return obs.cpu().numpy(), self._critic_obs(obs).cpu().numpy()
@@ -1251,6 +1307,7 @@ class ChainVecEnv:
         reachable = disc >= 0.0
         u = (rho - torch.sqrt(disc.clamp_min(0.0))) / (2.0 * k.clamp_min(1e-9))
         pitch_ref = torch.where(reachable, torch.atan(u), torch.zeros_like(u))
+        yaw_ref, pitch_ref = self._command_path(yaw_ref, pitch_ref)
         self._close_loop(yaw_ref, pitch_ref, dt)
         # goal 18 asks for yaw and pitch tracking error separately.  tracking_error_deg below is the
         # magnitude of the bore-to-reference angle, which cannot say WHICH axis is lagging -- and on the

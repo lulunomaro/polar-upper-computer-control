@@ -172,6 +172,7 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  target_velocity_mps: tuple[float, float, float] = (0.0, 0.0, 0.0),
                  spin_accel_rad_s2: float = 0.0, spin_sine_amp_rad_s: float = 0.0,
                  spin_sine_hz: float = 0.0, dropout_p: float | None = None,
+                 command_period_s: float = 0.0, cmd_latency_s: float = 0.0,
                  max_age_s: float = 0.12, obs_log: list | None = None,
                  stale_hold_s: float | None = None,
                  static_gate_omega: float | None = None,
@@ -199,6 +200,13 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                            spin_sine_amp_rad_s=spin_sine_amp_rad_s,
                            spin_sine_hz=spin_sine_hz, two_plate=two_plate,
                            ring_radius_m=ring_radius_m)
+    # goal §11/§12's command path: the NUC's control loop was measured at 19-20 Hz and the command crosses
+    # ROS -> CAN -> firmware, so the loop runs against the *last command that arrived* (see
+    # ChainVecEnv._command_path for the twin side).  0.0 keeps the historical 100 Hz command path.
+    command_steps = max(1, int(round(float(command_period_s) / dt))) if float(command_period_s) > 0 else 1
+    cmd_latency_steps = max(0, int(round(float(cmd_latency_s) / dt))) if float(cmd_latency_s) > 0 else 0
+    cmd_ref: tuple[float, float] | None = None
+    cmd_history: list[tuple[float, float]] = []
     sensor_cfg = (VirtualPnPConfig(latency_s=(latency_ms / 1000.0, latency_ms / 1000.0))
                   if latency_ms is not None else VirtualPnPConfig())
     # The twin's default measurement channel loses frames (ChainVecCfg.dropout_p = 0.02, burst 1-4), and the
@@ -423,7 +431,17 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 # gun-bore calibration offset is applied, so one artefact can be re-scored without
                 # touching the policy or its training distribution
                 ref_pitch = solution.pitch + math.radians(elevation_trim_deg)
-                out = pid.step(solution.yaw, ref_pitch, state["yaw"], state["pitch"],
+                cmd_history.append((solution.yaw, ref_pitch))
+                if len(cmd_history) > cmd_latency_steps + 2:
+                    cmd_history.pop(0)
+                if command_period_s > 0.0 or cmd_latency_s > 0.0:
+                    # zero-order hold at the command rate, plus the transport delay in whole commands
+                    if cmd_ref is None or k % command_steps == 0:
+                        cmd_ref = cmd_history[max(0, len(cmd_history) - 1 - cmd_latency_steps)]
+                else:
+                    cmd_ref = (solution.yaw, ref_pitch)
+                cmd_yaw, cmd_pitch = cmd_ref
+                out = pid.step(cmd_yaw, cmd_pitch, state["yaw"], state["pitch"],
                                state["yaw_rate"], state["pitch_rate"], dt)
                 torque = _scaled_torque(out, loop_gain)
                 # the deployment gate (configs/deployment.yaml): only fire when the bore is close
@@ -431,9 +449,11 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 bore_now = np.array([math.cos(state["pitch"]) * math.cos(state["yaw"]),
                                      math.cos(state["pitch"]) * math.sin(state["yaw"]),
                                      math.sin(state["pitch"])])
-                aim_dir = np.array([math.cos(ref_pitch) * math.cos(solution.yaw),
-                                    math.cos(ref_pitch) * math.sin(solution.yaw),
-                                    math.sin(ref_pitch)])
+                # the gate and §18's tracking error read the *commanded* reference (on the robot the gate
+                # runs on the NUC, i.e. against the command it sent), so both use the held/delayed one
+                aim_dir = np.array([math.cos(cmd_pitch) * math.cos(cmd_yaw),
+                                    math.cos(cmd_pitch) * math.sin(cmd_yaw),
+                                    math.sin(cmd_pitch)])
                 on_target = math.degrees(math.acos(float(np.clip(float(bore_now @ aim_dir),
                                                                  -1.0, 1.0)))) <= 3.0
                 # goal 18's tracking error, in the twin's own sense: the bore against the *commanded
@@ -568,6 +588,11 @@ def main(argv=None) -> int:
                     help="ablation: ignore the learned trigger, fire whenever the gate allows")
     ap.add_argument("--camera_hz", type=float, default=30.0,
                     help="camera cadence of the harness; the twin runs 24-45 Hz")
+    ap.add_argument("--command_period_s", type=float, default=0.0,
+                    help="command-path hold period in seconds (the NUC's control loop was measured at "
+                         "19-20 Hz, i.e. 0.05); 0 keeps the historical 100 Hz command path")
+    ap.add_argument("--cmd_latency_s", type=float, default=0.0,
+                    help="transport delay of the command (ROS -> CAN -> firmware), seconds")
     ap.add_argument("--latency_ms", type=float, default=None,
                     help="fixed vision latency in ms (goal 21 'latency sensitivity'); default keeps "
                          "the configured 5-70 ms draw")
@@ -615,7 +640,8 @@ def main(argv=None) -> int:
                             target_velocity_mps=(0.0, args.target_vy, 0.0),
                             spin_accel_rad_s2=args.spin_accel,
                             spin_sine_amp_rad_s=args.spin_sine_amp,
-                            spin_sine_hz=args.spin_sine_hz, dropout_p=args.dropout_p,
+                            command_period_s=args.command_period_s, cmd_latency_s=args.cmd_latency_s,
+                       spin_sine_hz=args.spin_sine_hz, dropout_p=args.dropout_p,
                             static_gate_omega_truth=args.static_gate_omega_truth,
                             loop_damping=args.loop_damping,
                             elevation_trim_deg=args.elevation_trim_deg,
@@ -637,6 +663,8 @@ def main(argv=None) -> int:
               "force_fire": bool(args.force_fire),
               "camera_hz": args.camera_hz,
               "latency_ms": args.latency_ms,
+        "command_period_s": args.command_period_s,
+        "cmd_latency_s": args.cmd_latency_s,
               "base_lead": args.base_lead,
               "bullet_speed_mps": args.bullet_speed,
               "target_vy_mps": args.target_vy,
