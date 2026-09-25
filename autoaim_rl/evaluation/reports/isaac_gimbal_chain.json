@@ -23,17 +23,17 @@
     "final_pitch_rad": 0.06937215477228165
   },
   "static": {
-    "mean_tracking_error_deg": 2.1901987383179096,
-    "p95_tracking_error_deg": 5.4365003580992735,
-    "mean_aim_error_deg": 2.188755088941623,
-    "final_yaw_rad": -0.029595036059617996,
-    "final_pitch_rad": 0.03846964240074158
+    "mean_tracking_error_deg": 0.14332108831021104,
+    "p95_tracking_error_deg": 0.4206914645641217,
+    "mean_aim_error_deg": 1.7500746104857765,
+    "final_yaw_rad": -0.002252454636618495,
+    "final_pitch_rad": 0.03803052380681038
   },
   "spinning": {
-    "mean_tracking_error_deg": 3.4825658693235715,
-    "p95_tracking_error_deg": 7.94934007582957,
-    "mean_aim_error_deg": 3.7967396950161345,
-    "final_yaw_rad": -0.1129685565829277,
-    "final_pitch_rad": 0.03423541039228439
+    "mean_tracking_error_deg": 2.3503957874623786,
+    "p95_tracking_error_deg": 8.02934058019871,
+    "mean_aim_error_deg": 4.914507855011848,
+    "final_yaw_rad": -0.0936388447880745,
+    "final_pitch_rad": 0.03712405636906624
   }
 }
