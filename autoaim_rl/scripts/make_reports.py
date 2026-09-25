@@ -240,7 +240,7 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json",
 
 def write_robustness_report(policy: RecurrentActorCritic, base_lead: str = "cv",
                             near_frac: float = 0.0, far_frac: float = 0.0,
-                            fidelity: dict | None = None) -> dict:
+                            fidelity: dict | None = None, out: Path | str | None = None) -> dict:
     sweep = ood_sweep(policy, base_lead, near_frac, far_frac, fidelity)
     payload = dict(sweep)
     # Identity, because this file is the section 23 gate input: without it the gate cannot tell whose
@@ -252,9 +252,13 @@ def write_robustness_report(policy: RecurrentActorCritic, base_lead: str = "cv",
                               # world; without this a reader cannot tell the two apart, exactly like the
                               # section 22 table before it started recording the gate.
                               "fidelity": dict(fidelity or {})}
-    (REPORTS / "robustness_report.json").parent.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "robustness_report.json").write_text(json.dumps(payload, indent=2) + "\n",
-                                                    encoding="utf8")
+    # `out` exists because this file is the section 23 gate's input and the acceptance chain runs it once
+    # per candidate: with a fixed name the *candidate's* sweep silently replaces the delivered arm's
+    # evidence, and a later comparison would read two different arms from one path.  `final_verdict.py`
+    # passes a tagged path; the delivered artefact keeps the default.
+    json_path = Path(out) if out is not None else REPORTS / "robustness_report.json"
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf8")
     base = sweep["in_distribution"]["hit_rate"]
     lines = ["# OOD 鲁棒性报告（goal §23）", "",
              "训练范围之外逐项加压，看是否**渐进退化**而不是突然失控。基准=训练分布内命中率。", "",
@@ -264,7 +268,7 @@ def write_robustness_report(policy: RecurrentActorCritic, base_lead: str = "cv",
         lines.append(f"| {name} | {values['hit_rate']:.3f} | {rel:.2f}× | {values['shots']:.1f} |")
     lines += ["", f"训练分布内命中率 **{base:.3f}**（同一冻结策略、确定性）。",
               "逐项对比见上表；退化幅度即为该轴的敏感度。"]
-    (REPORTS / "robustness_report.md").write_text("\n".join(lines) + "\n", encoding="utf8")
+    json_path.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf8")
     return sweep
 
 
@@ -295,6 +299,11 @@ def main(argv=None) -> int:
     ap.add_argument("--ballistic_envelope", action="store_true",
                     help="hold + disable the trigger outside ballistic/solver.py's envelope, as the "
                          "bridge does")
+    ap.add_argument("--ood_out", default=None,
+                    help="where the section 23 sweep goes (default evaluation/reports/"
+                         "robustness_report.json, which is the delivered artefact's path).  The acceptance "
+                         "chain passes a tagged path so a candidate cannot overwrite the delivered arm's "
+                         "evidence")
     args = ap.parse_args(argv)
     fidelity: dict = {}
     if args.static_gate_omega is not None:
@@ -315,7 +324,8 @@ def main(argv=None) -> int:
         print(f"[report] no {eval_json}; falling back to the training log for the twin column")
         eval_json = None
     write_sim2sim_report(args.train_json, eval_json)
-    sweep = write_robustness_report(policy, args.base_lead, args.near_frac, args.far_frac, fidelity)
+    sweep = write_robustness_report(policy, args.base_lead, args.near_frac, args.far_frac, fidelity,
+                                    out=args.ood_out)
     if fidelity:
         print(f"[report] deployment fidelity: {fidelity}")
     for name, values in sweep.items():

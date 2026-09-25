@@ -59,7 +59,7 @@ $PY scripts/train_recurrent_ppo.py `
 ## 跑完之后的验收（顺序固定）
 
 ```powershell
-$PY -m pytest -q                                        # 期望 579+ 全绿
+$PY -m pytest -q                                        # 期望 581+ 全绿
 $PY scripts/final_verdict.py --checkpoint checkpoints/best_actor_retrain_20260926.pt `
     --onnx exports/actor_retrain_20260926.onnx --base_lead ring_track --far_frac 0.25 `
     --mujoco_seconds 6 --mujoco_distance_mix --distance_mix --twin_on_grid `
@@ -67,7 +67,8 @@ $PY scripts/final_verdict.py --checkpoint checkpoints/best_actor_retrain_2026092
     --static_gate_omega 0.5 --static_gate_dwell_s 0.2 --gate_estimator id `
     --command_period_s 0.05 --cmd_latency_s 0.02 --ballistic_envelope
 $PY scripts/check_sim2sim_gap.py                        # 期望 exit 0，且 Static 余量 >0.03
-$PY scripts/check_ood_budget.py                         # 期望 9/9（交付件现在是 8/9：far_8_12m 37.3 %）
+$PY scripts/check_ood_budget.py `                       # 期望 9/9（交付件现在是 8/9：far_8_12m 37.3 %）
+    --report evaluation/reports/robustness_best_actor_retrain_20260926.json
 $PY scripts/check_retrain_acceptance.py `               # 下面四条预登记规则的机器判定（exit 0 = 可替换交付件）
     --candidate evaluation/reports/sim2sim_acceptance_best_actor_retrain_20260926.json `
     --ood evaluation/reports/robustness_report.json

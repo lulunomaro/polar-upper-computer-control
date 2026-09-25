@@ -31,6 +31,18 @@ def run(cmd: list[str]) -> str:
     return (proc.stdout or "") + (("\n[stderr]\n" + proc.stderr) if proc.returncode else "")
 
 
+def ood_report_path(tag: str) -> str:
+    """Where section 23's sweep goes for this checkpoint.
+
+    The delivered arm owns the default path (`robustness_report.json`) -- it is the artefact the committed
+    gate and docs quote -- while any other candidate gets a tagged file, so scoring a retrain cannot silently
+    replace the delivered evidence with the candidate's numbers in the same path.
+    """
+
+    return ("evaluation/reports/robustness_report.json" if tag == "best_actor"
+            else f"evaluation/reports/robustness_{tag}.json")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", required=True)
@@ -118,8 +130,10 @@ def main(argv=None) -> int:
               run([PY, "scripts/make_reports.py", "--checkpoint", args.checkpoint,
                    "--base_lead", args.base_lead, "--near_frac", str(args.near_frac),
                    "--far_frac", str(args.far_frac),
+                   "--ood_out", ood_report_path(tag),
                    *gate_reports, *chain]).strip(),
-              run([PY, "scripts/check_ood_budget.py"]).strip(), "```", ""]
+              run([PY, "scripts/check_ood_budget.py", "--report", ood_report_path(tag)]).strip(),
+              "```", ""]
     if not args.skip_sim2sim:
         parts += ["## 4. Goal 22 twelve-row twin vs MuJoCo table", "```",
                   run([PY, "scripts/sim2sim_acceptance_table.py", "--checkpoint", args.checkpoint,
