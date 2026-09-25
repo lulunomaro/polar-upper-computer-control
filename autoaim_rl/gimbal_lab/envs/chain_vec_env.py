@@ -26,6 +26,24 @@ from common.config import load_config
 from common.measurement_model import FACING_COS_THRESHOLD, MAX_PLATE_RANGE_M
 
 
+def ballistic_reference(rho, dz, bullet_speed, gravity: float = 9.81):
+    """Low-angle closed form for the elevation, the same numbers ``ballistic/solver.py`` returns.
+
+    Drag is zero in every construction of ``BallisticSolver`` (``configs/ballistic.yaml`` keeps the
+    coefficient at 0.0 for V1 and ``polish`` is off), and in that case the solver's own docstring says the
+    closed form is exact -- so the training reference computed here has to equal the deployment one.  It was
+    inline in ``step`` until 2026-09-26, which made that equality an eyeball check; a divergence (drag
+    switched on, or ``polish=True``) would train the actor against one reference and fly the robot with
+    another.  ``tests/test_reference_parity.py`` pins it.
+    """
+
+    k = 0.5 * gravity * rho ** 2 / bullet_speed ** 2
+    disc = rho ** 2 - 4.0 * k * (dz + k)
+    reachable = disc >= 0.0
+    u = (rho - torch.sqrt(disc.clamp_min(0.0))) / (2.0 * k.clamp_min(1e-9))
+    return torch.where(reachable, torch.arctan(u), torch.zeros_like(u)), reachable
+
+
 def reward_defaults(config: dict | None = None) -> dict:
     """The reward weights from ``configs/reward.yaml`` (goal 14/36: one home per number).
 
@@ -1318,11 +1336,7 @@ class ChainVecEnv:
         rho = d[:, :2].norm(dim=-1).clamp_min(1e-3)
         dz = d[:, 2]
         yaw_ref = torch.atan2(d[:, 1], d[:, 0])
-        k = 0.5 * 9.81 * rho ** 2 / self.bullet_speed ** 2
-        disc = rho ** 2 - 4.0 * k * (dz + k)
-        reachable = disc >= 0.0
-        u = (rho - torch.sqrt(disc.clamp_min(0.0))) / (2.0 * k.clamp_min(1e-9))
-        pitch_ref = torch.where(reachable, torch.atan(u), torch.zeros_like(u))
+        pitch_ref, reachable = ballistic_reference(rho, dz, self.bullet_speed, gravity=9.81)
         yaw_ref, pitch_ref = self._command_path(yaw_ref, pitch_ref)
         self._close_loop(yaw_ref, pitch_ref, dt)
         # goal 18 asks for yaw and pitch tracking error separately.  tracking_error_deg below is the

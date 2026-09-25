@@ -93,6 +93,7 @@ class PnpActorBridge:
         # alone rebuilds a different base than the actor corrects -- see `_lead` and
         # docs/LATENCY_CURVE_20260926.md.
         self.ring_track_capture_t = bool(ring_track_capture_t)
+        self._last_aim: tuple[float, float, float] | None = None
         self.bullet_speed_mps = float(bullet_speed_mps)
         self.ring_radius_m = float(ring_radius_m)
         self.max_age_s = float(max_age_s)
@@ -151,6 +152,7 @@ class PnpActorBridge:
         # the gate's rate estimate (robust windowed fit); the *lead* keeps the smoothed dphase/dt above,
         # because the actor was trained against that exact base
         self._rate_est = RotationRateEstimator()
+        self._last_aim = None
         self.safety.reset()
 
     # -- analytic lead the actor corrects ----------------------------------------------------
@@ -283,6 +285,20 @@ class PnpActorBridge:
             delta = np.array([0.0, 0.0, 0.0, delta[3]])      # keep the trigger, drop the correction
         hit_point = np.asarray(held.position, dtype=float) + lead + delta[:3]
         solution = self.solver.solve(hit_point, float(bullet_speed_mps or self.bullet_speed_mps))
+        if solution.valid:
+            self._last_aim = (float(solution.yaw), float(solution.pitch), float(solution.flight_time))
+        else:
+            # goal §24's fallback: the ballistic solver *refused* this geometry (closer than its 0.30 m
+            # minimum, out of range, or unreachable at this muzzle speed).  There is no aim to fly, so the
+            # command holds the last valid reference and the trigger is disabled -- the fire gate already
+            # blocks a non-finite aim error, but nothing downstream inspects `reason`
+            # (deployment/autoaim_loop.py only logs it), so passing the refused solution through would
+            # command pitch = 0.0 and slew the gimbal to horizontal.  Measured 2026-09-26: 1.7 % of the
+            # twin's training env-steps sit inside 0.30 m (5.4 % in the point-blank bucket, 7.9 % in the
+            # near bucket), so this is not a corner case the robot never sees.
+            held_aim = self._last_aim if self._last_aim is not None else (float(yaw), float(pitch), 0.0)
+            return RlCommand(delta[:3], held_aim[0], held_aim[1], held_aim[2], False, True, obs,
+                             solution.reason, hit_point=np.asarray(hit_point, dtype=float))
         aim_error_deg = math.degrees(math.acos(float(np.clip(
             math.cos(pitch) * math.cos(solution.pitch) * math.cos(solution.yaw - yaw)
             + math.sin(pitch) * math.sin(solution.pitch), -1.0, 1.0)))) if solution.valid else math.nan
