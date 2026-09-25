@@ -331,6 +331,11 @@ def main(argv=None) -> int:
                          "axis (25.8 %% on a 0.2 rad step).  Kept out of the recipe until 2026-09-24, "
                          "which is why the delivered arms never saw it -- and why this flag had to be "
                          "added before the shape experiment could be run at all")
+    ap.add_argument("--ballistic_envelope", action="store_true",
+                    help="hold + disable the trigger outside ballistic/solver.py's envelope (range "
+                         "0.30-20 m, |pitch| <= 1.20 rad) instead of aiming at geometries the robot cannot "
+                         "solve; the bridge does this already, so training without it teaches the actor a "
+                         "world the robot does not have")
     ap.add_argument("--dr_extra", action="store_true",
                     help="enable the DR axes that were configured but never wired (goal 12): "
                          "PID-gain-equivalent +-20%%, muzzle dispersion 0-3 mrad, 2%% gross outliers")
@@ -386,6 +391,7 @@ def main(argv=None) -> int:
                                         if args.joint_limit_mode is not None
                                         else ChainVecCfg().joint_limit_mode),
                       dr_extra=bool(args.dr_extra),
+                      ballistic_envelope=bool(args.ballistic_envelope),
                       dropout_p_max=float(args.dropout_p_max),
                       two_plate_frac=float(args.two_plate_frac),
                       spin_accel_max=float(args.spin_accel_max),

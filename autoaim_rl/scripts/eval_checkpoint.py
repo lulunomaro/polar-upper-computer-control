@@ -185,6 +185,9 @@ def main(argv=None) -> int:
     # read off a training run's own before/after lines, i.e. never for the delivered artefact and
     # never for two arms side by side.  Every default here is neutral, so existing invocations score
     # exactly what they scored before.
+    ap.add_argument("--ballistic_envelope", action="store_true",
+                    help="enforce ballistic/solver.py's envelope on the twin side too (the harness refuses "
+                         "those geometries already)")
     ap.add_argument("--dr_extra", action="store_true",
                     help="score under the goal-12 axes wired today: PID-gain-equivalent +/-20%%, "
                          "muzzle dispersion 0-3 mrad, 2%% gross outliers, mass 0.7-1.3x, damping "
@@ -274,6 +277,7 @@ def main(argv=None) -> int:
                                  else {"distance_m": (float(distance), float(distance))}),
                               dr_extra=bool(args.dr_extra),
                               two_plate_frac=float(args.two_plate_frac),
+                          ballistic_envelope=bool(args.ballistic_envelope),
                               spin_accel_max=float(args.spin_accel_max),
                               static_frac=float(args.static_frac),
                               dropout_p_max=float(args.dropout_p_max),

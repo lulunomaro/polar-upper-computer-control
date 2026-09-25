@@ -287,6 +287,13 @@ class ChainVecCfg:
     # the *exposure* time, which the twin already knows (`meas_age`) and the robot gets from the message
     # timestamp, so the lead advances by (latency + flight) instead of (elapsed + flight).
     ring_track_capture_t: bool = False
+    # Mirror `ballistic/solver.py`'s envelope (min_range_m=0.30, max_range_m=20, max_pitch_rad=1.20).
+    # The twin's closed form only checks reachability, so it aims and fires inside 0.30 m where the robot's
+    # solver refuses -- and the bridge now holds instead (measured 2026-09-26: 1.688 % of the training mix,
+    # 5.371 % of the point-blank bucket and 7.891 % of the near bucket sit inside 0.30 m).  With this on the
+    # twin holds the last in-envelope reference and blocks the trigger there, i.e. trains the world the robot
+    # actually has.  False keeps the historical behaviour (the delivered arm's task).
+    ballistic_envelope: bool = False
     # Armour-ring radius as a fraction of the nominal.  This used to be a raw u(0.92, 1.08) inside
     # reset(), which meant DR0 (dr_scale = 0, "no randomisation") still randomised it -- the one axis
     # that ignored the curriculum.  As a declared range it collapses with everything else.
@@ -1337,6 +1344,17 @@ class ChainVecEnv:
         dz = d[:, 2]
         yaw_ref = torch.atan2(d[:, 1], d[:, 0])
         pitch_ref, reachable = ballistic_reference(rho, dz, self.bullet_speed, gravity=9.81)
+        if cfg.ballistic_envelope:
+            # the solver's own limits: horizontal range and the pitch it is willing to solve for
+            inside = ((rho >= 0.30) & (rho <= 20.0) & (pitch_ref.abs() <= 1.20))
+            if not hasattr(self, "env_aim"):
+                # goal §24's fallback wording: with no previous in-envelope reference, hold where the
+                # gimbal already is rather than latching the first (refused) solution
+                self.env_aim = torch.stack((self.yaw, self.pitch), dim=-1)
+            held = torch.where(inside[:, None], torch.stack((yaw_ref, pitch_ref), dim=-1), self.env_aim)
+            self.env_aim = held
+            yaw_ref, pitch_ref = held[:, 0], held[:, 1]
+            self.envelope_blocked = ~inside
         yaw_ref, pitch_ref = self._command_path(yaw_ref, pitch_ref)
         self._close_loop(yaw_ref, pitch_ref, dt)
         # goal 18 asks for yaw and pitch tracking error separately.  tracking_error_deg below is the
@@ -1395,6 +1413,10 @@ class ChainVecEnv:
         gate = torch.ones(self.num_envs, dtype=torch.bool, device=self.device)
         if cfg.fire_gate_enabled:
             gate = self.tracking_error_deg <= cfg.fire_gate_tol_deg
+        if cfg.ballistic_envelope:
+            blocked = getattr(self, "envelope_blocked", None)
+            if blocked is not None:
+                gate = gate & (~blocked)
         fire_ok = fire_req & (self.fire_timer <= 0.0) & self.meas_valid & gate
         self.fire_while_invalid = self.fire_while_invalid + (fire_req & (~self.meas_valid)).float()
         spawned = self._spawn_pending(fire_ok)
@@ -1483,6 +1505,11 @@ class ChainVecEnv:
             ("yaw_tracking_error_deg", self.yaw_track_error_deg.abs().mean()),
             ("pitch_tracking_error_deg", self.pitch_track_error_deg.abs().mean()),
             ("miss_rate", (self.misses / shots).mean()),
+            # goal §24's ballistic envelope: the share of steps whose geometry the robot's solver refuses
+            ("out_of_envelope_steps",
+             (getattr(self, "envelope_blocked",
+                      torch.zeros(self.num_envs, device=self.device)).float().mean()
+              if self.cfg.ballistic_envelope else torch.zeros((), device=self.device))),
             ("joint_limit_events", self.joint_limit_events.mean()),
             ("fire_while_invalid", self.fire_while_invalid.mean()),
             ("mean_episode_reward", self.ep_reward.mean()),
