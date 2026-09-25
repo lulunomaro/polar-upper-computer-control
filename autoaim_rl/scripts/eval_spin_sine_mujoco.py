@@ -51,6 +51,11 @@ def main(argv=None) -> int:
     ap.add_argument("--dt", type=float, default=0.01)
     ap.add_argument("--camera-hz", type=float, default=30.0)
     ap.add_argument("--latency-ms", type=float, default=None)
+    ap.add_argument("--distances", type=float, nargs="+", default=[5.0],
+                    help="distances the row is averaged over.  The twin's sine table samples its training "
+                         "range mix, so a single 5 m column would be a different question (see "
+                         "ENGINE_DIFFERENCE_20260925.md); the delivered arm's mix quantiles are "
+                         "0.655 1.755 4.703 9.612")
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
@@ -58,17 +63,20 @@ def main(argv=None) -> int:
     reference = BaselinePolicy()
     report = {"engine": "mujoco", "onnx": args.onnx, "base_lead": args.base_lead,
               "seeds": list(args.seeds), "seconds": args.seconds, "dt": args.dt,
-              "camera_hz": args.camera_hz, "latency_ms": args.latency_ms, "rows": {}}
+              "camera_hz": args.camera_hz, "latency_ms": args.latency_ms,
+              "distances": list(args.distances), "rows": {}}
     print(f"{'scenario':34s} {'shots':>6s} {'hits':>6s} {'hit rate':>9s} {'spread':>7s} "
           f"{'Delta=0 rate':>12s} {'aim err':>8s}")
     for label, base_spin, amp, hz in ROWS:
         kwargs = dict(base_lead=args.base_lead, spin_sine_amp_rad_s=amp, spin_sine_hz=hz,
                       camera_hz=args.camera_hz, latency_ms=args.latency_ms, dt=args.dt)
         policy.reset()
-        runs = [run_scenario(base_spin, policy, seconds=args.seconds, seed=seed, **kwargs)
-                for seed in args.seeds]
-        ref_runs = [run_scenario(base_spin, reference, seconds=args.seconds, seed=seed, **kwargs)
-                    for seed in args.seeds]
+        runs = [run_scenario(base_spin, policy, seconds=args.seconds, seed=seed,
+                             distance_m=float(distance), **kwargs)
+                for seed in args.seeds for distance in args.distances]
+        ref_runs = [run_scenario(base_spin, reference, seconds=args.seconds, seed=seed,
+                                 distance_m=float(distance), **kwargs)
+                    for seed in args.seeds for distance in args.distances]
         row = aggregate(runs)
         ref = aggregate(ref_runs)
         row["reference_delta0_rate"] = ref["hit_rate"]

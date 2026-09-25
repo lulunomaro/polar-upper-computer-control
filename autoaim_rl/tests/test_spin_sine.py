@@ -96,6 +96,9 @@ def test_the_report_table_quotes_the_artefact_it_was_measured_with():
         cells = [cell.strip().strip("*").strip() for cell in line.split("|")[1:-1]]
         assert len(cells) == 6, cells
         label, numbers = cells[0], cells[1:]
+        # the report sets negatives with U+2212 (typographic minus); the JSON formats with ASCII "-",
+        # so normalise before comparing -- the B1 guard does the same
+        numbers = [value.replace("\u2212", "-") for value in numbers]
         row = rows.get(_sine_signature(label))
         assert row is not None, (label, sorted(rows))
         seen += 1

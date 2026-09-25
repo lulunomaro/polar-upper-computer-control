@@ -51,16 +51,23 @@ def main(argv=None) -> int:
     ap.add_argument("--num-envs", type=int, default=128)
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--eval-seeds", type=int, nargs="+", default=[1, 2, 3])
+    ap.add_argument("--near_frac", type=float, default=0.0,
+                    help="distance-bucket fraction the policy was trained with; the independent engine's "
+                         "sine table is scored over the same mix, so a default-only twin column would be "
+                         "a different question (see ENGINE_DIFFERENCE_20260925.md)")
+    ap.add_argument("--far_frac", type=float, default=0.0)
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
     policy = load_policy(args.checkpoint)
     fn = rl_action_fn(policy, memory=True)
-    report = {"checkpoint": args.checkpoint, "base_lead": args.base_lead, "rows": {}}
+    report = {"checkpoint": args.checkpoint, "base_lead": args.base_lead,
+              "near_frac": args.near_frac, "far_frac": args.far_frac, "rows": {}}
     print(f"{'scenario':34s} {'policy hits/ep':>14s} {'hit rate':>9s} {'E hits/ep':>10s} "
           f"{'B hits/ep':>10s} {'head':>7s}")
     for label, base_spin, amp, hz in ROWS:
         cfg_kwargs = dict(spin_rad_s=(base_spin, base_spin), spin_sine_amp_rad_s=amp,
                           spin_sine_hz=hz, base_lead=args.base_lead,
+                          near_frac=args.near_frac, far_frac=args.far_frac,
                           episode_seconds=args.steps / ChainVecCfg().control_hz)
         runs = [rollout(ChainVecCfg(**cfg_kwargs), fn, args.num_envs, args.steps, s)
                 for s in args.eval_seeds]
