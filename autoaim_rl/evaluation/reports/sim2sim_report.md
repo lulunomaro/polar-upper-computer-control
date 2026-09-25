@@ -10,13 +10,13 @@ so the twin columns describe the *same* checkpoint the MuJoCo columns do.
 
 | scenario | twin RL | twin Delta=0 | MuJoCo RL (learned fire) | MuJoCo Delta=0 | gap |
 |---|---|---|---|---|---|
-| spin_0_rad_s | 0.543 | 0.643 | 0.729 | 0.790 | +0.186 |
-| spin_5_rad_s | 0.372 | 0.386 | - | - | - |
-| spin_10_rad_s | 0.398 | 0.398 | 0.365 | 0.346 | -0.032 |
-| spin_15_rad_s | 0.395 | 0.386 | - | - | - |
-| spin_20_rad_s | 0.375 | 0.384 | 0.435 | 0.421 | +0.060 |
+| spin_0_rad_s | 0.668 | 0.762 | 0.729 | 0.790 | +0.061 |
+| spin_5_rad_s | 0.360 | 0.352 | - | - | - |
+| spin_10_rad_s | 0.371 | 0.391 | 0.365 | 0.346 | -0.006 |
+| spin_15_rad_s | 0.405 | 0.418 | - | - | - |
+| spin_20_rad_s | 0.401 | 0.419 | 0.435 | 0.421 | +0.034 |
 
-Row mean (twin-only rows excluded): twin RL 0.417, twin Delta=0 0.439; over the 3 rows MuJoCo also
+Row mean (twin-only rows excluded): twin RL 0.441, twin Delta=0 0.468; over the 3 rows MuJoCo also
 ran, MuJoCo RL 0.510.
 
 
@@ -42,8 +42,8 @@ rotation model with multi-hypothesis tracking, i.e. the reference EKF).
 
 ## Conclusions (from evidence, not expectation)
 
-1. Learned fire: MuJoCo ran 53 shots / 29 hits; the same ONNX pooled 58 shots / 26 hits in the twin bundle.
-2. Row mean over the shared rows: twin RL 0.417 vs MuJoCo RL 0.510.
-3. Delta=0 ablation: twin mean head -0.023 (policy minus its own analytic base) -- read it before claiming the correction helps.
+1. Learned fire: MuJoCo ran 53 shots / 29 hits; the same ONNX pooled 56 shots / 27 hits in the twin bundle.
+2. Row mean over the shared rows: twin RL 0.441 vs MuJoCo RL 0.510.
+3. Delta=0 ablation: twin mean head -0.027 (policy minus its own analytic base) -- read it before claiming the correction helps.
 4. Anything below is only valid for the scenario table above; the sinusoidal and
    OOD rows live in SPIN_SINE_MUJOCO_20260924.md / robustness_report.md.

@@ -253,6 +253,15 @@ class ChainVecCfg:
     # a static target and 0.45 at 10 rad/s).
     base_lead: str = "cv"
     ring_history: int = 4
+    # The ring tracker's rate is a phase change per *camera frame*, not per control tick.  The first form
+    # divided the phase moved over a whole frame by one 10 ms tick -- and re-blended the rate on every tick,
+    # because `trk_t` advances every tick -- which inflated it by frame/tick = 3-4x at a 24-45 Hz camera.
+    # Measured 2026-09-25 on a *static* target (true omega = 0): the twin read |omega| = 1.88 rad/s,
+    # sigma = 3.11, while the MuJoCo harness's identical tracker (frame form) read 0.67 / 0.87 on the same
+    # noise, and the ring lead was over-rotated by up to 1.2 rad at 9.6 m -- 0.3 m of aim error against a
+    # 0.135 m plate.  That is the section 22 Static row's -0.311 gap.  False reproduces the old form so the
+    # pre-fix artefacts stay reproducible (A/B and the numbers above: docs/RING_TRACK_RATE_20260925.md).
+    ring_track_frame_dt: bool = True
     # Armour-ring radius as a fraction of the nominal.  This used to be a raw u(0.92, 1.08) inside
     # reset(), which meant DR0 (dr_scale = 0, "no randomisation") still randomised it -- the one axis
     # that ignored the curriculum.  As a declared range it collapses with everything else.
@@ -754,6 +763,14 @@ class ChainVecEnv:
         self.meas_hist[idx] = 0.0
         self.meas_hist_t[idx] = 0.0
         self.meas_hist_count[idx] = 0
+        if hasattr(self, "trk_phase"):
+            # The ring tracker is per-episode state: without this the phase/time bases survive a reset, so
+            # the first fresh frame of an episode measures its phase difference against the previous
+            # episode's clock (`dt_frame` then hits the 1 ms floor) and the rate spikes once per reset.
+            self.trk_init[idx] = False
+            self.trk_omega[idx] = 0.0
+            self.trk_t[idx] = self.t[idx]
+            self.trk_frame_t[idx] = self.t[idx]
         self.bullet_speed[idx] = cfg.bullet_speed_mps * (
             1.0 + cfg.bullet_speed_spread * float(cfg.dr_scale) * (2.0 * self._rand(n) - 1.0))
         self.fire_delay[idx] = s((0.0, 0.02), n)
@@ -945,6 +962,8 @@ class ChainVecEnv:
                 self.trk_omega = torch.zeros_like(self.trk_phase)
                 self.trk_init = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
                 self.trk_t = self.t.clone()
+                # time of the last *fresh* frame: the rate's denominator (see cfg.ring_track_frame_dt)
+                self.trk_frame_t = self.t.clone()
             radius = cfg.ring_radius_m
             yaw = self.meas[:, 3]
             normal = torch.stack((torch.cos(yaw), torch.sin(yaw), torch.zeros_like(yaw)), dim=-1)
@@ -952,6 +971,36 @@ class ChainVecEnv:
             centre = torch.cat((centre[:, :2], self.meas[:, 2:3]), dim=-1)
             phase = torch.atan2(self.meas[:, 1] - centre[:, 1], self.meas[:, 0] - centre[:, 0])
             fresh = self.meas_valid
+            if cfg.ring_track_frame_dt:
+                # Frame form (2026-09-25).  Two defects lived in this tracker:
+                #   * the denominator was one control tick while the numerator spanned a whole camera
+                #     frame, inflating the rate by frame/tick = 3-4x at a 24-45 Hz camera;
+                #   * the phase reference was *coasted* before differencing, so `omega_meas` was an
+                #     innovation (omega_true - omega_hat) and the 0.5 blend then converged to half the
+                #     true rate (measured |omega| = 6.8 at a true 10 rad/s and 9.4 at 20).
+                # Differencing the *frame-time* phase over the frame interval (what the MuJoCo harness
+                # does with `track["phase"]`) fixes both.  The lead is still re-evaluated every control
+                # tick from the coasted phase, so twin and harness remain comparable tick for tick.
+                if not hasattr(self, "trk_frame_phase"):
+                    self.trk_frame_phase = torch.zeros(self.num_envs, device=self.device)
+                dt_frame = (self.t - self.trk_frame_t).clamp_min(1e-3)
+                dphase = torch.remainder(phase - self.trk_frame_phase + math.pi, 2.0 * math.pi) - math.pi
+                omega_meas = dphase / dt_frame
+                blended = 0.5 * self.trk_omega + 0.5 * omega_meas
+                seeded = torch.where(self.trk_init, blended, torch.zeros_like(omega_meas))
+                self.trk_omega = torch.where(fresh, seeded, self.trk_omega)
+                self.trk_frame_phase = torch.where(fresh, phase, self.trk_frame_phase)
+                self.trk_centre = torch.where(fresh[:, None], centre, self.trk_centre)
+                self.trk_init = self.trk_init | fresh
+                self.trk_frame_t = torch.where(fresh, self.t, self.trk_frame_t)
+                now_phase = self.trk_frame_phase + self.trk_omega * (self.t - self.trk_frame_t)
+                future = now_phase + self.trk_omega * flight[:, 0]
+                ahead = torch.cat((self.trk_centre[:, :2] + radius * torch.stack(
+                    (torch.cos(future), torch.sin(future)), dim=-1), self.trk_centre[:, 2:3]), dim=-1)
+                return torch.where(self.trk_init[:, None], ahead - self.meas[:, :3],
+                                   torch.zeros_like(self.meas[:, :3]))
+            # -- the pre-2026-09-25 form, kept so the artefacts scored with it stay reproducible
+            #    (`ring_track_frame_dt=False`); its two defects are documented above --
             dt_frame = (self.t - self.trk_t).clamp_min(1e-3)
             dphase = torch.remainder(phase - self.trk_phase + math.pi, 2.0 * math.pi) - math.pi
             omega_meas = dphase / dt_frame
@@ -961,6 +1010,9 @@ class ChainVecEnv:
             # 0.24 s of every episode ran on a base lead that was metres wrong (measured 2026-09-25,
             # max 4.18 m at 10 rad/s; scripts/probe_lead_parity.py).  Deployment already starts at zero,
             # so this is what makes train and deploy the same tracker.
+            # this form re-blends on every control tick, which mixed a stale phase difference into the
+            # rate and made it overshoot and flip sign between frames (the sawtooth in
+            # docs/RING_TRACK_RATE_20260925.md)
             seeded = self.trk_init | fresh
             correction = torch.where(self.trk_init, 0.5 * self.trk_omega + 0.5 * omega_meas,
                                      torch.zeros_like(omega_meas))

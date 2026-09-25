@@ -140,7 +140,8 @@ class PnpActorBridge:
                        for _ in self.sessions] or [np.zeros((1, 1, self.hidden_size), np.float32)]
         self.previous_action = np.array([0.0, 0.0, 0.0, -1.0])
         self._held: PlateSample | None = None
-        self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0, "init": False}
+        self._lead_state = {"phase": None, "omega": 0.0, "centre": None, "t": 0.0,
+                            "frame_t": None, "frame_phase": None, "init": False}
         # the gate's rate estimate (robust windowed fit); the *lead* keeps the smoothed dphase/dt above,
         # because the actor was trained against that exact base
         self._rate_est = RotationRateEstimator()
@@ -173,16 +174,28 @@ class PnpActorBridge:
             # its 1 ms floor and gets a meaningless rate (one tick, then it settles); the bridge starts
             # from zero instead, which is both safe and the one tick the parity probe skips.
             st["phase"], st["centre"], st["t"] = phase, centre, float(now)
+            st["frame_phase"], st["frame_t"] = phase, float(now)
             st["omega"], st["init"] = 0.0, True
         else:
-            dt_frame = max(float(now) - float(st["t"]), 1e-3)   # since the last *fresh* frame
-            dphase = (phase - float(st["phase"]) + math.pi) % (2.0 * math.pi) - math.pi
+            # The rate is a phase change per *camera frame*, differenced against the *frame-time* phase:
+            # ``frame_t``/``frame_phase`` only advance on a fresh frame, and the blend runs only then --
+            # exactly like ``ChainVecEnv._base_lead`` with ``ring_track_frame_dt`` (see
+            # docs/RING_TRACK_RATE_20260925.md).  Two defects lived here: dividing a whole frame's phase
+            # by one control tick inflated the rate by frame/tick = 3-4x (a *static* target read
+            # |omega| = 1.88 rad/s), and differencing against the *coasted* phase made the blend converge
+            # to half the true rate.  Together they put the robot's own base lead up to 1.2 rad out at
+            # 9.6 m -- 0.3 m of aim error against a 0.135 m plate.
+            dt_frame = max(float(now) - float(st["frame_t"]), 1e-3)
+            dphase = (phase - float(st["frame_phase"]) + math.pi) % (2.0 * math.pi) - math.pi
             omega_meas = dphase / dt_frame
-            st["omega"] = 0.5 * float(st["omega"]) + 0.5 * omega_meas if st["init"] else omega_meas
             if fresh:
-                st["phase"], st["centre"] = phase, centre
-                st["t"] = float(now)
-        st["phase"] = float(st["phase"]) + float(st["omega"]) * (float(now) - float(st["t"]))
+                st["omega"] = (0.5 * float(st["omega"]) + 0.5 * omega_meas if st["init"]
+                               else omega_meas)
+                st["frame_phase"], st["centre"] = phase, centre
+                st["phase"], st["t"] = phase, float(now)
+                st["frame_t"] = float(now)
+        # the commanded lead is re-evaluated every control tick from the coasted phase, like the twin
+        st["phase"] = float(st["frame_phase"]) + float(st["omega"]) * (float(now) - float(st["frame_t"]))
         st["t"] = float(now)
         future = float(st["phase"]) + float(st["omega"]) * flight
         ahead = np.asarray(st["centre"], dtype=float).copy()
