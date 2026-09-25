@@ -39,6 +39,8 @@ DEFAULT_DEPLOYMENT_CONFIG = Path(__file__).resolve().parents[1] / "configs" / "d
 # name -> (lowest safe value, highest safe value).  Anything outside is a mechanism fault and
 # should be found in the workshop, not compensated for in software.
 LIMITS: dict[str, tuple[float, float]] = {
+    # a gate above ~3 rad/s would switch the correction off during real slow spins; 0 disables the rule
+    "static_gate_omega_rad_s": (0.0, 3.0),
     "aim_bias_yaw_deg": (-5.0, 5.0),
     "aim_bias_pitch_deg": (-5.0, 5.0),
     "bullet_speed_mps": (10.0, 40.0),
@@ -66,6 +68,9 @@ class FieldTuning:
     fire_angle_tol_deg: float = 3.0
     fresh_s: float = 0.2
     hold_s: float = 0.8
+    # goal §24's regime rule, the same number the config carries (0 = off).  Measured on the delivered arm
+    # in the independent engine: 0.868 -> 0.903 on Static, and every spin row improved too.
+    static_gate_omega_rad_s: float = 0.5
     max_yaw_rate: float = 1.5
     max_pitch_rate: float = 0.9
 

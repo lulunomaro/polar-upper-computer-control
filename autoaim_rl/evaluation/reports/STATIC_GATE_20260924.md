@@ -204,3 +204,32 @@ $PY scripts/eval_static_gate.py --checkpoint checkpoints/best_actor_v47_warmfire
 $PY scripts/eval_static_gate.py --checkpoint checkpoints/best_actor_v47_warmfire_s5.pt \
     --base_lead ring_track --spins 0.5 1.0 2.0 3.0 --out evaluation/reports/static_gate_v47_lowspin.json
 ```
+
+## 2026-09-26：在独立引擎里复核，并接进部署链
+
+上面那次是在 twin 里、用真值 ω 估价的。这次在**独立引擎**（`simsim_mujoco/sim2sim_eval.py` 的
+`static_gate_omega`，估计量是 `common/estimators.RotationRateEstimator` 的鲁棒 LSQ）上重做，
+4 种子 × 4 距离 × 6 s，交付臂 `best_actor.pt`：
+
+| 自转 | 关闭（历史） | **开启 0.5 rad/s** | 差 | 解析基座（参考） |
+|---|---|---|---|---|
+| 0 | 0.868 | **0.903** | **+0.035** | 0.901 |
+| 5 | 0.360 | **0.365** | +0.004 | — |
+| 10 | 0.351 | **0.386** | +0.035 | — |
+| 20 | 0.412 | **0.446** | +0.034 | — |
+
+**每一行都变好**，而且静止行开门的 0.903 与解析基座 0.901 相等——即"静止行的学习修正是纯噪声"这条
+结论在独立引擎里也成立。两种子那次看到的"5 rad/s 掉 0.044"是噪声（四种子复核只剩 +0.004）。
+
+**接线（此前是空的）**：`static_gate_omega` 一直只是桥的构造参数——节点用 `onnx_path` 单独构造它、
+`configs/deployment.yaml` 没有这个键、`sim2real/autoaim_tuning.py` 没有这个字段。现在：
+
+* 配置：`regime.static_gate_omega_rad_s: 0.5`（0 = 关闭；注释里带上面这张表的实测数字）；
+* 节点：`TwinAutoAimNode.__init__` 读 `cfg["regime"]` 并传给桥，ready 日志会打印取值；
+* 现场调参：`FieldTuning.static_gate_omega_rad_s`（默认与配置一致，`LIMITS` 卡 0–3 rad/s——
+  阈值再高就会把真实慢自转也当成静止）；
+* 测试：`tests/test_deployment_regime_gate.py`（配置有值且可用、现场调参默认与配置一致、节点确实传参），
+  机制本身的测试仍在 `tests/test_phase26_pnp_bridge.py::StaticGateBridgeTest`。
+
+**口径提醒**：§22 验收表的**两列都还没开**这条规则（twin 侧没有对应开关），所以表里的数字是"纯策略"，
+真机跑的是"策略 + 本规则"。把 twin 也加上同一规则（用同样的鲁棒估计量）属于重训项。

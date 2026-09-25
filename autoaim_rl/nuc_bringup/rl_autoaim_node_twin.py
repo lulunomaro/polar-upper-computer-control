@@ -64,7 +64,9 @@ class TwinAutoAimNode(Node):
         self.shadow = bool(shadow)
         self.stop_file = stop_file
         self.logger = logger
-        self.bridge = PnpActorBridge(onnx_path=onnx)
+        gate = float(cfg.get("regime", {}).get("static_gate_omega_rad_s", 0.0) or 0.0)
+        self.bridge = PnpActorBridge(onnx_path=onnx,
+                                     static_gate_omega=(gate if gate > 0.0 else None))
         self.loop = AutoAimLoop(self.bridge)
         self.traditional = (0.0, 0.0, False)          # yaw, pitch, fire from /sentry/autoaim_out
         self.frames = 0
@@ -79,7 +81,8 @@ class TwinAutoAimNode(Node):
         period = 1.0 / float(rates["rl"])
         self.create_timer(period, self._tick)
         self.get_logger().info(f"twin auto-aim ready: geometry={topics['njust_geometry']} "
-                               f"command={topics['command']} shadow={self.shadow}")
+                               f"command={topics['command']} shadow={self.shadow} "
+                               f"static_gate_omega={gate:g}")
 
     # -- inputs ---------------------------------------------------------------------------
     def _on_gimbal(self, msg: GimbalState) -> None:

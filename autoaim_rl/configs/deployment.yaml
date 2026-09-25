@@ -29,6 +29,14 @@ safety:
     require_fresh_s: 0.2
     max_aim_error_deg: 3.0
     cooldown_s: 0.1
+regime:
+  # 静止区制关闭动作头修正（goal §24；evaluation/reports/STATIC_GATE_20260924.md 是它的来源）。
+  # 2026-09-26 在**独立引擎**（harness + 鲁棒 LSQ 估计器、4 种子 x 4 距离 x 6 s）实测，交付臂上每行都变好：
+  #   spin 0: 0.868 -> 0.903（解析基座 0.901，即静止行的学习修正是纯噪声，关掉就抹平）
+  #   5 rad/s 0.360 -> 0.365 | 10 rad/s 0.351 -> 0.386 | 20 rad/s 0.412 -> 0.446
+  # 0.0 = 关闭（历史行为）。注意 §22 验收表的**两列都还没开**这条规则（twin 侧没有对应开关），
+  # 所以表里的数字是"纯策略"，而真机跑的是"策略 + 本规则"；把 twin 也加上同一规则属于重训项。
+  static_gate_omega_rad_s: 0.5
 field_tuning:
   module: sim2real/autoaim_tuning.py
   file: /etc/autoaim/tuning.json
