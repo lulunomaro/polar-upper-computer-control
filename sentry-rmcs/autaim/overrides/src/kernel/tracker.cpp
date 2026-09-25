@@ -510,15 +510,15 @@ struct Tracker::Impl {
                 continue;
             }
             if (robot_models.contains(id) == false) {
-                robot_models.try_emplace(id, robot_config);
-                robot_models[id].update_camera(
+                auto& model = robot_models.try_emplace(id, robot_config).first->second;
+                model.update_camera(
                     std::bit_cast<std::array<double, 9>>(camera.camera_matrix),
                     camera.distort_coeff);
-                robot_models[id].update_transform({
+                model.update_transform({
                     .translation = camera.translation,
                     .orientation = camera.orientation,
                 });
-                if (!robot_models[id].init(target.armor2ds)) {
+                if (!model.init(target.armor2ds)) {
                     robot_models.erase(id);
                     robot_stamps.erase(id);
                     continue;
@@ -530,7 +530,7 @@ struct Tracker::Impl {
                     timestamp - robot_stamps[id],
                 };
 
-                auto& model = robot_models[id];
+                auto& model = robot_models.at(id);
                 model.update_transform({
                     .translation = camera.translation,
                     .orientation = camera.orientation,

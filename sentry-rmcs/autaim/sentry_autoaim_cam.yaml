@@ -53,7 +53,7 @@ auto_aim_component:
       degraded_angle_speed: 12.0
       window_redundancy: 0.8
       window_hysteresis: 0.2
-      attack_preaim: false
+      attack_preaim: false  # 无可跟踪装甲板时保持预测车体中心，不转向虚拟窗口边界；不发射
       require_stable_command: true
       yaw_tolerance: 0.07
       pitch_tolerance: 0.04
