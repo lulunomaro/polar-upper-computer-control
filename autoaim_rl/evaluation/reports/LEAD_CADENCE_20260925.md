@@ -1,5 +1,8 @@
 # 基座前导的第三处 train≠eval：MuJoCo harness 在非新帧 tick 上把 `lead` 清零（2026-09-25）
 
+
+> **口径说明（2026-09-25 补）**：本文里的 MuJoCo 绝对数字是**当轮口径**——当时 harness 的传感器默认不丢帧，而 twin 的训练分布有 2% 丢帧。此后 `run_scenario` 默认对齐到训练配置（丢帧 2% + burst 1–4），**结论未变**（§22 仍只剩 Static 一行超预算，gap −0.338 → −0.311），绝对值请以最新的 `sim2sim_acceptance_best_actor.json` 与 `engine_difference_report.json` 为准。
+
 ## 1 发现
 
 `simsim_mujoco/sim2sim_eval.py` 的 `run_scenario` 里，`lead = np.zeros(3)` 每个控制拍都执行一次，而

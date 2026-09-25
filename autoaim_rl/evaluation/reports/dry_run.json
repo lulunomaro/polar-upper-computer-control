@@ -1,0 +1,35 @@
+{
+  "steps": 300,
+  "duration_s": 3.0,
+  "spin_rad_s": 6.0,
+  "shots": 17,
+  "hits": 0,
+  "hit_rate": 0.0,
+  "mean_aim_error_deg": 3.582939700905575,
+  "p95_aim_error_deg": 6.809580173209363,
+  "mean_aim_error_vs_intercept_deg": 13.901406437602523,
+  "mean_impact_miss_m": 2.6115288009014,
+  "median_impact_miss_m": 2.8455784761639156,
+  "mean_measurement_age_s": 0.05004028775407471,
+  "frames_seen": 295,
+  "frames_dropped": 0,
+  "observation_dim": 21,
+  "observation_finite": true,
+  "config": {
+    "duration_s": 3.0,
+    "control_dt": 0.01,
+    "distance_m": 5.0,
+    "spin_rad_s": 6.0,
+    "ring_radius_m": 0.3205,
+    "plate_height_m": 0.35,
+    "bullet_speed_mps": 25.0,
+    "fire_max_aim_error_deg": 3.0,
+    "history_len": 4,
+    "fire_cooldown_s": 0.1,
+    "seed": 0,
+    "armor_size_m": [
+      0.135,
+      0.125
+    ]
+  }
+}

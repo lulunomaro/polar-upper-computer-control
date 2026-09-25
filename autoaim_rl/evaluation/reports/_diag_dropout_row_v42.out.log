@@ -1,0 +1,10 @@
+spin=10 rad/s  base_lead=ring_track  mujoco_seconds=6
+engine    dropout   shots   hits  hit_rate  dropped   valid fire_invalid
+twin         0.02   10.63   4.49     0.393      nan   0.315      130.070
+mujoco       0.02      34     16     0.471    0.096   0.904            -
+mujoco-zd0     0.02      40     21     0.525    0.096   0.904            -
+mujoco-d0     0.02      40     21     0.525    0.096   0.904            -
+twin         0.10    9.12   3.86     0.403      nan   0.259      142.802
+mujoco       0.10      24      9     0.375    0.310   0.690            -
+mujoco-zd0     0.10      34     15     0.441    0.310   0.690            -
+mujoco-d0     0.10      34     15     0.441    0.310   0.690            -

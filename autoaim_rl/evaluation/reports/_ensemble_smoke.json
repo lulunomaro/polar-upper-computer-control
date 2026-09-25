@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    "checkpoints\\best_actor.pt",
+    "checkpoints\\best_actor_v44_far_s7.pt",
+    "checkpoints\\best_actor_v45_far_s5.pt"
+  ],
+  "base_lead": "ring_track",
+  "combine": "mean",
+  "spins": {
+    "spin_10_rad_s": {
+      "hit_rate": {
+        "incumbent": 0.26875001192092896,
+        "v44_far_s7": 0.26354166865348816,
+        "v45_far_s5": 0.22604167461395264,
+        "ensemble": 0.2458333522081375,
+        "E_env_base": 0.22812502086162567,
+        "B_ring": 0.22031250596046448
+      },
+      "hits_per_episode": {
+        "incumbent": 0.84375,
+        "v44_far_s7": 0.90625,
+        "v45_far_s5": 0.78125,
+        "ensemble": 0.84375
+      }
+    }
+  },
+  "totals": {
+    "incumbent": 0.84375,
+    "v44_far_s7": 0.90625,
+    "v45_far_s5": 0.78125,
+    "ensemble": 0.84375
+  }
+}

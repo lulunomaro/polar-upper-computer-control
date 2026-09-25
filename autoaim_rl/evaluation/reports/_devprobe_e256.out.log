@@ -1,0 +1,13 @@
+[train] note: 256 envs gives ~6144 transitions per update; measured training throughput at 2048 envs is ~5.8x the 256-env rate, so the lever here is --num-envs, not --device
+[rl] iter    1 reward=-0.0020 hit=0.012 kl=+0.0003 t=2s
+[rl] iter    8 reward=-0.0004 hit=0.164 kl=+0.0007 t=12s
+[rl] {
+  "iterations": 8,
+  "wall_s": 11.958370400010608,
+  "iterations_per_s": 0.6689874734096631
+}
+[rl] spin_0_rad_s     before=0.767 after=0.761 shots=12.9
+[rl] spin_5_rad_s     before=0.389 after=0.388 shots=10.3
+[rl] spin_10_rad_s    before=0.440 after=0.424 shots=10.4
+[rl] spin_15_rad_s    before=0.430 after=0.447 shots=9.4
+[rl] spin_20_rad_s    before=0.437 after=0.416 shots=8.5

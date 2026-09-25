@@ -11,11 +11,11 @@
     "shots_logged": 2874
   },
   "mujoco": {
-    "shots": 25.0,
-    "hit_rate": 0.84,
-    "referee_hit_rate": 0.84,
+    "shots": 23.333333333333332,
+    "hit_rate": 0.8285714285714286,
+    "referee_hit_rate": 0.8285714285714286,
     "miss_mm_p50": NaN,
     "miss_mm_p90": NaN,
-    "shots_logged": 75
+    "shots_logged": 70
   }
 }

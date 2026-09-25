@@ -1,0 +1,155 @@
+{
+  "iterations": 8,
+  "num_envs": 256,
+  "seed": 7,
+  "device": "cuda",
+  "wall_s": 11.958370400010608,
+  "iterations_per_s": 0.6689874734096631,
+  "train_history_tail": [
+    {
+      "policy_loss": -0.001536140195094049,
+      "value_loss": 0.09466407429426908,
+      "entropy": 1.1286977887153626,
+      "kl": 0.0015662384204915725,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": -0.004195413552224636
+    },
+    {
+      "policy_loss": -0.0003115648287348449,
+      "value_loss": 0.01456773173995316,
+      "entropy": 1.147243821620941,
+      "kl": 0.00041160171895171516,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": -0.0016818115254864097
+    },
+    {
+      "policy_loss": -0.0013943424914032222,
+      "value_loss": 0.015214066370390356,
+      "entropy": 1.1515545904636384,
+      "kl": 0.0018171590611018474,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": -0.0018949983641505241
+    },
+    {
+      "policy_loss": -0.000838396605104208,
+      "value_loss": 0.014958406379446388,
+      "entropy": 1.1389810025691987,
+      "kl": 0.0012854307851133228,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": -0.0014590600039809942
+    },
+    {
+      "policy_loss": -0.000657476531341672,
+      "value_loss": 0.014820396434515715,
+      "entropy": 1.1316489279270172,
+      "kl": 0.0006909747473400785,
+      "updates": 20,
+      "iteration": 1,
+      "mean_reward": -0.000403187790652737
+    }
+  ],
+  "scenarios_before_training": {
+    "spin_0_rad_s": {
+      "hit_rate": 0.7667213678359985,
+      "shots": 12.859375,
+      "hits": 10.6015625,
+      "aim_error_deg": 9.902935981750488
+    },
+    "spin_5_rad_s": {
+      "hit_rate": 0.38859421014785767,
+      "shots": 10.1640625,
+      "hits": 4.046875,
+      "aim_error_deg": 12.717378616333008
+    },
+    "spin_10_rad_s": {
+      "hit_rate": 0.4403385818004608,
+      "shots": 10.40625,
+      "hits": 4.8203125,
+      "aim_error_deg": 14.302124977111816
+    },
+    "spin_15_rad_s": {
+      "hit_rate": 0.4302310049533844,
+      "shots": 9.3828125,
+      "hits": 4.2421875,
+      "aim_error_deg": 13.256119728088379
+    },
+    "spin_20_rad_s": {
+      "hit_rate": 0.43695297837257385,
+      "shots": 8.515625,
+      "hits": 3.8359375,
+      "aim_error_deg": 14.839590072631836
+    }
+  },
+  "scenarios_after_training": {
+    "spin_0_rad_s": {
+      "hit_rate": 0.760527491569519,
+      "shots": 12.875,
+      "hits": 10.53125,
+      "aim_error_deg": 11.916986465454102
+    },
+    "spin_5_rad_s": {
+      "hit_rate": 0.38752231001853943,
+      "shots": 10.2890625,
+      "hits": 4.1171875,
+      "aim_error_deg": 13.216705322265625
+    },
+    "spin_10_rad_s": {
+      "hit_rate": 0.42426419258117676,
+      "shots": 10.4375,
+      "hits": 4.7890625,
+      "aim_error_deg": 14.816676139831543
+    },
+    "spin_15_rad_s": {
+      "hit_rate": 0.4467184841632843,
+      "shots": 9.4375,
+      "hits": 4.4453125,
+      "aim_error_deg": 14.234506607055664
+    },
+    "spin_20_rad_s": {
+      "hit_rate": 0.415516197681427,
+      "shots": 8.484375,
+      "hits": 3.796875,
+      "aim_error_deg": 14.922245025634766
+    }
+  },
+  "health": {},
+  "network": {
+    "obs_dim": 21,
+    "critic_obs_dim": 39,
+    "gru_hidden": 128
+  },
+  "checkpoint": "evaluation\\reports\\_devprobe_e256.pt",
+  "recipe": {
+    "base_lead": "ring_track",
+    "near_frac": 0.0,
+    "far_frac": 0.25,
+    "damping_ratio_range": [
+      1.0,
+      1.0
+    ],
+    "dropout_p": 0.02,
+    "dropout_p_max": 0.0,
+    "target_motion": "static",
+    "target_heading_band_deg": 50.0,
+    "spin_rad_s": [
+      0.0,
+      0.0
+    ],
+    "spin_accel_max": 0.0,
+    "static_frac": 0.0,
+    "two_plate_frac": 0.0,
+    "dr_extra": false,
+    "dr_scale": 1.0,
+    "motion_curriculum": false,
+    "jerk_penalty": -0.02,
+    "correction_penalty": 0.0,
+    "aim_quality_weight": 0.0,
+    "rollout_length": 24,
+    "stage_threshold_scale": 1.0,
+    "stage_cap": 80
+  }
+}

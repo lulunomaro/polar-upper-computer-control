@@ -1,5 +1,8 @@
 # 评估侧的命中判定把目标冻结在发射时刻（2026-09-25 第三处内容级缺陷）
 
+
+> **口径说明（2026-09-25 补）**：本文里的 MuJoCo 绝对数字是**当轮口径**——当时 harness 的传感器默认不丢帧，而 twin 的训练分布有 2% 丢帧。此后 `run_scenario` 默认对齐到训练配置（丢帧 2% + burst 1–4），**结论未变**（§22 仍只剩 Static 一行超预算，gap −0.338 → −0.311），绝对值请以最新的 `sim2sim_acceptance_best_actor.json` 与 `engine_difference_report.json` 为准。
+
 ## 1 发现
 
 `simsim_mujoco/sim2sim_eval.py` 开火时调用 `simulate_shot(muzzle, yaw, pitch, bullet_speed, plates, normals)`，

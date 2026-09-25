@@ -47,9 +47,9 @@ def run_latency() -> None:
     one run per latency per spin -- the file stores single runs, not seed means).
     """
 
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     from simsim_mujoco.sim2sim_eval import BaselinePolicy, run_scenario
-    root = ROOT
-    sys.path.insert(0, str(root))
     results: dict = {}
     for latency in LATENCY_MS:
         entry: dict = {}

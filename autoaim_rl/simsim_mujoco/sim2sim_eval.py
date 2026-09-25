@@ -201,6 +201,11 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                            ring_radius_m=ring_radius_m)
     sensor_cfg = (VirtualPnPConfig(latency_s=(latency_ms / 1000.0, latency_ms / 1000.0))
                   if latency_ms is not None else VirtualPnPConfig())
+    # The twin's default measurement channel loses frames (ChainVecCfg.dropout_p = 0.02, burst 1-4), and the
+    # delivered policy was trained with that loss, so a harness that never drops one is a different question.
+    # Measured 2026-09-25: matching it costs 0.029 on the Static row and 0.081 on 10 rad/s, i.e. the harness
+    # column had been quietly optimistic.  `--dropout_p` still overrides this.
+    sensor_cfg = dataclasses.replace(sensor_cfg, dropout_p=0.02, burst_dropout_frames=(1, 4))
     if dropout_p is not None:
         sensor_cfg = dataclasses.replace(sensor_cfg, dropout_p=float(dropout_p))
     sensor = VirtualPnPSensor(camera=CameraIntrinsics(), config=sensor_cfg, seed=seed)
