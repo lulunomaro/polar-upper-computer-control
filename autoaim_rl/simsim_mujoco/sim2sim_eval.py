@@ -29,7 +29,7 @@ from ballistic.solver import BallisticSolver                                  # 
 from common.config import load_config                                         # noqa: E402
 from common.interfaces import GimbalObservation, PnPObservation, ShooterObservation  # noqa: E402
 from common.observations.builder import ObservationBuilder                    # noqa: E402
-from common.estimators import RotationRateEstimator                           # noqa: E402
+from common.estimators import IdPhaseEstimator, RotationRateEstimator             # noqa: E402
 from control.pid import GimbalPid                                             # noqa: E402
 from evaluation.projectile import simulate_shot                               # noqa: E402
 from gimbal_lab.assets.gimbal_asset import ChainTargetRing                    # noqa: E402
@@ -174,6 +174,8 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                  spin_sine_hz: float = 0.0, dropout_p: float | None = None,
                  command_period_s: float = 0.0, cmd_latency_s: float = 0.0,
                  ring_track_capture_t: bool = False,
+                 gate_estimator: str = "naive",
+                 gate_dwell_s: float = 0.0,
                  max_age_s: float = 0.12, obs_log: list | None = None,
                  stale_hold_s: float | None = None,
                  static_gate_omega: float | None = None,
@@ -250,7 +252,17 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
     # the gate's rotation-rate estimate: robust fit over a short window (common/estimators.py).  The
     # *lead* keeps the environment's own smoothed dphase/dt, because the actor was trained against that
     # exact base -- only the gate, which is a deployment rule, uses the better number.
-    rate_est = RotationRateEstimator()
+    # The regime gate's rate estimate.  "naive" is `RotationRateEstimator`, the channel the bridge has run
+    # since it was written: measured per frame against the true rate its p50 |error| is 5.1 / 10.1 / 19.9
+    # rad/s at 5 / 10 / 20 rad/s (it folds every sample into +-pi of the newest one), so at zero spin it is
+    # accurate (0.14 rad/s) and the gate works, while at spin it is noise and the gate fails open.
+    # "id" feeds `IdPhaseEstimator` the plate index the detector already reports, which removes the
+    # association ambiguity (p50 0.16, p90 <= 2.14 on the same stream:
+    # evaluation/reports/rate_channel_options.json).
+    if gate_estimator not in ("naive", "id"):
+        raise ValueError(f"unknown gate_estimator {gate_estimator!r}")
+    rate_est = IdPhaseEstimator() if gate_estimator == "id" else RotationRateEstimator()
+    gate_low_since = -1.0          # first time the estimate fell below the gate
     steps = int(round(seconds / dt))
     # Camera cadence.  The training environment only refreshes the measurement (and therefore the
     # analytic CV lead) on a new frame, 24-45 Hz against a 100 Hz control loop.  Feeding the Virtual
@@ -404,7 +416,10 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 prev_measurement_t = t
                 prev_seen_ts = best.timestamp
                 if phase is not None:      # a measured phase is what the gate's estimator wants
-                    rate_est.update(t, float(phase))
+                    if gate_estimator == "id":
+                        rate_est.update(t, float(best.armor_yaw), int(best.armor_id))
+                    else:
+                        rate_est.update(t, float(phase))
             if base_lead == "ring_track":
                 # coasting form, re-evaluated every tick exactly as the twin's `_base_lead` is
                 if track["init"]:
@@ -429,9 +444,21 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
                 truth_rate = abs(float(ring.rate(t)))
                 if truth_rate < float(static_gate_omega_truth):
                     delta = np.zeros_like(delta)
-            if (static_gate_omega is not None and base_lead in ("ring", "ring_track")
-                    and abs(gate_rate) < float(static_gate_omega)):
-                delta = np.zeros_like(delta)
+            if static_gate_omega is not None and base_lead in ("ring", "ring_track"):
+                # Measured 2026-09-26: without a dwell the gate closes on every *brief* slowdown -- with an
+                # accurate estimator that includes the instant of each spin reversal, where the correction is
+                # worth keeping (20 rad/s: 0.458 -> 0.409 with the id estimator and no dwell), while the
+                # folding naive estimator only looked good there because its noise kept the gate open.
+                # Requiring the estimate to stay low for `gate_dwell_s` keeps the static benefit and drops the
+                # transient closures.
+                if abs(gate_rate) < float(static_gate_omega):
+                    low_since = float(gate_low_since)
+                    gate_low = 0.0 if low_since < 0.0 else float(t) - low_since
+                else:
+                    gate_low = 0.0
+                gate_low_since = float(t) if gate_low == 0.0 else low_since
+                if gate_low >= float(gate_dwell_s) - 1e-12:
+                    delta = np.zeros_like(delta)
             hit_point = best.position() + lead + delta
             solution = solver.solve(hit_point, bullet_speed_mps, muzzle_position=muzzle)
             if solution.valid:
@@ -596,6 +623,14 @@ def main(argv=None) -> int:
                     help="ablation: ignore the learned trigger, fire whenever the gate allows")
     ap.add_argument("--camera_hz", type=float, default=30.0,
                     help="camera cadence of the harness; the twin runs 24-45 Hz")
+    ap.add_argument("--gate_dwell_s", type=float, default=0.0,
+                    help="require the estimated |omega| to stay below the gate for this long before dropping "
+                         "the correction (0 keeps the delivered behaviour); measured 2026-09-26: without it "
+                         "an accurate estimator closes the gate at every spin reversal")
+    ap.add_argument("--gate_estimator", default="naive", choices=("naive", "id"),
+                    help="which rate estimate the static gate reads: 'naive' keeps RotationRateEstimator "
+                         "(accurate at zero spin, folding above it), 'id' uses IdPhaseEstimator with the "
+                         "reported plate index (p50 0.16 rad/s at every spin)")
     ap.add_argument("--ring_track_capture_t", action="store_true",
                     help="anchor the ring tracker's coast at the measurement's exposure time instead of the "
                          "tick it arrived on (goal 11); the twin's ChainVecCfg.ring_track_capture_t is the "
@@ -654,6 +689,8 @@ def main(argv=None) -> int:
                             spin_sine_amp_rad_s=args.spin_sine_amp,
                             command_period_s=args.command_period_s, cmd_latency_s=args.cmd_latency_s,
                        ring_track_capture_t=args.ring_track_capture_t,
+                       gate_estimator=args.gate_estimator,
+                       gate_dwell_s=args.gate_dwell_s,
                        spin_sine_hz=args.spin_sine_hz, dropout_p=args.dropout_p,
                             static_gate_omega_truth=args.static_gate_omega_truth,
                             loop_damping=args.loop_damping,
@@ -678,6 +715,8 @@ def main(argv=None) -> int:
               "latency_ms": args.latency_ms,
         "command_period_s": args.command_period_s,
         "ring_track_capture_t": bool(args.ring_track_capture_t),
+        "gate_estimator": args.gate_estimator,
+        "gate_dwell_s": args.gate_dwell_s,
         "cmd_latency_s": args.cmd_latency_s,
               "base_lead": args.base_lead,
               "bullet_speed_mps": args.bullet_speed,

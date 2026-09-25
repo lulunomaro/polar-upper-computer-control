@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+import statistics
 import sys
 import unittest
 
@@ -178,3 +179,52 @@ class LockOnRateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def _ring_stream(spin: float, frames: int = 60, dt: float = 1.0 / 30.0):
+    """(t, armor_yaw, index) for a ring whose phase advances by ``spin * dt`` per frame.
+
+    The detector reports the plate's normal and which plate it is, so ``armor_yaw = theta + index * spacing``;
+    the ring phase the id channel wants is ``armor_yaw - index * spacing``.
+    """
+
+    spacing = math.pi / 2.0
+    theta = 0.0
+    out = []
+    for k in range(frames):
+        theta += spin * dt
+        index = int(theta // spacing) % 4
+        out.append((k * dt, theta + index * spacing, index))
+    return out
+
+
+def test_the_id_phase_channel_tracks_a_fast_ring_where_the_plain_estimator_folds():
+    """The mechanism behind evaluation/reports/rate_channel_options.json (measured there per frame against
+    the true rate: plain p50 |error| 5.1 / 10.1 / 19.9 rad/s at spin 5 / 10 / 20, id 0.16 everywhere).
+
+    The plain estimator unwraps every sample into +-pi of the *newest* one, so a ten-frame window at 30 Hz
+    spans more than a turn above ~5 rad/s and the fit folds.  The id-carrying phase has no such ambiguity.
+    """
+
+    for spin in (5.0, 10.0, 20.0):
+        plain, ident = RotationRateEstimator(), IdPhaseEstimator()
+        err_plain, err_id = [], []
+        for k, (t, armor_yaw, index) in enumerate(_ring_stream(spin)):
+            p_rate = plain.update(t, armor_yaw)
+            i_rate = ident.update(t, armor_yaw, index)
+            if k >= 12:
+                err_plain.append(abs(p_rate - spin))
+                err_id.append(abs(i_rate - spin))
+        assert statistics.median(err_id) < 0.05, (spin, statistics.median(err_id))
+        assert statistics.median(err_plain) > 1.0, (spin, statistics.median(err_plain))
+
+
+def test_the_id_channel_follows_a_reversal():
+    """A reversal is a sign change, not an alias: the association-only channel is documented to lock onto a
+    wrong branch above spacing / (4 dt) = 11.78 rad/s (B1_ASSOCIATION_LIMITS_20260925.md), the id channel is
+    not."""
+
+    ident = IdPhaseEstimator()
+    stream = _ring_stream(20.0, frames=24) +         [(t + 24.0 / 30.0, yaw, index) for t, yaw, index in _ring_stream(-20.0, frames=24)]
+    rates = [ident.update(t, yaw, index) for t, yaw, index in stream]
+    tail = rates[-8:]
+    assert all(rate < -10.0 for rate in tail), tail
