@@ -171,7 +171,17 @@ def main(argv=None) -> int:
                     help="distances the MuJoCo block is scored at (mean over them).  The twin side "
                          "samples whatever distance distribution the arm trained on, so an arm with "
                          "--near_frac/--far_frac buckets must be scored at more than one distance.")
+    ap.add_argument("--mujoco_distance_mix", action="store_true",
+                    help="score the MuJoCo block over the twin's own range mix (the log-uniform quantiles "
+                         "of its bucket config) instead of the single --mujoco_distances list.  Without "
+                         "this the twin column samples the training distribution while the MuJoCo column "
+                         "sits at 5 m -- the same 'two different questions' defect the section 22 table "
+                         "had, measured at 0.029 (Static) and 0.081 (10 rad/s) on 2026-09-25")
     args = ap.parse_args(argv)
+    if args.mujoco_distance_mix:
+        from sim2sim_acceptance_table import distance_mix
+        args.mujoco_distances = distance_mix(args.near_frac, args.far_frac)
+        print(f"[eval] MuJoCo distances from the twin's bucket mix: {args.mujoco_distances}")
     policy = load_policy(args.checkpoint)
     report: dict = {"checkpoint": args.checkpoint, "num_envs": args.num_envs,
                     "steps": args.steps, "eval_seeds": args.eval_seeds, "strict": {},
@@ -188,6 +198,11 @@ def main(argv=None) -> int:
                                     "target_motion": args.target_motion,
                                     "near_frac": float(args.near_frac),
                                     "far_frac": float(args.far_frac),
+                                    # the MuJoCo block's own protocol: it runs shorter episodes than the
+                                    # acceptance table (3 s against 6 s) and, with --mujoco_distance_mix,
+                                    # the twin's range mix instead of a single 5 m column
+                                    "mujoco_seconds": 3.0,
+                                    "mujoco_distances": [float(value) for value in args.mujoco_distances],
                                     # The closed-loop shape axis.  A score produced at zeta=0.6 looks
                                     # exactly like one produced at 1.0 unless the file says which shape
                                     # it was measured on: on 2026-09-24 the four eval_damping_* totals

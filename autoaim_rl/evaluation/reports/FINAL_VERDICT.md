@@ -4,6 +4,7 @@ checkpoint `checkpoints\best_actor.pt`, onnx `exports\actor.onnx`, base_lead `ri
 
 ## 1. Goal 19 / 22 comparison (3 eval seeds x 128 envs x 200 steps)
 ```
+[eval] MuJoCo distances from the twin's bucket mix: [0.655, 1.755, 4.703, 9.612]
 [eval] scored_with base_lead=ring_track dr_extra=False two_plate_frac=0 spin_accel_max=0 static_frac=0 target_motion=static near/far=0/0.25
 scenario              A      B      Z      E  policy  pol_d0  hits/ep(RL) hits/ep(d0) hits/ep(E)
 spin_0_rad_s      0.765  0.782  0.782  0.643   0.543   0.643         7.88        9.07       9.07
@@ -12,9 +13,9 @@ spin_10_rad_s     0.319  0.354  0.354  0.398   0.398   0.398         4.77       
 spin_15_rad_s     0.339  0.407  0.407  0.386   0.395   0.386         4.55        4.52       4.52
 spin_20_rad_s     0.384  0.433  0.433  0.384   0.375   0.384         4.04        4.13       4.13
 mujoco           learned  forced     d0
-spin_0_rad_s       0.814   0.814  0.788
-spin_10_rad_s      0.371   0.371  0.373
-spin_20_rad_s      0.408   0.408  0.361
+spin_0_rad_s       0.729   0.729  0.790
+spin_10_rad_s      0.365   0.365  0.346
+spin_20_rad_s      0.435   0.435  0.421
 [eval] wrote evaluation\reports\eval_best_actor.json
 ```
 

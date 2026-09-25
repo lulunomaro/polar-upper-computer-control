@@ -39,6 +39,8 @@ def main(argv=None) -> int:
     ap.add_argument("--near_frac", type=float, default=0.0)
     ap.add_argument("--far_frac", type=float, default=0.0)
     ap.add_argument("--mujoco_seconds", type=float, default=6.0)
+    ap.add_argument("--mujoco_distance_mix", action="store_true",
+                    help="forward the twin's range mix to the eval bundle's MuJoCo block")
     ap.add_argument("--skip_sim2sim", action="store_true")
     ap.add_argument("--distance_mix", action="store_true",
                     help="forward --distance-mix to the section 22 table: score MuJoCo over the twin's "
@@ -52,6 +54,7 @@ def main(argv=None) -> int:
               run([PY, "scripts/eval_checkpoint.py", "--checkpoint", args.checkpoint,
                    "--onnx", args.onnx, "--base_lead", args.base_lead,
                    "--near_frac", str(args.near_frac), "--far_frac", str(args.far_frac),
+                   *(["--mujoco_distance_mix"] if args.mujoco_distance_mix else []),
                    "--out", f"evaluation/reports/eval_{tag}.json"]).strip(), "```", ""]
     parts += ["## 2. Privileged-aim ceiling (analysis only)", "```",
               run([PY, "scripts/oracle_ceiling.py", "--checkpoint", args.checkpoint,
