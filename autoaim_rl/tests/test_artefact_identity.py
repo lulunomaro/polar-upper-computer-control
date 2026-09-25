@@ -130,3 +130,19 @@ def test_the_refresh_paths_know_which_distance_protocol_the_reports_used():
     assert "WARNING" in finalize and "twin_on_grid" in finalize
     verdict = (ROOT / "scripts" / "final_verdict.py").read_text(encoding="utf8")
     assert "--twin_on_grid" in verdict and '"--twin_on_grid"' in verdict
+
+def test_the_two_lines_are_documented_as_different_tasks():
+    """The delivered artefact is the *twin* line's (21-D observation, hit-point residual).  The Isaac line
+    under `isaac/autoaim/` is a different contract (a wider observation and a yaw/pitch *rate* command), so
+    the section 22 "Isaac" column is the twin, not that environment.  A reader who assumes otherwise would
+    plan a cross-check that cannot run, so the index has to say it and this test holds the two sidecars
+    apart."""
+
+    index = (ROOT / "docs" / "GOAL_CONFORMANCE.md").read_text(encoding="utf8")
+    assert "两条线的关系" in index
+    delivered = json.loads((ROOT / "exports" / "actor.json").read_text(encoding="utf8"))
+    isaac = json.loads((ROOT / "deploy" / "autoaim_actor_isaac_rl_v13.json").read_text(encoding="utf8"))
+    assert delivered["obs_dim"] == 21 and len(delivered["action_layout"]) == 4
+    assert delivered.get("base_lead") == "ring_track"
+    assert int(isaac["obs_dim"]) != int(delivered["obs_dim"])
+    assert "yaw_rate_cmd" in " ".join(isaac["action_layout"])
