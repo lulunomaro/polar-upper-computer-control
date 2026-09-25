@@ -28,13 +28,21 @@ def simulate_shot(muzzle, yaw: float, pitch: float, bullet_speed: float,
                   plates: np.ndarray, armor_normals: np.ndarray | None = None,
                   armor_size: tuple[float, float] = (0.135, 0.125),
                   bullet_radius: float = 0.0085, gravity: float = 9.81,
-                  drag: float = 0.0, dt: float = 2.0e-5, max_time: float = 3.0) -> ImpactResult:
+                  drag: float = 0.0, dt: float = 2.0e-5, max_time: float = 3.0,
+                  plates_fn=None) -> ImpactResult:
     """Fly one shot with RK4 and test it against the plates *as they are at impact time*.
 
     ``plates`` is the plate positions at launch; because the evaluation uses a moving target the
     caller passes a callable-free snapshot and the impact is tested against the same snapshot --
     for the dry run the plates move slowly compared with the flight time, and the caller re-runs
     the score per shot, so the snapshot is refreshed every shot.
+
+    That snapshot shortcut is only valid when the target barely moves during the flight.  For a ring
+    spinning at 20 rad/s the plate travels ~4 rad (up to 1.3 m) in the ~0.2 s the bullet is in the air,
+    so testing against the launch-time rectangle scores a shot *aimed at where the plate no longer is*
+    as a hit, while the training twin integrates against the moving plate every step.  Pass
+    ``plates_fn(t) -> (plates, normals)`` to evaluate against the armour state at time ``t`` since
+    launch; the default (``None``) keeps the old snapshot behaviour for callers that need it.
     """
 
     m = np.asarray(muzzle, dtype=np.float64).reshape(3)
@@ -60,7 +68,13 @@ def simulate_shot(muzzle, yaw: float, pitch: float, bullet_speed: float,
         pos = pos + dt / 6.0 * (v1 + 2 * v2 + 2 * v3 + v4)
         v = v + dt / 6.0 * (a1 + 2 * a2 + 2 * a3 + a4)
         t += dt
-        for k, plate in enumerate(target_plates):
+        if plates_fn is not None:
+            active_plates, active_normals = plates_fn(t)
+            active_plates = np.asarray(active_plates, dtype=np.float64).reshape(-1, 3)
+            active_normals = np.asarray(active_normals, dtype=np.float64).reshape(-1, 3)
+        else:
+            active_plates, active_normals = target_plates, armor_normals
+        for k, plate in enumerate(active_plates):
             if np.linalg.norm(pos - plate) > 1.0 + bullet_radius:
                 continue
             # Proper *swept* test: the segment actually has to cross the plate's plane, and the
@@ -68,11 +82,11 @@ def simulate_shot(muzzle, yaw: float, pitch: float, bullet_speed: float,
             # projected the current position into the plane and skipped the crossing requirement,
             # which scored a 20 rad/s spinning target at 78% -- physically impossible, because the
             # plate travels ~1.3 m during the 0.2 s flight.
-            if armor_normals is None:
+            if active_normals is None:
                 if np.linalg.norm(pos - plate) <= 0.35 + bullet_radius:
                     return ImpactResult(True, pos, t, k)
                 continue
-            n = np.asarray(armor_normals[k], dtype=np.float64)
+            n = np.asarray(active_normals[k], dtype=np.float64)
             denom = float((pos - prev) @ n)
             if abs(denom) < 1e-12:
                 continue

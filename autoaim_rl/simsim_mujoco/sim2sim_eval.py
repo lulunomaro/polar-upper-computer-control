@@ -434,8 +434,12 @@ def run_scenario(spin_rad_s: float, policy, seconds: float = 3.0, dt: float = 0.
         if emitted is not None and fire_req and fire_timer <= 0.0:
             shots += 1
             fire_timer = 0.1
+            # Test the impact against the armour *at impact time*: a ring at 20 rad/s travels ~4 rad
+            # during the flight, so the launch-time snapshot this used to pass scored a shot aimed at
+            # where the plate no longer is as a hit (the training twin sweeps the moving plate every
+            # step).  ``t`` is the launch time and ``ring`` is deterministic, so the callable is exact.
             result = simulate_shot(muzzle, new_state["yaw"], new_state["pitch"], bullet_speed_mps,
-                                   plates, normals)
+                                   plates, normals, plates_fn=lambda since: ring.state(t + since))
             if result.hit:
                 hits += 1
                 episode_hit = True
