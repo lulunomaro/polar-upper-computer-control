@@ -59,7 +59,7 @@ $PY scripts/train_recurrent_ppo.py `
 ## 跑完之后的验收（顺序固定）
 
 ```powershell
-$PY -m pytest -q                                        # 期望 573+ 全绿
+$PY -m pytest -q                                        # 期望 579+ 全绿
 $PY scripts/final_verdict.py --checkpoint checkpoints/best_actor_retrain_20260926.pt `
     --onnx exports/actor_retrain_20260926.onnx --base_lead ring_track --far_frac 0.25 `
     --mujoco_seconds 6 --mujoco_distance_mix --distance_mix --twin_on_grid `
@@ -68,17 +68,24 @@ $PY scripts/final_verdict.py --checkpoint checkpoints/best_actor_retrain_2026092
     --command_period_s 0.05 --cmd_latency_s 0.02 --ballistic_envelope
 $PY scripts/check_sim2sim_gap.py                        # 期望 exit 0，且 Static 余量 >0.03
 $PY scripts/check_ood_budget.py                         # 期望 9/9（交付件现在是 8/9：far_8_12m 37.3 %）
+$PY scripts/check_retrain_acceptance.py `               # 下面四条预登记规则的机器判定（exit 0 = 可替换交付件）
+    --candidate evaluation/reports/sim2sim_acceptance_best_actor_retrain_20260926.json `
+    --ood evaluation/reports/robustness_report.json
 $PY scripts/export_actor.py --checkpoint checkpoints/best_actor_retrain_20260926.pt `
     --out exports/actor_retrain_20260926.onnx --base_lead ring_track
 $PY scripts/check_deploy_bundle.py                      # 交付清单闭合（新 ONNX 需入清单）
 ```
 
 **预登记的判决规则**（跑之前定好，避免事后挑口径）：新臂只有在下面四条**同时**成立时才替换交付件——
-① §22 十一行全部在 0.15 预算内且 **Static 余量 >0.03**（交付件只有 0.004）；
+① §22 十一行全部在 0.15 预算内且 **Static 余量 >0.03**（门关世界的交付件只有 0.004；部署链世界是 0.036）；
 ② Static 行的策略**不再低于自身解析基座**（交付臂是 0.709 vs 0.826）；
 ③ OOD 门 9/9 且最差轴相对退化 ≤35%（交付件在**部署链世界**是 8/9，`far_8_12m` 37.3 %，见
 `docs/STATIC_GATE_TWIN_20260926.md` §6）；  
 ④ 自转四行（5/10/15/20 rad/s）相对交付臂**不退化**（各自 ±0.03 内）。
+
+这四条**不是**跑完由人眼判：`scripts/check_retrain_acceptance.py` 是它们的实现（上面验收链里那一步），
+退出码 0 才算过；拿交付件的产物跑它，今天会如实报 `NOT ACCEPTED`——规则 2（Static 头 −0.042）与规则 3
+（`far_8_12m` 37.3 %）不过，另两条过。先有基线，再谈新臂。
 
 ## 不在配方里的（等用户拍板）
 
