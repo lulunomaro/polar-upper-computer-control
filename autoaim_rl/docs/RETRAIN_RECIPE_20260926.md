@@ -39,7 +39,7 @@ $PY scripts/train_recurrent_ppo.py `
 | `--ballistic_envelope` | solver 包络（0.30–20 m、\|pitch\|≤1.20）此前只有部署侧遵守（`docs/REFERENCE_PARITY_20260926.md`） | 训练世界与真机同题 | 贴脸桶"无解几何"发数 = 0 |
 | `--static_gate_omega 0.5 --static_gate_dwell_s 0.2 --static_gate_estimator id` | 部署链的 `regime` 规则此前**只存在于桥与 harness**，twin 一行都没有（`docs/STATIC_GATE_TWIN_20260926.md`）。不训练它，策略就能在"到机器人上会被丢掉的修正"上花容量 | 训练世界 = 机器人运行的规则 | 交付件配对实测：Static 行 +0.076 ± 0.003，自转四行 −0.002 ± 0.003（中性）；重训后 Static 行 policy ≥ 自身 Δ≡0 − 0.02 |
 | `--static_correction_penalty 0.5` | 静止行学习修正是纯噪声（部署侧规则关掉它 +0.035，等于解析基座；`STATIC_GATE_20260924.md`） | 策略学会在静止区不添噪声 | Static 行 policy ≥ 自身 Δ≡0 − 0.02 |
-| `--dr_curriculum --dr_extra` | §12 的 9 轴（质量/阻尼/回齿/枪口/枪管/PID/散布/离群/2 板）此前训练默认关 | 训练吃到 §12 | OOD 门仍 9/9，且相对退化 ≤35% |
+| `--dr_curriculum --dr_extra` | §12 的 9 轴（质量/阻尼/回齿/枪口/枪管/PID/散布/离群/2 板）此前训练默认关 | 训练吃到 §12 | OOD 门 9/9，且相对退化 ≤35% —— 交付件在**部署链世界**是 8/9（`far_8_12m` 37.3 %，见 `docs/STATIC_GATE_TWIN_20260926.md` §6），所以这一项同时是"重训必须带上命令通路"的判据 |
 
 **形状轴的校准（2026-09-26 复核）**：两个引擎的旋钮**是同一个量**——harness 的 `--loop_damping` 内部按
 `gain = max(1, 0.7/ζ)` 映射（0.6↔1.17、0.4↔1.75），twin 的 `damping_ratio_range` 就是 ζ。但**真机的形状是
@@ -55,14 +55,15 @@ $PY scripts/train_recurrent_ppo.py `
 ## 跑完之后的验收（顺序固定）
 
 ```powershell
-$PY -m pytest -q                                        # 期望 561+ 全绿
+$PY -m pytest -q                                        # 期望 564+ 全绿
 $PY scripts/final_verdict.py --checkpoint checkpoints/best_actor_retrain_20260926.pt `
     --onnx exports/actor_retrain_20260926.onnx --base_lead ring_track --far_frac 0.25 `
     --mujoco_seconds 6 --mujoco_distance_mix --distance_mix --twin_on_grid `
     --ring_track_capture_t --command_period_s 0.05 --cmd_latency_s 0.02 --ballistic_envelope --damping_ratio 0.5 1.0 `
-    --static_gate_omega 0.5 --static_gate_dwell_s 0.2 --gate_estimator id
+    --static_gate_omega 0.5 --static_gate_dwell_s 0.2 --gate_estimator id `
+    --command_period_s 0.05 --cmd_latency_s 0.02 --ballistic_envelope
 $PY scripts/check_sim2sim_gap.py                        # 期望 exit 0，且 Static 余量 >0.03
-$PY scripts/check_ood_budget.py                         # 期望 9/9
+$PY scripts/check_ood_budget.py                         # 期望 9/9（交付件现在是 8/9：far_8_12m 37.3 %）
 $PY scripts/export_actor.py --checkpoint checkpoints/best_actor_retrain_20260926.pt `
     --out exports/actor_retrain_20260926.onnx --base_lead ring_track
 $PY scripts/check_deploy_bundle.py                      # 交付清单闭合（新 ONNX 需入清单）

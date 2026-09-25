@@ -56,6 +56,17 @@ def main(argv=None) -> int:
                          "channel); unset scores the pre-2026-09-26 world")
     ap.add_argument("--static_gate_dwell_s", type=float, default=0.2)
     ap.add_argument("--gate_estimator", default="id", choices=("id", "naive"))
+    # The rest of the deployment chain, for the entries that can score it (the section 19 bundle and the
+    # section 23 sweep).  The section 22 table scores the policy plus the regime gate only.
+    ap.add_argument("--ring_track_capture_t", action="store_true",
+                    help="anchor the tracker's coast at the exposure time (the *bridge's* default is the "
+                         "arrival anchor, so leave this off unless the robot is changed to match)")
+    ap.add_argument("--command_period_s", type=float, nargs="+", default=None,
+                    help="command-path hold period(s) in seconds (measured NUC loop: 0.05)")
+    ap.add_argument("--cmd_latency_s", type=float, nargs="+", default=None,
+                    help="command transport delay(s), seconds")
+    ap.add_argument("--ballistic_envelope", action="store_true",
+                    help="hold + disable the trigger outside the solver's envelope, as the bridge does")
     args = ap.parse_args(argv)
     gate_eval = ([] if args.static_gate_omega is None else
                  ["--static_gate_omega", str(args.static_gate_omega),
@@ -65,6 +76,21 @@ def main(argv=None) -> int:
                   ["--static_gate_omega", str(args.static_gate_omega),
                    "--static_gate_dwell_s", str(args.static_gate_dwell_s),
                    "--gate_estimator", args.gate_estimator])
+    # `make_reports.py` spells the channel `--static_gate_estimator` (id/tracker) rather than the table's
+    # `--gate_estimator` (id/naive); passing the table's spelling here would make argparse reject the run.
+    gate_reports = ([] if args.static_gate_omega is None else
+                    ["--static_gate_omega", str(args.static_gate_omega),
+                     "--static_gate_dwell_s", str(args.static_gate_dwell_s),
+                     "--static_gate_estimator", "id" if args.gate_estimator == "id" else "tracker"])
+    chain = []
+    if args.ring_track_capture_t:
+        chain.append("--ring_track_capture_t")
+    if args.command_period_s:
+        chain += ["--command_period_s", *[str(v) for v in args.command_period_s]]
+    if args.cmd_latency_s:
+        chain += ["--cmd_latency_s", *[str(v) for v in args.cmd_latency_s]]
+    if args.ballistic_envelope:
+        chain.append("--ballistic_envelope")
     tag = Path(args.checkpoint).stem
     parts = [f"# FINAL VERDICT -- {tag}", "",
              f"checkpoint `{args.checkpoint}`, onnx `{args.onnx}`, base_lead `{args.base_lead}`, "
@@ -76,6 +102,7 @@ def main(argv=None) -> int:
                    *(["--mujoco_distance_mix"] if args.mujoco_distance_mix else []),
                    *(["--twin_on_grid"] if args.twin_on_grid else []),
                    *gate_eval,
+                   *chain,
                    "--out", f"evaluation/reports/eval_{tag}.json"]).strip(), "```", ""]
     parts += ["## 2. Privileged-aim ceiling (analysis only)", "```",
               run([PY, "scripts/oracle_ceiling.py", "--checkpoint", args.checkpoint,
@@ -90,7 +117,8 @@ def main(argv=None) -> int:
     parts += ["## 3. Goal 23 OOD gate", "```",
               run([PY, "scripts/make_reports.py", "--checkpoint", args.checkpoint,
                    "--base_lead", args.base_lead, "--near_frac", str(args.near_frac),
-                   "--far_frac", str(args.far_frac)]).strip(),
+                   "--far_frac", str(args.far_frac),
+                   *gate_reports, *chain]).strip(),
               run([PY, "scripts/check_ood_budget.py"]).strip(), "```", ""]
     if not args.skip_sim2sim:
         parts += ["## 4. Goal 22 twelve-row twin vs MuJoCo table", "```",

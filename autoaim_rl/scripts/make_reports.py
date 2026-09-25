@@ -62,13 +62,19 @@ def twin_eval(policy: RecurrentActorCritic, cfg: ChainVecCfg, steps: int = 200,
 
 
 def ood_sweep(policy: RecurrentActorCritic, base_lead: str = "cv", near_frac: float = 0.0,
-              far_frac: float = 0.0) -> dict:
+              far_frac: float = 0.0, fidelity: dict | None = None) -> dict:
     # ``base_lead`` must match the base the policy was trained on: the actor corrects the analytic
     # lead, so scoring a ring-trained policy on the CV base (or the reverse) measures a different task.
     # Same defect class as the eval bundle's --base_lead flag, found while reading v27's numbers.
     # the distance buckets belong to the *training distribution*: a policy trained with them must be
     # scored with them, otherwise the sweep measures a distribution shift rather than robustness
-    base = ChainVecCfg(base_lead=base_lead, near_frac=near_frac, far_frac=far_frac)
+    # ``fidelity`` is the deployment chain: the regime gate (`configs/deployment.yaml` -> `regime`), the
+    # command path the NUC was measured at (19-20 Hz hold + transport) and the ballistic envelope the
+    # bridge enforces.  Since 2026-09-26 the section 19 bundle and the section 22 table both score that
+    # world; a section 23 sweep measured in a *different* world is the "two different questions" defect
+    # again -- the latency axis in particular reads optimistically without the measured command hold.
+    base = ChainVecCfg(base_lead=base_lead, near_frac=near_frac, far_frac=far_frac,
+                       **(fidelity or {}))
     cases = {
         "in_distribution": {},
         "delay_90ms": {"min_latency_s": 0.090, "max_latency_s": 0.090},
@@ -233,14 +239,19 @@ def write_sim2sim_report(train_json: str = "rl_train_400.json",
     (REPORTS / "sim2sim_report.md").write_text(NL.join(lines) + NL, encoding="utf8")
 
 def write_robustness_report(policy: RecurrentActorCritic, base_lead: str = "cv",
-                            near_frac: float = 0.0, far_frac: float = 0.0) -> dict:
-    sweep = ood_sweep(policy, base_lead, near_frac, far_frac)
+                            near_frac: float = 0.0, far_frac: float = 0.0,
+                            fidelity: dict | None = None) -> dict:
+    sweep = ood_sweep(policy, base_lead, near_frac, far_frac, fidelity)
     payload = dict(sweep)
     # Identity, because this file is the section 23 gate input: without it the gate cannot tell whose
     # sweep it is reading, which is exactly how the gate once printed v47_s3 numbers in a v47_s5 verdict
     # (see the comment in final_verdict.py).  Recorded in the artefact, not only in the file's mtime.
     payload["scored_with"] = {"base_lead": base_lead, "near_frac": float(near_frac),
-                              "far_frac": float(far_frac), "axes": sorted(sweep)}
+                              "far_frac": float(far_frac), "axes": sorted(sweep),
+                              # which deployment-chain switches this sweep ran.  Empty = the historical
+                              # world; without this a reader cannot tell the two apart, exactly like the
+                              # section 22 table before it started recording the gate.
+                              "fidelity": dict(fidelity or {})}
     (REPORTS / "robustness_report.json").parent.mkdir(parents=True, exist_ok=True)
     (REPORTS / "robustness_report.json").write_text(json.dumps(payload, indent=2) + "\n",
                                                     encoding="utf8")
@@ -270,14 +281,43 @@ def main(argv=None) -> int:
     ap.add_argument("--eval_json", default=None,
                     help="eval bundle whose Delta=0 ablation supplies the twin column; "
                          "defaults to eval_<checkpoint stem>.json when it exists")
+    # The deployment chain the sweep should describe (see `ood_sweep`).  These are the same switches the
+    # section 19/22 entries take, so one acceptance run can score one world everywhere.
+    ap.add_argument("--static_gate_omega", type=float, default=None,
+                    help="model the deployment regime rule (shipped: 0.5 rad/s / 0.2 s / id channel)")
+    ap.add_argument("--static_gate_dwell_s", type=float, default=0.2)
+    ap.add_argument("--static_gate_estimator", default="id", choices=("id", "tracker"))
+    ap.add_argument("--command_period_s", type=float, nargs="+", default=None,
+                    help="command-path hold period(s) in seconds -- the NUC's loop was measured at "
+                         "19-20 Hz, i.e. 0.05 (docs/COMMAND_PATH_20260926.md)")
+    ap.add_argument("--cmd_latency_s", type=float, nargs="+", default=None,
+                    help="command transport delay(s) (ROS -> CAN -> firmware), seconds")
+    ap.add_argument("--ballistic_envelope", action="store_true",
+                    help="hold + disable the trigger outside ballistic/solver.py's envelope, as the "
+                         "bridge does")
     args = ap.parse_args(argv)
+    fidelity: dict = {}
+    if args.static_gate_omega is not None:
+        fidelity.update(static_gate_omega=float(args.static_gate_omega),
+                        static_gate_dwell_s=float(args.static_gate_dwell_s),
+                        static_gate_estimator=str(args.static_gate_estimator))
+    if args.command_period_s:
+        values = [float(v) for v in args.command_period_s]
+        fidelity["command_period_s"] = (values[0], values[-1]) if len(values) > 1 else (values[0],) * 2
+    if args.cmd_latency_s:
+        values = [float(v) for v in args.cmd_latency_s]
+        fidelity["cmd_latency_s"] = (values[0], values[-1]) if len(values) > 1 else (values[0],) * 2
+    if args.ballistic_envelope:
+        fidelity["ballistic_envelope"] = True
     policy = load_policy(Path(args.checkpoint))
     eval_json = args.eval_json or f"eval_{Path(args.checkpoint).stem}.json"
     if not (REPORTS / eval_json).exists():
         print(f"[report] no {eval_json}; falling back to the training log for the twin column")
         eval_json = None
     write_sim2sim_report(args.train_json, eval_json)
-    sweep = write_robustness_report(policy, args.base_lead, args.near_frac, args.far_frac)
+    sweep = write_robustness_report(policy, args.base_lead, args.near_frac, args.far_frac, fidelity)
+    if fidelity:
+        print(f"[report] deployment fidelity: {fidelity}")
     for name, values in sweep.items():
         print(f"[report] {name:22s} hit={values['hit_rate']:.3f} shots={values['shots']:.1f}")
     return 0

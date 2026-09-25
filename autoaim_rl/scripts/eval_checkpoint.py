@@ -296,7 +296,13 @@ def main(argv=None) -> int:
                                                             if args.static_gate_omega is not None else None),
                                     "static_gate_estimator": (args.static_gate_estimator
                                                               if args.static_gate_omega is not None
-                                                              else None)}}
+                                                              else None),
+                                    # the command path, in the same words on both sides (the MuJoCo block
+                                    # gets the range's midpoint, see the harness block below)
+                                    "command_period_s": list(_pair(args.command_period_s)),
+                                    "cmd_latency_s": list(_pair(args.cmd_latency_s)),
+                                    "ballistic_envelope": bool(args.ballistic_envelope),
+                                    "ring_track_capture_t": bool(args.ring_track_capture_t)}}
     grid: list = ([float(d) for d in args.mujoco_distances] if args.twin_on_grid else [None])
     for spin in args.spins:
         key = f"spin_{spin:g}_rad_s"
@@ -344,6 +350,16 @@ def main(argv=None) -> int:
                    {"static_gate_omega": args.static_gate_omega,
                     "gate_dwell_s": args.static_gate_dwell_s,
                     "gate_estimator": "id" if args.static_gate_estimator == "id" else "naive"})
+        # ...and so does the measured command path: the twin columns have had it since
+        # `--command_period_s` landed, and a command that is held on one side of a gap only is a
+        # different question.  The twin takes a (lo, hi) range and the harness a single number, so the
+        # harness gets the range's midpoint and `scored_with` records both.
+        if args.command_period_s:
+            lo, hi = _pair(args.command_period_s)
+            gate_mj["command_period_s"] = 0.5 * (lo + hi)
+        if args.cmd_latency_s:
+            lo, hi = _pair(args.cmd_latency_s)
+            gate_mj["cmd_latency_s"] = 0.5 * (lo + hi)
         for spin in (0.0, 10.0, 20.0):
             key = f"spin_{spin:g}_rad_s"
             # the MuJoCo block must use the same base as the twin block, otherwise a ring_track policy

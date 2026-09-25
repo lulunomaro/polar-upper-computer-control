@@ -99,17 +99,19 @@ MuJoCo 0.510 → 0.529。注意 bundle 与 §22 表**协议不同**（bundle 每
   门关那份保留为 `..._gate_off.{json,md}` 做 A/B 对照，两份都在 `scored_with` 与 `.md` 头部标明门配置。
   换协议的理由是**它描述机器人**（规则本来就在 `configs/deployment.yaml` 里），不是因为能让哪一行过——
   门关那份本来就是全绿（Static 余量 0.004）。
-* 测试数 555 → **561**（`tests/test_estimators.py` +1 批量 parity，新增 `tests/test_twin_static_gate.py` 5 条：
+* 测试数 555 → **564**（`tests/test_estimators.py` +1 批量 parity，新增 `tests/test_twin_static_gate.py` 5 条：
   默认关且不分配状态、静止丢修正且 `gate_closed_rate` 落在实测区间、20 rad/s 不关、门开着时世界逐位不变、
   驻留让反转行的关闭率降到 1/2 以下）。
 
 ## 没解决的（如实）
 
-**范围说明**：这条规则现在只落在**判断交付系统**的两处产物上——§19 bundle（`eval_best_actor.json` /
-`sim2sim_report.md`，两列都跑门）与 §22 验收表（两列都跑门）。§23 的 OOD 扫描（`make_reports.py`）与
-privileged 上限（`oracle_ceiling.py`）仍用历史世界：这两个脚本连 `--ballistic_envelope` /
-`--ring_track_capture_t` / 命令通路这些开关都不接受，是分析工具而不是交付门，单独把门塞进去反而会让它们的
-口径与其它保真开关不一致。要让它们也同题，得先把同一套开关补齐再一起扫。
+**范围说明**：门现在落在**判断交付系统**的三处产物上——§19 bundle（两列都跑门）、§22 验收表（两列都跑门）、
+§23 OOD 扫描（`make_reports.py` 现在也接受 `--static_gate_*` / `--command_period_s` / `--cmd_latency_s` /
+`--ballistic_envelope`，并与 §19 用同一套链上开关一起扫，`scored_with.fidelity` 记录跑了哪一套）。
+仍留在历史世界的只有 privileged 上限（`oracle_ceiling.py`）：它是分析用的"特权天花板"、不判交付，而且连
+其它保真开关也不接受。`--ring_track_capture_t` 刻意**不**在这套里——桥的默认就是到达锚
+（`deployment/pnp_bridge.py` 的 `ring_track_capture_t=False`，也就是交付臂训练时的世界），开了它等于让扫描
+去测一个机器人不跑的世界。
 
 * **Static 行的策略仍低于它自己的 Δ≡0 基座**（0.784 对 0.826，−0.042；门关时是 −0.117）。门只是把"会被丢掉的
   修正"从评分里拿掉，并没有让策略学会在静止区不添噪声。要那一项得靠重训——配方
@@ -135,3 +137,23 @@ $PY scripts/sim2sim_acceptance_table.py --checkpoint checkpoints/best_actor.pt -
 # 门关闭比例的探针
 $PY scripts/probe_twin_static_gate.py
 ```
+
+
+### 6. §23 OOD 扫描改成部署链世界（同一条门，第一次由绿转红）
+
+`make_reports.py` 此前不接受任何保真开关，所以 §23 的鲁棒性报告测的是历史世界；§19/§22 改成两列都跑部署链
+之后，它成了剩下那个"问不同问题"的产物。现在它接受 `--static_gate_*` / `--command_period_s` /
+`--cmd_latency_s` / `--ballistic_envelope`，`scored_with.fidelity` 记录跑了哪一套，
+历史对照留在 `evaluation/reports/robustness_report_historical.json`。
+
+| 保真开关（同 seed=5、128 环境、200 步） | in_distribution | far_8_12m | 相对退化 |
+|---|---|---|---|
+| 历史世界（无开关） | 0.374 | 0.284 | 24.0 % |
+| 只开门 | 0.372 | 0.285 | 23.4 % |
+| 只开命令通路（0.05 s 保持 + 0.02 s 传输） | 0.422 | 0.274 | 34.9 % |
+| 门 + 命令通路 | 0.431 | 0.277 | 35.7 % |
+| 门 + 命令通路 + 弹道包络（= 现在的交付协议） | 0.442 | 0.277 | **37.3 %** |
+
+`far_8_12m` 的**绝对值**几乎没动（0.284 → 0.277），越界来自分母：命令保持把分布内命中率抬了 +0.068。
+预算仍是 `configs/curriculum.yaml` 的 35 %，没有放宽；交付件在部署链世界里 **8/9**，这一条要重训（配方
+已带命令通路）或给远距桶补数据才能回去。§19 bundle 同一套开关下的两列数字见上一节。
