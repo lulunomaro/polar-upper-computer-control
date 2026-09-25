@@ -61,6 +61,17 @@ SCENARIOS: dict[str, dict] = {
 }
 
 
+def scenario_cfg(overrides: dict, chain: dict, base_lead: str, spin: float, steps: int) -> ChainVecCfg:
+    """One scenario's configuration: the measured condition *inside* the deployment chain.
+
+    Scenario overrides win over the chain, so a scenario can still pin an axis outright.
+    """
+
+    return ChainVecCfg(base_lead=base_lead, spin_rad_s=(spin, spin),
+                       episode_seconds=steps / ChainVecCfg().control_hz,
+                       **{**chain, **overrides})
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", default=str(ROOT / "checkpoints" / "best_actor.pt"))
@@ -71,16 +82,45 @@ def main(argv=None) -> int:
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--eval-seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--out", default=None)
+    # The deployment chain (`configs/deployment.yaml`): the measured conditions above are what the *robot*
+    # faces, so scoring them without the chain the robot runs would mix a sensor question with a policy one.
+    # Same spellings as `eval_checkpoint.py` / `sim2sim_acceptance_table.py`.
+    ap.add_argument("--static_gate_omega", type=float, default=None,
+                    help="regime gate: drop the learned correction while the estimated ring rate stays below "
+                         "this for --static_gate_dwell_s (shipped: 0.5 s threshold, 0.2 s dwell, id channel)")
+    ap.add_argument("--static_gate_dwell_s", type=float, default=0.2)
+    ap.add_argument("--static_gate_estimator", default="id", choices=("id", "tracker"))
+    ap.add_argument("--command_period_s", type=float, nargs="+", default=None,
+                    help="command-path hold period(s) in seconds (measured NUC loop: 0.05)")
+    ap.add_argument("--cmd_latency_s", type=float, nargs="+", default=None)
+    ap.add_argument("--ballistic_envelope", action="store_true")
     args = ap.parse_args(argv)
+    chain: dict = {}
+    if args.static_gate_omega is not None:
+        chain.update(static_gate_omega=float(args.static_gate_omega),
+                     static_gate_dwell_s=float(args.static_gate_dwell_s),
+                     static_gate_estimator=str(args.static_gate_estimator))
+    if args.command_period_s:
+        values = [float(v) for v in args.command_period_s]
+        chain["command_period_s"] = (values[0], values[-1]) if len(values) > 1 else (values[0],) * 2
+    if args.cmd_latency_s:
+        values = [float(v) for v in args.cmd_latency_s]
+        chain["cmd_latency_s"] = (values[0], values[-1]) if len(values) > 1 else (values[0],) * 2
+    if args.ballistic_envelope:
+        chain["ballistic_envelope"] = True
     policy = load_policy(args.checkpoint)
     fn = rl_action_fn(policy, memory=True)
-    report: dict = {"checkpoint": args.checkpoint, "base_lead": args.base_lead, "rows": {}}
+    report: dict = {"checkpoint": args.checkpoint, "base_lead": args.base_lead, "rows": {},
+                    # the artefact has to say which world it measured, or a reader cannot tell these rows
+                    # from the pre-2026-09-26 ones (the section 19/22/23 entries learned that already)
+                    "scored_with": {"base_lead": args.base_lead, "spins": list(args.spins),
+                                    "num_envs": int(args.num_envs), "steps": int(args.steps),
+                                    "eval_seeds": list(args.eval_seeds), "chain": dict(chain)}}
     print(f"{'scenario':26s} {'spin':>5s} {'hits/ep':>8s} {'hit_rate':>9s} {'shots':>6s} "
           f"{'recovery_s':>11s} {'valid_rate':>11s}")
     for name, overrides in SCENARIOS.items():
         for spin in args.spins:
-            cfg = ChainVecCfg(base_lead=args.base_lead, spin_rad_s=(spin, spin),
-                              episode_seconds=args.steps / ChainVecCfg().control_hz, **overrides)
+            cfg = scenario_cfg(overrides, chain, args.base_lead, spin, args.steps)
             runs = [rollout(cfg, fn, args.num_envs, args.steps, s) for s in args.eval_seeds]
             row = {
                 "hits_per_episode": float(np.mean([r["hits"] for r in runs])),
@@ -89,6 +129,9 @@ def main(argv=None) -> int:
                 "recovery_s": float(np.mean([r.get("dropout_recovery_s", float("nan")) for r in runs])),
                 "valid_rate": float(np.mean([r.get("measurement_valid_rate", float("nan"))
                                              for r in runs])),
+                # how much of the episode the deployment regime rule was shut (0.0 when it is not modelled)
+                "gate_closed_rate": float(np.mean([r.get("gate_closed_rate", float("nan"))
+                                                   for r in runs])),
             }
             report["rows"][f"{name}|spin_{spin:g}"] = row
             print(f"{name:26s} {spin:5.0f} {row['hits_per_episode']:8.2f} {row['hit_rate']:9.3f} "

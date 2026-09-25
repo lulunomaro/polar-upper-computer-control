@@ -86,3 +86,45 @@ git show origin/main:analysis/NEAR_FAST_20260923.md | head -n 200
 因此：**36% 不能被当作常态条件**去设计训练分布。对齐后的建议区间（中心 ~18%、尾部 ~64%）写在
 `docs/RETRAIN_PLAN_20260924.md` §1b。本文件的压测表仍然有效——它测的是"边缘带过严时会发生什么"，
 而那正是尾部的依据。
+
+
+## 2026-09-26 补：同一个交付件，**部署链世界**重跑
+
+前提变了：§19/§22/§23 三处评测现在都跑部署链（`regime` 门 + 实测 19–20 Hz 命令保持 + 传输延迟 + 弹道
+包络），而本文件上面的表是**门之前**的世界。所以用同一个交付件（`checkpoints/best_actor.pt`，即那个候选
+`v47_warmfire_s5`）、同一个探针、加上链开关重跑了一遍；产物
+`evaluation/reports/real_conditions_best_actor_chain.json`，`scored_with.chain` 记录这一轮跑的是哪套链，
+每行还多了 `gate_closed_rate`（门关掉的拍占比）。
+
+| 场景（实测条件） | spin 0 命中/回合 | spin 10 | 旧报告（无链）spin 0 / 10 |
+|---|---|---|---|
+| twin nominal | 11.36 | 4.77 | 9.70 / 5.17 |
+| measured camera + latency（50 Hz，15.6–18.9 ms） | 11.45 | 4.67 | 10.89 / 5.51 |
+| measured usable 36 %（应力档） | 7.16 | 3.13 | 5.25 / 1.98 |
+| measured usable 72 % | 10.03 | 3.83 | 8.08 / 3.54 |
+| outage 0.9 s every 5 s | 5.77 | 2.77 | 5.09 / 2.81 |
+| outage + 30 % dropout | 5.08 | 2.17 | 4.01 / 1.77 |
+| real false targets（11.27/min） | 10.72 | 4.79 | 9.02 / 4.61 |
+| real false targets ×3 | 9.52 | 4.46 | 8.12 / 4.21 |
+| measured gimbal bandwidth（1.0–1.9 Hz） | 11.25 | 4.50 | — |
+| measured bandwidth lower（0.6–1.3 Hz） | 10.58 | 4.11 | — |
+
+读法（三条，尽量只读这张表支持的）：
+
+1. **实测相机 + 延迟仍然不低于 nominal**（spin 0：11.45 对 11.36；spin 10 略低 0.10）：延迟不是真机的
+   风险，与旧报告的结论一致。
+2. **丢帧/失明的代价是"机会"而不是"准头"**：36 % 应力档的命中率 0.753/0.430（nominal 0.775/0.455），
+   但发数从 13.0/10.0 掉到 8.2/6.7；0.9 s 失明段把 spin 0 从 11.36 压到 5.77，命中率仍 0.658。
+3. spin 0 的 nominal 从 9.70 升到 11.36，这一格里至少混了三件事——门（静止区关修正）、命令保持、以及
+   2026-09-25 的 tracker 逐帧差分修复——**本表不能把增量归给其中任何一个**；要分离得按开关逐项跑
+   （`scripts/probe_ood_fidelity.py` 那种分解）。
+
+复现（约 90 秒）：
+
+```powershell
+$PY = .venv-isaaclab\Scripts\python.exe
+$PY scripts/eval_real_conditions.py --checkpoint checkpoints/best_actor.pt --base_lead ring_track `
+    --static_gate_omega 0.5 --static_gate_dwell_s 0.2 --static_gate_estimator id `
+    --command_period_s 0.05 --cmd_latency_s 0.02 --ballistic_envelope `
+    --out evaluation/reports/real_conditions_best_actor_chain.json
+```

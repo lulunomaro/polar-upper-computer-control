@@ -8,14 +8,14 @@
 * **未做（外部依赖）** —— 需要实车日志、真机或用户决策，本机无法推进。
 
 更新时间 2026-09-26（交付件 v47_warmfire_s5：`checkpoints/best_actor.pt` = `best_actor_v47_warmfire_s5.pt`，
-SHA256 前缀 `46c85dbc2a3a1c0d`）。第 2026-09-25 补：检查点现在会记录**训练任务**（`common/task_identity.py` 把 env cfg 全量写进 `checkpoint['task']`，`train_recurrent_ppo.py` 开始时打印一行任务身份），评测入口（`eval_checkpoint.py` / `sim2sim_acceptance_table.py`）在 `--base_lead` 与记录不符时**拒绝打分**（"scoring a different task"），并有测试 `tests/test_task_identity.py`。**交付的这个检查点早于该机制、没有 `task` 块**，所以评测会打印"基座不可验证"的警告——它的基座身份只能由 `eval_best_actor.json` 的 `scored_with` 与文档旁证。另记一条默认值陷阱：`train_recurrent_ppo.py` 的基座**默认仍是 `cv`**，交付配方必须显式传 `--base_lead ring_track`（这条以前没有任何提示，是本轮加守卫时才被发现的）。总测试数 **581**（两个套件：`tests` = twin 线、`isaac/autoaim/tests` = Isaac 线；`pytest.ini` 已把两者放进默认收集）
+SHA256 前缀 `46c85dbc2a3a1c0d`）。第 2026-09-25 补：检查点现在会记录**训练任务**（`common/task_identity.py` 把 env cfg 全量写进 `checkpoint['task']`，`train_recurrent_ppo.py` 开始时打印一行任务身份），评测入口（`eval_checkpoint.py` / `sim2sim_acceptance_table.py`）在 `--base_lead` 与记录不符时**拒绝打分**（"scoring a different task"），并有测试 `tests/test_task_identity.py`。**交付的这个检查点早于该机制、没有 `task` 块**，所以评测会打印"基座不可验证"的警告——它的基座身份只能由 `eval_best_actor.json` 的 `scored_with` 与文档旁证。另记一条默认值陷阱：`train_recurrent_ppo.py` 的基座**默认仍是 `cv`**，交付配方必须显式传 `--base_lead ring_track`（这条以前没有任何提示，是本轮加守卫时才被发现的）。总测试数 **583**（两个套件：`tests` = twin 线、`isaac/autoaim/tests` = Isaac 线；`pytest.ini` 已把两者放进默认收集）
 （`cd autoaim_rl; .venv-isaaclab/Scripts/python.exe -m pytest -q`）。
 **别用 `unittest discover`**：实测它只收集到 **207** 项，会静默跳过约 40% 的用例。
 
 ## 复现（六条命令，任何第三方都能核对）
 
 ```bash
-# 1) 全量单测（当前 581 项 + 11 subtests；**两个套件都跑**，`pytest.ini` 已设为默认收集）
+# 1) 全量单测（当前 583 项 + 11 subtests；**两个套件都跑**，`pytest.ini` 已设为默认收集）
 cd autoaim_rl && .venv-isaaclab/Scripts/python.exe -m pytest -q
 
 # 2) §23 OOD 门（读已落盘的 robustness_report.json；退出码非 0 = 有轴超预算）

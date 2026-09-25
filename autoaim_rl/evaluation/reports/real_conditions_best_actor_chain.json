@@ -1,0 +1,194 @@
+{
+  "checkpoint": "checkpoints\\best_actor.pt",
+  "base_lead": "ring_track",
+  "rows": {
+    "twin_nominal|spin_0": {
+      "hits_per_episode": 11.364583333333334,
+      "hit_rate": 0.7747547825177511,
+      "shots": 13.010416666666666,
+      "recovery_s": 0.02828114541868369,
+      "valid_rate": 0.30639320611953735,
+      "gate_closed_rate": NaN
+    },
+    "twin_nominal|spin_10": {
+      "hits_per_episode": 4.765625,
+      "hit_rate": 0.45477354526519775,
+      "shots": 9.989583333333334,
+      "recovery_s": 0.03950244809190432,
+      "valid_rate": 0.30140623450279236,
+      "gate_closed_rate": NaN
+    },
+    "measured_camera_latency|spin_0": {
+      "hits_per_episode": 11.4453125,
+      "hit_rate": 0.7597941756248474,
+      "shots": 13.614583333333334,
+      "recovery_s": 0.019058368479212124,
+      "valid_rate": 0.4288151264190674,
+      "gate_closed_rate": NaN
+    },
+    "measured_camera_latency|spin_10": {
+      "hits_per_episode": 4.674479166666667,
+      "hit_rate": 0.4012957413991292,
+      "shots": 10.442708333333334,
+      "recovery_s": 0.0273991326491038,
+      "valid_rate": 0.4217057426770528,
+      "gate_closed_rate": NaN
+    },
+    "measured_valid_rate_36pct|spin_0": {
+      "hits_per_episode": 7.161458333333333,
+      "hit_rate": 0.7530291676521301,
+      "shots": 8.205729166666666,
+      "recovery_s": 0.08670999358097713,
+      "valid_rate": 0.09904948125282924,
+      "gate_closed_rate": NaN
+    },
+    "measured_valid_rate_36pct|spin_10": {
+      "hits_per_episode": 3.1302083333333335,
+      "hit_rate": 0.4296255111694336,
+      "shots": 6.703125,
+      "recovery_s": 0.11091577510039012,
+      "valid_rate": 0.09739582985639572,
+      "gate_closed_rate": NaN
+    },
+    "measured_valid_rate_72pct|spin_0": {
+      "hits_per_episode": 10.033854166666666,
+      "hit_rate": 0.7776179114977518,
+      "shots": 11.317708333333334,
+      "recovery_s": 0.042259144286314644,
+      "valid_rate": 0.2057551989952723,
+      "gate_closed_rate": NaN
+    },
+    "measured_valid_rate_72pct|spin_10": {
+      "hits_per_episode": 3.8255208333333335,
+      "hit_rate": 0.43833111723264057,
+      "shots": 8.223958333333334,
+      "recovery_s": 0.05873804787794749,
+      "valid_rate": 0.20170572896798453,
+      "gate_closed_rate": NaN
+    },
+    "outage_0p9s_every_5s|spin_0": {
+      "hits_per_episode": 5.7734375,
+      "hit_rate": 0.6579519907633463,
+      "shots": 7.791666666666667,
+      "recovery_s": 0.028096745411554973,
+      "valid_rate": 0.1685677021741867,
+      "gate_closed_rate": NaN
+    },
+    "outage_0p9s_every_5s|spin_10": {
+      "hits_per_episode": 2.765625,
+      "hit_rate": 0.4444372057914734,
+      "shots": 6.078125,
+      "recovery_s": 0.038002232710520424,
+      "valid_rate": 0.16565104325612387,
+      "gate_closed_rate": NaN
+    },
+    "outage_plus_low_rate|spin_0": {
+      "hits_per_episode": 5.075520833333333,
+      "hit_rate": 0.6718223293622335,
+      "shots": 6.640625,
+      "recovery_s": 0.04383280252416929,
+      "valid_rate": 0.10894532004992168,
+      "gate_closed_rate": NaN
+    },
+    "outage_plus_low_rate|spin_10": {
+      "hits_per_episode": 2.1666666666666665,
+      "hit_rate": 0.41971726218859357,
+      "shots": 4.984375,
+      "recovery_s": 0.0550181120634079,
+      "valid_rate": 0.10686197876930237,
+      "gate_closed_rate": NaN
+    },
+    "real_false_targets|spin_0": {
+      "hits_per_episode": 10.721354166666666,
+      "hit_rate": 0.7424247662226359,
+      "shots": 12.796875,
+      "recovery_s": 0.0278824915488561,
+      "valid_rate": 0.30541667342185974,
+      "gate_closed_rate": NaN
+    },
+    "real_false_targets|spin_10": {
+      "hits_per_episode": 4.7890625,
+      "hit_rate": 0.4497344493865967,
+      "shots": 10.161458333333334,
+      "recovery_s": 0.036416858434677124,
+      "valid_rate": 0.30940104524294537,
+      "gate_closed_rate": NaN
+    },
+    "real_false_targets_x3|spin_0": {
+      "hits_per_episode": 9.515625,
+      "hit_rate": 0.7038007577260336,
+      "shots": 11.955729166666666,
+      "recovery_s": 0.027886928990483284,
+      "valid_rate": 0.3058333396911621,
+      "gate_closed_rate": NaN
+    },
+    "real_false_targets_x3|spin_10": {
+      "hits_per_episode": 4.455729166666667,
+      "hit_rate": 0.43980257709821063,
+      "shots": 9.6484375,
+      "recovery_s": 0.03640292460719744,
+      "valid_rate": 0.309466153383255,
+      "gate_closed_rate": NaN
+    },
+    "measured_gimbal_bandwidth|spin_0": {
+      "hits_per_episode": 11.252604166666666,
+      "hit_rate": 0.7732154726982117,
+      "shots": 12.888020833333334,
+      "recovery_s": 0.0282746609300375,
+      "valid_rate": 0.30639322598775226,
+      "gate_closed_rate": NaN
+    },
+    "measured_gimbal_bandwidth|spin_10": {
+      "hits_per_episode": 4.502604166666667,
+      "hit_rate": 0.45003871122996014,
+      "shots": 9.479166666666666,
+      "recovery_s": 0.03969549511869749,
+      "valid_rate": 0.30141926805178326,
+      "gate_closed_rate": NaN
+    },
+    "measured_bandwidth_lower|spin_0": {
+      "hits_per_episode": 10.575520833333334,
+      "hit_rate": 0.7580507198969523,
+      "shots": 12.34375,
+      "recovery_s": 0.028270944332083065,
+      "valid_rate": 0.30634113152821857,
+      "gate_closed_rate": NaN
+    },
+    "measured_bandwidth_lower|spin_10": {
+      "hits_per_episode": 4.106770833333333,
+      "hit_rate": 0.4375603000322978,
+      "shots": 8.703125,
+      "recovery_s": 0.03881143654386202,
+      "valid_rate": 0.30134114623069763,
+      "gate_closed_rate": NaN
+    }
+  },
+  "scored_with": {
+    "base_lead": "ring_track",
+    "spins": [
+      0.0,
+      10.0
+    ],
+    "num_envs": 128,
+    "steps": 200,
+    "eval_seeds": [
+      1,
+      2,
+      3
+    ],
+    "chain": {
+      "static_gate_omega": 0.5,
+      "static_gate_dwell_s": 0.2,
+      "static_gate_estimator": "id",
+      "command_period_s": [
+        0.05,
+        0.05
+      ],
+      "cmd_latency_s": [
+        0.02,
+        0.02
+      ],
+      "ballistic_envelope": true
+    }
+  }
+}
