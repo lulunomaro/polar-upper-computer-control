@@ -19,3 +19,43 @@ services:
     command: >-
       ros2 launch sentry_bringup sentry.launch.py
       enabled:=bridge,imu,gimbal params_file:=/camera_gimbal.yaml log_level:=info
+  vision-sensors:
+    image: polarbear/sentry-rmcs:3.3.0b1
+    container_name: camera-gimbal-vision-sensors
+    network_mode: host
+    restart: "no"
+    environment:
+      ROS_DOMAIN_ID: "43"
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+    volumes:
+      - ./ws_install:/opt/sentry_ws/install:ro
+      - ./vision_preview.py:/vision_preview.py:ro
+    entrypoint: ["bash", "-lc"]
+    command:
+      - >-
+        source /opt/ros/jazzy/setup.bash && source /opt/sentry_ws/install/setup.bash &&
+        exec python3 /vision_preview.py
+  vision:
+    image: polarbear/rmcs-autaim:1.5
+    container_name: camera-gimbal-vision
+    privileged: true
+    network_mode: host
+    restart: "no"
+    environment:
+      ROS_DOMAIN_ID: "43"
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      TZ: Asia/Shanghai
+    volumes:
+      - /dev:/dev
+      - ./camera_vision.yaml:/cfg.yaml:ro
+      - ./preview_streamer.py:/preview_streamer.py:ro
+      - ../autaim/streamer/start-streamer:/opt/autoaim/bin/start-streamer:ro
+      - ../autaim/streamer/playing.html:/opt/autoaim/res/playing.html:ro
+      - ../autaim/streamer/settings.html:/opt/autoaim/res/settings.html:ro
+      - ../autaim/streamer/mediamtx.yml:/opt/autoaim/res/mediamtx.yml:ro
+    entrypoint: ["bash", "-lc"]
+    command:
+      - >-
+        source /opt/ros/jazzy/setup.bash && source /ws/install/setup.bash &&
+        (python3 /preview_streamer.py /opt/autoaim > /tmp/autoaim_streamer.log 2>&1 &) &&
+        exec ros2 run rmcs_executor rmcs_executor --ros-args --params-file /cfg.yaml

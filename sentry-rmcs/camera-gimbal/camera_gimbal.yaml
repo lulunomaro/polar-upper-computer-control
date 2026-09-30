@@ -1,6 +1,6 @@
 # Independent lightweight camera rig. Not a sentry parameter overlay.
 # Encoder references were captured at the current stationary pose on 2026-09-30.
-# Mechanical center and axis directions remain unverified; keep outputs disabled and isolated.
+# User confirmed mechanical center on 2026-09-30; axis directions remain unverified.
 sentry_bridge:
   ros__parameters:
     board_serial: "D4-484B-453B-39C3-DDB8-D4F9-A11E"
@@ -32,8 +32,8 @@ gimbal_controller:
     pitch_output_sign: 0.0
     angle_feedback_source: motor
     velocity_feedback_source: motor
-    yaw_mid: -1.9443206787109375
-    pitch_mid: -1.1021652221679688
+    yaw_mid: -1.9627283811569214
+    pitch_mid: -1.1236408948898315
     yaw_travel_limit_enabled: true
     # First bring-up is deliberately narrower than the 90-degree total travel ceiling.
     yaw_lower_limit: -0.2617993877991494

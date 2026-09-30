@@ -10,15 +10,16 @@ import time
 
 import rclpy
 from rclpy.qos import qos_profile_sensor_data
-from sentry_msgs.msg import DjiMotorStateArray, ImuSample
+from sentry_msgs.msg import Attitude, DjiMotorStateArray, ImuSample
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--seconds", type=float, default=6.0)
 parser.add_argument("--output", required=True)
+parser.add_argument("--stop-file", default="", help="Finish and summarize when this file appears")
 args = parser.parse_args()
 rclpy.init()
 node = rclpy.create_node("camera_gimbal_passive_capture")
-motor_samples, imu_samples = {}, []
+motor_samples, imu_samples, attitude_samples = {}, [], []
 start = time.monotonic()
 out = Path(args.output)
 out.parent.mkdir(parents=True, exist_ok=True)
@@ -26,7 +27,9 @@ with out.open("w", newline="") as handle:
     writer = csv.writer(handle)
     writer.writerow(["elapsed_s", "kind", "can_bus", "motor_id", "online", "raw_ecd",
                      "angle_rad", "velocity_rad_s", "ax", "ay", "az", "gx", "gy", "gz",
-                     "accel_timestamp_quarter_us", "gyro_timestamp_quarter_us"])
+                     "accel_timestamp_quarter_us", "gyro_timestamp_quarter_us",
+                     "imu_yaw_rad", "imu_pitch_rad", "imu_roll_rad",
+                     "gyro_x_rad_s", "gyro_y_rad_s", "gyro_z_rad_s"])
 
     def motors(msg):
         elapsed = time.monotonic() - start
@@ -42,12 +45,22 @@ with out.open("w", newline="") as handle:
         writer.writerow([elapsed, "imu", "", "", "", "", "", "", *msg.accel_raw,
                          *msg.gyro_raw, msg.accel_timestamp_quarter_us, msg.gyro_timestamp_quarter_us])
 
+    def attitude(msg):
+        attitude_samples.append(msg)
+        writer.writerow([time.monotonic() - start, "attitude", *([""] * 14),
+                         msg.yaw, msg.pitch, msg.roll, *msg.gyro])
+
     node.create_subscription(DjiMotorStateArray, "/sentry/motors", motors, qos_profile_sensor_data)
     node.create_subscription(ImuSample, "/sentry/imu", imu, qos_profile_sensor_data)
+    node.create_subscription(Attitude, "/sentry/attitude", attitude, qos_profile_sensor_data)
+    print(f"Recording passive feedback to {out}; no motor commands are published", flush=True)
     while time.monotonic() - start < args.seconds:
+        if args.stop_file and Path(args.stop_file).exists():
+            break
         rclpy.spin_once(node, timeout_sec=0.01)
 
-summary = {"duration_s": time.monotonic() - start, "motors": [], "imu_samples": len(imu_samples)}
+summary = {"duration_s": time.monotonic() - start, "motors": [], "imu_samples": len(imu_samples),
+           "attitude_samples": len(attitude_samples)}
 for (bus, motor_id), samples in sorted(motor_samples.items()):
     summary["motors"].append({"can_bus": bus, "motor_id": motor_id, "samples": len(samples),
         "angle_median_rad": statistics.median(m.angle for m in samples),
