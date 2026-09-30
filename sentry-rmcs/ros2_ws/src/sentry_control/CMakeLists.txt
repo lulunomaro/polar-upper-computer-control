@@ -52,6 +52,8 @@ if(BUILD_TESTING)
     include
     ${CMAKE_CURRENT_SOURCE_DIR}/../sentry_bridge/include)
   install(TARGETS test_unit_chain DESTINATION lib/${PROJECT_NAME})
+  ament_add_gtest(test_imu_axis_map test/test_imu_axis_map.cpp)
+  target_include_directories(test_imu_axis_map PRIVATE include)
 endif()
 
 ament_package()

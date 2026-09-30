@@ -46,6 +46,8 @@ docker exec camera-gimbal-rmcs bash -lc 'source /opt/ros/jazzy/setup.bash; sourc
 模拟反馈，未启动 USB 桥。覆盖大于 90°的范围拒绝、IMU 闭环限位配置拒绝、
 过大桥输出上限拒绝、重复电机 ID 拒绝，以及手动参考限幅和越界停止输出。
 `record_feedback.py` 仅订阅反馈并保存 CSV/JSON，不发布控制指令。
+若从宿主机收尾采集，使用 `docker exec camera-gimbal-rmcs touch /data/<session>.stop`；
+data 目录由容器创建时可能属于 root，宿主机用户直接 touch 会被拒绝。
 
 独立视觉预览：`vision-sensors` 只将姿态转为 RMCS 快照，不发送瞄准或电机命令；
 `vision` 使用独立 `camera_vision.yaml`、ROS 域 43，处理请求 40 fps。
@@ -61,3 +63,17 @@ GM6020 的本项目命令是电压等效值，这些小数不是实测 N·m。
 首轮结果：yaw 在 0.002/0.005 档未见位移，0.02 档约 +0.002301 rad；
 pitch 在 0.005 档未见位移，0.02 档约 +0.000767 rad，仅一个编码器刻度。
 这不足以确认实际轴方向或起转阈值，需继续做零输出手动姿态标定。
+
+2026-10-01 手动记录 `records/manual_axes_20261001_001.csv.gz`：约 358 秒，
+yaw 在线 89295/89295 帧，pitch 在线 0/89295 帧。第 95–107 秒记录到四段手动动作。
+向右动作 yaw 编码器约 -5.93°，原始 gyro Z 积分约 -5.75°，符号一致。
+抬高/回落主要为原始 gyro Y 变化。原哨兵的 `[2,-1,3]` 轴映射会把它放到 roll，
+小云台配置因此改为 `[1,2,3]`；这只是当前装配的轴映射核验，尚未完成精确相机外参标定。
+`imu_axis_map` 为启动时只读参数，默认仍为哨兵原映射，并拒绝重复轴和镜像变换。
+自瞄快照里的角速度也使用与姿态一致的 body XYZ，不能写成 yaw/pitch/roll 排序。
+小云台重连后 pitch 恢复在线，需补录 pitch 编码器方向，不能将首轮记录当作完整双轴标定。
+
+验证：新增轴映射后 33 项测试通过；独立 ROS 域 144 的模拟 pitch 转动验证了
+默认哨兵映射兼容、小云台 pitch/roll 分离和运行中修改映射被拒绝。
+`test_preview_snapshot.py` 的 3 项测试验证自瞄快照角速度顺序、四元数及非有限数据过滤。
+原哨兵 `ws_install` 的参数及两个控制/桥二进制 SHA256 仍与基线一致。

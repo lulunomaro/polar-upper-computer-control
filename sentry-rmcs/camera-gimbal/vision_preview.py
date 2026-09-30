@@ -12,23 +12,28 @@ from sentry_msgs.msg import Attitude
 from std_msgs.msg import Float64MultiArray
 
 
+def snapshot_data(msg):
+    # SentryAdapter puts entries 4..6 directly into Eigen::Vector3d gyro_body.
+    # These are body XYZ, in the same frame as the quaternion, not yaw/pitch/roll rates.
+    if not all(math.isfinite(v) for v in (msg.yaw, msg.pitch, msg.roll, *msg.gyro)):
+        return None
+    cy, sy = math.cos(msg.yaw / 2), math.sin(msg.yaw / 2)
+    cp, sp = math.cos(msg.pitch / 2), math.sin(msg.pitch / 2)
+    cr, sr = math.cos(msg.roll / 2), math.sin(msg.roll / 2)
+    return [sr * cp * cy - cr * sp * sy, cr * sp * cy + sr * cp * sy,
+            cr * cp * sy - sr * sp * cy, cr * cp * cy + sr * sp * sy,
+            *msg.gyro, float(msg.gyro_timestamp_quarter_us)]
+
+
 def main():
     rclpy.init()
     node = rclpy.create_node("camera_gimbal_vision_preview")
     pub = node.create_publisher(Float64MultiArray, "/sentry/imu_raw", qos_profile_sensor_data)
 
     def on_attitude(msg):
-        # Match the existing RMCS adapter wire format for sensor preview only.
-        # Board/camera extrinsics must be calibrated before using this pose for control.
-        if not all(math.isfinite(v) for v in (msg.yaw, msg.pitch, msg.roll, *msg.gyro)):
-            return
-        cy, sy = math.cos(msg.yaw / 2), math.sin(msg.yaw / 2)
-        cp, sp = math.cos(msg.pitch / 2), math.sin(msg.pitch / 2)
-        cr, sr = math.cos(msg.roll / 2), math.sin(msg.roll / 2)
-        data = [sr * cp * cy - cr * sp * sy, cr * sp * cy + sr * cp * sy,
-                cr * cp * sy - sr * sp * cy, cr * cp * cy + sr * sp * sy,
-                msg.gyro[2], msg.gyro[1], msg.gyro[0], float(msg.gyro_timestamp_quarter_us)]
-        pub.publish(Float64MultiArray(data=data))
+        data = snapshot_data(msg)
+        if data is not None:
+            pub.publish(Float64MultiArray(data=data))
 
     node.create_subscription(Attitude, "/sentry/attitude", on_attitude, qos_profile_sensor_data)
     try:

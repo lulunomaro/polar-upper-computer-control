@@ -30,8 +30,10 @@
 #include <mutex>
 
 #include <rclcpp/rclcpp.hpp>
+#include <rcl_interfaces/msg/parameter_descriptor.hpp>
 
 #include <sentry_control/tunable.hpp>
+#include <sentry_control/imu_axis_map.hpp>
 
 #include <sentry_msgs/msg/attitude.hpp>
 #include <sentry_msgs/msg/imu_sample.hpp>
@@ -84,8 +86,8 @@ public:
     }
 
     // 用一帧原始 IMU 数据更新
-    void update(const std::array<int16_t, 3>& accel_raw,
-                const std::array<int16_t, 3>& gyro_raw,
+    void update(const std::array<int32_t, 3>& accel_raw,
+                const std::array<int32_t, 3>& gyro_raw,
                 double dt) {
         // --- 转成 SI ---
         std::array<double, 3> accel{};
@@ -374,6 +376,11 @@ private:
 class ImuEkfNode : public rclcpp::Node {
 public:
     ImuEkfNode() : Node("imu_ekf") {
+        rcl_interfaces::msg::ParameterDescriptor axis_descriptor;
+        axis_descriptor.read_only = true;
+        axis_descriptor.description = "Signed raw axes; restart required when changing board mounting";
+        axis_map_ = checked_imu_axis_map(declare_parameter<std::vector<int64_t>>(
+            "imu_axis_map", {2, -1, 3}, axis_descriptor));
         ImuEkf::Params p;
         p.accel_lsb_per_g = declare_parameter("accel_lsb_per_g", p.accel_lsb_per_g);
         p.gyro_lsb_per_dps = declare_parameter("gyro_lsb_per_dps", p.gyro_lsb_per_dps);
@@ -427,20 +434,16 @@ private:
         const std::array<int16_t, 3> raw_gyro{
             m.gyro_raw[0], m.gyro_raw[1], m.gyro_raw[2]};
 
-        // 与 StandardRobotpp 的 BMI088_BOARD_INSTALL_SPIN_MATRIX 保持一致：
+        // Default remains StandardRobotpp's BMI088_BOARD_INSTALL_SPIN_MATRIX:
         //     body_x =  raw_y
         //     body_y = -raw_x
         //     body_z =  raw_z
         // librmcs 固件上报的是 BMI088 原始轴；缺这一步会把 roll 轴当 pitch 轴，
         // 云台速度内环立刻变成正反馈。
-        const std::array<int16_t, 3> accel{
-            raw_accel[1],
-            static_cast<int16_t>(-static_cast<int32_t>(raw_accel[0])),
-            raw_accel[2]};
-        const std::array<int16_t, 3> gyro{
-            raw_gyro[1],
-            static_cast<int16_t>(-static_cast<int32_t>(raw_gyro[0])),
-            raw_gyro[2]};
+        // An independent rig may have different board mounting. Apply the same
+        // proper rotation to acceleration and gyro before attitude estimation.
+        const auto accel = map_imu_raw(raw_accel, axis_map_);
+        const auto gyro = map_imu_raw(raw_gyro, axis_map_);
 
         ekf_.update(accel, gyro, dt);
 
@@ -504,6 +507,7 @@ private:
     rclcpp::Time now_rclcpp() { return this->now(); }
 
     ImuEkf ekf_;
+    std::array<int, 3> axis_map_{2, -1, 3};
     ParamBridge params_{this};
     std::chrono::steady_clock::time_point last_time_{std::chrono::steady_clock::now()};
 

@@ -9,6 +9,7 @@ docker run --rm --name camera-gimbal-build \
     -v "$PROFILE_DIR/ws_install:/opt/sentry_ws/install:ro" \
     -v "$PROFILE_DIR/camera_gimbal.yaml:/camera_gimbal.yaml:ro" \
     -v "$PROFILE_DIR/test_limits.py:/test_limits.py:ro" \
+    -v "$PROFILE_DIR/test_imu_frames.py:/test_imu_frames.py:ro" \
     -v camera_gimbal_build_cache:/ws/build \
     -v camera_gimbal_log_cache:/ws/log \
     --entrypoint bash polarbear/sentry-rmcs:3.3.0b1 -lc '
@@ -23,5 +24,6 @@ docker run --rm --name camera-gimbal-build \
         colcon test-result --verbose
         source /ws/install/setup.bash
         python3 /test_limits.py
+        python3 /test_imu_frames.py
     '
 echo "Camera rig build complete; outputs have not been enabled."

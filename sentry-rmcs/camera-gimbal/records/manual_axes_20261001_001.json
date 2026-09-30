@@ -1,0 +1,28 @@
+{
+  "duration_s": 357.54026864499974,
+  "motors": [
+    {
+      "can_bus": 1,
+      "motor_id": 1,
+      "samples": 89295,
+      "angle_median_rad": -1.9926410913467407,
+      "ecd_min": 1246,
+      "ecd_max": 1500,
+      "max_abs_velocity_rad_s": 0.41887903213500977
+    }
+  ],
+  "imu_samples": 89286,
+  "attitude_samples": 89286,
+  "accel_mean_raw": [
+    1193.7367336424522,
+    27.91880025983917,
+    5275.246399211523
+  ],
+  "accel_norm_g": 0.9903621380894436,
+  "board_normal_tilt_deg": 12.75409950415127,
+  "gyro_mean_raw": [
+    1.0706381739578434,
+    -0.10609726048876644,
+    -1.0610958044934256
+  ]
+}

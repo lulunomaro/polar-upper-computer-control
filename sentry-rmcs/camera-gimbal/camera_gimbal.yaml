@@ -18,6 +18,9 @@ sentry_bridge:
 imu_ekf:
   ros__parameters:
     gyro_bias_yaw: 0.0
+    # Manual gestures: yaw mainly raw Z; elevation mainly raw Y. Camera preview only,
+    # because pitch motor feedback is absent and its encoder direction remains unknown.
+    imu_axis_map: [1, 2, 3]
 
 gimbal_controller:
   ros__parameters:

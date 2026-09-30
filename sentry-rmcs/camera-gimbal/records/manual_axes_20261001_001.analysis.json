@@ -1,0 +1,106 @@
+{
+  "duration_s": 357.51979336099976,
+  "motors": [
+    {
+      "can_bus": 1,
+      "motor_id": 1,
+      "total_samples": 89295,
+      "online_samples": 89295,
+      "online_fraction": 1.0,
+      "encoder_range_deg": 11.162106877499108,
+      "start_angle_rad": -2.08237886428833,
+      "end_angle_rad": -1.9926410913467407,
+      "raw_gyro_axis_per_encoder_rate": [
+        0.18883092126792167,
+        0.02054162611592663,
+        0.9752055033028697
+      ],
+      "fit_sample_count": 39,
+      "fit_residual_rms_rad_s": [
+        0.009870384485106316,
+        0.012214075713420975,
+        0.01762396310766417
+      ],
+      "dominant_raw_axis": "Z"
+    },
+    {
+      "can_bus": 1,
+      "motor_id": 2,
+      "total_samples": 89295,
+      "online_samples": 0,
+      "online_fraction": 0.0
+    }
+  ],
+  "gyro_motion_events": [
+    {
+      "start_s": 95.36640329099974,
+      "end_s": 96.41640329099974,
+      "raw_gyro_integral_deg": [
+        -1.415226092745335,
+        -0.2146228190929921,
+        -5.747200681968536
+      ],
+      "raw_gyro_rms_rad_s": [
+        0.029658081754272737,
+        0.010229108888759875,
+        0.11951642723691028
+      ],
+      "encoder_delta_deg": {
+        "CAN1_ID1": -5.9326203508030355
+      }
+    },
+    {
+      "start_s": 98.21640329099974,
+      "end_s": 99.76640329099973,
+      "raw_gyro_integral_deg": [
+        1.5162992977966192,
+        0.37205583214528337,
+        8.725994697807904
+      ],
+      "raw_gyro_rms_rad_s": [
+        0.023273189325014997,
+        0.00984364557566704,
+        0.13184769179476727
+      ],
+      "encoder_delta_deg": {
+        "CAN1_ID1": 9.21309816494743
+      }
+    },
+    {
+      "start_s": 101.66640329099974,
+      "end_s": 102.81640329099974,
+      "raw_gyro_integral_deg": [
+        0.27335795835056503,
+        -6.419542700169061,
+        1.6807155121061663
+      ],
+      "raw_gyro_rms_rad_s": [
+        0.014431312369826152,
+        0.23676514850132843,
+        0.04781717906671616
+      ],
+      "encoder_delta_deg": {
+        "CAN1_ID1": 1.5082307747544001
+      }
+    },
+    {
+      "start_s": 105.26640329099973,
+      "end_s": 106.46640329099974,
+      "raw_gyro_integral_deg": [
+        0.3196082760514768,
+        4.80445215289072,
+        0.16149197926728967
+      ],
+      "raw_gyro_rms_rad_s": [
+        0.008948362847714303,
+        0.14839832392763408,
+        0.01668774812673832
+      ],
+      "encoder_delta_deg": {
+        "CAN1_ID1": 0.2636657925300022
+      }
+    }
+  ],
+  "calibration_complete": false,
+  "note": "Partial sensor evidence only; physical axis directions require the observed gesture and live motor feedback."
+}

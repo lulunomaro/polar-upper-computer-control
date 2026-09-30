@@ -1,0 +1,10 @@
+{
+  "session": "manual_axes_20261001_001",
+  "raw_csv_sha256": "faa877d321fe667260119b43b97bd5975f128c16cf359f8e983e8f62fe2a6dba",
+  "compressed_sha256": "4fba33aaed3ec5361f7f245d726c026edeb9f655e10df8df4de5b6adaa9f5cb7",
+  "raw_bytes": 29138730,
+  "compressed_bytes": 7410496,
+  "outputs_enabled": false,
+  "pitch_feedback_online_fraction": 0.0,
+  "calibration_complete": false
+}
