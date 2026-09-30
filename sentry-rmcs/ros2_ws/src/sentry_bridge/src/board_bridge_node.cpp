@@ -23,6 +23,7 @@
 #include <memory>
 #include <mutex>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -375,6 +376,27 @@ public:
     BoardBridgeNode()
         : Node("sentry_bridge") {
         board_serial_ = declare_parameter<std::string>("board_serial", "");
+        rcl_interfaces::msg::ParameterDescriptor layout_descriptor;
+        layout_descriptor.read_only = true;
+        const auto motor_layout = declare_parameter<std::string>(
+            "motor_layout", "sentry", layout_descriptor);
+        if (motor_layout != "sentry" && motor_layout != "camera_gimbal")
+            throw std::invalid_argument("motor_layout must be sentry or camera_gimbal");
+        const bool camera_gimbal = motor_layout == "camera_gimbal";
+        const int gimbal_bus = declare_parameter<int>(
+            "gimbal_can_bus", camera_gimbal ? 1 : 2, layout_descriptor);
+        const int yaw_id = declare_parameter<int>("gimbal_yaw_motor_id", 1, layout_descriptor);
+        const int pitch_id = declare_parameter<int>("gimbal_pitch_motor_id", 2, layout_descriptor);
+        motor_command_torque_limit_ = declare_parameter<double>(
+            "motor_command_torque_limit", camera_gimbal ? 0.02 : 0.0, layout_descriptor);
+        if (!std::isfinite(motor_command_torque_limit_) || motor_command_torque_limit_ < 0.0 ||
+            (camera_gimbal && (motor_command_torque_limit_ <= 0.0 ||
+                               motor_command_torque_limit_ > 0.1)))
+            throw std::invalid_argument("invalid motor_command_torque_limit for motor_layout");
+        if (camera_gimbal && (board_serial_.empty() || gimbal_bus < 1 || gimbal_bus > 2 ||
+                              yaw_id < 1 || yaw_id > 7 || pitch_id < 1 || pitch_id > 7 ||
+                              yaw_id == pitch_id))
+            throw std::invalid_argument("camera_gimbal requires a board serial and distinct GM6020 IDs");
         transmit_rate_ = declare_parameter<double>("transmit_rate", 500.0);
         status_rate_ = declare_parameter<double>("status_rate", 10.0);
         motor_publish_rate_ = declare_parameter<double>("motor_publish_rate", 250.0);
@@ -487,7 +509,14 @@ public:
 
         // MotorEntry 里含 std::atomic，不可拷贝/移动，
         // 所以先 reserve（保证不触发扩容），再用 emplace_back 原地构造。
-        const auto layout = make_default_layout();
+        auto layout = make_default_layout();
+        if (camera_gimbal) {
+            // Keep only the two GM6020 slots; never transmit chassis or feeder frames.
+            layout.erase(layout.begin(), layout.end() - 2);
+            layout[0].can_bus = layout[1].can_bus = static_cast<uint8_t>(gimbal_bus);
+            layout[0].config.id = static_cast<uint8_t>(yaw_id);
+            layout[1].config.id = static_cast<uint8_t>(pitch_id);
+        }
         motors_.reserve(layout.size());
         for (const auto& slot : layout) {
             motors_.emplace_back();
@@ -777,7 +806,11 @@ private:
                     if (!std::isfinite(torque)) {
                         any_cmd_nan_ = true;
                     } else {
-                        cmd = m.motor.torque_to_raw(torque);   // 内部已按型号限幅
+                        const double limited = motor_command_torque_limit_ > 0.0
+                            ? std::clamp(torque, -motor_command_torque_limit_,
+                                         motor_command_torque_limit_)
+                            : torque;
+                        cmd = m.motor.torque_to_raw(limited);   // 内部已按型号限幅
                     }
                 } else {
                     any_cmd_timeout_ = true;
@@ -938,6 +971,7 @@ private:
     friend class Bridge;
 
     std::string board_serial_;
+    double motor_command_torque_limit_ = 0.0;
     int camera_exposure_gpio_ = 6;
     double transmit_rate_ = 500.0;
     double status_rate_ = 10.0;

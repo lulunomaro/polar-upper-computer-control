@@ -1,0 +1,21 @@
+name: cameragimbalrmcs
+services:
+  camera-gimbal:
+    image: polarbear/sentry-rmcs:3.3.0b1
+    container_name: camera-gimbal-rmcs
+    privileged: true
+    network_mode: host
+    restart: "no"
+    environment:
+      ROS_DOMAIN_ID: "43"
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      TZ: Asia/Shanghai
+      SENTRY_BOARD_SERIAL: "D4-484B-453B-39C3-DDB8-D4F9-A11E"
+    volumes:
+      - /dev:/dev
+      - ./ws_install:/opt/sentry_ws/install:ro
+      - ./camera_gimbal.yaml:/camera_gimbal.yaml:ro
+      - ./data:/data
+    command: >-
+      ros2 launch sentry_bringup sentry.launch.py
+      enabled:=bridge,imu,gimbal params_file:=/camera_gimbal.yaml log_level:=info

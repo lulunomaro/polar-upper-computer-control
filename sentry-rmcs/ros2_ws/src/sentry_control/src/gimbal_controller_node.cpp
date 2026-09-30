@@ -226,6 +226,16 @@ public:
         armed_ = !require_arm_cycle_;
 
         yaw_mid_ = declare_parameter("yaw_mid", -0.500);
+        yaw_travel_limit_enabled_ = declare_parameter("yaw_travel_limit_enabled", false);
+        yaw_lower_limit_ = declare_parameter("yaw_lower_limit", -0.7853981633974483);
+        yaw_upper_limit_ = declare_parameter("yaw_upper_limit", 0.7853981633974483);
+        if (yaw_travel_limit_enabled_ &&
+            (!std::isfinite(yaw_lower_limit_) || !std::isfinite(yaw_upper_limit_) ||
+             yaw_lower_limit_ >= 0.0 || yaw_upper_limit_ <= 0.0 ||
+             yaw_upper_limit_ - yaw_lower_limit_ > 1.5707963267948966 ||
+             angle_feedback_source_ != "motor"))
+            throw std::invalid_argument(
+                "yaw travel limits require motor feedback, include zero and span at most 90 degrees");
         pitch_mid_ = declare_parameter("pitch_mid", 2.732);
         pitch_upper_ = declare_parameter("pitch_upper_limit", 0.24);
         pitch_lower_ = declare_parameter("pitch_lower_limit", -0.66);
@@ -359,6 +369,10 @@ public:
                         "请重启节点并重新 INIT",
                         v);
         });
+        for (const auto* name : {"yaw_travel_limit_enabled", "yaw_lower_limit", "yaw_upper_limit"})
+            params_.on(name, [](const rclcpp::Parameter&) {
+                throw std::runtime_error("yaw travel limits require a node restart");
+            });
         params_.on("pitch_mid", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
             if (!std::isfinite(v))
@@ -1279,6 +1293,16 @@ private:
             }
             refresh_feedback();
 
+            if (yaw_travel_limit_enabled_ &&
+                (current_yaw() < yaw_lower_limit_ || current_yaw() > yaw_upper_limit_)) {
+                fault_latched_ = true;
+                reset_pids();
+                yaw_out_prev_ = pitch_out_prev_ = 0.0;
+                RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 1000,
+                    "Yaw outside travel limits: %.4f not in [%.4f, %.4f]; outputs stopped",
+                    current_yaw(), yaw_lower_limit_, yaw_upper_limit_);
+            }
+
             // 软件超速保护：正反馈 / 符号接反时锁死输出，直到回到下档。
             // ⚠️ 必须**持续超限** kOverSpeedHoldSec 才锁存：单帧 CAN 抖动或
             //    一帧脏数据就让整车瘫到下次下档动作，是不可接受的
@@ -1317,6 +1341,9 @@ private:
             const double inj_pitch = tuner_.value("gimbal_pitch_angle", ref_pitch_);
             ref_yaw_ = gate_.slew_toward(ref_yaw_, inj_yaw, dt);
             ref_pitch_ = gate_.slew_pitch_toward(ref_pitch_, inj_pitch, dt);
+
+            if (yaw_travel_limit_enabled_)
+                ref_yaw_ = std::clamp(ref_yaw_, yaw_lower_limit_, yaw_upper_limit_);
 
             const double yaw_err = wrap_pi(ref_yaw_ - current_yaw());
             const double pitch_err = ref_pitch_ - current_pitch();
@@ -1391,6 +1418,11 @@ private:
             // 角速度环（可被 tuner 直接覆盖目标角速度）
             yaw_vel_ref = tuner_.value("gimbal_yaw_vel", yaw_vel_ref);
             pitch_vel_ref = tuner_.value("gimbal_pitch_vel", pitch_vel_ref);
+            if (yaw_travel_limit_enabled_) {
+                yaw_vel_ref = std::clamp(yaw_vel_ref, -yaw_vel_cap, yaw_vel_cap);
+                const double pitch_vel_cap = g_.at("pitch_angle").max_out;
+                pitch_vel_ref = std::clamp(pitch_vel_ref, -pitch_vel_cap, pitch_vel_cap);
+            }
 
             if (!fault_latched_) {
                 yaw_current = yaw_vel_pid_.calc(yaw_vel_ref, yaw_vel_fdb_, dt);
@@ -1564,6 +1596,9 @@ private:
 
     // ---- 参数 ----
     int64_t can_bus_ = 2, yaw_id_ = 1, pitch_id_ = 2;
+    bool yaw_travel_limit_enabled_ = false;
+    double yaw_lower_limit_ = -0.7853981633974483;
+    double yaw_upper_limit_ = 0.7853981633974483;
     double control_rate_ = 500.0;
     double state_publish_rate_ = 250.0;
     double state_pub_accum_ = 0.0;

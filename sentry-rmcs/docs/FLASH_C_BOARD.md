@@ -170,3 +170,35 @@ spec 描述符），而 `v3.3.0b1` 起改成了 `librmcs/board/c_board.hpp` + `s
 
 上位机侧的 `sentry_bridge` 是按新 API 写的，所以**固件和 SDK 都必须用 v3.3.0b1**，
 版本不匹配会连不上。两者要成对升级。
+
+## 11. 新 C 板烧录记录（2026-09-30）
+
+- STM32F407，Flash 1 MiB；芯片 UID：`003d0056 59485006 20363739`。
+- 烧录前 USB：`0483:5740`，虚拟串口序列号 `2073378F5948`。
+- 使用 Windows 本机 ST-Link V2，通过 SWD 完整备份原 Flash 后烧入本仓库
+  `firmware/c_board/` 的 v3.3.0-beta.1 bootloader 和应用，两者均经过 OpenOCD 校验。
+- 应用还通过 NUC 容器内的 DFU 下载流程写入一次，完成 bootloader 的应用元数据；
+  只用 SWD 写应用二进制后，本次观察到板子仍停在 DFU 模式。
+  此 bootloader 使用标准 DFU 接口，应用地址由 bootloader 决定：
+
+  ```bash
+  docker cp ~/sentry-rmcs-deploy/firmware/librmcs-firmware-c_board-3.3.0-beta.1-debug.dfu sentry-rmcs:/tmp/rmcs_cboard.dfu
+  docker exec sentry-rmcs dfu-util -d a11c:d401 -a 0 -D /tmp/rmcs_cboard.dfu
+  ```
+
+- 烧录后 USB：`a11c:d401`，`RMCS Agent v3.3.0-beta.1`；RMCS 序列号：
+  `D4-484B-453B-39C3-DDB8-D4F9-A11E`。
+- 重启桥接容器后，`/sentry/imu` 有有效加速度、角速度、温度和板端时间戳，
+  发布频率约 250 Hz。此话题类型是 `sentry_msgs/msg/ImuSample`。
+- 当前无 CAN 回包；`board_status.connected` 根据 CAN 回包更新，所以此时为 false，
+  不能仅用它判断这块未接入电机反馈的新板是否完成烧录。CAN/遥控器尚未验收。
+- 控制容器恢复为 `enabled:=bridge,imu,gimbal`，`enable_output=false`；未启动拨弹控制节点。
+
+原 Flash 备份保存在本地 `build_artifacts/cboard_flash_20260930_2073378F5948/`
+（不纳入 Git），文件为 `original_flash_08000000_1MiB.bin`。
+
+| 内容 | SHA256 |
+|---|---|
+| 原 Flash 备份 | `a87f309c49a0d8ff18bf7e53aae69aeac2648d4fa66736c3b08b76a8c3ea7dc5` |
+| 应用有效载荷（118544 字节） | `b17189d28d751cb21e86b1eb788368d8360423ace8ec81d37954b0e9a0c2031f` |
+| 仓库 DFU 文件 | `0c2d8b7b97450eaf7585a7c688e6f6327a425755586de860d14d9a65c955987c` |

@@ -1,0 +1,75 @@
+# Independent lightweight camera rig. Not a sentry parameter overlay.
+# Encoder references were captured at the current stationary pose on 2026-09-30.
+# Mechanical center and axis directions remain unverified; keep outputs disabled and isolated.
+sentry_bridge:
+  ros__parameters:
+    board_serial: "D4-484B-453B-39C3-DDB8-D4F9-A11E"
+    motor_layout: camera_gimbal
+    gimbal_can_bus: 1
+    gimbal_yaw_motor_id: 1
+    gimbal_pitch_motor_id: 2
+    motor_command_torque_limit: 0.02
+    command_timeout_ms: 50.0
+    transmit_rate: 250.0
+    motor_publish_rate: 250.0
+    status_rate: 10.0
+    camera_exposure_gpio: -1
+
+imu_ekf:
+  ros__parameters:
+    gyro_bias_yaw: 0.0
+
+gimbal_controller:
+  ros__parameters:
+    can_bus: 1
+    yaw_motor_id: 1
+    pitch_motor_id: 2
+    control_rate: 250.0
+    enable_output: false
+    require_arm_cycle: true
+    bench_no_rc: false
+    yaw_output_sign: 0.0
+    pitch_output_sign: 0.0
+    angle_feedback_source: motor
+    velocity_feedback_source: motor
+    yaw_mid: -1.9443206787109375
+    pitch_mid: -1.1021652221679688
+    yaw_travel_limit_enabled: true
+    # First bring-up is deliberately narrower than the 90-degree total travel ceiling.
+    yaw_lower_limit: -0.2617993877991494
+    yaw_upper_limit: 0.2617993877991494
+    pitch_lower_limit: -0.2617993877991494
+    pitch_upper_limit: 0.2617993877991494
+    max_gimbal_torque: 0.02
+    max_torque_slew_nm_s: 0.02
+    yaw_max_torque_slew_nm_s: 0.02
+    yaw_stiction_nm: 0.0
+    pitch_gravity_ff_cos: 0.0
+    pitch_gravity_ff_sin: 0.0
+    search_velocity: 0.0
+    aim_ff_vel_gain: 0.0
+    aim_ff_deriv_gain: 0.0
+    rc_yaw_angle_max_out: 0.1
+    rc_reference_max_lead_rad: 0.02
+    max_abs_feedback_vel: 0.5
+    feedback_timeout_sec: 0.1
+    yaw_angle_kp: 2.0
+    yaw_angle_ki: 0.0
+    yaw_angle_kd: 0.0
+    yaw_angle_max_out: 0.1
+    yaw_angle_max_iout: 0.0
+    pitch_angle_kp: 2.0
+    pitch_angle_ki: 0.0
+    pitch_angle_kd: 0.0
+    pitch_angle_max_out: 0.1
+    pitch_angle_max_iout: 0.0
+    yaw_velocity_kp: 0.05
+    yaw_velocity_ki: 0.0
+    yaw_velocity_kd: 0.0
+    yaw_velocity_max_out: 0.02
+    yaw_velocity_max_iout: 0.0
+    pitch_velocity_kp: 0.05
+    pitch_velocity_ki: 0.0
+    pitch_velocity_kd: 0.0
+    pitch_velocity_max_out: 0.02
+    pitch_velocity_max_iout: 0.0
