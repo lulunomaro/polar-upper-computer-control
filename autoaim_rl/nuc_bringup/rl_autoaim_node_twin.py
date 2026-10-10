@@ -18,7 +18,8 @@ What it does *not* do, deliberately:
   fights whoever else does.  Stop the other publisher first (the NUC README's warning), or run with
   ``--shadow``, which logs instead of publishing.
 
-Safety conventions follow the existing node: a stop file stops publishing, non-finite inputs hold, and
+Safety conventions follow the existing node: observing a stop file latches publishing off until
+restart (removing it does not resume), non-finite inputs hold, and
 ``gimbal_valid`` is only true while the loop is actually tracking.
 """
 
@@ -54,6 +55,13 @@ from deployment.shadow_mode import ShadowLogger, ShadowRecord              # noq
 STOP_FILE = "/tmp/rl_aa/stop"
 
 
+def shadow_enabled(config: dict, requested: bool = False) -> bool:
+    """Only an explicit YAML false permits publishing; CLI can only add shadow mode."""
+    section = config.get("shadow_mode")
+    configured = section.get("enabled") if isinstance(section, dict) else None
+    return bool(requested) or configured is not False
+
+
 class TwinAutoAimNode(Node):
     """Subscribe the tracker geometry and the gimbal state, publish the gimbal reference."""
 
@@ -62,8 +70,9 @@ class TwinAutoAimNode(Node):
         super().__init__("rl_autoaim_twin")
         cfg = config if config is not None else load_config("deployment")
         topics, rates = cfg["topics"], cfg["rates_hz"]
-        self.shadow = bool(shadow)
+        self.shadow = shadow_enabled(cfg, shadow)
         self.stop_file = stop_file
+        self._publication_inhibited = False
         self.logger = logger
         regime = cfg.get("regime", {}) or {}
         gate = float(regime.get("static_gate_omega_rad_s", 0.0) or 0.0)
@@ -118,7 +127,10 @@ class TwinAutoAimNode(Node):
     # -- output --------------------------------------------------------------------------
     def _tick(self) -> None:
         if os.path.exists(self.stop_file):
+            self._publication_inhibited = True
             self.loop.halt()
+        if self._publication_inhibited:
+            return
         now = self.get_clock().now().nanoseconds * 1e-9
         command = self.loop.tick(now)
         if self.shadow:
@@ -141,10 +153,23 @@ class TwinAutoAimNode(Node):
     def _log(self, now: float, command) -> None:
         if self.logger is None:
             return
-        sample = getattr(self.bridge, "last_sample", None)
-        fields = command_to_shadow_fields(now, sample, getattr(self.bridge, "last_command", command),
-                                          self.traditional[0], self.traditional[1],
-                                          self.traditional[2])
+        # Telemetry belongs to this tick, not mutable bridge attributes or an older inference.
+        actor_command = command.telemetry.get("shadow_command")
+        if actor_command is not None:
+            fields = command_to_shadow_fields(now, command.telemetry.get("shadow_sample"),
+                                              actor_command, *self.traditional)
+        else:
+            # A hold has no actor observation/residual. Record missing values explicitly instead
+            # of inventing a zero measurement or replaying the last tracking recommendation.
+            missing = float("nan")
+            fields = dict(t=now, pnp_x=missing, pnp_y=missing, pnp_z=missing,
+                          pnp_armor_yaw=missing, pnp_confidence=0.0, pnp_age_s=missing,
+                          traditional_yaw=self.traditional[0], traditional_pitch=self.traditional[1],
+                          traditional_fire=self.traditional[2], rl_dx=missing, rl_dy=missing,
+                          rl_dz=missing)
+        # The log describes the loop's final limited/inhibited output, never the raw actor output.
+        fields.update(rl_yaw=float(command.yaw_ref), rl_pitch=float(command.pitch_ref),
+                      rl_fire=bool(command.fire))
         self.logger.log(ShadowRecord(**fields))
 
 
@@ -155,11 +180,14 @@ def main(argv=None) -> int:
                     help="record instead of publishing: stage 1 (goal 27), no command fight")
     ap.add_argument("--shadow-log", default="/var/log/autoaim/shadow/twin.jsonl")
     ap.add_argument("--stop-file", default=STOP_FILE,
-                    help="while this file exists the node holds and stops publishing")
+                    help="observing this file latches publishing off until restart; removing it does not resume")
     args = ap.parse_args(argv)
     rclpy.init()
-    logger = ShadowLogger(args.shadow_log, flush_every=1) if args.shadow else None
-    node = TwinAutoAimNode(args.onnx, shadow=args.shadow, stop_file=args.stop_file, logger=logger)
+    cfg = load_config("deployment")
+    shadow = shadow_enabled(cfg, args.shadow)
+    logger = ShadowLogger(args.shadow_log, flush_every=1) if shadow else None
+    node = TwinAutoAimNode(args.onnx, shadow=shadow, stop_file=args.stop_file,
+                           config=cfg, logger=logger)
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
