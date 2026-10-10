@@ -49,6 +49,7 @@ def test_a_stale_feed_holds_the_reference_and_never_fires():
     loop = AutoAimLoop(_bridge())
     loop.on_gimbal(0.0, 0.0, 0.0)
     for tick in range(1, 40):
+        loop.on_gimbal(tick * 0.01, 0.0, 0.0)  # isolate the feed watchdog
         command = loop.tick(tick * 0.01)
         assert command.reason == "stale_feed"
         assert command.fire is False
@@ -152,7 +153,7 @@ def test_a_hold_stops_the_ramp_instead_of_resuming_at_speed():
         loop.tick(k * 0.01)
     rate_before = float(loop.bridge.safety.state.yaw_rate)
     assert abs(rate_before) > 0.0
-    loop.on_gimbal(1.0, 0.0, 0.0)
+    loop.on_gimbal(2.0, 0.0, 0.0)  # fresh state; only the geometry is stale
     held = loop.tick(2.0)                                    # a two-second gap: stale, so hold
     assert held.reason == "stale_feed"
     assert float(loop.bridge.safety.state.yaw_rate) == 0.0

@@ -17,6 +17,8 @@ Conventions kept from the existing node, because the robot does not care which p
   bad frame cannot produce a step command or an out-of-travel reference.  This loop used to carry its own
   copy of the ramp with the numbers as constructor defaults; since 2026-09-26 it delegates, so the yaml is
   the single source of truth;
+* gimbal callbacks must remain fresh (``gimbal_timeout_s``, default 0.20 s); future or
+  non-finite frame/state timestamps are rejected before inference;
 * anything non-finite, or a halt (the NUC node's ``/tmp/rl_aa/stop`` file), holds the reference and
   forbids firing.
 
@@ -48,10 +50,13 @@ class AutoAimLoop:
     """Transport-free control loop around a ``PnpActorBridge``."""
 
     def __init__(self, bridge, *, frame_timeout_s: float = 0.2,
+                 gimbal_timeout_s: float = 0.2,
                  max_yaw_velocity: float = 3.0, max_pitch_velocity: float = 2.5,
                  max_yaw_accel: float = 200.0, max_pitch_accel: float = 150.0) -> None:
-        if frame_timeout_s <= 0.0:
-            raise ValueError("frame_timeout_s must be positive")
+        for name, value in (("frame_timeout_s", frame_timeout_s),
+                            ("gimbal_timeout_s", gimbal_timeout_s)):
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{name} must be finite and positive")
         for name, value in (("max_yaw_velocity", max_yaw_velocity),
                             ("max_pitch_velocity", max_pitch_velocity),
                             ("max_yaw_accel", max_yaw_accel),
@@ -60,6 +65,7 @@ class AutoAimLoop:
                 raise ValueError(f"{name} must be finite and positive")
         self.bridge = bridge
         self.frame_timeout_s = float(frame_timeout_s)
+        self.gimbal_timeout_s = float(gimbal_timeout_s)
         self.max_velocity = (float(max_yaw_velocity), float(max_pitch_velocity))
         self.max_accel = (float(max_yaw_accel), float(max_pitch_accel))
         self.reset()
@@ -109,6 +115,12 @@ class AutoAimLoop:
     # -- output --------------------------------------------------------------------------
     def tick(self, now: float) -> LoopCommand:
         now = float(now)
+        if not math.isfinite(now):
+            self._pending = None
+            return self._hold("invalid_clock")
+        if self._last_tick is not None and now < self._last_tick:
+            self._pending = None
+            return self._hold("clock_regression")
         dt = 0.0 if self._last_tick is None else max(now - self._last_tick, 0.0)
         self._last_tick = now
         if dt > 0.05:                      # a gap in the control loop: do not integrate over it
@@ -116,13 +128,20 @@ class AutoAimLoop:
         self.ticks += 1
         if self._halted:
             return self._hold("halted")
-        if not math.isfinite(now) or self._gimbal_t is None:
+        if self._gimbal_t is None:
             return self._hold("no_gimbal_state")
+        if (not math.isfinite(self._gimbal_t)
+                or not 0.0 <= now - self._gimbal_t <= self.gimbal_timeout_s):
+            self._gimbal_t = None
+            self._pending = None
+            return self._hold("stale_or_invalid_gimbal_state")
         if not all(math.isfinite(v) for v in (self._yaw, self._pitch, self._yaw_rate,
                                               self._pitch_rate)):
             return self._hold("nonfinite_gimbal_state")
-        if (self._frame_t is None or now - self._frame_t > self.frame_timeout_s
+        if (self._frame_t is None or not math.isfinite(self._frame_t)
+                or not 0.0 <= now - self._frame_t <= self.frame_timeout_s
                 or self._pending is None):
+            self._pending = None
             return self._hold("stale_feed")
         sample, self._pending = self._pending, None          # one frame feeds one tick, then held
         command = self.bridge.step(now, sample, self._yaw, self._pitch,
@@ -134,7 +153,8 @@ class AutoAimLoop:
         return LoopCommand(yaw_ref=yaw_ref, pitch_ref=pitch_ref, fire=bool(command.fire),
                            tracking=bool(command.tracking), reason="ok",
                            telemetry={"delta": command.delta, "flight_time": command.flight_time,
-                                      "bridge_reason": command.reason})
+                                      "bridge_reason": command.reason,
+                                      "shadow_sample": sample, "shadow_command": command})
 
     def _limit_pair(self, yaw_target: float, pitch_target: float, dt: float):
         """Ramp both axes under the *wrapper's* limits -- one implementation for the whole chain.
@@ -176,6 +196,8 @@ class AutoAimLoop:
         return current + rate * dt
 
     def _hold(self, reason: str) -> LoopCommand:
+        # An inhibited sample must not become eligible after a later state/clock update.
+        self._pending = None
         self.holds += 1
         self._ref_rate = [0.0, 0.0]
         safety = getattr(self.bridge, "safety", None)
