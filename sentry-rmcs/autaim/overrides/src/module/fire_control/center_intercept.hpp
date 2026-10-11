@@ -19,8 +19,9 @@ struct CenterIntercept {
 // Trackable exposes centers, not full armor poses. Model each plate as a
 // vertical plane with the horizontal outward radial normal. Keep all times
 // relative to actual launch; age + shoot_delay is the separate state increment.
-// This computes intersections of the center-aimed trajectory, never a new
-// trajectory aimed directly at an armor and never a radius/v time correction.
+// Retain the center-waiting yaw. Only pitch is corrected to this future plate's
+// height on its own radial plane, never yaw toward an individual armor and
+// never a radius/v time correction.
 namespace detail {
 inline auto solve_armor_intercept(const Trackable& target, double increment,
     TrajectorySolution::Input input, double yaw_offset, double pitch_offset,
@@ -74,6 +75,9 @@ inline auto solve_armor_intercept(const Trackable& target, double increment,
             auto launch = fixed_launch ? fixed_launch : trajectory.solve();
             if (!launch) break;
             if (!fixed_launch) {
+                launch = trajectory.solve_pitch_for_vertical_plane(
+                    launch->yaw, launch->pitch, armor, normal);
+                if (!launch) break;
                 launch->yaw += yaw_offset;
                 launch->pitch += pitch_offset;
             }

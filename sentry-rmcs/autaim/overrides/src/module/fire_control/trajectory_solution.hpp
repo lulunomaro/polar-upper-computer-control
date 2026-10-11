@@ -28,6 +28,13 @@ struct TrajectorySolution {
 
     auto solve() const -> std::optional<Output>;
 
+    // Keep yaw fixed and solve only pitch to reach this plane's height.
+    // Muzzle translation is rotated again for every pitch trial. Calibration
+    // remains the caller's final additive step, followed by a fresh crossing.
+    auto solve_pitch_for_vertical_plane(double yaw, double initial_pitch,
+        const Point3d& plane_point, const Vector3d& plane_normal) const
+        -> std::optional<Output>;
+
     static auto muzzle_origin(const Point3d& offset, double yaw, double pitch) -> Point3d;
 
     // Follow THIS launch direction, with the same integrator as solve().

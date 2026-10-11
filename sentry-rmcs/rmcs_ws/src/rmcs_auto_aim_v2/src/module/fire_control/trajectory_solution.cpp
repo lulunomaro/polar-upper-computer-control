@@ -153,3 +153,53 @@ auto TrajectorySolution::intersect_vertical_plane(const Output& launch,
         .point = Point3d { origin.x + distance * dx, origin.y + distance * dy, origin.z + height },
     };
 }
+
+
+auto TrajectorySolution::solve_pitch_for_vertical_plane(double yaw, double initial_pitch,
+    const Point3d& plane_point, const Vector3d& plane_normal) const
+    -> std::optional<Output> {
+    // This is a bounded low-arc correction, not permission to relax the hit
+    // window. Acceptance is always checked by the original forward integrator.
+    constexpr auto kPitchIterations = 16;
+    constexpr auto kPlaneHeightResidual = 1e-5;
+    if (!std::isfinite(yaw) || !std::isfinite(initial_pitch)
+        || std::abs(initial_pitch) > details::kMaxPitchThreold) return std::nullopt;
+    auto launch = Output { .yaw = yaw, .pitch = initial_pitch };
+    for (int i = 0; i < kPitchIterations; ++i) {
+        const auto crossing = intersect_vertical_plane(launch, plane_point, plane_normal);
+        if (!crossing) return std::nullopt;
+        const auto residual = crossing->point.z - plane_point.z;
+        if (!std::isfinite(residual)) return std::nullopt;
+        if (std::abs(residual) <= kPlaneHeightResidual) {
+            // Both sides must decrease with downward command pitch. A single
+            // forward chord can straddle the peak and falsely accept a tangent
+            // or a nearby high-arc root. Keep a conservative symmetric margin.
+            constexpr auto kSlopeProbe = 1e-5;
+            if (std::abs(launch.pitch) + kSlopeProbe > details::kMaxPitchThreold) {
+                return std::nullopt;
+            }
+            for (const auto step : { -kSlopeProbe, kSlopeProbe }) {
+                auto probe = launch;
+                probe.pitch += step;
+                const auto adjacent = intersect_vertical_plane(probe, plane_point, plane_normal);
+                if (!adjacent) return std::nullopt;
+                const auto slope = (adjacent->point.z - crossing->point.z) / step;
+                if (!std::isfinite(slope) || slope >= -1e-6) return std::nullopt;
+            }
+            launch.fly_time = crossing->fly_time;
+            return launch;
+        }
+        // Positive command pitch points downward. Scale the correction by
+        // cos^2(pitch) to retain convergence for both upward and downward shots.
+        // The pivot-relative range includes the rotating muzzle-forward offset;
+        // using only muzzle-to-plane range would overcorrect at short range.
+        const auto range = crossing->point.x * std::cos(yaw)
+            + crossing->point.y * std::sin(yaw);
+        if (!std::isfinite(range) || range <= 1e-6) return std::nullopt;
+        const auto cosine = std::cos(launch.pitch);
+        launch.pitch += std::atan2(residual * cosine * cosine, range);
+        if (!std::isfinite(launch.pitch)
+            || std::abs(launch.pitch) > details::kMaxPitchThreold) return std::nullopt;
+    }
+    return std::nullopt;
+}
