@@ -417,7 +417,16 @@ struct FireController::Impl {
         } else if (center_hold) {
             should_shoot = false;
         } else if (degraded) {
-            should_shoot = armor_on_ray(center, aimpoints);
+            // A predicted armor crossing the center ray is insufficient while
+            // the actual gimbal has not reached that solved center direction.
+            const auto cmd = ShootEvaluator::Command {
+                .yaw    = yaw,
+                .pitch  = pitch,
+                .center = center,
+                .armor  = center,
+            };
+            should_shoot = armor_on_ray(center, aimpoints)
+                && shoot_evaluator->evaluate(cmd, state.yaw, state.pitch);
         } else {
             const auto cmd = ShootEvaluator::Command {
                 .yaw    = yaw,

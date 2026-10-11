@@ -21,7 +21,9 @@
     "module/tracker/observation_guard.hpp",
     "module/debug/visualization/stream_pause.hpp",
     "module/debug/visualization/stream_session.cpp",
-    "module/tracker/model/robot.cpp"
+    "module/tracker/model/robot.cpp",
+    "component.cpp",
+    "kernel/command_safety.hpp"
   ],
   "default_runtime_mode": "single",
   "mode_note": "Offline fixture, not captured NUC runtime state. Ballistic JSON is saved 2026-09-24 single-mode profile.",
@@ -552,10 +554,10 @@
     "rmcs_auto_aim_v2/models/shenzhen-0708.onnx": "0a535eb10d0cc7c9fe3151f4ddba81418bbec188c6389cadc3850e8771c7ab78",
     "rmcs_auto_aim_v2/models/tongji-yolov5.bin": "aeae1db78494b631ddc1420a04714608b5dcf8bdf11f360ce503309757b1a7de",
     "rmcs_auto_aim_v2/models/tongji-yolov5.xml": "1cf9f2eb20e0312e8277ec457cfc67fb6867c4ff634d337c9c441a6aea052f8a",
-    "rmcs_auto_aim_v2/src/component.cpp": "e3da256dec5307fd3177648a19c0a58c2712312c195464ed2033de212635dce6",
+    "rmcs_auto_aim_v2/src/component.cpp": "56ce0a9fbd2bc2a94fc7703ff624334118a50aa199978f1d5fedfebdfaade162",
     "rmcs_auto_aim_v2/test/asset.yml": "9fb5df8701291f29c71c7925f91e0f0f7a1c4f722522f08a887a8dc8d0893e47",
     "rmcs_auto_aim_v2/test/assets_manager.hpp": "10b7233e9c402caa3c21cff8e42d4fdfc9eae11edd16d4173716e8177b3189a8",
-    "rmcs_auto_aim_v2/test/CMakeLists.txt": "0cde0e9aa29abded9b759660f223a5b7fb8ebfe25040515e52393586e9bd8c9a",
+    "rmcs_auto_aim_v2/test/CMakeLists.txt": "935b567e1aee5d7b7a95227f7b134189db9c83b7ff26955f2184b7f5ce4469eb",
     "rmcs_auto_aim_v2/test/device_id.cpp": "ae865226280c4ee06fbc58824c4c226c2a106784e4c707e5d94128923febf9d3",
     "rmcs_auto_aim_v2/test/download_assets.sh": "961d3d25f8383f9ba829c959e7c26fa79107bc1dffd32680b622a21dec7794c2",
     "rmcs_auto_aim_v2/test/duck_type.cpp": "8dfa690f16b50c6a6be7e6a1b47bc1f641e1f2d42cc91f1db6982c453e7d0d29",
@@ -576,7 +578,7 @@
     "rmcs_auto_aim_v2/src/kernel/detector.cpp": "254e40dd42f4ff9be986023572dec1a2a15f53fc73d069ecd770f890eefb653b",
     "rmcs_auto_aim_v2/src/kernel/detector.hpp": "870e5e64ee85c6daca00bc4d04151bd324cea9c2faa8075d291554eba25bb4be",
     "rmcs_auto_aim_v2/src/kernel/feishu.hpp": "01ecdcad4f04580a812cd7b1cfe41f30b4aca8f79f0203022a6a67c52e0daee2",
-    "rmcs_auto_aim_v2/src/kernel/fire_control.cpp": "4f8a99661a9086ad2623ac2664967f90eb9a29fa4dbf2041278d6872a4e39924",
+    "rmcs_auto_aim_v2/src/kernel/fire_control.cpp": "3f06722378a491cbf3fbf63e6b4681328fdc6987a0a3febf1a8e9a34f47c0f26",
     "rmcs_auto_aim_v2/src/kernel/fire_control.hpp": "b598723510de328072cde50fdbe1e9cbbeec00803dd2463fc58412bcd2838362",
     "rmcs_auto_aim_v2/src/kernel/pose_estimator.cpp": "e688b450571953f4c3626f85bdac02e0b59c91526ca98229c6eb481a1835e850",
     "rmcs_auto_aim_v2/src/kernel/pose_estimator.hpp": "29d499ec84f03e15e821c1aa91af3b1d7301caa9d235289b0b00a401b8e3a665",
@@ -915,11 +917,60 @@
     "rmcs_utility/include/rmcs_utility/tick_timer.hpp": "a17a48eea1f1f48558dd6ed6986b7b14057cfdf359f2d21b55d57a1c3194e3fe",
     "rmcs_utility/include/rmcs_utility/crc/dji_crc.hpp": "7ffa457ab7a6ec80ff77590be896651b35ea16d12a96dfa60b6dbf192df66a1c",
     "rmcs_utility/include/rmcs_utility/rclcpp/node_mixin.hpp": "446bd41db319101b664bf6bd60de33be0d4daf6f061b37d1d247d0453be5fdd3",
-    "sentry_adapter/src/sentry_adapter.cpp": "f82cb12057c26c85dbaaf9da88f74561f2ed2179f50fb11972c62c884f7cdac4"
+    "sentry_adapter/src/sentry_adapter.cpp": "f82cb12057c26c85dbaaf9da88f74561f2ed2179f50fb11972c62c884f7cdac4",
+    "rmcs_auto_aim_v2/doc/control-output-safety.md": "de8562131684c68e77c430b90be018f13cc9450028bd43054e214da0b81288d3",
+    "rmcs_auto_aim_v2/doc/observation-ordering-proposal.md": "149fc35c588a8e79202d8873f576e8d611c4f170a6f91d1af4d03fa7b9b66254",
+    "rmcs_auto_aim_v2/src/kernel/command_safety.hpp": "26d1a83484c85d4f64513e22e740e1fc5f4830a3c4327beaa0a25dae78150c49",
+    "rmcs_auto_aim_v2/test/control_safety_test.cpp": "fe16de4d6e9f8eb920dc77d594b0199c3a10d3672a500d586ff17c13b8e29e57",
+    "rmcs_auto_aim_v2/test/degraded_alignment_test.cpp": "151ba8ea09ba2b667bd5177242529125dff2c879769809526215657c51da86d8"
   },
   "validation": {
     "full_ros_docker_build": "not_run",
     "end_to_end_hit_rate": "not_tested",
     "cpp_regression_35": "reported_by_other_agent_not_rerun_here"
-  }
+  },
+  "post_reconstruction_changes": [
+    {
+      "purpose": "Fail closed on invalid control solutions and require actual gimbal alignment in high-speed center mode",
+      "base_repository_commit": "3568c84e62f066c51d273a79513b6d7a12cf1cfa",
+      "source_changes": {
+        "rmcs_auto_aim_v2/doc/control-output-safety.md": {
+          "before": null,
+          "after": "de8562131684c68e77c430b90be018f13cc9450028bd43054e214da0b81288d3"
+        },
+        "rmcs_auto_aim_v2/doc/observation-ordering-proposal.md": {
+          "before": null,
+          "after": "149fc35c588a8e79202d8873f576e8d611c4f170a6f91d1af4d03fa7b9b66254"
+        },
+        "rmcs_auto_aim_v2/src/component.cpp": {
+          "before": "e3da256dec5307fd3177648a19c0a58c2712312c195464ed2033de212635dce6",
+          "after": "56ce0a9fbd2bc2a94fc7703ff624334118a50aa199978f1d5fedfebdfaade162"
+        },
+        "rmcs_auto_aim_v2/src/kernel/command_safety.hpp": {
+          "before": null,
+          "after": "26d1a83484c85d4f64513e22e740e1fc5f4830a3c4327beaa0a25dae78150c49"
+        },
+        "rmcs_auto_aim_v2/src/kernel/fire_control.cpp": {
+          "before": "4f8a99661a9086ad2623ac2664967f90eb9a29fa4dbf2041278d6872a4e39924",
+          "after": "3f06722378a491cbf3fbf63e6b4681328fdc6987a0a3febf1a8e9a34f47c0f26"
+        },
+        "rmcs_auto_aim_v2/test/CMakeLists.txt": {
+          "before": "0cde0e9aa29abded9b759660f223a5b7fb8ebfe25040515e52393586e9bd8c9a",
+          "after": "935b567e1aee5d7b7a95227f7b134189db9c83b7ff26955f2184b7f5ce4469eb"
+        },
+        "rmcs_auto_aim_v2/test/control_safety_test.cpp": {
+          "before": null,
+          "after": "fe16de4d6e9f8eb920dc77d594b0199c3a10d3672a500d586ff17c13b8e29e57"
+        },
+        "rmcs_auto_aim_v2/test/degraded_alignment_test.cpp": {
+          "before": null,
+          "after": "151ba8ea09ba2b667bd5177242529125dff2c879769809526215657c51da86d8"
+        }
+      },
+      "full_ros_build": "not_run_missing_dependencies",
+      "hardware_deployment": "not_performed",
+      "focused_production_clock_safety_tests": "passed_real_fire_controller_1922_assertions_and_degraded_alignment_ASan_UBSan",
+      "hardware_accuracy_claim": false
+    }
+  ]
 }

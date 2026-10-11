@@ -1,5 +1,5 @@
 #include "kernel/auto_aim.hpp"
-#include "kernel/fire_control.hpp"
+#include "kernel/command_safety.hpp"
 #include "utility/rclcpp/node.hpp"
 
 #include <algorithm>
@@ -307,60 +307,38 @@ public:
 
         if (auto_aim.command_updated()) {
             auto_aim.with_command([this](const AutoAim::Command& cmd) {
-                if (cmd.trackable) {
-                    current_trackable = cmd.trackable->clone();
-                }
+                accept_tracking_command(current_trackable, cmd.trackable);
             });
         }
 
-        const auto now = Clock::now();
-        using namespace std::chrono_literals;
+        const auto dir = gimbal_q * Eigen::Vector3d::UnitX();
+        const auto output = safe_control_tick(*fire, current_trackable, {
+            .timestamp   = Clock::now(),
+            .yaw         = std::atan2(+dir.y(), dir.x()),
+            .pitch       = std::atan2(-dir.z(), std::hypot(dir.x(), dir.y())),
+            .max_yaw_vel = max_yaw_vel,
+            .max_yaw_acc = max_yaw_acc,
+        }, !manual_shoot || shoot_intent);
+        const auto& aimed = output.aimed;
 
-        if (current_trackable && now - current_trackable->get_timestamp() > 100ms) {
-            current_trackable.reset();
+        *should_track = output.should_track;
+        *should_shoot = aimed.shoot;
+        *robot_center = aimed.center.make<Eigen::Vector3d>();
+        *track_target = aimed.target.make<Eigen::Vector3d>();
+        *ff_a = aimed.target.ff_a.make<Eigen::Vector3d>();
+        *ff_v = aimed.target.ff_v.make<Eigen::Vector3d>();
 
-            *should_track = false;
-            *should_shoot = false;
-            *track_target = kTNaN;
-            *robot_center = kTNaN;
-
-            auto_aim.with_context([](AutoAim::Context& ctx) { ctx.addition = { }; });
-        }
-
-        if (current_trackable) {
-            const auto dir = gimbal_q * Eigen::Vector3d::UnitX();
-            fire->update({
-                .timestamp   = now,
-                .yaw         = std::atan2(+dir.y(), dir.x()),
-                .pitch       = std::atan2(-dir.z(), std::hypot(dir.x(), dir.y())),
-                .max_yaw_vel = max_yaw_vel,
-                .max_yaw_acc = max_yaw_acc,
-            });
-
-            if (auto aimed = fire->aim(*current_trackable)) {
-                *should_track = true;
-                *should_shoot = manual_shoot ? (aimed->shoot && shoot_intent) : aimed->shoot;
-
-                *robot_center = aimed->center.make<Eigen::Vector3d>();
-                *track_target = aimed->target.make<Eigen::Vector3d>();
-
-                *ff_a = aimed->target.ff_a.make<Eigen::Vector3d>();
-                *ff_v = aimed->target.ff_v.make<Eigen::Vector3d>();
-
-                auto_aim.with_context([&](AutoAim::Context& ctx) {
-                    auto& addition = ctx.addition;
-
-                    addition.attack       = aimed->attack;
-                    addition.aim_yaw      = aimed->aim_yaw;
-                    addition.aim_pitch    = aimed->pitch;
-                    addition.pre_aim      = aimed->pre_aim;
-                    addition.should_track = true;
-                    addition.should_shoot = aimed->shoot;
-                    addition.ff_v         = aimed->target.ff_v;
-                    addition.ff_a         = aimed->target.ff_a;
-                });
-            }
-        }
+        auto_aim.with_context([&](AutoAim::Context& ctx) {
+            auto& addition = ctx.addition;
+            addition.attack       = aimed.attack;
+            addition.aim_yaw      = aimed.aim_yaw;
+            addition.aim_pitch    = aimed.pitch;
+            addition.pre_aim      = aimed.pre_aim;
+            addition.should_track = output.should_track;
+            addition.should_shoot = aimed.shoot;
+            addition.ff_v         = aimed.target.ff_v;
+            addition.ff_a         = aimed.target.ff_a;
+        });
     }
 };
 

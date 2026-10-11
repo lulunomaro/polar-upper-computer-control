@@ -128,3 +128,35 @@ ament_add_gtest(
 #     test_rune
 #     ${OpenCV_LIBRARIES}
 # )
+
+# Output-safety regression test uses the real fire/trajectory/evaluator code.
+add_executable(
+    test_control_safety
+    ${TEST_DIR}/control_safety_test.cpp
+    ${RMCS_SRC_DIR}/kernel/fire_control.cpp
+    ${RMCS_SRC_DIR}/module/fire_control/shoot_evaluator.cpp
+    ${RMCS_SRC_DIR}/module/fire_control/trajectory_solution.cpp
+    ${RMCS_SRC_DIR}/utility/logging/printer.cpp
+)
+target_link_libraries(
+    test_control_safety
+    rclcpp::rclcpp
+    yaml-cpp::yaml-cpp
+)
+add_test(NAME test_control_safety COMMAND test_control_safety)
+
+# High-speed degraded aiming must still check actual gimbal alignment.
+add_executable(
+    test_degraded_alignment
+    ${TEST_DIR}/degraded_alignment_test.cpp
+    ${RMCS_SRC_DIR}/kernel/fire_control.cpp
+    ${RMCS_SRC_DIR}/module/fire_control/shoot_evaluator.cpp
+    ${RMCS_SRC_DIR}/module/fire_control/trajectory_solution.cpp
+    ${RMCS_SRC_DIR}/utility/logging/printer.cpp
+)
+target_link_libraries(
+    test_degraded_alignment
+    rclcpp::rclcpp
+    yaml-cpp::yaml-cpp
+)
+add_test(NAME test_degraded_alignment COMMAND test_degraded_alignment --expect-safe)
