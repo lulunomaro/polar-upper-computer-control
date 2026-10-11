@@ -237,3 +237,6 @@ foreach(CONTRACT_TEST outpost_correction_contract model_observation_contract)
     add_test(NAME test_${CONTRACT_TEST} COMMAND test_${CONTRACT_TEST}
         ${RMCS_SOURCE_DIR}/config/config.yaml ${CMAKE_CURRENT_BINARY_DIR}/observation_event_fixtures)
 endforeach()
+
+# Geometry and measured-ray safety regression targets; keep all prior tests.
+include(${CMAKE_CURRENT_LIST_DIR}/center_intercept.cmake)
