@@ -57,6 +57,8 @@ public:
     };
 
     explicit Tracker(const YAML::Node&);
+    // Isolate runtime-mode files for tests or separate tracker instances.
+    Tracker(const YAML::Node&, std::string runtime_mode_file);
 
     /// @brief:
     ///  设置自瞄意图，当关闭自瞄时，选取距离相机 X 轴最近的

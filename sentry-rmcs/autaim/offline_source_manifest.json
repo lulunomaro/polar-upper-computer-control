@@ -546,7 +546,7 @@
     "hikcamera/src/sdk/include/MvSdkExport.h": "c762914bca918fca195190d4b127ce383cd5be9880d7701fc12d694b09cde9e1",
     "hikcamera/src/sdk/include/ObsoleteCamParams.h": "4836a276c317669392cfff3f9f389fd32ef49344366e6abd8780b1fe9a2c4350",
     "hikcamera/src/sdk/include/PixelType.h": "b831f344289657ad3f51fcedd198f16b5a2dff02a8a63f66310aba81c17f4622",
-    "rmcs_auto_aim_v2/config/config.yaml": "d7f88f6f8770b689605785adf61ea00e18df746f09451c174476318938d4154d",
+    "rmcs_auto_aim_v2/config/config.yaml": "ba98dcdff57cc79758f5b4c52aae8e3750b657daedad2067e6ac0ab57506d3e9",
     "rmcs_auto_aim_v2/config/executor.yaml": "12e2e4cf0d7815a85f7a785cc43632c9d2bb2501372f758b37df9ab9f600c4c3",
     "rmcs_auto_aim_v2/doc/rclcpp.md": "1e9a8bc4c140550fe6af574867c633855ce3b91401a8d471a42875cc6637e35a",
     "rmcs_auto_aim_v2/doc/streaming.md": "72c2b93a8d27ed0724ed1b076e8af7043d95fea3974b805301a9faf0450f50be",
@@ -557,7 +557,7 @@
     "rmcs_auto_aim_v2/src/component.cpp": "56ce0a9fbd2bc2a94fc7703ff624334118a50aa199978f1d5fedfebdfaade162",
     "rmcs_auto_aim_v2/test/asset.yml": "9fb5df8701291f29c71c7925f91e0f0f7a1c4f722522f08a887a8dc8d0893e47",
     "rmcs_auto_aim_v2/test/assets_manager.hpp": "10b7233e9c402caa3c21cff8e42d4fdfc9eae11edd16d4173716e8177b3189a8",
-    "rmcs_auto_aim_v2/test/CMakeLists.txt": "935b567e1aee5d7b7a95227f7b134189db9c83b7ff26955f2184b7f5ce4469eb",
+    "rmcs_auto_aim_v2/test/CMakeLists.txt": "077219626573d07efedba47e3733aa8074cf4453603d25b0d66def94201f7e89",
     "rmcs_auto_aim_v2/test/device_id.cpp": "ae865226280c4ee06fbc58824c4c226c2a106784e4c707e5d94128923febf9d3",
     "rmcs_auto_aim_v2/test/download_assets.sh": "961d3d25f8383f9ba829c959e7c26fa79107bc1dffd32680b622a21dec7794c2",
     "rmcs_auto_aim_v2/test/duck_type.cpp": "8dfa690f16b50c6a6be7e6a1b47bc1f641e1f2d42cc91f1db6982c453e7d0d29",
@@ -582,8 +582,8 @@
     "rmcs_auto_aim_v2/src/kernel/fire_control.hpp": "b598723510de328072cde50fdbe1e9cbbeec00803dd2463fc58412bcd2838362",
     "rmcs_auto_aim_v2/src/kernel/pose_estimator.cpp": "e688b450571953f4c3626f85bdac02e0b59c91526ca98229c6eb481a1835e850",
     "rmcs_auto_aim_v2/src/kernel/pose_estimator.hpp": "29d499ec84f03e15e821c1aa91af3b1d7301caa9d235289b0b00a401b8e3a665",
-    "rmcs_auto_aim_v2/src/kernel/tracker.cpp": "b64660a2749de02fc459cff9ae0cbddf8ab10e1819e1bb8f4832ddc045414b29",
-    "rmcs_auto_aim_v2/src/kernel/tracker.hpp": "9b7c8a0c48c390b9d6179309d1840d89aae8d6d4cea336aaf7418ff2296a1755",
+    "rmcs_auto_aim_v2/src/kernel/tracker.cpp": "0b9eebc6cda515bf260edb8194174e27653c8cbc66246bebe53f7aea9d65752d",
+    "rmcs_auto_aim_v2/src/kernel/tracker.hpp": "b5c18c67110b3757cf99fe17b00897ca0beef5b22f785840182004828f583763",
     "rmcs_auto_aim_v2/src/kernel/transform_tree.hpp": "dd96c01364c4de46dcb4b1a5731188f986ed55c9c80a2ae4b4edc41cbcfb279a",
     "rmcs_auto_aim_v2/src/kernel/visualization.cpp": "c7cd0cdc2247bcca6c7449ee4e96f660106f913892bb86b64e3f2403e6106ad3",
     "rmcs_auto_aim_v2/src/kernel/visualization.hpp": "92847d52a1be40c8bd8735ca10e3e8eefb07168a614ecb3f5dae939b71820d9b",
@@ -922,7 +922,10 @@
     "rmcs_auto_aim_v2/doc/observation-ordering-proposal.md": "149fc35c588a8e79202d8873f576e8d611c4f170a6f91d1af4d03fa7b9b66254",
     "rmcs_auto_aim_v2/src/kernel/command_safety.hpp": "26d1a83484c85d4f64513e22e740e1fc5f4830a3c4327beaa0a25dae78150c49",
     "rmcs_auto_aim_v2/test/control_safety_test.cpp": "fe16de4d6e9f8eb920dc77d594b0199c3a10d3672a500d586ff17c13b8e29e57",
-    "rmcs_auto_aim_v2/test/degraded_alignment_test.cpp": "151ba8ea09ba2b667bd5177242529125dff2c879769809526215657c51da86d8"
+    "rmcs_auto_aim_v2/test/degraded_alignment_test.cpp": "151ba8ea09ba2b667bd5177242529125dff2c879769809526215657c51da86d8",
+    "rmcs_auto_aim_v2/test/tracker_single_observation.cpp": "e75befd6bb2e326770321c31f5b0799f72528c4df9a6570df941d39c09d0602c",
+    "rmcs_auto_aim_v2/test/config_model_shape.cpp": "151c7cf762a21b3a144f8f601ac2d90970c40a3c2efbff6f4a4133ead9b30f88",
+    "rmcs_auto_aim_v2/doc/tracker-continuity-regression.md": "fad2bcffc4141e3356218c2c1d7dba4149da3b84f5b8b28093cca77483d6be11"
   },
   "validation": {
     "full_ros_docker_build": "not_run",
@@ -971,6 +974,42 @@
       "hardware_deployment": "not_performed",
       "focused_production_clock_safety_tests": "passed_real_fire_controller_1922_assertions_and_degraded_alignment_ASan_UBSan",
       "hardware_accuracy_claim": false
+    },
+    {
+      "purpose": "Update multi-EKF from successive single armor observations and match fixed detector input dimensions",
+      "base_repository_commit": "ffe303bdb92f4a7a38cde1fbc7296e7158ee9584",
+      "source_changes": {
+        "src/kernel/tracker.cpp": {
+          "before": "b64660a2749de02fc459cff9ae0cbddf8ab10e1819e1bb8f4832ddc045414b29",
+          "after": "0b9eebc6cda515bf260edb8194174e27653c8cbc66246bebe53f7aea9d65752d"
+        },
+        "src/kernel/tracker.hpp": {
+          "before": "9b7c8a0c48c390b9d6179309d1840d89aae8d6d4cea336aaf7418ff2296a1755",
+          "after": "b5c18c67110b3757cf99fe17b00897ca0beef5b22f785840182004828f583763"
+        },
+        "config/config.yaml": {
+          "before": "d7f88f6f8770b689605785adf61ea00e18df746f09451c174476318938d4154d",
+          "after": "ba98dcdff57cc79758f5b4c52aae8e3750b657daedad2067e6ac0ab57506d3e9"
+        },
+        "test/CMakeLists.txt": {
+          "before": "935b567e1aee5d7b7a95227f7b134189db9c83b7ff26955f2184b7f5ce4469eb",
+          "after": "077219626573d07efedba47e3733aa8074cf4453603d25b0d66def94201f7e89"
+        },
+        "test/tracker_single_observation.cpp": {
+          "before": null,
+          "after": "e75befd6bb2e326770321c31f5b0799f72528c4df9a6570df941d39c09d0602c"
+        },
+        "test/config_model_shape.cpp": {
+          "before": null,
+          "after": "151c7cf762a21b3a144f8f601ac2d90970c40a3c2efbff6f4a4133ead9b30f88"
+        },
+        "doc/tracker-continuity-regression.md": {
+          "before": null,
+          "after": "fad2bcffc4141e3356218c2c1d7dba4149da3b84f5b8b28093cca77483d6be11"
+        }
+      },
+      "hardware_deployment": "not_performed",
+      "performance_claim": "No overall accuracy claim from the continuity fix alone; isolated negative closed-loop results retained"
     }
   ]
 }

@@ -160,3 +160,16 @@ target_link_libraries(
     yaml-cpp::yaml-cpp
 )
 add_test(NAME test_degraded_alignment COMMAND test_degraded_alignment --expect-safe)
+
+# These tests use isolated fixtures; never change the deployment mode file.
+add_executable(test_tracker_single_observation ${TEST_DIR}/tracker_single_observation.cpp)
+target_link_libraries(test_tracker_single_observation
+    rmcs_auto_aim_v2_kernel rmcs_auto_aim_v2_module rmcs_auto_aim_v2_utility)
+add_test(NAME test_tracker_single_observation COMMAND test_tracker_single_observation
+    ${RMCS_SOURCE_DIR}/config/config.yaml)
+
+# Read model metadata only: no GPU, inference, or model download is needed.
+add_executable(test_config_model_shape ${TEST_DIR}/config_model_shape.cpp)
+target_link_libraries(test_config_model_shape openvino::runtime yaml-cpp::yaml-cpp)
+add_test(NAME test_config_model_shape COMMAND test_config_model_shape
+    ${RMCS_SOURCE_DIR}/config/config.yaml ${RMCS_SOURCE_DIR}/models)

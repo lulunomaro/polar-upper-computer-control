@@ -23,17 +23,17 @@ namespace {
 
 enum class RuntimeTrackingMode { Single, MultiEkf };
 
-auto read_tracking_mode() -> RuntimeTrackingMode {
-    std::ifstream stream { "/tmp/autoaim/tracking_mode" };
+auto read_tracking_mode(const std::string& path) -> RuntimeTrackingMode {
+    std::ifstream stream { path };
     std::string mode;
     stream >> mode;
     return mode == "multi_ekf" ? RuntimeTrackingMode::MultiEkf
                                : RuntimeTrackingMode::Single;
 }
 
-// 单装甲板降级状态：11 状态 RobotModel 需要至少两块几何一致的装甲板才能
-// 可靠观测车体中心/旋转/速度；台架和大量实战帧里只看到一块板。
-// 这时直接把 PnP 得到的板中心作为瞄准点，抖动远小于强行拟合整车。
+// Direct single-armor mode and temporary fallback before a valid robot model
+// converges. A single frame cannot determine all robot states, but successive
+// one-armor observations must still update the EKF to estimate motion/rotation.
 struct DirectArmorState {
     rmcs::Point3d direction;
     double yaw_rate = 0.0;
@@ -157,6 +157,7 @@ struct Tracker::Impl {
     DeviceId direct_armor_genre_ = DeviceId::UNKNOWN;
     ArmorColor direct_armor_color_ = ArmorColor::DARK;
     RuntimeTrackingMode runtime_mode_ = RuntimeTrackingMode::Single;
+    std::string runtime_mode_file_;
 
     std::unordered_map<DeviceId, Timestamp> robot_stamps;
     std::unordered_map<DeviceId, RobotModel> robot_models;
@@ -170,7 +171,8 @@ struct Tracker::Impl {
     Printer logging { "TrackerV2" };
     Addition addition;
 
-    explicit Impl(const YAML::Node& yaml) {
+    Impl(const YAML::Node& yaml, std::string runtime_mode_file)
+        : runtime_mode_file_ { std::move(runtime_mode_file) } {
         auto compat_yaml = YAML::Clone(yaml);
         if (!compat_yaml["fallback_color"] && compat_yaml["enemy_color"]) {
             compat_yaml["fallback_color"] = compat_yaml["enemy_color"];
@@ -269,7 +271,7 @@ struct Tracker::Impl {
     }
 
     auto execute(Timestamp timestamp) {
-        const auto requested_mode = read_tracking_mode();
+        const auto requested_mode = read_tracking_mode(runtime_mode_file_);
         if (requested_mode != runtime_mode_) {
             runtime_mode_ = requested_mode;
             direct_armor_direction_.reset();
@@ -306,9 +308,9 @@ struct Tracker::Impl {
             frames_raw_empty = frames_filtered = frames_pnp_missing = 0;
         }
 
-        // 多板模式仅有一块有效 3D 板时，整车中心/旋转不可观测；沿用已经
-        // 实测稳定的单板测量路径。短暂只见一块板时保留 EKF 航迹，
-        // 两块板重新出现后再用当前观测校正（长缺口会重新初始化）。
+        // Keep direct tracking available for explicit single mode and for the
+        // final fallback. Multi-EKF must process every complete armor observation,
+        // including frames with only one visible armor, before choosing output.
         const auto track_direct = [&]() -> Trackable::Unique {
             if (stored.armor3ds.empty()) return {};
             const auto locked_genre = runtime_mode_ == RuntimeTrackingMode::MultiEkf
@@ -372,9 +374,9 @@ struct Tracker::Impl {
         if (runtime_mode_ == RuntimeTrackingMode::Single && !stored.armor3ds.empty()) {
             return track_direct();
         }
-        if (runtime_mode_ == RuntimeTrackingMode::MultiEkf && stored.armor3ds.size() == 1) {
-            return track_direct();
-        }
+        // One complete armor still provides an EKF observation. Keep predicting and
+        // correcting across one/two-armor visibility changes so rotation can converge.
+        // Direct fallback is selected below only if no valid full-model output exists.
 
         { // 前哨站观测超时
             const auto dt = std::chrono::duration<double> {
@@ -738,7 +740,10 @@ struct Tracker::Impl {
 };
 
 Tracker::Tracker(const YAML::Node& yaml)
-    : pimpl { std::make_unique<Impl>(yaml) } { }
+    : Tracker { yaml, "/tmp/autoaim/tracking_mode" } { }
+
+Tracker::Tracker(const YAML::Node& yaml, std::string runtime_mode_file)
+    : pimpl { std::make_unique<Impl>(yaml, std::move(runtime_mode_file)) } { }
 
 Tracker::~Tracker() noexcept = default;
 
