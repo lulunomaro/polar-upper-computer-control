@@ -70,7 +70,9 @@ public:
     auto configure(const Config&) noexcept -> void;
 
     auto predict(double dt) noexcept -> void;
-    auto correct(const Armor3d& armor) noexcept -> void;
+    // False leaves a rejected observation unaccepted. Callers keep prediction
+    // time separate from last accepted observation time and still check diverged().
+    [[nodiscard]] auto correct(const Armor3d& armor) noexcept -> bool;
 
     // 前哨站的状态向量内容喵，参考点为构造时从传入的那块
     auto state() noexcept -> State;

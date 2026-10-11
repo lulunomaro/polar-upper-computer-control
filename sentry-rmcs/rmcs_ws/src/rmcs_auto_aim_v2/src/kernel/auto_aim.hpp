@@ -18,6 +18,9 @@ class AutoAim {
 
 public:
     struct Command {
+        // One result per valid ordered frame, including explicit no-observation.
+        Timestamp exposure_timestamp { };
+        bool observed_now = false;
         Trackable::Unique trackable { };
     };
 

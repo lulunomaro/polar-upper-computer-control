@@ -12,7 +12,7 @@ The component and offline headless adapter use `kernel/command_safety.hpp`:
 - Fresh targets remain available after a solve failure, permitting subsequent recovery.
 - Missing observations retain the existing bounded coast behavior. The main fix does not turn every missed detection into immediate loss of gimbal control.
 
-The high-speed degraded center-aiming branch additionally requires the actual gimbal yaw and pitch to pass the existing ShootEvaluator. Predicted armor/ray intersection alone is insufficient. This alignment check is unconditional. The earlier `require_stable_command` YAML key is not a declared FireController Config field and must not be relied on as an active safety feature.
+The high-speed degraded center-aiming branch additionally requires the supplied gimbal yaw and pitch to pass the existing ShootEvaluator. The component currently supplies an exposure-time quaternion snapshot; setting the evaluation timestamp to now does not turn it into a live actuator measurement. Predicted armor/ray intersection alone is insufficient. This alignment check is unconditional. The earlier `require_stable_command` YAML key is not a declared FireController Config field and must not be relied on as an active safety feature.
 
 ## Standard workspace tests
 
@@ -35,6 +35,6 @@ The optional `--expect-unsafe` test mode is solely for reproducing the original 
 
 The focused tests passed with production Clock, g++-14 warning-as-error syntax/build checks, AddressSanitizer and UndefinedBehaviorSanitizer. Local offline validation still substituted only unavailable ROS logging/exception headers; it did not substitute the safety or fire algorithms. LeakSanitizer was unavailable in that environment.
 
-The modified headless entry point also compiled/linked and produced safe no-frame outputs. This is not a complete ROS Component or hardware test: the offline environment lacked `rmcs_executor/component.hpp`. Run the full workspace tests above before deployment.
+The modified headless entry point also compiled/linked and produced safe no-frame outputs. This is not a complete ROS Component or hardware test: the local offline test subset lacked the executor headers and full ROS dependencies. The repository itself contains executor and message sources. Run the full workspace tests above before deployment.
 
-A producer-local 100 ms timeout requires the producer's update loop to keep running. The final command receiver needs an independent dead-producer watchdog; its implementation was not available for validation.
+A producer-local 100 ms timeout requires the producer's update loop to keep running. The final command receiver needs an independent dead-producer watchdog; read-only downstream review found bridge hold/glitch fire clearing, a 300 ms shoot-controller timeout, and a 100 ms board-bridge watchdog. Those receiver paths were not built or exercised end-to-end here.

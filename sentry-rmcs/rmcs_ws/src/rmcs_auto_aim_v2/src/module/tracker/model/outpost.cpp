@@ -311,7 +311,7 @@ public:
         context.posteriors_covariance = prior_covariance;
     }
 
-    auto correct(const Armor3d& armor) noexcept -> void {
+    auto correct(const Armor3d& armor) noexcept -> bool {
         constexpr auto kPitch = kPredictedOutpostArmorPitch;
 
         // 观测向量构造
@@ -333,6 +333,8 @@ public:
             observation << center.x(), center.y(), center.z(), armor_yaw;
         }
 
+        if (!observation.allFinite()) return false;
+
         // 观测板：用 center.xy 偏移做位置验证
         const auto xy_error = // 中心点误差水平距离
             std::hypot(observation[0] - last_observation[0], observation[1] - last_observation[1]);
@@ -341,7 +343,7 @@ public:
 
         if (xy_error > xy_limit) {
             // 位置验证不通过：噪声，丢弃
-            return;
+            return false;
         }
 
         // 装甲板元信息
@@ -418,6 +420,10 @@ public:
         context.posteriors_state      = posterior_state;
         context.posteriors_covariance = posterior_covariance;
 
+        // A nonfinite committed posterior is detected by diverged(); do not
+        // claim an accepted observation or renew its internal correction clock.
+        if (!posterior_state.allFinite() || !posterior_covariance.allFinite()) return false;
+
         // 用 EKF 后验 state 作为 last_observation（低噪声平滑值）
         // state 跟踪参考板，需反补偿回当前板坐标系，使下一帧切板检测正确
         last_observation << context.posteriors_state[0], context.posteriors_state[1],
@@ -426,6 +432,7 @@ public:
 
         update_count += 1;
         last_correct_timestamp = Clock::now();
+        return true;
     }
 
     auto at(std::uint8_t index) const noexcept -> Armor3d {
@@ -516,7 +523,9 @@ auto OutpostModel::configure(const Config& cfg) noexcept -> void { pimpl->config
 
 auto OutpostModel::predict(double dt) noexcept -> void { pimpl->predict(dt); }
 
-auto OutpostModel::correct(const Armor3d& armor) noexcept -> void { pimpl->correct(armor); }
+auto OutpostModel::correct(const Armor3d& armor) noexcept -> bool {
+    return pimpl->correct(armor);
+}
 
 auto OutpostModel::full() const -> std::array<Armor3d, 3> {
     return std::array {

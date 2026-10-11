@@ -92,7 +92,9 @@ public:
 
     auto init(std::span<const Armor2d>) noexcept -> bool;
     auto predict(double dt) noexcept -> void;
-    auto correct(std::span<const Armor2d>, std::span<const Lightbar2d>) noexcept -> void;
+    // True only for an accepted measurement update or successful current-frame
+    // reinitialization. A caller must not refresh observation time on false.
+    [[nodiscard]] auto correct(std::span<const Armor2d>, std::span<const Lightbar2d>) noexcept -> bool;
 
     auto converge() const -> bool;
     auto diverged() const -> bool;

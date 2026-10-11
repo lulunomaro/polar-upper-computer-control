@@ -133,6 +133,7 @@ struct Tracker::Impl {
         std::vector<RuneBullseye> bullseyes;
     } stored;
 
+    bool observed_selected_target = false;
     bool aim_intent  = false;
     bool aim_cleanup = false;
 
@@ -162,7 +163,7 @@ struct Tracker::Impl {
     std::unordered_map<DeviceId, Timestamp> robot_stamps;
     std::unordered_map<DeviceId, RobotModel> robot_models;
 
-    Timestamp outpost_stamp;
+    Timestamp outpost_stamp, outpost_corrected_stamp;
     std::unique_ptr<OutpostModel> outpost;
 
     Timestamp rune_stamp, rune_corrected_stamp;
@@ -271,6 +272,7 @@ struct Tracker::Impl {
     }
 
     auto execute(Timestamp timestamp) {
+        observed_selected_target = false;
         const auto requested_mode = read_tracking_mode(runtime_mode_file_);
         if (requested_mode != runtime_mode_) {
             runtime_mode_ = requested_mode;
@@ -311,18 +313,19 @@ struct Tracker::Impl {
         // Keep direct tracking available for explicit single mode and for the
         // final fallback. Multi-EKF must process every complete armor observation,
         // including frames with only one visible armor, before choosing output.
+        auto outpost_rejected_this_frame = false;
         const auto track_direct = [&]() -> Trackable::Unique {
             if (stored.armor3ds.empty()) return {};
             const auto locked_genre = runtime_mode_ == RuntimeTrackingMode::MultiEkf
                     && aim_intent && track_genre != DeviceId::UNKNOWN
                 ? track_genre : DeviceId::UNKNOWN;
-            if (locked_genre != DeviceId::UNKNOWN
-                && std::ranges::none_of(stored.armor3ds,
-                    [&](const auto& armor) { return armor.genre == locked_genre; }))
-                return {};
+            const auto eligible = [&](const auto& armor) {
+                return (locked_genre == DeviceId::UNKNOWN || armor.genre == locked_genre)
+                    && !(outpost_rejected_this_frame && armor.genre == DeviceId::OUTPOST);
+            };
+            if (std::ranges::none_of(stored.armor3ds, eligible)) return {};
             const auto score = [&](const auto& armor) {
-                if (locked_genre != DeviceId::UNKNOWN && armor.genre != locked_genre)
-                    return std::numeric_limits<double>::max();
+                if (!eligible(armor)) return std::numeric_limits<double>::max();
                 const auto yaw = std::atan2(armor.translation.y, armor.translation.x);
                 if (direct_armor_direction_ && armor.genre == direct_armor_genre_) {
                     const auto old_yaw = std::atan2(
@@ -366,6 +369,7 @@ struct Tracker::Impl {
             direct_armor_genre_     = armor.genre;
             direct_armor_color_     = armor.color;
 
+            observed_selected_target = true;
             track_genre = armor.genre;
             addition.tracked3d.push_back(armor);
             return make_trackable(timestamp,
@@ -378,13 +382,13 @@ struct Tracker::Impl {
         // correcting across one/two-armor visibility changes so rotation can converge.
         // Direct fallback is selected below only if no valid full-model output exists.
 
-        { // 前哨站观测超时
+        { // 前哨站观测超时：预测/拒绝不能续期成功观测
             const auto dt = std::chrono::duration<double> {
-                timestamp - outpost_stamp,
+                timestamp - outpost_corrected_stamp,
             };
-            if (dt.count() > config.timeout_seconds) {
-                outpost       = nullptr;
-                outpost_stamp = timestamp;
+            if (outpost && dt.count() > config.timeout_seconds) {
+                outpost = nullptr;
+                outpost_stamp = outpost_corrected_stamp = Timestamp { };
 
                 if (track_genre == DeviceId::OUTPOST && aim_intent && aim_cleanup) {
                     track_genre = DeviceId::UNKNOWN;
@@ -450,19 +454,24 @@ struct Tracker::Impl {
                     if (outpost == nullptr) {
                         outpost = std::make_unique<OutpostModel>(armors.front());
                         outpost->configure(outpost_config);
+                        outpost_stamp = outpost_corrected_stamp = timestamp;
                     } else {
                         const auto dt = std::chrono::duration<double> {
                             timestamp - outpost_stamp,
                         };
                         outpost->predict(dt.count());
-                        outpost->correct(armors.front());
+                        outpost_stamp = timestamp;
+                        const auto corrected = outpost->correct(armors.front());
+                        outpost_rejected_this_frame = !corrected;
 
                         if (outpost->diverged()) {
                             outpost = nullptr;
+                            outpost_stamp = outpost_corrected_stamp = Timestamp { };
                             logging.warn("{} is diverged", get_enum_name(kId));
+                        } else if (corrected) {
+                            outpost_corrected_stamp = timestamp;
                         }
                     }
-                    outpost_stamp = timestamp;
                 }
             }
         }
@@ -547,7 +556,15 @@ struct Tracker::Impl {
                     }
                 } else {
                     model.predict(dt.count());
-                    model.correct(target.armor2ds, target.bars);
+                    if (!model.correct(target.armor2ds, target.bars)) {
+                        // Prediction already advanced model state. Discard a failed
+                        // correction/rebuild instead of stamping it as observed or
+                        // retaining it to predict the same elapsed interval twice.
+                        // A real current 3D observation may still use direct fallback.
+                        robot_models.erase(id);
+                        robot_stamps.erase(id);
+                        continue;
+                    }
                 }
 
                 if (model.diverged()) {
@@ -735,6 +752,13 @@ struct Tracker::Impl {
         }
         direct_armor_direction_.reset();
         direct_yaw_velocity_ = 0.0;
+        if (result) {
+            // Prediction state time is not proof of a usable current correction.
+            observed_selected_target = device == DeviceId::RUNE
+                ? rune_corrected_stamp == timestamp
+                : device == DeviceId::OUTPOST ? outpost_corrected_stamp == timestamp
+                                             : result->get_timestamp() == timestamp;
+        }
         return result;
     }
 };
@@ -785,6 +809,10 @@ auto Tracker::store(std::span<const RuneIcon> item) -> void { pimpl->store(item)
 auto Tracker::store(std::span<const RuneBullseye> item) -> void { pimpl->store(item); }
 
 auto Tracker::execute(Timestamp stamp) -> Trackable::Unique { return pimpl->execute(stamp); }
+
+auto Tracker::observed_selected_target() const noexcept -> bool {
+    return pimpl->observed_selected_target;
+}
 
 auto Tracker::addition() const -> const Addition& { return pimpl->addition; }
 auto Tracker::frame_stats() const noexcept -> FrameStats {

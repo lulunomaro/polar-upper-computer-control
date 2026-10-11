@@ -563,7 +563,7 @@ public:
         return solution.solve_armors();
     }
 
-    auto correct(std::span<const Armor2d> armors, std::span<const Lightbar2d> lightbars) noexcept {
+    auto correct(std::span<const Armor2d> armors, std::span<const Lightbar2d> lightbars) noexcept -> bool {
         const auto& state = context.posteriors_state;
         observable.update(
             {
@@ -621,8 +621,7 @@ public:
         // 可见性预测与当前完整板都无法关联时，不能继续保留上次航迹并
         // 假装本帧已校正；从当前观测重建，下一帧再进入 EKF。
         if (!anchor_armor) {
-            init(armors);
-            return;
+            return init(armors);
         }
 
         // Step 2: 收集全部观测灯条，按 upper.x 排序
@@ -684,9 +683,8 @@ public:
 
         // 一整帧的预测关联都被拒绝：说明当前 EKF 已经和观测偏离太远。
         // 直接用本帧观测重开航迹，不让 old state 继续污染下一帧。
-        if (accepted_updates == 0 && !armors.empty()) {
-            init(armors);
-            return;
+        if (accepted_updates == 0) {
+            return init(armors);
         }
 
         for (auto&& [index, armor] : std::views::enumerate(addition.armors)) {
@@ -705,6 +703,7 @@ public:
             armor.bl = { static_cast<float>(lower[l].x()), static_cast<float>(lower[l].y()) };
         }
         update_count += 1;
+        return true;
     }
 
     auto converge() const -> bool {
@@ -772,8 +771,8 @@ auto RobotModel::update_transform(const Transform& t) noexcept -> void {
 auto RobotModel::predict(double dt) noexcept -> void { pimpl->predict(dt); }
 
 auto RobotModel::correct(
-    std::span<const Armor2d> armors, std::span<const Lightbar2d> lightbars) noexcept -> void {
-    pimpl->correct(armors, lightbars);
+    std::span<const Armor2d> armors, std::span<const Lightbar2d> lightbars) noexcept -> bool {
+    return pimpl->correct(armors, lightbars);
 }
 
 auto RobotModel::state() const noexcept -> State { return pimpl->context.get_state(); }

@@ -1,36 +1,48 @@
-# Follow-on proposal: ordered observations and fire-inhibited coast
+# Ordered observation events and fire-inhibited coast
 
-This is a design review, not behavior implemented by the current output-safety patch.
+Implemented on top of the output-safety/degraded-alignment and single-observation continuity changes. This is a source-level safety fix, not evidence that the identified sequence occurred on a robot.
 
-## Out-of-order input remains possible
+## Input contract
 
-The camera callback stores the most recently arriving frame, not the frame with the newest exposure time. The worker writes its gimbal snapshot and calls AutoAim without a monotonic exposure check. Command adoption clones any non-null target; the safety helper checks only whether its timestamp is within the current 100 ms interval.
+All exposure stamps share the production `std::chrono::steady_clock` domain. A frame is eligible only when its exposure is positive, not in the future, no older than the inclusive 100 ms observation window, and strictly newer than this gate's last accepted exposure. Validation precedes high-water-mark changes. Invalid/future frames cannot reserve a later timestamp and block subsequent genuine fresh frames.
 
-For example, at time T+50 ms, an accepted target timestamp T+40 ms can be replaced by an incoming target timestamp T+20 ms. The timestamp regresses, but both are individually fresh. This is a source-level permitted sequence, not a claim that it occurred in measured robot logs.
+`OrderedObservationMailbox<CameraFrame>` replaces arrival-order overwrite with one mutex-protected newest-by-exposure slot. Comparing, accepting, and replacing are a single critical section, including concurrent callbacks. At worker consumption the frame is revalidated before any gimbal or AutoAim/Tracker update. A frame that expires while queued is discarded. AutoAim independently repeats exposure-order validation before detector, transform, or Tracker processing for direct/replay callers.
 
-Checking only at the output consumer is insufficient: an old frame has already overwritten gimbal state and entered Tracker. The direct path resets smoothing on nonpositive dt and writes the older timestamp; EKF/rune paths may predict using a negative dt. A malformed future frame may also affect internal state before the final safety helper rejects its result.
+The marks are owned by the pipeline instance and never reset because an old frame arrives. There is no runtime bypass switch. Reusing a different/non-monotonic clock domain requires a new pipeline instance or a separately designed explicit reset protocol; this patch does not silently reset state.
 
-Recommended separate work:
+## Producer/consumer contract
 
-1. Add an input-stream generation plus monotonically increasing frame identifier/exposure high-water mark. Reject duplicate/out-of-order, invalid, or future exposures before updating gimbal state or entering Tracker. Reset the mark only on an explicit source/session reset, never because an old frame arrived.
-2. Preserve one synchronized order check at frame consumption. If selecting the pending newest frame by exposure time, use appropriate synchronization; load/compare/store on a shared pointer without a CAS or mutex is not an atomic selection.
-3. Include frame-result sequence and capture time in each AutoAim Command. Consumer checks result order independently of a model's last observation timestamp, which can legitimately be older than the processed frame.
-4. Test newer→older, duplicate frames, old empty-result after a fresh observation, rejected future exposure, session reset, and unchanged state after rejection. Validate actual gimbal and Tracker histories, not only the final output flags.
+`AutoAim::Command` contains `exposure_timestamp`, `observed_now`, and `trackable`.
 
-## Explicit empty result may inhibit fire while retaining coast
+- Exactly one latest result is published for each successfully completed valid ordered frame, including an empty result.
+- `Tracker::observed_selected_target()` describes the selected target in this frame, not total detection counts or the mere existence of a model.
+- Direct armor uses its current accepted observation. Selected robot/outpost states must carry this exposure's observation timestamp. Rune explicitly uses `rune_corrected_stamp`, because its prediction timestamp can advance with an icon-only/unsuccessful correction.
+- An unobserved retained model is not published as a fresh target. The command is an explicit empty event at the processed frame's exposure.
+- Command publication and read use the existing command mutex and unread flag. Latest-only coalescing is safe: a newer actual successful observation may supersede an empty result; an older or duplicate result may never supersede it. A benign duplicate read caused by the existing unread-flag race is rejected by the consumer gate.
+- The consumer independently validates exposure freshness/order, then requires observed=true, a non-null target, and exact target/exposure timestamp agreement before adopting the target and releasing inhibition. A valid event with unusable/mismatched model metadata is handled as an empty result.
 
-A missed detection and a missing camera frame are different events. Retaining a cached target for bounded gimbal prediction need not retain permission to fire after a newer processed frame explicitly reports no usable observation.
+An accepted newer empty event immediately inhibits firing on the next control tick. It retains the last target and its original timestamp for the existing 100 ms gimbal coast. Silence after that empty event cannot release inhibition. A stale successful event cannot release it. Only a newer valid current observation can restore permission. The final permission is ANDed with the existing manual-shoot gate and the shared finite-solution/actual-alignment safety helper.
 
-Proposed command metadata should distinguish `Observed`, `NoUsableObservation`, and invalid/source-reset results, with frame order and the selected target's observation timestamp. A non-null predicted model alone does not prove a current usable observation; outpost/rune models can remain available from older corrections.
+A missing camera frame produces no result event and retains the original short-window behavior. At age >100 ms the target and outputs expire as before. Neither empty results nor predictions restamp the retained target.
 
-For an accepted newer explicit-empty result:
+## Recording, replay, and rune compatibility
 
-- Immediately latch firing inhibition.
-- Keep the last valid target for the existing prediction/coast, without changing its observation timestamp.
-- Call the shared safety tick with firing permission false. If its solve remains valid, gimbal control can continue; if solving fails, output remains fully safe.
-- Do not clear the inhibition on subsequent control ticks with no new result. Only an ordered, current, usable observation may restore permission.
-- At observation age greater than 100 ms, clear the target and all outputs as today. Source/mode resets should explicitly invalidate the old target rather than coast into another mode.
+The raw recorder is unchanged and still records original exposure/reception/publish stamps. The diagnostic recorder in AutoAim appends `observed_now` after the existing CSV columns, preserving the old `trackable` field's model-existence meaning. Name-based readers remain compatible; exact-column-count readers must accept the appended column. Rejected input frames never reach this post-detector diagnostic recorder.
 
-This is stronger than the current missing-observation shooting behavior while preserving short gimbal continuity. It requires ordered event handling first: an older successful observation arriving after a newer empty result must never re-enable firing. It also needs explicit Tracker observation validity rather than guessing from all-detection counts or a retained model pointer.
+The raw player already rebases timestamps to `emit_time + (recorded_stamp - recorded_publish_stamp)` and waits until emission. Valid recorded exposure latency remains meaningful to the same 100 ms gate. Future or >100 ms recorded latencies are intentionally rejected. Its pause/loop behavior emits rebased exposures and is a replay convenience, not proof of fresh physical observations. Video playback stamps exposures at current publication time and remains supported. No recorder/player source is modified.
 
-Evaluate this as a separate, labeled variant. Compare shot inhibition, target reacquisition, gimbal continuity and false-empty frequency at identical detector settings. Do not remove expiry or actual-alignment checks to recover shot-count metrics.
+Rune and armor share the input and event gates. Real model tests cover a retained outpost, empty rune, icon-only rune whose prediction timestamp advances without a usable blade correction, and renewed usable rune correction. Mode-selection algorithms and model dynamics are otherwise unchanged. Existing source/mode-switch behavior is not redesigned here.
+
+## Integration
+
+Rebuild producer and consumer together: `AutoAim::Command` layout changed. Apply the Tracker-local patch against the recorded base hash; it preserves the continuous single-armor EKF flow and both Tracker constructor overloads. Production Clock and runtime parameters are unchanged. The headless variant uses its existing explicit simulation clock only in the harness and follows the exact mailbox/result/helper path. New JSON diagnostics expose accepted-frame, result permission, and gimbal/result exposure stamps.
+
+The standalone unit tests compile against the real production steady clock and pass explicit timestamps to gates. They require no fake production clock or ROS executor. The tests use real FireController/trajectory/ShootEvaluator and real Tracker/PnP/outpost/rune implementations. A test-only fopen link wrapper confines the pre-existing rune diagnostic dump to the test fixture directory.
+
+## Verified and unverified
+
+Verified: 66 ordering/event/coast/fire checks, 17 real Tracker/model checks, all with ASan/UBSan; 1922 existing output-safety checks and degraded-alignment regression still pass. Strict standalone `-Wall -Wextra -Wpedantic -Werror` syntax checks precede builds. clangd/clang-tidy are unavailable; g++-14 `-fsyntax-only` is the documented fallback. Standalone CTest passes 2/2.
+
+Headless syntax/build/link passes; its 27 per-file OpenCV enum-deprecation warnings are third-party warnings, with no new project warnings. Eleven deterministic headless ticks verify only three valid frames run inference, rejected exposures cannot change gimbal/result watermarks, and a black frame publishes an explicit empty event. The existing RGB smoke fixture is PnP-rejected under unchanged user parameters, so positive target/fire reacquisition is established by the separate real Tracker and fire-control tests, not this smoke.
+
+Not verified: ROS executor integration/complete component build (local offline subset lacks executor headers and full ROS dependencies; these sources exist in the repository), real camera concurrency under ROS, hardware behavior, and the full frozen scored comparison matrix. No claim of field reproduction or improved shot metrics is made.

@@ -91,6 +91,10 @@ public:
 
     auto execute(Timestamp) -> Trackable::Unique;
 
+    // True only if the selected target was initialized/corrected by this frame.
+    // A retained outpost/rune model (including prediction-only rune) is false.
+    auto observed_selected_target() const noexcept -> bool;
+
     auto addition() const -> const Addition&;
     auto frame_stats() const noexcept -> FrameStats;
 };

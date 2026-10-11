@@ -173,3 +173,67 @@ add_executable(test_config_model_shape ${TEST_DIR}/config_model_shape.cpp)
 target_link_libraries(test_config_model_shape openvino::runtime yaml-cpp::yaml-cpp)
 add_test(NAME test_config_model_shape COMMAND test_config_model_shape
     ${RMCS_SOURCE_DIR}/config/config.yaml ${RMCS_SOURCE_DIR}/models)
+
+# Exposure ordering and completed-frame result semantics with the real fire solver.
+add_executable(
+    test_observation_event
+    ${TEST_DIR}/observation_event_test.cpp
+    ${RMCS_SRC_DIR}/kernel/fire_control.cpp
+    ${RMCS_SRC_DIR}/module/fire_control/shoot_evaluator.cpp
+    ${RMCS_SRC_DIR}/module/fire_control/trajectory_solution.cpp
+    ${RMCS_SRC_DIR}/utility/logging/printer.cpp
+)
+target_link_libraries(test_observation_event rclcpp::rclcpp yaml-cpp::yaml-cpp)
+add_test(NAME test_observation_event COMMAND test_observation_event)
+
+# Verify the selected target was actually observed by the real armor/outpost/rune tracker.
+file(GLOB_RECURSE OBSERVATION_TEST_MATH ${RMCS_SRC_DIR}/utility/math/*.cpp)
+file(GLOB OBSERVATION_TEST_MODELS ${RMCS_SRC_DIR}/module/tracker/model/*.cpp)
+add_executable(
+    test_tracker_observation
+    ${TEST_DIR}/tracker_observation_test.cpp
+    ${RMCS_SRC_DIR}/kernel/tracker.cpp
+    ${OBSERVATION_TEST_MATH}
+    ${OBSERVATION_TEST_MODELS}
+    ${RMCS_SRC_DIR}/utility/logging/printer.cpp
+    ${RMCS_SRC_DIR}/utility/panic.cpp
+)
+target_link_libraries(test_tracker_observation rclcpp::rclcpp yaml-cpp::yaml-cpp ${OpenCV_LIBRARIES})
+target_link_options(test_tracker_observation PRIVATE -Wl,--wrap=fopen)
+file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/observation_event_fixtures)
+add_test(NAME test_tracker_observation COMMAND test_tracker_observation
+    ${RMCS_SOURCE_DIR}/config/config.yaml ${CMAKE_CURRENT_BINARY_DIR}/observation_event_fixtures)
+
+# Preserve real current-3D fallback after an EKF correction and reinit both fail.
+add_executable(
+    test_tracker_failed_correction
+    ${TEST_DIR}/tracker_failed_correction_test.cpp
+    ${RMCS_SRC_DIR}/kernel/tracker.cpp
+    ${OBSERVATION_TEST_MATH}
+    ${OBSERVATION_TEST_MODELS}
+    ${RMCS_SRC_DIR}/kernel/fire_control.cpp
+    ${RMCS_SRC_DIR}/module/fire_control/shoot_evaluator.cpp
+    ${RMCS_SRC_DIR}/module/fire_control/trajectory_solution.cpp
+    ${RMCS_SRC_DIR}/utility/logging/printer.cpp
+    ${RMCS_SRC_DIR}/utility/panic.cpp
+)
+target_link_libraries(test_tracker_failed_correction rclcpp::rclcpp yaml-cpp::yaml-cpp ${OpenCV_LIBRARIES})
+target_link_options(test_tracker_failed_correction PRIVATE -Wl,--wrap=fopen)
+add_test(NAME test_tracker_failed_correction COMMAND test_tracker_failed_correction
+    ${RMCS_SOURCE_DIR}/config/config.yaml ${CMAKE_CURRENT_BINARY_DIR}/observation_event_fixtures)
+
+# Accepted-observation contracts for every persistent tracking model.
+foreach(CONTRACT_TEST outpost_correction_contract model_observation_contract)
+    add_executable(test_${CONTRACT_TEST}
+        ${TEST_DIR}/${CONTRACT_TEST}_test.cpp
+        ${RMCS_SRC_DIR}/kernel/tracker.cpp
+        ${OBSERVATION_TEST_MATH} ${OBSERVATION_TEST_MODELS}
+        ${RMCS_SRC_DIR}/kernel/fire_control.cpp
+        ${RMCS_SRC_DIR}/module/fire_control/shoot_evaluator.cpp
+        ${RMCS_SRC_DIR}/module/fire_control/trajectory_solution.cpp
+        ${RMCS_SRC_DIR}/utility/logging/printer.cpp ${RMCS_SRC_DIR}/utility/panic.cpp)
+    target_link_libraries(test_${CONTRACT_TEST} rclcpp::rclcpp yaml-cpp::yaml-cpp ${OpenCV_LIBRARIES})
+    target_link_options(test_${CONTRACT_TEST} PRIVATE -Wl,--wrap=fopen)
+    add_test(NAME test_${CONTRACT_TEST} COMMAND test_${CONTRACT_TEST}
+        ${RMCS_SOURCE_DIR}/config/config.yaml ${CMAKE_CURRENT_BINARY_DIR}/observation_event_fixtures)
+endforeach()
