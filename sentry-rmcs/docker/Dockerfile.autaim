@@ -27,29 +27,16 @@ ENV MVSUSB3Core_DIR=/opt/mvs-usb3-core/lib/cmake/MVSUSB3Core
 ENV LD_LIBRARY_PATH=/opt/mvs-usb3-core/lib/64
 WORKDIR /ws
 COPY rmcs_ws/src /ws/src
-RUN cp -a /opt/mvs-usb3-core/lib/64/. /ws/src/hikcamera/src/sdk/lib/ && (cp -a /opt/mvs-usb3-core/include/. /ws/src/hikcamera/src/sdk/include/ 2>/dev/null || true)
+RUN mkdir -p /ws/src/hikcamera/src/sdk/lib /ws/src/hikcamera/src/sdk/include && cp -a /opt/mvs-usb3-core/lib/64/. /ws/src/hikcamera/src/sdk/lib/ && cp -a /opt/mvs-usb3-core/include/. /ws/src/hikcamera/src/sdk/include/
 # * 我们的自瞄算法调参（检测阈值 + EKF 过程噪声 + 丢靶模型保留时长）。
 #   动机见 docs/AUTO_AIM_INTEGRATION.md 第十节：上游默认 timeout_seconds=1.5
 #   会让陈旧 EKF 状态在重捕时复活，实测产生偏 150 度以上的假目标方向。
 COPY autaim/autoaim_config.yaml /ws/src/rmcs_auto_aim_v2/config/config.yaml
-# 2026-09-22 实机修复：单装甲板/快速横移时 RobotModel 的 vy 会到 5~7 m/s，
-# 旧代码一边把状态 clamp 到 ±10、一边用 >5 判 diverged，导致航迹被删除后
-# 反复 Init，桥收到 NaN -> 云台追丢。补丁同时记录发散时的完整状态。
-COPY autaim/patches/tracker_velocity_divergence_fix.patch /tmp/
-RUN cd /ws/src/rmcs_auto_aim_v2 && git apply /tmp/tracker_velocity_divergence_fix.patch
-# Use actual frame bounds, retain 2D/PnP correspondence, reset stale single-armor filters.
-COPY autaim/include/observation_guard.hpp /ws/src/rmcs_auto_aim_v2/src/module/tracker/
-COPY autaim/patches/tracker_observation_continuity.patch /tmp/
-RUN cd /ws/src/rmcs_auto_aim_v2 && git apply /tmp/tracker_observation_continuity.patch
-
-# On-demand frame diagnostics: keep image sequence and detector decisions indexed by
-# the same processed-frame number for near-range tracking investigations.
-COPY autaim/patches/frame_diagnostic_capture.patch /tmp/
-RUN cd /ws/src/rmcs_auto_aim_v2 && git apply /tmp/frame_diagnostic_capture.patch
-
-# Runtime choice between direct single-armor tracking and multi-armor RobotModel EKF.
-COPY autaim/patches/tracker_mode_hot_switch.patch /tmp/
-RUN cd /ws/src/rmcs_auto_aim_v2 && git apply /tmp/tracker_mode_hot_switch.patch
+# The checked-in workspace already contains the NUC source overlay. Copy the
+# canonical overlay again so future overlay updates also enter image builds.
+# Historical patches are retained for review, not applied twice to final files.
+COPY autaim/overrides/src/ /ws/src/rmcs_auto_aim_v2/src/
+COPY autaim/runtime/tracking_mode /tmp/autoaim/tracking_mode
 # 与我们的哨兵栈同款 RMW（CycloneDDS），否则两个容器互相看不见话题
 RUN apt-get update && apt-get install -y --no-install-recommends ros-${ROS_DISTRO}-rmw-cyclonedds-cpp && apt-get clean && rm -rf /var/lib/apt/lists/*
 # 自瞄的额外依赖：boost(loclfree 队列)、gstreamer(视频流)、nlohmann-json
@@ -58,7 +45,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends libboost-dev li
 RUN apt-get update && apt-get install -y --no-install-recommends gcc-14 g++-14 && apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN source /opt/ros/${ROS_DISTRO}/setup.bash && export CC=gcc-14 CXX=g++-14 && colcon build --merge-install --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 
+# Install MediaMTX and GStreamer runtime dependencies, without starting them.
+RUN bash /ws/src/rmcs_auto_aim_v2/tool/install-server.sh local
 # Keep the secondary settings page and its API when the image is rebuilt.
 COPY autaim/streamer/start-streamer /opt/autoaim/bin/start-streamer
 COPY autaim/streamer/playing.html /opt/autoaim/res/playing.html
 COPY autaim/streamer/settings.html /opt/autoaim/res/settings.html
+COPY autaim/streamer/mediamtx.yml /opt/autoaim/res/mediamtx.yml
+RUN chmod 755 /opt/autoaim/bin/start-streamer

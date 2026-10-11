@@ -1,0 +1,14 @@
+# Auto-aim build context. Vehicle control is built by docker/Dockerfile instead.
+rmcs_ws/src/rmcs_core
+rmcs_ws/src/rmcs_bringup
+**/.git
+**/__pycache__
+**/build
+**/install
+**/log
+dist
+ws_install
+camera-gimbal/data
+camera-gimbal/records
+*.tar
+*.tar.gz
