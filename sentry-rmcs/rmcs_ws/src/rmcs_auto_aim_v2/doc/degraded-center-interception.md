@@ -4,9 +4,9 @@ This candidate changes only high-speed degraded center firing. The prior b950cbb
 
 ## Result and integration
 
-- Apply `patches/center_intercept.patch` with `patch -p1` from the production package root. It is based on `upper_fix/source`, which already contains the continuous EKF and degraded actual-gimbal alignment gate. Dry-run application passed. It is not a patch against pristine upstream.
+- The delivered `04_measured_armor_intercept.patch` applies after `03_observation_acceptance.patch` from the package root, against repository base commit `1517d8df94fae24d1d046049b0106ab91ca8749e`. See the delivery source-patch index for exact base/final bytes. It is not a patch against pristine upstream. Historical experimental patch hashes identify earlier local artifacts, not the delivery patch filename.
 - Five production files change: FireController source/header; TrajectorySolution source/header; new header-only `center_intercept.hpp`.
-- `delivery/rmcs_auto_aim_v2` is a source/test/document overlay. Append `include(${CMAKE_CURRENT_LIST_DIR}/center_intercept.cmake)` to the existing test CMakeLists if standard CTest registration is desired. Preserve existing safety-test registrations.
+- Standard package test registration is already included by the delivery patch; do not append it a second time. The standalone contract entry below requires no ROS executor transport or private reconstruction workspace.
 - Recompile FireController, TrajectorySolution, and the actor/main translation unit that constructs/deserializes FireController::Config. The structures have changed; do not reuse their old objects.
 - Known simulation geometry only: `fire_control.muzzle_offset_x: 0.38`, `muzzle_offset_y: 0.0`, `muzzle_offset_z: 0.0`. These are PitchLink/pitch-pivot to muzzle coordinates in metres, X forward, Y left, Z up, rotated by launch yaw/pitch (command for center aiming, available measured pose for the final measured-ray gate). They are NOT the camera-to-muzzle difference (the fixture camera X is 0.24). Camera extrinsics and the target estimator are untouched.
 - All new fields default to zero. Old YAML and IParams configs may omit all three. Explicit malformed values still fail; nonfinite values throw at controller construction. Existing required keys remain required.
@@ -34,16 +34,17 @@ Firing retains the converged COMMAND contact's width/height gate and the pre-exi
 
 ## Verified local tests
 
-Run:
+For current delivered correctness tests, run the Linux standalone entry from the package root:
 
-- `bash test/run_tests.sh`
-- `bash test/run_measured_gate_tests.sh` (frozen before-fail and final after-pass, plus combined-error matrix)
-- `bash test/run_regressions.sh`
-- `bash test/run_cpu_cost.sh` (separate release CPU experiment, not a correctness pass/fail test)
+```sh
+cmake -S test/standalone_contracts -B build-contracts -DENABLE_SANITIZERS=ON
+cmake --build build-contracts --parallel 1
+ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 ctest --test-dir build-contracts --output-on-failure
+```
 
-The earlier `test/run_guard_regression.sh` comparison belongs to the historical finite-input-guard stage. Its 6144-row result is retained as evidence for that stage; it is not a current acceptance command, because the final measured-ray gate intentionally changes imperfect-pose shooting outputs.
+Prerequisites and the exact logging-only shim boundary are documented in `../test/standalone_contracts/README.md`. The ten current production tests include center interception, measured-ray combined-error, output safety, real Tracker/PnP/model contracts and single-armor continuity. They use production steady_clock.
 
-The correctness scripts perform `-fsyntax-only` before compiling with `-Wall -Wextra -Wpedantic -Werror`, AddressSanitizer and UndefinedBehaviorSanitizer. Production steady_clock is selected before the headless logging shims. clangd and clang-tidy are unavailable here. Leak detection is disabled because of this environment's ptrace limitation; no leak-check pass is claimed.
+The investigation's before/after output-row comparisons and CPU timing drivers are historical evidence retained by the authors, not files shipped by this delivery. Old `run_tests.sh`, `run_measured_gate_tests.sh`, `run_regressions.sh`, `run_guard_regression.sh` and `run_cpu_cost.sh` references are not package commands. No claim is made that this delivery independently reproduces those historical datasets. Leak detection was disabled because of the original environment's ptrace limitation; no leak-check pass is claimed.
 
 Results:
 
@@ -66,6 +67,6 @@ Trackable exposes armor and vehicle centers, not full armor orientation/tilt. Th
 
 Fixed-point convergence is deliberately fail-closed, not guaranteed for arbitrary target speeds or geometry. No simulated enemy pose, phase, distance, plate radius, or collision result is injected into the algorithm. Synthetic test state belongs only to tests. No frozen physics closed-loop score, ROS/component build, hardware test, external publication, or CI pass is claimed by this work.
 
-State yaw/pitch currently comes from the available exposure-associated gimbal snapshot. This is not a real-time or future muzzle-pose guarantee, and no future own-pose or muzzle-velocity information is invented. The package default executor config is 1000 Hz; the captured user config is 100 Hz. Final CPU checks use identical target inputs and a shared firing-eligible measured-pose table across all variants. In the paired run, the 0.38 m candidate reached 6.107 ms wall time and 4.320 ms thread CPU time; an earlier final-code run reached 28.466 ms wall time. These observations exceed the 1 ms / 1 kHz slot, so 1 kHz production/hardware operation is not validated. The measured-ray gate is retained; no safety or convergence protection is removed for speed. See `cpu_cost_measured_gate_threadtime/README.md` for all distributions, branch counts and historical-coverage caveats.
+State yaw/pitch currently comes from the available exposure-associated gimbal snapshot. This is not a real-time or future muzzle-pose guarantee, and no future own-pose or muzzle-velocity information is invented. The package default executor config is 1000 Hz; the captured user config is 100 Hz. Final CPU checks use identical target inputs and a shared firing-eligible measured-pose table across all variants. In the paired run, the 0.38 m candidate reached 6.107 ms wall time and 4.320 ms thread CPU time; an earlier final-code run reached 28.466 ms wall time. These observations exceed the 1 ms / 1 kHz slot, so 1 kHz production/hardware operation is not validated. The measured-ray gate is retained; no safety or convergence protection is removed for speed. See `cpu-cost-check.md` for the retained timing distributions, branch counts and historical-coverage caveats.
 
-The parent must run the frozen-scene ablation/matrix before deciding whether to integrate this candidate. Use the zero-offset candidate to isolate contact-surface timing from the known-simulation-muzzle candidate, and label shoot-delay variants separately.
+The frozen-scene ablation/matrix must be completed and reviewed before integrating this candidate. Use the zero-offset candidate to isolate contact-surface timing from the known-simulation-muzzle candidate, and label shoot-delay variants separately.

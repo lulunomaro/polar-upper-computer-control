@@ -56,16 +56,16 @@ Before the common-pose paired rerun, the same frozen final production code was t
 | Final candidate, zero muzzle | 81.584 | 33.570 | 129.184 | 208.484 | 15878.584 | 62 | 6 |
 | Final candidate, 0.38 m muzzle | 361.659 | 170.056 | 581.255 | 5427.113 | 28465.802 | 248 | 35 |
 
-Raw evidence is in `../cpu_cost_measured_gate/`. No thread CPU clock was recorded there, so its wall tails cannot be decomposed retrospectively.
+Raw evidence for this historical run remains in the original investigation archive; it is not included in the source-only delivery. No thread CPU clock was recorded there, so its wall tails cannot be decomposed retrospectively.
 
-The still earlier `../cpu_cost/` run used rejected candidate b950cbbe, a fixed yaw=pitch=0 and zero shots. It did not exercise the new measured-ray branch. Its old 100 Hz function-budget observation is not final-candidate evidence.
+A still earlier historical run used rejected candidate b950cbbe, a fixed yaw=pitch=0 and zero shots. It did not exercise the new measured-ray branch. Its old 100 Hz function-budget observation is not final-candidate evidence.
 
 ## Environment and sampling
 
 - CPU: AMD EPYC 9V74 80-Core Processor exposed by `/proc/cpuinfo`; allowed logical CPUs 0–8. One process thread, unpinned on shared cloud resources. No exclusive core or clock-frequency guarantee.
 - Compiler: g++-14, Debian 14.2.0-19.
 - Flags: `-std=c++23 -O2 -DNDEBUG -Wall -Wextra -Wpedantic -Werror`. No sanitizer, `-ffast-math`, or `-march=native`. Syntax checks precede compilation.
-- Baseline is `upper_fix/source`, the existing center-time algorithm with its already-added actual-alignment gate. Final candidate patch SHA256 is `f278e170cff4927bc64fc2cf3d4612afee66b2097bedaa926197966f286f91ae`.
+- The baseline was the existing center-time algorithm with its already-added actual-alignment gate. The historical five-production-file experimental patch SHA256 was `f278e170cff4927bc64fc2cf3d4612afee66b2097bedaa926197966f286f91ae`.
 - The benchmark creates a separate `counted_fire_control.cpp` copy with only two counter increments at the measured gate. Production files remain unchanged and their SHA256 values are recorded. Candidate wall times include this small instrumentation; baseline has no measured branch to count.
 - 1280 predefined cases: distances 1.2/2.5/5/8 m; target center Y=0.15 m; radius 0.31 m; four radial vertical plates; 32 equally spaced phases; omega ±13/20/35/150/500 rad/s. The 150/500 values are numerical stress tests, not a claim of physical realism.
 - Projectile speed 18 m/s; observation age 25 ms; configured shoot delay 40 ms, identical across variants.
@@ -81,14 +81,10 @@ Untimed diagnostics independently re-evaluate the last front-plane contact of ea
 
 All failures remain fail-closed. Faster stress-case averages can result from early rejection and do not establish good worst-case behavior.
 
-## Reproduction and files
+## Reproduction scope
 
-From `intercept_work`, run `bash test/run_cpu_cost.sh`. The default output directory is `cpu_cost_measured_gate_threadtime`; set `CPU_COST_DIR` to a fresh directory to preserve these measurements. The local runner relies on the existing reconstruction dependency bundle and baseline source. It is intentionally separate from standard CTest and contains no performance pass/fail threshold on this shared host.
+This document preserves previously measured results and limitations. The local CPU experiment driver, its old comparison source, instrumented copies, common-pose CSV and raw sample CSVs are not included in this source-only delivery. Therefore the investigation's shell command is intentionally not presented as a runnable package command, and these numbers are not claimed reproducible from the patch bundle alone.
 
-- Benchmark source: `test/cpu_cost_benchmark.cpp`.
-- Environment: `environment.txt`; production hashes: `source_hashes.txt`.
-- Identical measured-state inputs: `common_measured_poses.csv`.
-- Raw wall and thread samples: `baseline.csv`, `candidate_zero.csv`, `candidate_muzzle.csv`.
-- Per-distance and ordinary/stress statistics, branch counts and nonconvergence evidence: matching `.txt` files.
-- Exact machine-readable statistics: `summary.json`; combined historical/final summary: `../cpu_cost_final_summary.json`.
-- Production model remains drag coefficient 0.003 with 5 ms integration. The parent's frozen v3 no-air-drag, 0.5 ms physics differs; no fixture-specific model adjustment was made.
+For the delivered production correctness tests use `test/standalone_contracts/README.md`. That target is not a CPU timing benchmark. A new CPU experiment must record its compiler, inputs, instrumentation, machine load, wall/thread clocks and complete source hashes; it cannot silently inherit these historical measurements.
+
+The production model remains drag coefficient 0.003 with 5 ms integration. The separate frozen v3 no-air-drag, 0.5 ms physics differs; no fixture-specific model adjustment was made.

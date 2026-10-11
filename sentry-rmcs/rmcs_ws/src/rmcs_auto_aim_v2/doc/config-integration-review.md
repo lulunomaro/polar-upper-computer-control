@@ -2,7 +2,7 @@
 
 ## Actual production call and declaration chain
 
-The examined production sources are the current `upper_fix/source` package:
+The examined production sources are the current the delivered package source package:
 
 - `src/component.cpp`: obtains `const auto& params = rclcpp.params()`, then calls `util::serialize<FireController::Config>("fire_control", params)` before constructing FireController.
 - `src/utility/rclcpp/node.hpp`: `RclcppNode::params()` returns exactly `const IParams&`; it does not return a raw rclcpp::Node.
@@ -28,7 +28,7 @@ The accessor test records every get_double call and asserts that absent optional
 - A deliberately throwing IParams::contains implementation returns a config error rather than terminating the noexcept serializer.
 - Direct nonfinite muzzle values still fail FireController construction.
 
-No actual ROS/rclcpp headers/libraries or rmcs_executor component headers are installed in this offline environment. The production adapter/declaration chain was inspected, and its exact IParams consumer path was compiled and tested; this is not a full ROS/component build or runtime test. No fake rclcpp Node was introduced to make such a claim.
+The standalone validation does not provide a complete ROS/rclcpp build environment. The repository does contain rmcs_executor component headers; missing local build dependencies must not be described as missing repository source. The production adapter/declaration chain was inspected, and its exact IParams consumer path was compiled and tested; this is not a full ROS/component build or runtime test. No fake rclcpp Node was introduced to make such a claim.
 
 ## Additional localized fail-closed corrections
 

@@ -31,7 +31,7 @@ The fixed-launch wrapper rejects nonfinite measured yaw/pitch and nonpositive/no
 
 ## Executed tests
 
-`bash test/run_measured_gate_tests.sh` builds the frozen before code and the corrected code with syntax-first, -Wall/-Wextra/-Wpedantic/-Werror and ASan/UBSan. It uses the real FireController and an independently implemented projectile/rotating-plane replay.
+The historical investigation driver built frozen before-code and corrected-code copies with syntax-first warnings and ASan/UBSan. That driver and before-code copy are not part of this source-only delivery. The delivered `test/standalone_contracts` CMake entry runs the final measured-ray test with the real FireController and independent projectile/rotating-plane oracle; see its README for dependencies and commands.
 
 - Exact 2304-case review sweep: before 648 shots / 176 misses; after 472 shots / 0 misses. All 216 perfectly aligned positive cases are preserved.
 - Extended 31104-case sweep: 3898 shots / 0 configured-window misses, including 824 fully aligned positives. Covers positive/negative yaw AND pitch error, ±20 rad/s, 2/4/8 m, three muzzle XYZ offsets, zero and positive/negative command calibration offsets, translating targets, alternate radius/height, and unchanged age/delay compensation.
