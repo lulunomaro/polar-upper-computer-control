@@ -579,7 +579,8 @@ class Bridge(Node):
         self.get_logger().info(f"转发裁判系统 robot_id={rid} 给自瞄 (/sentry/referee_id)")
 
     def on_att(self, m):
-        if not all(math.isfinite(v) for v in (m.yaw, m.pitch, m.roll, *m.gyro)):
+        if len(m.gyro) != 3 or not all(
+                math.isfinite(v) for v in (m.yaw, m.pitch, m.roll, *m.gyro)):
             self.att = None
             self.att_t = None
             self.clear_ff()
@@ -591,7 +592,9 @@ class Bridge(Node):
         # 第 8 项是 C 板陀螺仪采样时间戳（0.25us/LSB），给硬件同步缓冲做同源匹配。
         # 老消息类型没有这个字段时退化为 0，适配器会用 steady_clock 兜底。
         stamp = float(getattr(m, "gyro_timestamp_quarter_us", 0))
-        out.data = [qx, qy, qz, qw, m.gyro[2], m.gyro[1], m.gyro[0], stamp]
+        # imu_ekf publishes body XYZ; both adapters consume body XYZ unchanged.
+        # Keep gyro in the quaternion's body frame (q maps body -> world).
+        out.data = [qx, qy, qz, qw, m.gyro[0], m.gyro[1], m.gyro[2], stamp]
         self.imu_pub.publish(out)
 
     def on_cmd(self, m):
