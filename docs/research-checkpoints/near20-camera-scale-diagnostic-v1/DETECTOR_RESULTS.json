@@ -1,0 +1,155 @@
+{
+  "scope": "Four transformed synthetic diagnostic images ONLY. Not raw-camera performance, physical pose, tracking or hardware qualification.",
+  "preregistration_sha256": "4ae3d49ca78bf0cfcb364e01b9eda52dfc4a27f9356a9fb2eea31622da7ef066",
+  "original_sources_unchanged": true,
+  "model_unchanged": true,
+  "total_inference_calls": 4,
+  "pnp_calls": 0,
+  "tracking_calls": 0,
+  "cases": [
+    {
+      "case": {
+        "name": "center20_scale040_black",
+        "source": "center20",
+        "scale": 0.4,
+        "background": "black"
+      },
+      "diagnostic_image_sha256": "f4abfde7a7a08964c91699ce50b46d6775c01389571ea2513712b2395d0009a6",
+      "background_pixels_changed": 0,
+      "elapsed_s": 0.41739000800589565,
+      "exit": 0,
+      "detector": {
+        "max_conf": 0.626124203,
+        "min_conf": 0.5,
+        "score_threshold": 0.699999988,
+        "above_min": 2,
+        "nms_kept": 0,
+        "top_genre": 4,
+        "top_color": 2,
+        "scale": 0.444444448,
+        "roi_x": 0.0,
+        "roi_y": 0.0
+      },
+      "trace": "[NEAR20_DETECTOR] rows=25200 cols=22 max_conf=0.626124203 min_conf=0.5 score_threshold=0.699999988 above_min=2 nms_kept=0 top_genre=4 top_color=2 scale=0.444444448 roi_x=0 roi_y=0 top_corners=[215.84375,222.777344,407.65625,228.578125,405.71875,283.421875,211.484375,282.894531]",
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-detector-only-transform-diagnostic-v1",
+        "pnp_executed": false,
+        "tracker_executed": false,
+        "detector_executed": true,
+        "inference_calls": 1,
+        "raw2d": 0,
+        "armors2d": []
+      },
+      "not_a_physical_capture": true
+    },
+    {
+      "case": {
+        "name": "center50_scale250_black",
+        "source": "center50",
+        "scale": 2.5,
+        "background": "black"
+      },
+      "diagnostic_image_sha256": "5b1e1e92f9e63d479cc95f3e27928df89957959a082f9e786c24f04784f81893",
+      "background_pixels_changed": 0,
+      "elapsed_s": 0.4159302869957173,
+      "exit": 0,
+      "detector": {
+        "max_conf": 0.0780781582,
+        "min_conf": 0.5,
+        "score_threshold": 0.699999988,
+        "above_min": 0,
+        "nms_kept": 0,
+        "top_genre": 4,
+        "top_color": 2,
+        "scale": 0.444444448,
+        "roi_x": 0.0,
+        "roi_y": 0.0
+      },
+      "trace": "[NEAR20_DETECTOR] rows=25200 cols=22 max_conf=0.0780781582 min_conf=0.5 score_threshold=0.699999988 above_min=0 nms_kept=0 top_genre=4 top_color=2 scale=0.444444448 roi_x=0 roi_y=0 top_corners=[164.042969,191.054688,544.328125,199.96875,535.585938,323.492188,153.84375,313.304688]",
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-detector-only-transform-diagnostic-v1",
+        "pnp_executed": false,
+        "tracker_executed": false,
+        "detector_executed": true,
+        "inference_calls": 1,
+        "raw2d": 0,
+        "armors2d": []
+      },
+      "not_a_physical_capture": true
+    },
+    {
+      "case": {
+        "name": "center20_scale100_gray",
+        "source": "center20",
+        "scale": 1.0,
+        "background": "gray"
+      },
+      "diagnostic_image_sha256": "05edf9daff7465ba523db0fe24e417f37742a02b9de0977d497a74390f02c27d",
+      "background_pixels_changed": 282384,
+      "elapsed_s": 0.3657817709899973,
+      "exit": 0,
+      "detector": {
+        "max_conf": 0.0534033291,
+        "min_conf": 0.5,
+        "score_threshold": 0.699999988,
+        "above_min": 0,
+        "nms_kept": 0,
+        "top_genre": 4,
+        "top_color": 2,
+        "scale": 0.444444448,
+        "roi_x": 0.0,
+        "roi_y": 0.0
+      },
+      "trace": "[NEAR20_DETECTOR] rows=25200 cols=22 max_conf=0.0534033291 min_conf=0.5 score_threshold=0.699999988 above_min=0 nms_kept=0 top_genre=4 top_color=2 scale=0.444444448 roi_x=0 roi_y=0 top_corners=[161.128906,193.283203,541.414062,192.009766,538.5,320.626953,156.757812,318.398438]",
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-detector-only-transform-diagnostic-v1",
+        "pnp_executed": false,
+        "tracker_executed": false,
+        "detector_executed": true,
+        "inference_calls": 1,
+        "raw2d": 0,
+        "armors2d": []
+      },
+      "not_a_physical_capture": true
+    },
+    {
+      "case": {
+        "name": "center20_scale040_gray",
+        "source": "center20",
+        "scale": 0.4,
+        "background": "gray"
+      },
+      "diagnostic_image_sha256": "213a7c284833f4d7b979a6aa5e727901a50dac9c441f8bed7aa2b876108a63f7",
+      "background_pixels_changed": 1351309,
+      "elapsed_s": 0.369093310990138,
+      "exit": 0,
+      "detector": {
+        "max_conf": 0.686790287,
+        "min_conf": 0.5,
+        "score_threshold": 0.699999988,
+        "above_min": 2,
+        "nms_kept": 0,
+        "top_genre": 4,
+        "top_color": 2,
+        "scale": 0.444444448,
+        "roi_x": 0.0,
+        "roi_y": 0.0
+      },
+      "trace": "[NEAR20_DETECTOR] rows=25200 cols=22 max_conf=0.686790287 min_conf=0.5 score_threshold=0.699999988 above_min=2 nms_kept=0 top_genre=4 top_color=2 scale=0.444444448 roi_x=0 roi_y=0 top_corners=[221.171875,223.388672,408.140625,229.672852,403.78125,282.539062,215.359375,281.132812]",
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-detector-only-transform-diagnostic-v1",
+        "pnp_executed": false,
+        "tracker_executed": false,
+        "detector_executed": true,
+        "inference_calls": 1,
+        "raw2d": 0,
+        "armors2d": []
+      },
+      "not_a_physical_capture": true
+    }
+  ]
+}

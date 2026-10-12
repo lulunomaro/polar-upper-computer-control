@@ -1,0 +1,9 @@
+# Synthetic scale/context diagnostic, not a hardware repair
+
+Four fixed diagnostic image transformations and their original detector responses are preserved. Confidence changes support sensitivity to synthetic scale/context/resampling, but all four post-NMS counts remain zero. These are not successful PnP/tracker tests or new hit-rate results. The wrapper returns after the detector; neither model nor original thresholds changed. Physical-camera calibration must not be used to infer pose from transformed diagnostic images.
+
+Only the allowlisted 29 research entries and the original source freeze are included. The executable `detector_only` and object `main_detector_only.o` are excluded; their original hashes remain documented in `PUBLICATION_IDENTITY.json`. No model, library, binary executable, object or third-party asset is included.
+
+Historical local workspace roots in text are replaced by `@WORKSPACE@`. The identity map records both original and published hashes; the original source freeze refers to original bytes, not altered copies. Numerical values, code behavior and all four PNG byte streams are unchanged. The original full local checkpoint remains separate.
+
+This is not a standalone clone-and-run build. Exact prior near20 source/object files, runtime libraries and model are external prerequisites listed by the historical manifests. Resolve the logical root in copies of historical records/configuration/requests, retain original identities as history, and create a new execution identity and new output directory for any future run. The token is not automatically expanded. Do not overwrite archived outputs. Run assertion-based historical scripts only without Python `-O`, `-OO` or `PYTHONOPTIMIZE`. The independent review was read-only and did not rerun inference/rendering.

@@ -1,0 +1,16 @@
+--- frozen/main.cpp
++++ diagnostic/main_detector_only.cpp
+@@ -189,6 +189,13 @@
+                     bool fc=true;for(const auto& p:std::array{a.tl,a.tr,a.br,a.bl}) {if(!fc)d2<<",";fc=false;d2<<"["<<num(p.x)<<","<<num(p.y)<<"]";}d2<<"]}";}
+                 d2<<"]";diag2d=d2.str();
+                 raw2d=detections.armors.size();
++                // Explicit detector-only diagnostic exit: transformed pixels are not
++                // a physical calibrated camera observation. No PnP/tracker/control.
++                if (request["detector_only"] && request["detector_only"].as<bool>()) {
++                    return std::string("{\"status\":\"ok\",\"runner_identity\":\"rmcs-near20-detector-only-transform-diagnostic-v1\",\"pnp_executed\":false,\"tracker_executed\":false,\"detector_executed\":true,\"inference_calls\":")
++                        + std::to_string(inference_calls) + ",\"raw2d\":" + std::to_string(raw2d) + ",\"armors2d\":" + diag2d + "}";
++                }
++
+                 estimator.update_camera_transform(iso);
+                 auto armors3d=estimator.estimate_armor(detections.armors,image); pose_estimated3d=armors3d.size();
+                 std::ostringstream d3;d3<<"[";bool first3=true;for(const auto& a:armors3d){if(!first3)d3<<",";first3=false;d3<<"{\"id\":"<<a.id<<",\"translation\":"<<vec(a.translation)<<"}";}d3<<"]";diag3d=d3.str();

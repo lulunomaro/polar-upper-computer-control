@@ -1,0 +1,4 @@
+center20_scale040_black {"max_conf": 0.626124203, "min_conf": 0.5, "score_threshold": 0.699999988, "above_min": 2, "nms_kept": 0, "top_genre": 4, "top_color": 2, "scale": 0.444444448, "roi_x": 0.0, "roi_y": 0.0}
+center50_scale250_black {"max_conf": 0.0780781582, "min_conf": 0.5, "score_threshold": 0.699999988, "above_min": 0, "nms_kept": 0, "top_genre": 4, "top_color": 2, "scale": 0.444444448, "roi_x": 0.0, "roi_y": 0.0}
+center20_scale100_gray {"max_conf": 0.0534033291, "min_conf": 0.5, "score_threshold": 0.699999988, "above_min": 0, "nms_kept": 0, "top_genre": 4, "top_color": 2, "scale": 0.444444448, "roi_x": 0.0, "roi_y": 0.0}
+center20_scale040_gray {"max_conf": 0.686790287, "min_conf": 0.5, "score_threshold": 0.699999988, "above_min": 2, "nms_kept": 0, "top_genre": 4, "top_color": 2, "scale": 0.444444448, "roi_x": 0.0, "roi_y": 0.0}

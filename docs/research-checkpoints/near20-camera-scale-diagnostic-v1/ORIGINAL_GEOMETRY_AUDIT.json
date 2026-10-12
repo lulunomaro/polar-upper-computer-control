@@ -1,0 +1,274 @@
+{
+  "cases": [
+    {
+      "name": "center20",
+      "camera_world_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "body_center_world": [
+        0.2015,
+        0.0,
+        0.0
+      ],
+      "normal_world": [
+        -1.0,
+        1.2246467991473532e-16,
+        0.0
+      ],
+      "lens_to_face_signed_normal_m": 0.2,
+      "lens_to_core_axis_signed_normal_m": 0.1955,
+      "near_clip_m": 0.009999999776482582,
+      "true_optical_tips": [
+        [
+          111.74230384905923,
+          319.6470314106197
+        ],
+        [
+          1290.8689843275072,
+          319.6470314106197
+        ],
+        [
+          1290.8689843275072,
+          809.5173122596277
+        ],
+        [
+          111.74230384905923,
+          809.5173122596277
+        ]
+      ],
+      "span_raw_px": [
+        1179.126680478448,
+        489.870280849008
+      ],
+      "span_input640_px": [
+        524.0563024348658,
+        217.72012482178133
+      ],
+      "input_width_fraction": 0.8188379725544778,
+      "visible_blue_components": [
+        {
+          "x": 114,
+          "y": 322,
+          "width": 26,
+          "height": 486,
+          "area": 12309
+        },
+        {
+          "x": 1264,
+          "y": 322,
+          "width": 26,
+          "height": 486,
+          "area": 12042
+        },
+        {
+          "x": 95,
+          "y": 325,
+          "width": 12,
+          "height": 480,
+          "area": 5431
+        },
+        {
+          "x": 1297,
+          "y": 325,
+          "width": 11,
+          "height": 480,
+          "area": 5165
+        }
+      ],
+      "physical_point_depth_range_m": [
+        0.1955,
+        0.1955
+      ]
+    },
+    {
+      "name": "center30",
+      "camera_world_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "body_center_world": [
+        0.3015,
+        0.0,
+        0.0
+      ],
+      "normal_world": [
+        -1.0,
+        1.2246467991473532e-16,
+        0.0
+      ],
+      "lens_to_face_signed_normal_m": 0.3,
+      "lens_to_core_axis_signed_normal_m": 0.2955,
+      "near_clip_m": 0.009999999776482582,
+      "true_optical_tips": [
+        [
+          309.50551495386117,
+          401.8081099184873
+        ],
+        [
+          1093.1057732227052,
+          401.8081099184873
+        ],
+        [
+          1093.1057732227052,
+          727.3562337517602
+        ],
+        [
+          309.50551495386117,
+          727.3562337517602
+        ]
+      ],
+      "span_raw_px": [
+        783.6002582688441,
+        325.54812383327294
+      ],
+      "span_input640_px": [
+        348.2667814528196,
+        144.6880550370102
+      ],
+      "input_width_fraction": 0.5441668460200306,
+      "visible_blue_components": [
+        {
+          "x": 312,
+          "y": 404,
+          "width": 15,
+          "height": 322,
+          "area": 4734
+        },
+        {
+          "x": 1077,
+          "y": 404,
+          "width": 15,
+          "height": 323,
+          "area": 4737
+        },
+        {
+          "x": 1096,
+          "y": 405,
+          "width": 10,
+          "height": 320,
+          "area": 2846
+        },
+        {
+          "x": 298,
+          "y": 406,
+          "width": 9,
+          "height": 319,
+          "area": 2811
+        }
+      ],
+      "physical_point_depth_range_m": [
+        0.2955,
+        0.2955
+      ]
+    },
+    {
+      "name": "center50",
+      "camera_world_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "body_center_world": [
+        0.5015,
+        0.0,
+        0.0
+      ],
+      "normal_world": [
+        -1.0,
+        1.2246467991473532e-16,
+        0.0
+      ],
+      "lens_to_face_signed_normal_m": 0.49999999999999994,
+      "lens_to_core_axis_signed_normal_m": 0.49549999999999994,
+      "near_clip_m": 0.009999999776482582,
+      "true_optical_tips": [
+        [
+          467.0284266066632,
+          467.2512843026004
+        ],
+        [
+          935.5828615699032,
+          467.2512843026004
+        ],
+        [
+          935.5828615699032,
+          661.9130593676471
+        ],
+        [
+          467.0284266066632,
+          661.9130593676471
+        ]
+      ],
+      "span_raw_px": [
+        468.55443496324006,
+        194.66177506504664
+      ],
+      "span_input640_px": [
+        208.2464155392178,
+        86.51634447335407
+      ],
+      "input_width_fraction": 0.3253850242800278,
+      "visible_blue_components": [
+        {
+          "x": 460,
+          "y": 469,
+          "width": 6,
+          "height": 192,
+          "area": 1131
+        },
+        {
+          "x": 468,
+          "y": 468,
+          "width": 9,
+          "height": 194,
+          "area": 1687
+        },
+        {
+          "x": 927,
+          "y": 468,
+          "width": 8,
+          "height": 194,
+          "area": 1515
+        },
+        {
+          "x": 938,
+          "y": 469,
+          "width": 6,
+          "height": 192,
+          "area": 1125
+        }
+      ],
+      "physical_point_depth_range_m": [
+        0.49549999999999994,
+        0.49549999999999994
+      ]
+    }
+  ],
+  "calibration_association": "ASSUMED; absent from source YAML",
+  "preprocessing": {
+    "original_resolution": [
+      1440,
+      1080
+    ],
+    "input_tensor": [
+      640,
+      640
+    ],
+    "scaled_image": [
+      640,
+      480
+    ],
+    "offset": [
+      0,
+      0
+    ],
+    "bottom_padding": 160,
+    "scale": 0.4444444444444444,
+    "roi": false
+  },
+  "color_chain": "MuJoCo RGB -> cv2 RGB2BGR PNG -> imread BGR -> OpenVINO BGR2RGB /255",
+  "appearance": "Generic arc-mesh numeral 3; approximate AM02 geometry; uncalibrated materials/emission; no measured focus/blur/exposure response/noise"
+}
