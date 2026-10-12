@@ -1,0 +1,11 @@
+{
+  "status": "PASS_SAVED_EVIDENCE_ONLY",
+  "removed_macro_blocks": 14,
+  "baseline_source_sha256": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+  "requests": 501,
+  "fields": 21,
+  "byte_identical": true,
+  "zero_detector_inference": true,
+  "lifecycle_checks_each_variant": 90,
+  "frozen_files_verified": 0
+}

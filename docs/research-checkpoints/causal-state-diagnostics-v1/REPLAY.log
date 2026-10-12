@@ -1,0 +1,84 @@
+{
+  "status": "PASS_PREFIX_ONLY_ALL21_NATIVE_FIELDS_BYTE_AND_TYPED_EXACT",
+  "control_requests": 501,
+  "numeric_observation_frames": 180,
+  "all_native_fields": 21,
+  "new_inferences": 0,
+  "new_rendering": 0,
+  "new_physics": 0,
+  "byte_identical_stdout": true,
+  "typed_exact": true,
+  "variants": {
+    "off": {
+      "exit_code": 0,
+      "elapsed_s": 3.088250713000889,
+      "responses": 501,
+      "tracking_responses": 478,
+      "shoot_responses": 49,
+      "completed_observations": 124,
+      "inference_calls_max": 0,
+      "event_counts": {
+        "tracker_frame": 180,
+        "fire_horizon": 478
+      },
+      "responses_sha256": "048349ab3b286c99eab3557e352461e0f70d03a2a5ff7baae92823e6d78efd24",
+      "stderr_sha256": "a737550a5c0714fa1e1e69771eb9b48ec2ffb55e4eb78c13362a456be4bad694"
+    },
+    "on": {
+      "exit_code": 0,
+      "elapsed_s": 2.931297782997717,
+      "responses": 501,
+      "tracking_responses": 478,
+      "shoot_responses": 49,
+      "completed_observations": 124,
+      "inference_calls_max": 0,
+      "event_counts": {
+        "model_initialization": 2,
+        "tracker_frame": 180,
+        "fire_horizon": 478,
+        "model_prediction": 123,
+        "model_correction_trial": 162,
+        "model_association_candidate": 162,
+        "model_correction_commit": 123
+      },
+      "responses_sha256": "048349ab3b286c99eab3557e352461e0f70d03a2a5ff7baae92823e6d78efd24",
+      "stderr_sha256": "d837e1cb7baf691b1d98a74ff42625bd2b4b8c32068571ae38a0ce941e8a7a31"
+    }
+  },
+  "diagnostic_event_coverage": {
+    "committed_reasons": {
+      "measurement_correction": 123
+    },
+    "initialization_reasons": {
+      "new_model_init": 2
+    },
+    "committed_success": 123,
+    "committed_failure": 0,
+    "nonzero_selected_commits": 4,
+    "multiple_candidate_commits": 39,
+    "model_instances": [
+      1,
+      2
+    ],
+    "basis_epochs": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "model_output_topologies_from_fire_trace": {
+      "1": 39,
+      "4": 439
+    }
+  },
+  "limits": [
+    "Known same-host numeric observation prefix; no new image inference or closed-loop qualification.",
+    "Observation replay is explicitly an existing diagnostic API, never substituted into formal image-only benchmark results.",
+    "Only observed event branches are covered by this prefix; helper unit tests do not prove unobserved actual-model branches.",
+    "Log-enabled runtime cost is not real-time qualification; default-off source statements are unchanged."
+  ]
+}

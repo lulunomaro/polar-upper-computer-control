@@ -1,0 +1,83 @@
+{
+  "scope": "Existing 90-check actual RobotModel numeric lifecycle fixture, relink only; no additional TU compilation/inference/render",
+  "limitations": "Reused fixture/geometry objects carry their existing ASan/UBSan instrumentation; new off/on RobotModel objects are the non-sanitized native-actor objects. Not full sanitizer coverage.",
+  "input_files": {
+    "/workspace/scratch/8fc313400f06/association-shadow-audit/lifecycle_main.o": "25b1759c2e1bc120959f94b6c768838c6494216655b38efae065db458b0ad314",
+    "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_2.o": "c861cb0269a41a66abb330a666e6c7c05380ea706435cc6fca52247449e070a6",
+    "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_3.o": "fc5f33d8b3a539d1f967770240c4d2ae4cc2f523dcdb1b7ecbf09796fd51acd4",
+    "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_4.o": "177d57338a6a4d62910881f036128969aa621b49c77fd92b173d19ec7de5dd2e",
+    "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_5.o": "99cf4b9ffffde3c111d2fb8d9d2e4108ffaed0f458f38f042891634107510da1",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+    "/workspace/scratch/8fc313400f06/association-shadow-audit/lifecycle_shadow.cpp": "63c82c0826e0806d15ed74546026a45c550101559cc67ef5deef3f46e301bcdb",
+    "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/off.o": "7d92b1f9312584f7bf23708105e3004b84bff79dbca04870fe39dee7e146805d",
+    "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/on.o": "4f7a5248692aff648d7586f9c73c0e6d405b67477549f8279cfc59b4ce381813"
+  },
+  "variants": [
+    {
+      "variant": "off",
+      "link": [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "/workspace/scratch/8fc313400f06/association-shadow-audit/lifecycle_main.o",
+        "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/off.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/bin/lifecycle_off"
+      ],
+      "link_elapsed_s": 0.12526383200020064,
+      "binary_sha256": "387a04c2aca3644a2365b34260b2a7b9c3b9db526e477fe2e04d1b1334ba6ecf",
+      "exit_code": 0,
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "event_counts": {},
+      "initialization_outcomes": {},
+      "commit_reasons": {},
+      "failed_commits": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "variant": "on",
+      "link": [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "/workspace/scratch/8fc313400f06/association-shadow-audit/lifecycle_main.o",
+        "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/on.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/bin/lifecycle_on"
+      ],
+      "link_elapsed_s": 0.09448833198985085,
+      "binary_sha256": "5edcb13baee62b8758be96223fa047cb219c4a5348be131568c8ce9aba08cc16",
+      "exit_code": 0,
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "event_counts": {
+        "model_initialization": 7,
+        "model_prediction": 74,
+        "model_correction_trial": 76,
+        "model_association_candidate": 76,
+        "model_correction_commit": 76
+      },
+      "initialization_outcomes": {
+        "False": 4,
+        "True": 3
+      },
+      "commit_reasons": {
+        "measurement_correction": 75,
+        "reinit_zero_accepted_corrections": 1
+      },
+      "failed_commits": 1,
+      "stderr_sha256": "62f1818b43641c7250cab2cba77214a00811e74d7ef91464f2241d4dbc037800"
+    }
+  ]
+}

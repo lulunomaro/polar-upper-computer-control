@@ -1,0 +1,17 @@
+{
+  "status": "PASS_DIAGNOSTIC_ONLY_BOUNDED",
+  "source_freeze_sha256": "9f1d84e0d9c9c359c9320687a7cfe4ec9e74374bcdb64bccb577767931b15496",
+  "text_files": 45,
+  "reviewed_utc": "2026-10-12T13:12:00Z",
+  "new_inference": false,
+  "new_closed_loop": false,
+  "deploy_endorsement": false,
+  "files": {
+    "OUTPUT_AUDIT.json": "617c52dbff899dcf707d95978e820625eac4823b9dcb678680780e077479e268",
+    "REVIEW.md": "62ab5c5160f4452956a75116c859331b699b45f1ef311fd2095fc0d666d3d709",
+    "SOURCE_AUDIT.json": "890a52f7519c1d4d5aaff2baa70dbb53d3973d19b5eea7f938065ca29cf3e078",
+    "final_freeze_check.log": "4381a4d37c85e257eba6037b01511a240aa7b044d6f4d73e287abea72cedfb76",
+    "metadata_unit.log": "9043c077fc95e50049e6bc39e3271ef125dfc3d7ed9b8ece201aa7cea6f36206",
+    "verify_outputs.py": "244d0add6041f668aedb1fc5ecd3fe5552faf8a544453feb708aa16e7f52abf7"
+  }
+}
