@@ -1,0 +1,8 @@
+{
+  "phase": "limited",
+  "running": false,
+  "pid_updated": false,
+  "calibration_complete": false,
+  "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94",
+  "message": "当前 C 板倒置，坐标和行程待核对；云台输出关闭"
+}

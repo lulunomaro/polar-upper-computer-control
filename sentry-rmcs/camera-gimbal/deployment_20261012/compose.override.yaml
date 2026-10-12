@@ -1,0 +1,23 @@
+services:
+  camera-gimbal:
+    environment:
+      SENTRY_BOARD_SERIAL: "D4-B14D-9BA6-62BD-82C8-8C87-0F94"
+    volumes:
+      - ./deployment_20261012/current_board.yaml:/camera_gimbal.yaml:ro
+  vision-sensors:
+    environment:
+      PYTHONPATH: /camera_tuner
+      SENTRY_BALLISTIC_CONFIG: /camera_data/current_board/ballistic_adjust.json
+    volumes:
+      - ./deployment_20261012/tuner:/camera_tuner:ro
+      - ./deployment_20261012/preview_bridge.py:/preview_bridge.py:ro
+      - ./data:/camera_data
+    command:
+      - >-
+        source /opt/ros/jazzy/setup.bash && source /opt/sentry_ws/install/setup.bash &&
+        exec python3 /preview_bridge.py --yaw-limit 0.2617993877991494
+        --pitch-limit 0.2617993877991494
+  vision:
+    image: polarbear/rmcs-autaim:079a7fe-20261012
+    volumes:
+      - ./deployment_20261012/preview_streamer.py:/preview_streamer.py:ro

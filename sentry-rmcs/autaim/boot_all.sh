@@ -13,6 +13,19 @@ DEPLOY="$HOME/sentry-rmcs-deploy"
 CT=sentry-rmcs
 WS="source /opt/sentry_ws/install/setup.bash"
 
+# The camera rig has its own CAN layout and low-output profile. Never select its
+# board with the sentry's empty-serial fallback after a reboot.
+for usb_device in /sys/bus/usb/devices/*; do
+    if [ -r "$usb_device/serial" ]; then
+      case "$(cat "$usb_device/serial")" in
+       D4-484B-453B-39C3-DDB8-D4F9-A11E|D4-B14D-9BA6-62BD-82C8-8C87-0F94)
+        docker stop aa_cam sentry-rmcs >/dev/null 2>&1 || true
+        echo "Camera-gimbal board connected: sentry startup refused. Use its matching isolated camera-gimbal profile." >&2
+        exit 1 ;;
+      esac
+    fi
+done
+
 echo ">> [1/3] 启动哨兵栈 + 自瞄容器（含串流）"
 sed -i 's/^SENTRY_ENABLED=.*/SENTRY_ENABLED=bridge,imu,gimbal/' "$DEPLOY/docker/.env" 2>/dev/null || true
 cd "$DEPLOY/docker" && docker compose up -d || true

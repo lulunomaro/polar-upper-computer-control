@@ -1,0 +1,45 @@
+{
+  "cpp_package_build": "passed_on_NUC",
+  "ctest_total": 25,
+  "ctest_passed": 23,
+  "ctest_not_passed": {
+    "test_model_infer": "missing upstream JPEG fixtures; HTTP 403",
+    "test_solve_pnp": "missing upstream JPEG fixtures; HTTP 403"
+  },
+  "model_shape_test": "passed_640x640",
+  "gpu_frame_processing_fps": 40.0,
+  "camera_frame": {
+    "width": 1440,
+    "height": 1080,
+    "mean_brightness": 10.821544495884774,
+    "standard_deviation": 42.35969726009867
+  },
+  "web_http_status": 200,
+  "mode_hot_switch_verified": [
+    "multi_ekf",
+    "single"
+  ],
+  "final_mode": "single",
+  "enable_output": false,
+  "yaw_output_sign": 0.0,
+  "pitch_output_sign": 0.0,
+  "motor_layout": "camera_gimbal",
+  "selected_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94",
+  "sentry_baseline_config_and_binaries": "all_sha256_checks_passed",
+  "board_mounting_axis_calibration_complete": false,
+  "target_in_smoke_frame": false,
+  "physical_tracking_tested": false,
+  "end_to_end_hit_rate_tested": false,
+  "ctest_log_sha256": "4dd0443e41fde3f01b25e1e9d08c50fdd0c26ed9bac0706a5dc74099bba697fe",
+  "deployed_source_identity": {
+    "package_files_checked": 266,
+    "unregistered_source_files": [],
+    "status": "passed"
+  },
+  "cpp_mode_switch_log_verified": true,
+  "boot_guard_verified": true,
+  "compiled_libraries_sha256": {
+    "librmcs_auto_aim_v2_component.so": "236c1c151b977a5d5de33e537e7d2fe09aa8dc1648addd8557f16f17d15e729a",
+    "librmcs_auto_aim_v2_kernel.so": "fb22a093e30e03c76616a39954ec3f77fc1ca5aae57bb2ce22d0268873cff414"
+  }
+}

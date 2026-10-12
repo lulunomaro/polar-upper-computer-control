@@ -1,0 +1,2 @@
+# Preserve raw build/test evidence, including whitespace emitted by Docker.
+*.log -text -whitespace
