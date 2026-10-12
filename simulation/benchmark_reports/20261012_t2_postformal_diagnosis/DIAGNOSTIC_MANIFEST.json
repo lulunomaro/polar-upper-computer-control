@@ -1,0 +1,17 @@
+{
+  "schema": "T2-postformal-readonly-diagnostic-v1",
+  "created_utc": "2026-10-12T09:44:50.302048+00:00",
+  "files": {
+    "CONTRACT.md": "cd8de47585e513741e1ed4babd43cdfd1a173f1c7b5587040e4d9afec879e7d3",
+    "DIAGNOSTIC_SUMMARY_zh.txt": "8b13e27a57438fd4fbbf3a2523933b8722dc26fb883ea0f2cbbc29f622e11eb1",
+    "FOCUS_UIDS.json": "e8b0972c5e134880d85e8f976e982f575c44d39443a9c635adb6aa7411449e17",
+    "LAUNCH_GEOMETRY_DIAGNOSTIC.json": "4ebd0ce77908d6b521d1f466c75f35bdba0fc3afd362777c41adcd33810b3833",
+    "LAUNCH_GEOMETRY_DIAGNOSTIC.log": "6a2842961885947ca2f572f767140b1ac5e387af26a7e9dbb7427838e4eaa524",
+    "RECORDED_PATH_CLEARANCE.json": "a6dd5c7074e06f3065b131d551381d45b6577a0a7957f63ed6d6d47de4dcc6ad",
+    "RECORDED_PATH_CLEARANCE.log": "f368829226448140e00d3fb8ed39f2dcbc6f3b609db77731f51d64f386894574",
+    "check_recorded_path_clearance.py": "c5cc0a1b83ed1e38e14da5f5e3573c72226c8749c2c54f46a00141750c5f2862",
+    "diagnose_launch_geometry.py": "ec8d266fdc7bd4c78e6df73680d09833b03690b75a7265844929e6f3da151961"
+  },
+  "score_or_source_changes": false,
+  "native_execution_or_renderer_runs": false
+}
