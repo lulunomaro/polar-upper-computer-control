@@ -1,0 +1,367 @@
+{
+  "decision": "PASS_FIXED_INPUT_T3B_IDENTITY_AND_TRANSACTION_ISOLATION_REVIEW",
+  "created_utc": "2026-10-12T10:20:10.430113+00:00",
+  "read_only_review_native_or_render_runs": 0,
+  "compared_native_ticks": 22509,
+  "unique_original_pngs_rehashed": 2703,
+  "rows": [
+    {
+      "case": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "native_ticks_per_variant": 2501,
+      "baseline_and_preserve_original_21_fields_exact": true,
+      "candidate_other_18_fields_exact": true,
+      "candidate_and_isolation_trial_events_exact": true,
+      "changed_successful_boundary_ticks": 901,
+      "unchanged_failed_trials": 3,
+      "unchanged_unattempted_trials": 1467,
+      "trial_statuses": {
+        "not_attempted": 1467,
+        "success": 901,
+        "unbracketed_entry": 2,
+        "back_facing": 1
+      },
+      "full_tick_source_shoot_transitions": {
+        "0->0": 1981,
+        "1->1": 335,
+        "1->0": 181,
+        "0->1": 4
+      },
+      "fixed_2_to_22s_source_shoot_transitions": {
+        "1->0": 140,
+        "0->0": 1582,
+        "1->1": 274,
+        "0->1": 4
+      },
+      "fire_core_timing_by_variant": {
+        "baseline": {
+          "n": 2371,
+          "mean_us": 29.351836777730917,
+          "median_us": 25.999,
+          "p95_us": 40.585499999999996,
+          "p99_us": 89.59220000000043,
+          "max_us": 353.762
+        },
+        "isolation": {
+          "n": 2371,
+          "mean_us": 40.94489877688739,
+          "median_us": 33.461,
+          "p95_us": 66.7755,
+          "p99_us": 142.00350000000066,
+          "max_us": 501.604
+        },
+        "candidate": {
+          "n": 2371,
+          "mean_us": 41.51737283846479,
+          "median_us": 33.641,
+          "p95_us": 68.27799999999999,
+          "p99_us": 130.526,
+          "max_us": 928.328
+        }
+      },
+      "paired_candidate_minus_baseline_fire_core_timing": {
+        "all": {
+          "n": 2371,
+          "mean_us": 12.165536060733867,
+          "median_us": 1.142,
+          "p95_us": 38.533,
+          "p99_us": 95.90730000000008,
+          "max_us": 902.079
+        },
+        "successful_boundary": {
+          "n": 901,
+          "mean_us": 31.337523862375143,
+          "median_us": 26.63,
+          "p95_us": 56.195,
+          "p99_us": 136.106,
+          "max_us": 902.079
+        },
+        "unsuccessful_or_unattempted": {
+          "n": 1470,
+          "mean_us": 0.41454217687074835,
+          "median_us": 0.06,
+          "p95_us": 4.77755,
+          "p99_us": 55.43212999999993,
+          "max_us": 141.793
+        }
+      }
+    },
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "native_ticks_per_variant": 2501,
+      "baseline_and_preserve_original_21_fields_exact": true,
+      "candidate_other_18_fields_exact": true,
+      "candidate_and_isolation_trial_events_exact": true,
+      "changed_successful_boundary_ticks": 939,
+      "unchanged_failed_trials": 3,
+      "unchanged_unattempted_trials": 1457,
+      "trial_statuses": {
+        "not_attempted": 1457,
+        "success": 939,
+        "unbracketed_entry": 3
+      },
+      "full_tick_source_shoot_transitions": {
+        "0->0": 2042,
+        "1->1": 291,
+        "1->0": 165,
+        "0->1": 3
+      },
+      "fixed_2_to_22s_source_shoot_transitions": {
+        "0->0": 1611,
+        "1->1": 234,
+        "1->0": 152,
+        "0->1": 3
+      },
+      "fire_core_timing_by_variant": {
+        "baseline": {
+          "n": 2399,
+          "mean_us": 29.588566069195497,
+          "median_us": 26.34,
+          "p95_us": 40.894999999999996,
+          "p99_us": 93.05561999999999,
+          "max_us": 520.103
+        },
+        "isolation": {
+          "n": 2399,
+          "mean_us": 40.92036431846603,
+          "median_us": 34.582,
+          "p95_us": 68.27499999999998,
+          "p99_us": 123.13119999999999,
+          "max_us": 784.972
+        },
+        "candidate": {
+          "n": 2399,
+          "mean_us": 39.746940808670274,
+          "median_us": 34.272,
+          "p95_us": 64.7791,
+          "p99_us": 112.59991999999993,
+          "max_us": 589.908
+        }
+      },
+      "paired_candidate_minus_baseline_fire_core_timing": {
+        "all": {
+          "n": 2399,
+          "mean_us": 10.158374739474782,
+          "median_us": 1.001,
+          "p95_us": 32.934,
+          "p99_us": 84.07747999999997,
+          "max_us": 564.65
+        },
+        "successful_boundary": {
+          "n": 939,
+          "mean_us": 26.843978700745474,
+          "median_us": 25.729,
+          "p95_us": 56.388,
+          "p99_us": 102.21742,
+          "max_us": 564.65
+        },
+        "unsuccessful_or_unattempted": {
+          "n": 1460,
+          "mean_us": -0.5729828767123288,
+          "median_us": -0.0655,
+          "p95_us": 3.2364499999999996,
+          "p99_us": 60.72741000000005,
+          "max_us": 155.544
+        }
+      }
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "native_ticks_per_variant": 2501,
+      "baseline_and_preserve_original_21_fields_exact": true,
+      "candidate_other_18_fields_exact": true,
+      "candidate_and_isolation_trial_events_exact": true,
+      "changed_successful_boundary_ticks": 454,
+      "unchanged_failed_trials": 1,
+      "unchanged_unattempted_trials": 1971,
+      "trial_statuses": {
+        "not_attempted": 1971,
+        "success": 454,
+        "back_facing": 1
+      },
+      "full_tick_source_shoot_transitions": {
+        "0->0": 2099,
+        "1->1": 355,
+        "1->0": 42,
+        "0->1": 5
+      },
+      "fixed_2_to_22s_source_shoot_transitions": {
+        "1->0": 38,
+        "0->0": 1661,
+        "1->1": 296,
+        "0->1": 5
+      },
+      "fire_core_timing_by_variant": {
+        "baseline": {
+          "n": 2426,
+          "mean_us": 27.91397444352844,
+          "median_us": 24.868,
+          "p95_us": 41.448,
+          "p99_us": 91.41999999999999,
+          "max_us": 294.303
+        },
+        "isolation": {
+          "n": 2426,
+          "mean_us": 33.304165292662816,
+          "median_us": 26.134,
+          "p95_us": 64.6095,
+          "p99_us": 104.805,
+          "max_us": 291.579
+        },
+        "candidate": {
+          "n": 2426,
+          "mean_us": 33.141278647980215,
+          "median_us": 25.823999999999998,
+          "p95_us": 62.3565,
+          "p99_us": 96.11225,
+          "max_us": 904.241
+        }
+      },
+      "paired_candidate_minus_baseline_fire_core_timing": {
+        "all": {
+          "n": 2426,
+          "mean_us": 5.227304204451772,
+          "median_us": 0.36,
+          "p95_us": 29.749000000000002,
+          "p99_us": 67.739,
+          "max_us": 867.866
+        },
+        "successful_boundary": {
+          "n": 454,
+          "mean_us": 28.544700440528636,
+          "median_us": 24.867,
+          "p95_us": 50.543049999999916,
+          "p99_us": 100.70725999999945,
+          "max_us": 867.866
+        },
+        "unsuccessful_or_unattempted": {
+          "n": 1972,
+          "mean_us": -0.14089959432048685,
+          "median_us": 0.06,
+          "p95_us": 3.802999999999989,
+          "p99_us": 59.351489999999956,
+          "max_us": 139.701
+        }
+      }
+    }
+  ],
+  "limits": [
+    "These are fixed original T2 camera/own-state replays. Changed commands never fed back into the plant. Shoot-bit transitions are NOT launch counts, hit counts or scores.",
+    "Native robot object is the same formally qualified T2 object; no full state/P trace exists in these nine runs. Visible18-field equality plus pure-clone code and isolation support structural noninterference, not a logged posterior-by-posterior equality claim.",
+    "All21 native fields are exact for baseline/preserve-original; candidate may change only direction, robot_center and should_shoot on successful four-point boundary transactions.",
+    "Measured timing covers successful aim calls before stderr serialization, on this shared host and these nine sequential runs. It excludes detector, logging transport, operating-system scheduling guarantees and physical hardware deadlines.",
+    "Production macro-off actor identity, outer-runner freeze/short qualification and prospective bounded closed-loop registration remain required before rendering/scoring.",
+    "No deployment, generalization, reduced ammunition or preservation of T2 feedback performance is established."
+  ],
+  "files": {
+    "fire-horizon-consistency-candidate/t3b/PREREPLAY_SEAL.json": "439a3b01330c3990d1e9b2347cc0bf105e2407094ff958c1e9323c853ffa86d0",
+    "fire-horizon-consistency-candidate/t3b/REPLAY_RESULTS.json": "72cd1ca176c6430cbdaf1f618ec5181d6600e5c4ab7f9eead3bcc88fb74e0f66",
+    "fire-horizon-consistency-candidate/t3b/REPLAY_BUILD_MANIFEST.json": "7cab8d43029b4e36199913055c76a7cd1c872d2ce16a93d6a17e5bbcf5cdb9b0",
+    "fire-horizon-consistency-candidate/t3b/MECHANISM_RESULT.json": "55dc9ba3627885f5c23223dcd126fac61fc994c6c60cb6fc1dde9ddcc3129e13",
+    "fire-horizon-consistency-candidate/t3b/replay_fixed.py": "6cf7dbfca67bc2372a047353d2dfd0b3c9a1a731f35824962e5dd682caa2ed3b",
+    "fire-horizon-consistency-candidate/PRETRACE_SEAL.json": "1bc5d46a1ccc912b71063afd9096d419b5c185fa116d2464ac0f2121a75ef224",
+    "fire-horizon-consistency-candidate/independent_review/TRACE_SIGNOFF.json": "e212429df9fcffd969b10435e405a0a113882b38900316896113f1dee4a2f834",
+    "fire-horizon-consistency-candidate/T3B_CONTRACT.md": "e4cb6ef78aefb0f5af8f459ffd7247a3186aebeb8af1271a6156021c67ea0ea5",
+    "fire-horizon-consistency-candidate/T3B_PREREGISTRATION.json": "f10cb69c5a245ae9bd25f1311d4ac0c7cefe7a1766870a9672dfc33e09af7153",
+    "fire-horizon-consistency-candidate/t3b/bin/baseline": "e8e3b0983211a9af4f917fa130f9290898a747342b61c78250dfb159e3e5a3fb",
+    "/usr/bin/g++": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+    "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0": "2d4805cc932590ee280f63f7c16ed047aafc4b692c5add31891611c07ab01d56",
+    "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0": "f858246820b4cfa078c0c0776ac08d56d2e664c7be89fd214b3dfe777bfab2fe",
+    "/usr/lib/x86_64-linux-gnu/libopencv_dnn.so.4.10.0": "718ef8bffd51da239ad1a59012021aff525d14ab7f007576d05aaa9f7f63baa5",
+    "/usr/lib/x86_64-linux-gnu/libopencv_features2d.so.4.10.0": "e60590aff77a3d0f71641a81ebfe486c682602d07e06682af5f252a789ec2d94",
+    "/usr/lib/x86_64-linux-gnu/libopencv_flann.so.4.10.0": "b2f3f9ee73d6f4112641794405f66f2d09b3b0b605e5bdce79d9591a12aa70c5",
+    "/usr/lib/x86_64-linux-gnu/libopencv_imgcodecs.so.4.10.0": "76d27673d79f237703c1a5a974949a7f7fd1156a812f0248ce214f9e7ac113c7",
+    "/usr/lib/x86_64-linux-gnu/libopencv_imgproc.so.4.10.0": "423afee50896b6f58c477d1696f973adc8c9dcd9cf3e9efdffedf0b8f89b234e",
+    "/usr/lib/x86_64-linux-gnu/libopencv_ximgproc.so.4.10.0": "3e85a68e959edb5241705dcf1a7b00d62687e32ee7758f5c1b986556624d4f51",
+    "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0": "d8d71580a3a434354371fd93222ae999432ca5d03a99f177170852ab7c66cf9a",
+    "association-trusted-prior-candidate/formal_actor/candidate.o": "7d92b1f9312584f7bf23708105e3004b84bff79dbca04870fe39dee7e146805d",
+    "autoaim-benchmark-repro/headless_rebuild/deps/openvino_cpp/runtime/lib/intel64/libopenvino.so.2025.4.0": "b83b7a04dafe0bdf3ced2f8cf6e7b7f80c91a43105672d4cf982fd76a0f6a819",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__kernel__detector.cpp.o": "c44d57c84e6fcfa865a2b0901fbe08bef6d2b1377d7192b3ce5c1c39001c7e31",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__kernel__pose_estimator.cpp.o": "9cfc2d371886196ba63c7c5e070c8fa6cafab3af671e2b8556cfd1460080a1c9",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__kernel__tracker.cpp.o": "6be05d3ba7c4a3485a2c997bd49a93e8da41278aa9272bc769265343b23fd14c",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__detector__adjacency_lightbar.cpp.o": "c8c0bc08e1cede23f56ba36473c1217c499855aedc364f1363e17c7bf0b1aaa7",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__detector__armor_detection.cpp.o": "c8160d9d9437a839b434f99247280ec7e99dacf298232368bd21068929d209ed",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__detector__green_light.cpp.o": "e5176fcf29affcbbedf652f912add74fdd6f461b66eb8d8cb1be84445e76562b",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__detector__lightbar.cpp.o": "1ba9f58c0d174d083423c10e82cf2c19b54003fa727a99dad8cdee024dc53fb0",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__detector__rune.cpp.o": "c4b6bc1f155fc2a68065f8224f118b0857f92e620b85b9afa6fb5af659e40de8",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__fire_control__shoot_evaluator.cpp.o": "3716f50fbb20131a58b69d36656527b802840f807fdf8ae52a95575d015e17fd",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__tracker__model__outpost.cpp.o": "d6f0d68b68e15be172c35241609f2b8b78d076f04d26f34de08e7196d4120f84",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__tracker__model__rune.cpp.o": "93b48a267609ea7be301c944764cfe20ace84d43fb6692828092b0f84ac2da22",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__tracker__model__rune_energy_fitter.cpp.o": "59dcbc5eae3dd06bab7f924a2d54823444bf909b698246670dd08b97f59fadc4",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__module__tracker__model__virtual_rune.cpp.o": "a7e82efd444beab2ca39e544148d02634cdadb0e537867c2d6c7d2594b6845cb",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__image__process.cpp.o": "ecea91562ffafc67d56473fb51b78d19caab028b9079d611909aa7b9d5efc242",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__logging__printer.cpp.o": "e841079b8916fefbc0d54e752427c4cecff99ad9110d0057283900ae7569c34c",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__camera.cpp.o": "685551e9846996fb1bc1a7c7e0d408502e62110ff55a3d6b5b8f5d593768d213",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__corners_optimizor.cpp.o": "8e7828cbea45f3e6de4076e3a8874776afd578b1a294a700e4bcd7fa667c1bc8",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__outpost.cpp.o": "8c82ac4a80ce458637eb5aac60078e735782128bd4294fa11c38dbca2af37e74",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__reprojection.cpp.o": "5c5c355ce67efd52430d4fe81b7d3832094b2e543b84c219e8a64d26a331f044",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__robot.cpp.o": "98117b02a29b19f0e50f5f9a7a207b2435cce9589b0b6fe375e622de7d78dc0d",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__solve_armors.cpp.o": "8c80b1666a705f13113f03c213022280cd658b51eb29ea32cb2367dcf731d5b8",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__solve_pnp__outpost_distance_optimizer.cpp.o": "37d4af0010e9286b7d81e22c810536c98aca7f07dcbf2a89f15132dc320543ea",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__solve_pnp__pnp_solution.cpp.o": "6b8cc708a39a9ac9026d4e28a0e3327393b203833f89353a5e82dbff874d0262",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__math__solve_pnp__yaw_optimizer.cpp.o": "0fffe71e358a12171a075aabd86856bd8d991597eaff0f5b5c2e84f20d85598e",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/candidate__src__utility__panic.cpp.o": "6b76060546e9140b2c2e4b65aef1e74db5bf353c15eeac92ac1eef58b273535b",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/main.cpp.o": "a6d5a83fab6bd9d657ea96fcf7651836f6e86a288fce331bfda53aad1f81781f",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/fire_control.cpp": "503e3539b08a07835dd9d41294e9ff760a8717bdd411deac38a19a8af5b89265",
+    "fire-horizon-consistency-candidate/T3A_CONTRACT.md": "2eb3f0d611b6b9ab77b74f73c2dafadde236768027eb9ba3c12130c4afa158c4",
+    "fire-horizon-consistency-candidate/T3A_GEOMETRY_TRACE_AMENDMENT.md": "d1bdd30ad9b8bcd364e8c9a88489befafcd0032db4f9df7ac4ca00ff36d9653a",
+    "fire-horizon-consistency-candidate/t3b/baseline_fire.o": "a9792da2fc664133e5565dcbb76ad9329d63cdc8f46240f90c2c679bb5ec6da1",
+    "fire-horizon-consistency-candidate/t3b/build_replay.py": "555180263e02e54a56ebee08dfc677f423a0b6a91c1e9bec6622216dd57f87e7",
+    "fire-horizon-consistency-candidate/t3b/diagnostic_source/baseline.cpp": "21bea2fbc4cc51e266ed509e62309d819ff50fdd3714d48595e461390600ed7b",
+    "fire-horizon-consistency-candidate/t3b/source/kernel/fire_control.cpp": "ca898e14fb4bcd1b757a5e2bb7d3e6e43dfd35744e5e6ee2de911c1f5a34aa0c",
+    "fire-horizon-consistency-candidate/t3b/source/module/fire_control/incoming_intercept.hpp": "9283d5ff3a4e62c1d781371c5c05bb7c0dda24910cd44b220eff25ce31ad7c48",
+    "fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp": "0ec3396e47f42ab85a51962c8fc9c562161ceec50d113e0f0350244c25147c96",
+    "fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.hpp": "4f43b772398c3368db47678e68ed39e863d699c9365e4e3653ca75e5b9170938",
+    "fire-horizon-consistency-candidate/t3b/trajectory.o": "4787a93e9fc27057a711d2ea469d0324511bc12b28194ef5c274d44745bafa6a",
+    "fire-horizon-consistency-candidate/t3b/bin/isolation": "0abc0b3c03b370674709dfb82a2742adb5d62ac2891b521a1b191d8cdda583c6",
+    "fire-horizon-consistency-candidate/t3b/diagnostic_source/isolation.cpp": "1d2a71a8a28d47b8b800d4bfb55a90f88b0806e739dda86f6b95b58036a2ff59",
+    "fire-horizon-consistency-candidate/t3b/isolation_fire.o": "bdc479436271bfc906e7cc2ead09ad4d13889789726a48c8704e124c01dc1180",
+    "fire-horizon-consistency-candidate/t3b/bin/candidate": "59288962e14fb33c48fb6945a7976bd5e37a4187553ef70bc4e7140cf1745ef1",
+    "fire-horizon-consistency-candidate/t3b/candidate_fire.o": "f0da14afa607ceb53160d64a9c1512aa3a5a8f6930abf7de62fe56a4490ae475",
+    "fire-horizon-consistency-candidate/t3b/diagnostic_source/candidate.cpp": "1d2a71a8a28d47b8b800d4bfb55a90f88b0806e739dda86f6b95b58036a2ff59",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_spec.json": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_executor.yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/models/shenzhen-0526.onnx": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_intercept_test.cpp": "fc57c8757b1caff98f8a69b97ea8dfd427e89b07620712d901020376337439b4",
+    "autoaim-t2-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/actor.jsonl.gz": "ac635d7a030ec6f52334e9edc121b8a5571560692323b93d1e733f83fc2df6b1",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/baseline/responses.jsonl": "8fee8b46a55ed377354bd4355c403c2121da51019e7f4ca4ac09500e2d75b379",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/baseline/events.jsonl": "5810f289d1984bfc8d79153243b85fe83b027ed177acdfa93bf9a92781c0e57c",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/baseline/result.json": "cd92ccfd7e425f74d2b0657032d4da84963bf390679e1dc433a4394ab7a55cea",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/baseline/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/isolation/responses.jsonl": "8fee8b46a55ed377354bd4355c403c2121da51019e7f4ca4ac09500e2d75b379",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/isolation/events.jsonl": "7a96532306d597221ea3689d951ecb8875260b173c13dd6f5045ef309eb5f855",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/isolation/result.json": "aedcbb6a43c1089fcbf96f61a74fec67ad0fc391cc199c83d58c62ff2856817e",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/isolation/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/candidate/responses.jsonl": "8b16584a9215b37b94df26fad032ba9ebf6180727d16e96e0a98eb0f8ad2025c",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/candidate/events.jsonl": "1e206917cbc6ab3f4acd669f71a74d97f9c5459f2f3d31bd8aabf9e69a42344b",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/candidate/result.json": "c6650f8b5ea1c40a06f6ae2d3b647ccf2460fc44cd2d967b14db7da278b90ff2",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/candidate/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+    "autoaim-t2-stage1-regression/formal_results/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/actor.jsonl.gz": "56a5fc09715e000681ffb864cb7446dd527ec10ead86620d72daf030fce57812",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/baseline/responses.jsonl": "ae0fdbc3af82dd9cec32e65dc14709f55c6d6e230488280bd7d2321dd3b22212",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/baseline/events.jsonl": "5ebb20fe394b4bfd7828218ad50968a0b099ed71cc9f2db0aa8faa6a89c3edd8",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/baseline/result.json": "7eb1e586ab7f2814bcd79aaf79032d3756745af302488b9205d609fd171c910a",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/baseline/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/isolation/responses.jsonl": "ae0fdbc3af82dd9cec32e65dc14709f55c6d6e230488280bd7d2321dd3b22212",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/isolation/events.jsonl": "12b954ac297027f33d1fa7a2e8e86439fc3924c40764e46e0f8004b13534b39f",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/isolation/result.json": "661fc5dd95f8de3deb18570ac7723b8f7619a4c90ff3b39823c1d131ece06eab",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/isolation/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/candidate/responses.jsonl": "865b6ecca618bc251e83a7d966c0248f10ec6ee20f90c4bcfcc98d2cfd1fd5d8",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/candidate/events.jsonl": "5f93666e29fea87fc0781afbbaacf827326e9fabcba2acd68b81966f00945919",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/candidate/result.json": "34ad1099d43254146fc6f7354b474719a9950c519d7cbf581aac13f0e209d295",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/candidate/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+    "autoaim-t2-stage1-regression/formal_results/dynamic_stage1_06_combined_3.5m_s131071/actor.jsonl.gz": "f2f685cc826e50cca85dc94c345b63577f613a73bfe438bf19c0608cec49f0b8",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/baseline/responses.jsonl": "764ee4176a842ef88262f3c546cff101e98f7b0068f3c9dd52ae4190bda86ce2",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/baseline/events.jsonl": "be631388242173a734d8b386318cb1fd5895605af5caa737dbe4a766c3d8f1d4",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/baseline/result.json": "12bde62c2e7526f3c3a11011d51b7cebcf7a692d987b429c1bcb0b51688ccf3b",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/baseline/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/isolation/responses.jsonl": "764ee4176a842ef88262f3c546cff101e98f7b0068f3c9dd52ae4190bda86ce2",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/isolation/events.jsonl": "b746cf454913d0ec5fa920389d19ed7f62fdc2e8d5d8f8bd82356f5bac593751",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/isolation/result.json": "a3896665f8aa6126b107419d2752601dfba6c9d17ad87bf2919b655defb2da82",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/isolation/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/candidate/responses.jsonl": "9f83290a4535942e99b7e901373d8a13b5ef6b48274bd39cd9fa87359fde657c",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/candidate/events.jsonl": "5a2f5634a8cc3184cc1f05d1802a26af67a5132175607fe3b7f8711ce393a05c",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/candidate/result.json": "0b52876e78285bf848a3cdc0acc9cd01e8454740dafa848b6900f9f4726b88d3",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/candidate/tracking_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1"
+  },
+  "review_script_sha256": "fb5ef7707574c90f3cf3896a43eb2c5f6224be53db8a5c2704090d9269eb80c4"
+}

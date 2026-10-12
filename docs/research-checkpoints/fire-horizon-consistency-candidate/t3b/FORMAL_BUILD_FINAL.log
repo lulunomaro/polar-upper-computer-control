@@ -1,0 +1,11 @@
+{
+  "binary": "@WORKSPACE@/fire-horizon-consistency-candidate/t3b/formal_actor/rmcs_formal_t3b",
+  "binary_sha256": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+  "modified_source_sha256": {
+    "kernel/fire_control.cpp": "ca898e14fb4bcd1b757a5e2bb7d3e6e43dfd35744e5e6ee2de911c1f5a34aa0c",
+    "module/fire_control/incoming_intercept.hpp": "9283d5ff3a4e62c1d781371c5c05bb7c0dda24910cd44b220eff25ce31ad7c48",
+    "module/fire_control/trajectory_solution.cpp": "0ec3396e47f42ab85a51962c8fc9c562161ceec50d113e0f0350244c25147c96",
+    "module/fire_control/trajectory_solution.hpp": "4f43b772398c3368db47678e68ed39e863d699c9365e4e3653ca75e5b9170938"
+  },
+  "robot_object": "@WORKSPACE@/association-trusted-prior-candidate/formal_actor/candidate.o"
+}

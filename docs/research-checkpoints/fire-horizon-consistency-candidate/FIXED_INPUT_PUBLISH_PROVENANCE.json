@@ -1,0 +1,150 @@
+{
+  "scope": "Incremental fixed-input evidence, formal binary binding and negative conditional geometry; no new closed-loop result",
+  "created_utc": "2026-10-12T10:26:27.925809+00:00",
+  "files": [
+    {
+      "relative_source": "FIXED_INPUT_CHECKPOINT_zh.md",
+      "original_sha256": "6fb454e6734ed73962f9d6968f74d6d010dec134003c3a83b81256a2e74002dc",
+      "published_sha256": "6fb454e6734ed73962f9d6968f74d6d010dec134003c3a83b81256a2e74002dc",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/replay_fixed.py",
+      "original_sha256": "6cf7dbfca67bc2372a047353d2dfd0b3c9a1a731f35824962e5dd682caa2ed3b",
+      "published_sha256": "6cf7dbfca67bc2372a047353d2dfd0b3c9a1a731f35824962e5dd682caa2ed3b",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/PREREPLAY_SEAL.json",
+      "original_sha256": "439a3b01330c3990d1e9b2347cc0bf105e2407094ff958c1e9323c853ffa86d0",
+      "published_sha256": "ead946ae382aa71faca60109ff0927a6f253d07d7741e7542b02c5906b174fec",
+      "path_redacted": true
+    },
+    {
+      "relative_source": "t3b/REPLAY_BUILD_MANIFEST.json",
+      "original_sha256": "7cab8d43029b4e36199913055c76a7cd1c872d2ce16a93d6a17e5bbcf5cdb9b0",
+      "published_sha256": "caf54dd5bb3b4fefc19bf3e9627d1a9dc18b20b168abe45427ea22205375959f",
+      "path_redacted": true
+    },
+    {
+      "relative_source": "t3b/REPLAY_RESULTS.json",
+      "original_sha256": "72cd1ca176c6430cbdaf1f618ec5181d6600e5c4ab7f9eead3bcc88fb74e0f66",
+      "published_sha256": "72cd1ca176c6430cbdaf1f618ec5181d6600e5c4ab7f9eead3bcc88fb74e0f66",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/REPLAY.log",
+      "original_sha256": "62817ef9edce6e43ad4510719d02693b608d0ee0acf88e23e59cbaa2d018b81c",
+      "published_sha256": "62817ef9edce6e43ad4510719d02693b608d0ee0acf88e23e59cbaa2d018b81c",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/analyze_replay.py",
+      "original_sha256": "d6fb55c390a0bcd4ef28dbb8b603040c877ec587fef09d64f7455ee59a854c6e",
+      "published_sha256": "d6fb55c390a0bcd4ef28dbb8b603040c877ec587fef09d64f7455ee59a854c6e",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/FIXED_REPLAY_ANALYSIS.json",
+      "original_sha256": "3107be0a5ea0b3fa54e09990d15a5ca776f6743e76d73dd5c14d49d910fd6b5b",
+      "published_sha256": "3107be0a5ea0b3fa54e09990d15a5ca776f6743e76d73dd5c14d49d910fd6b5b",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/conditional_geometry.py",
+      "original_sha256": "19271cbe69ecd65ddcca489ff67a68aa4979694d143b17546e081d13144a0f00",
+      "published_sha256": "19271cbe69ecd65ddcca489ff67a68aa4979694d143b17546e081d13144a0f00",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/CONDITIONAL_GEOMETRY.json",
+      "original_sha256": "f3f1f42bb51690c8069646a5cba07314c7c7467cadbdb5a323f75e1548fb3f32",
+      "published_sha256": "f3f1f42bb51690c8069646a5cba07314c7c7467cadbdb5a323f75e1548fb3f32",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/CONDITIONAL_GEOMETRY.log",
+      "original_sha256": "a96e6921a3b3e41e872b65c204f18300819b816eb4890f583e9339cbcc1f6186",
+      "published_sha256": "a96e6921a3b3e41e872b65c204f18300819b816eb4890f583e9339cbcc1f6186",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/build_formal.py",
+      "original_sha256": "1c9437cf31b282f86543d11fa587e8bdd9486d10228825ff42c33b9a4809457b",
+      "published_sha256": "1c9437cf31b282f86543d11fa587e8bdd9486d10228825ff42c33b9a4809457b",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/build_formal_initial_manifest_failure.py",
+      "original_sha256": "9eb51a2e00f381542365cde3d969abaa646027d2a0e8842d0e4732455dc179c7",
+      "published_sha256": "9eb51a2e00f381542365cde3d969abaa646027d2a0e8842d0e4732455dc179c7",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/FORMAL_BUILD_INITIAL_MANIFEST_FAILURE.log",
+      "original_sha256": "d1fd94809bfe0c83c134b32e6c1b2600b52dc261eb3c7b68c03f1d9a3a9a6a6b",
+      "published_sha256": "9f0f89df87af469d7b5ff5a4a57c8486c7a60d4a42bd14dd0cb65eb1714cb1e8",
+      "path_redacted": true
+    },
+    {
+      "relative_source": "t3b/FORMAL_BUILD_FINAL.log",
+      "original_sha256": "5ccab2070fc573e789ebb139951c13bb25884ff1b66fcfb06eb420ebf49502dc",
+      "published_sha256": "1e3541cee873ce390d938e736e4c15732189157ed31452ec5698c929e56892c7",
+      "path_redacted": true
+    },
+    {
+      "relative_source": "t3b/FORMAL_BINARY_BEFORE_MANIFEST_CORRECTION.sha256",
+      "original_sha256": "5e9ec99a1518d3dd6c9c1ca35887b1c0f3f4a3cdb7ed0e696ea042381510d931",
+      "published_sha256": "5e9ec99a1518d3dd6c9c1ca35887b1c0f3f4a3cdb7ed0e696ea042381510d931",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/formal_actor/FORMAL_BUILD_MANIFEST.json",
+      "original_sha256": "538797a7bccb0b15f594597d5166a2b9bee3c5cebde0a3c222e0db26893259b3",
+      "published_sha256": "2db8dc2e1d2bb80d1976c91438dd3bbb474738c304dbbec6f2ff7d0bf1cb4592",
+      "path_redacted": true
+    },
+    {
+      "relative_source": "t3b/formal_actor/fire_control_syntax.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/formal_actor/fire_control_compile.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/formal_actor/trajectory_solution_syntax.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/formal_actor/trajectory_solution_compile.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "t3b/formal_actor/link.log",
+      "original_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "independent_review/T3B_FIXED_REPLAY_REVIEW.json",
+      "original_sha256": "d4812a50ee9ee8ad4a248e298c247b56012426cfd9f3254e294089c07c3d85ba",
+      "published_sha256": "d4812a50ee9ee8ad4a248e298c247b56012426cfd9f3254e294089c07c3d85ba",
+      "path_redacted": false
+    },
+    {
+      "relative_source": "independent_review/T3B_ALGORITHM_SIGNOFF.json",
+      "original_sha256": "971080d83df867f93febd8746c0514041543b6f603c400c7bae391f957068a1c",
+      "published_sha256": "971080d83df867f93febd8746c0514041543b6f603c400c7bae391f957068a1c",
+      "path_redacted": false
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "decision": "QUALIFY_T3B_SOURCE_FOR_TWO_CASE_CONTROLLED_ASSESSMENT_PENDING_ACTOR_AND_OUTER_QUALIFICATION",
+  "created_utc": "2026-10-12T10:23:58.112977+00:00",
+  "approved_source_only": true,
+  "formal_actor_or_outer_entry_approved": false,
+  "deployment_or_upgrade_approved": false,
+  "intended_controlled_scope": {
+    "cases": [
+      "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071"
+    ],
+    "order": [
+      3,
+      5
+    ],
+    "comparator": "Frozen T2 completed archives, not original079a or failedpreaim",
+    "scenario_seed_physics_camera_adjudication_and_fire_transport": "Exact existing corresponding cases",
+    "primary_distinct_outcomes": [
+      "first-kill elapsed time/censoring",
+      "first-life launches and valid damage",
+      "full20-second-window launches and valid damage"
+    ],
+    "all_outcomes_retained": true
+  },
+  "evidence": {
+    "generic_helper_cases": 14112,
+    "helper_successes": 11608,
+    "helper_fallbacks": 2504,
+    "position_tests": 309,
+    "mechanical_full_controller_snapshots": 16526,
+    "changed_successful_boundary_snapshots": 5272,
+    "exact_baseline_preserve_original_snapshots": 16526,
+    "fixed_native_streams": 3,
+    "variants_per_stream": 3,
+    "full_native_ticks_compared": 22509,
+    "unique_original_pngs_hashed": 2703,
+    "candidate_changed_boundary_ticks": 2294,
+    "fixed_native_allowed_changed_fields": [
+      "direction",
+      "robot_center",
+      "should_shoot"
+    ],
+    "candidate_other_native_fields_exact": 18,
+    "baseline_preserve_original_native_fields_exact": 21,
+    "t3b_failures_under_unchanged_original_oracle": 0
+  },
+  "conditions_before_scoring": [
+    "Build and bind macro-off formal actor from exactly the four approved source files and qualified original main/T2 tracker and remaining objects. Independently demonstrate response identity to the reviewed candidate diagnostic actor.",
+    "Preregister two full cases03 then05 before new scores. Do not select/cancel second case based on first score. Preserve failures and complete originals.",
+    "New runner freeze must bind actor, source, all reused build inputs, model/config, resolved dependency/model inventories, Python runtime, exact fixtures, previous24 completed run archives and source-role checks.",
+    "Two short6.01-second native qualifications, repeat/function/UID/clock/physical/pixel checks, and independent outer-entry signoff before formal scoring.",
+    "Report all three time/ammunition axes, not one aggregate win. Late-death validator boundary remains unchanged; preserve and investigate if triggered."
+  ],
+  "limits": [
+    "T3A original234 test failures remain retained. Independent dense diagnostic resolves80 oracle omissions but leaves154 generic-helper failures; T3B is a separately registered conservative revision.",
+    "T3B intentionally rejects integration-cell same-sign double crossings and has376 fewer generic helper accepts than T3A.",
+    "No full posterior state/P trace was emitted in the nine native T3B runs. Identical T2 tracker object, fixed requests, pure clones, visible-field equality and preserve-original behavior support structural isolation only.",
+    "Native timing is same shared-host fire-core timing before stderr output, not detector/transport latency or a hardware deadline guarantee.",
+    "Fixed camera inputs do not establish changed-control feedback, actual shot counts, physical hits, tracking regressions or generalization.",
+    "OriginalT2 offline adverse accuracy metrics and all original scores remain unchanged."
+  ],
+  "files": {
+    "TRACE_CONTRACT.md": "0e759ec0bff3ec8d4769d02c4e150fc4f6759b60540608838c925b8e6aa8fecd",
+    "T3A_CONTRACT.md": "2eb3f0d611b6b9ab77b74f73c2dafadde236768027eb9ba3c12130c4afa158c4",
+    "T3A_GEOMETRY_TRACE_AMENDMENT.md": "d1bdd30ad9b8bcd364e8c9a88489befafcd0032db4f9df7ac4ca00ff36d9653a",
+    "T3B_CONTRACT.md": "e4cb6ef78aefb0f5af8f459ffd7247a3186aebeb8af1271a6156021c67ea0ea5",
+    "T3B_PREREGISTRATION.json": "f10cb69c5a245ae9bd25f1311d4ac0c7cefe7a1766870a9672dfc33e09af7153",
+    "t3b/MECHANISM_PRETEST_SEAL.json": "93c3a24779424096a5afe1d0d8b173e3ac55be515092275b2eec874a0ff1e194",
+    "t3b/MECHANISM_RESULT.json": "55dc9ba3627885f5c23223dcd126fac61fc994c6c60cb6fc1dde9ddcc3129e13",
+    "t3b/REPLAY_BUILD_MANIFEST.json": "7cab8d43029b4e36199913055c76a7cd1c872d2ce16a93d6a17e5bbcf5cdb9b0",
+    "t3b/PREREPLAY_SEAL.json": "439a3b01330c3990d1e9b2347cc0bf105e2407094ff958c1e9323c853ffa86d0",
+    "t3b/REPLAY_RESULTS.json": "72cd1ca176c6430cbdaf1f618ec5181d6600e5c4ab7f9eead3bcc88fb74e0f66",
+    "t3b/source/kernel/fire_control.cpp": "ca898e14fb4bcd1b757a5e2bb7d3e6e43dfd35744e5e6ee2de911c1f5a34aa0c",
+    "t3b/source/module/fire_control/incoming_intercept.hpp": "9283d5ff3a4e62c1d781371c5c05bb7c0dda24910cd44b220eff25ce31ad7c48",
+    "t3b/source/module/fire_control/trajectory_solution.cpp": "0ec3396e47f42ab85a51962c8fc9c562161ceec50d113e0f0350244c25147c96",
+    "t3b/source/module/fire_control/trajectory_solution.hpp": "4f43b772398c3368db47678e68ed39e863d699c9365e4e3653ca75e5b9170938",
+    "t3a/test_build/baseline_result.log": "8b4e116a1cfa300b836951c6032dc635f310648bd950086126ff4b64abb63acc",
+    "t3a/MECHANISM_PRETEST_SEAL.json": "8d125efb71c938b64e4b26661a0b8b6b1f5f2452fa58b41f2caf32d758ded5ca",
+    "independent_review/TRACE_SIGNOFF.json": "e212429df9fcffd969b10435e405a0a113882b38900316896113f1dee4a2f834",
+    "independent_review/T3A_FAILURE_ROOT_DIAGNOSTIC.json": "ffa4a9488c255d2c34b7098c1759e80a3eac83e175828feb34bf9281314b3385",
+    "independent_review/T3A_FAILURE_SCOPE_REVIEW.json": "be118c712520abbe6b6eb914d7d1b84cc700d965432d443e1ed59c5326b81c3b",
+    "independent_review/T3B_MECHANISM_REVIEW.json": "454275278647d7581550a376d65da9ffed94b8028429dbafea308fc94e635aa4",
+    "independent_review/T3B_FIXED_REPLAY_REVIEW.json": "d4812a50ee9ee8ad4a248e298c247b56012426cfd9f3254e294089c07c3d85ba"
+  }
+}
