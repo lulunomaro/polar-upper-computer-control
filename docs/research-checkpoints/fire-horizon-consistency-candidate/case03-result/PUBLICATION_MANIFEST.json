@@ -1,0 +1,51 @@
+{
+  "scope": "Private PR6 case03 result checkpoint; case05 not yet scored",
+  "files": [
+    {
+      "path": "RESULTS_AFTER_CASE03.json",
+      "sha256": "88ea2535790ff0eb679b0310f43928a345e1d2ee2b147e31faf5bb0015626ccc",
+      "source_path": "autoaim-t3b-stage1-analysis/RESULTS_AFTER_CASE03.json",
+      "source_sha256": "88ea2535790ff0eb679b0310f43928a345e1d2ee2b147e31faf5bb0015626ccc",
+      "path_redacted": false
+    },
+    {
+      "path": "summarize_t3b.py",
+      "sha256": "a650613d5405d97296f3d4932799b0261ece1bd888ebe18a7433b1aa6c56d0ed",
+      "source_path": "autoaim-t3b-stage1-analysis/summarize_t3b.py",
+      "source_sha256": "a650613d5405d97296f3d4932799b0261ece1bd888ebe18a7433b1aa6c56d0ed",
+      "path_redacted": false
+    },
+    {
+      "path": "test_summary_integrity.py",
+      "sha256": "f6da69cf624f592329eb09f046848e16a5158dcb4f035773b0b164fde3601fd0",
+      "source_path": "autoaim-t3b-stage1-analysis/test_summary_integrity.py",
+      "source_sha256": "f6da69cf624f592329eb09f046848e16a5158dcb4f035773b0b164fde3601fd0",
+      "path_redacted": false
+    },
+    {
+      "path": "SUMMARY_TESTS_CASE03.log",
+      "sha256": "f8be76da432d55446b0177b959aa2c80e4b169813cac61987b52e125a9b2e105",
+      "source_path": "autoaim-t3b-stage1-analysis/SUMMARY_TESTS_CASE03.log",
+      "source_sha256": "f8be76da432d55446b0177b959aa2c80e4b169813cac61987b52e125a9b2e105",
+      "path_redacted": false
+    },
+    {
+      "path": "FORMAL_CASE03_RAW_REVIEW.json",
+      "sha256": "431167ffe22c74607b24d930efa6f9f1df56d86a2133aef3e58a29e848193eb2",
+      "source_path": "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE03_RAW_REVIEW.json",
+      "source_sha256": "ac862178e0f2e0eeef8ea6dd131611024b4d32233c4ac66bf78268b8fa60e0a3",
+      "path_redacted": true
+    },
+    {
+      "path": "FORMAL_CASE03_COMPARISON.json",
+      "sha256": "86e85865bece749a5acb2f7d939a06533f40e08d6aa00cb8d1bef74f6d3c3bf8",
+      "source_path": "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE03_COMPARISON.json",
+      "source_sha256": "86e85865bece749a5acb2f7d939a06533f40e08d6aa00cb8d1bef74f6d3c3bf8",
+      "path_redacted": false
+    },
+    {
+      "path": "README.txt",
+      "sha256": "611c4174148a6c1536502a9bad2f9d4dc0d0619754e509fc810f3166b5a63a92"
+    }
+  ]
+}
