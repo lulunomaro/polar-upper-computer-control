@@ -1,0 +1,1369 @@
+{
+  "cases": [
+    {
+      "name": "center20",
+      "source_scene": "center20",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          111.74230194091797,
+          319.64703369140625
+        ],
+        [
+          1290.8690185546875,
+          319.64703369140625
+        ],
+        [
+          1290.8690185546875,
+          809.517333984375
+        ],
+        [
+          111.74230194091797,
+          809.517333984375
+        ]
+      ],
+      "min_pixel": [
+        111.74230194091797,
+        319.64703369140625
+      ],
+      "max_pixel": [
+        1290.8690185546875,
+        809.517333984375
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": true,
+        "should_shoot": true,
+        "direction": [
+          0.9999999995285525,
+          -3.070659772128757e-05,
+          -7.73002175550294e-09
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          0.19549998982989178,
+          -6.003139545052465e-06,
+          -1.5112191752981275e-09
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 1,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": 0,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": true,
+        "observation_shoot_allowed": true,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                111.74230194091797,
+                319.64703369140625
+              ],
+              [
+                1290.8690185546875,
+                319.64703369140625
+              ],
+              [
+                1290.8690185546875,
+                809.517333984375
+              ],
+              [
+                111.74230194091797,
+                809.517333984375
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.19549998982989178,
+              -6.003139545052465e-06,
+              -1.5112191752981275e-09
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "center20_cameraPitch-60",
+      "source_scene": "center20",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          111.74230194091797,
+          319.64703369140625
+        ],
+        [
+          1290.8690185546875,
+          319.64703369140625
+        ],
+        [
+          1290.8690185546875,
+          809.517333984375
+        ],
+        [
+          111.74230194091797,
+          809.517333984375
+        ]
+      ],
+      "min_pixel": [
+        111.74230194091797,
+        319.64703369140625
+      ],
+      "max_pixel": [
+        1290.8690185546875,
+        809.517333984375
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": false,
+        "should_shoot": false,
+        "direction": [
+          null,
+          null,
+          null
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          null,
+          null,
+          null
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 0,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 0,
+        "target_age_s": null,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": false,
+        "observation_shoot_allowed": false,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                111.74230194091797,
+                319.64703369140625
+              ],
+              [
+                1290.8690185546875,
+                319.64703369140625
+              ],
+              [
+                1290.8690185546875,
+                809.517333984375
+              ],
+              [
+                111.74230194091797,
+                809.517333984375
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": []
+      },
+      "exit": 0
+    },
+    {
+      "name": "center20_cameraPitch+60",
+      "source_scene": "center20",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          111.74230194091797,
+          319.64703369140625
+        ],
+        [
+          1290.8690185546875,
+          319.64703369140625
+        ],
+        [
+          1290.8690185546875,
+          809.517333984375
+        ],
+        [
+          111.74230194091797,
+          809.517333984375
+        ]
+      ],
+      "min_pixel": [
+        111.74230194091797,
+        319.64703369140625
+      ],
+      "max_pixel": [
+        1290.8690185546875,
+        809.517333984375
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": false,
+        "should_shoot": false,
+        "direction": [
+          null,
+          null,
+          null
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          null,
+          null,
+          null
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 0,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 0,
+        "target_age_s": null,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": false,
+        "observation_shoot_allowed": false,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                111.74230194091797,
+                319.64703369140625
+              ],
+              [
+                1290.8690185546875,
+                319.64703369140625
+              ],
+              [
+                1290.8690185546875,
+                809.517333984375
+              ],
+              [
+                111.74230194091797,
+                809.517333984375
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": []
+      },
+      "exit": 0
+    },
+    {
+      "name": "center20_offset-0.015",
+      "source_scene": "center20",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          -18.194252014160156,
+          320.0133056640625
+        ],
+        [
+          1160.9892578125,
+          319.0411071777344
+        ],
+        [
+          1160.9892578125,
+          810.1232299804688
+        ],
+        [
+          -18.194252014160156,
+          809.1510620117188
+        ]
+      ],
+      "min_pixel": [
+        -18.194252014160156,
+        319.0411071777344
+      ],
+      "max_pixel": [
+        1160.9892578125,
+        810.1232299804688
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": false,
+        "should_shoot": false,
+        "direction": [
+          null,
+          null,
+          null
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          null,
+          null,
+          null
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 0,
+          "accepted3d": 0,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 1
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": null,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": false,
+        "observation_shoot_allowed": false,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                -18.194252014160156,
+                320.0133056640625
+              ],
+              [
+                1160.9892578125,
+                319.0411071777344
+              ],
+              [
+                1160.9892578125,
+                810.1232299804688
+              ],
+              [
+                -18.194252014160156,
+                809.1510620117188
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.19550000508505253,
+              0.01500000074471155,
+              -1.6736466744449728e-10
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "center20_offset-0.010",
+      "source_scene": "center20",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          25.226032257080078,
+          319.9460754394531
+        ],
+        [
+          1204.3458251953125,
+          319.2473449707031
+        ],
+        [
+          1204.3458251953125,
+          809.9169921875
+        ],
+        [
+          25.226032257080078,
+          809.21826171875
+        ]
+      ],
+      "min_pixel": [
+        25.226032257080078,
+        319.2473449707031
+      ],
+      "max_pixel": [
+        1204.3458251953125,
+        809.9169921875
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": true,
+        "should_shoot": true,
+        "direction": [
+          0.9986943612229614,
+          0.051083978520286864,
+          -6.019721076594558e-10
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          0.19550001525516217,
+          0.00999997493505508,
+          -1.1783941193629319e-10
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 1,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": 0,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": true,
+        "observation_shoot_allowed": true,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                25.226032257080078,
+                319.9460754394531
+              ],
+              [
+                1204.3458251953125,
+                319.2473449707031
+              ],
+              [
+                1204.3458251953125,
+                809.9169921875
+              ],
+              [
+                25.226032257080078,
+                809.21826171875
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.19550001525516217,
+              0.00999997493505508,
+              -1.1783941193629319e-10
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "center20_offset+0.010",
+      "source_scene": "center20",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          198.2654571533203,
+          319.2473449707031
+        ],
+        [
+          1377.38525390625,
+          319.9460754394531
+        ],
+        [
+          1377.38525390625,
+          809.21826171875
+        ],
+        [
+          198.2654571533203,
+          809.9169921875
+        ]
+      ],
+      "min_pixel": [
+        198.2654571533203,
+        319.2473449707031
+      ],
+      "max_pixel": [
+        1377.38525390625,
+        809.9169921875
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": true,
+        "should_shoot": true,
+        "direction": [
+          0.9986943612229614,
+          -0.051083978520286864,
+          -6.019721076594558e-10
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          0.19550001525516217,
+          -0.00999997493505508,
+          -1.1783941193629319e-10
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 1,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": 0,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": true,
+        "observation_shoot_allowed": true,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                198.2654571533203,
+                319.2473449707031
+              ],
+              [
+                1377.38525390625,
+                319.9460754394531
+              ],
+              [
+                1377.38525390625,
+                809.21826171875
+              ],
+              [
+                198.2654571533203,
+                809.9169921875
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.19550001525516217,
+              -0.00999997493505508,
+              -1.1783941193629319e-10
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "center20_offset+0.015",
+      "source_scene": "center20",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          241.62203979492188,
+          319.0411071777344
+        ],
+        [
+          1420.8055419921875,
+          320.0133056640625
+        ],
+        [
+          1420.8055419921875,
+          809.1510620117188
+        ],
+        [
+          241.62203979492188,
+          810.1232299804688
+        ]
+      ],
+      "min_pixel": [
+        241.62203979492188,
+        319.0411071777344
+      ],
+      "max_pixel": [
+        1420.8055419921875,
+        810.1232299804688
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": true,
+        "should_shoot": true,
+        "direction": [
+          0.9970694665871053,
+          -0.07650149540829466,
+          -8.535764468231817e-10
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          0.1955000050850525,
+          -0.01500000074471155,
+          -1.6736466744449718e-10
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 1,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": 0,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": true,
+        "observation_shoot_allowed": true,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                241.62203979492188,
+                319.0411071777344
+              ],
+              [
+                1420.8055419921875,
+                320.0133056640625
+              ],
+              [
+                1420.8055419921875,
+                809.1510620117188
+              ],
+              [
+                241.62203979492188,
+                810.1232299804688
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.1955000050850525,
+              -0.01500000074471155,
+              -1.6736466744449718e-10
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "center30",
+      "source_scene": "center30",
+      "face_plane_distance_m": 0.3,
+      "core_plane_distance_m": 0.2955,
+      "corners": [
+        [
+          309.5055236816406,
+          401.80810546875
+        ],
+        [
+          1093.105712890625,
+          401.80810546875
+        ],
+        [
+          1093.105712890625,
+          727.3562622070312
+        ],
+        [
+          309.5055236816406,
+          727.3562622070312
+        ]
+      ],
+      "min_pixel": [
+        309.5055236816406,
+        401.80810546875
+      ],
+      "max_pixel": [
+        1093.105712890625,
+        727.3562622070312
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": true,
+        "should_shoot": true,
+        "direction": [
+          0.9999917844400641,
+          3.0222213827213622e-05,
+          0.004053410785291979
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          0.29549998032278574,
+          8.930736962257434e-06,
+          -1.090939528345353e-09
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 1,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": 0,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": true,
+        "observation_shoot_allowed": true,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                309.5055236816406,
+                401.80810546875
+              ],
+              [
+                1093.105712890625,
+                401.80810546875
+              ],
+              [
+                1093.105712890625,
+                727.3562622070312
+              ],
+              [
+                309.5055236816406,
+                727.3562622070312
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.29549998032278574,
+              8.930736962257434e-06,
+              -1.090939528345353e-09
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "center50",
+      "source_scene": "center50",
+      "face_plane_distance_m": 0.49999999999999994,
+      "core_plane_distance_m": 0.49549999999999994,
+      "corners": [
+        [
+          467.0284118652344,
+          467.25128173828125
+        ],
+        [
+          935.5828857421875,
+          467.25128173828125
+        ],
+        [
+          935.5828857421875,
+          661.9130859375
+        ],
+        [
+          467.0284118652344,
+          661.9130859375
+        ]
+      ],
+      "min_pixel": [
+        467.0284118652344,
+        467.25128173828125
+      ],
+      "max_pixel": [
+        935.5828857421875,
+        661.9130859375
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": true,
+        "should_shoot": true,
+        "direction": [
+          0.9999822506875768,
+          -8.163856521011892e-06,
+          0.005958040211304413
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          0.4954999397451681,
+          -4.045262214872475e-06,
+          -3.6799736268235606e-09
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 1,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": 0,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": true,
+        "observation_shoot_allowed": true,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                467.0284118652344,
+                467.25128173828125
+              ],
+              [
+                935.5828857421875,
+                467.25128173828125
+              ],
+              [
+                935.5828857421875,
+                661.9130859375
+              ],
+              [
+                467.0284118652344,
+                661.9130859375
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.4954999397451681,
+              -4.045262214872475e-06,
+              -3.6799736268235606e-09
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "right20mm",
+      "source_scene": "right20mm",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          285.0638122558594,
+          318.841796875
+        ],
+        [
+          1464.4739990234375,
+          319.9932861328125
+        ],
+        [
+          1464.4739990234375,
+          809.1710205078125
+        ],
+        [
+          285.0638122558594,
+          810.3225708007812
+        ]
+      ],
+      "min_pixel": [
+        285.0638122558594,
+        318.841796875
+      ],
+      "max_pixel": [
+        1464.4739990234375,
+        810.3225708007812
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": false,
+        "should_shoot": false,
+        "direction": [
+          null,
+          null,
+          null
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          null,
+          null,
+          null
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 0,
+          "accepted3d": 0,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 1
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": null,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": false,
+        "observation_shoot_allowed": false,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                285.0638122558594,
+                318.841796875
+              ],
+              [
+                1464.4739990234375,
+                319.9932861328125
+              ],
+              [
+                1464.4739990234375,
+                809.1710205078125
+              ],
+              [
+                285.0638122558594,
+                810.3225708007812
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.19549999999999823,
+              -0.020000015565146256,
+              -8.448977932215551e-10
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "left20mm",
+      "source_scene": "left20mm",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          -61.86271667480469,
+          319.9932861328125
+        ],
+        [
+          1117.5474853515625,
+          318.841796875
+        ],
+        [
+          1117.5474853515625,
+          810.3225708007812
+        ],
+        [
+          -61.86271667480469,
+          809.1710205078125
+        ]
+      ],
+      "min_pixel": [
+        -61.86271667480469,
+        318.841796875
+      ],
+      "max_pixel": [
+        1117.5474853515625,
+        810.3225708007812
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": false,
+        "should_shoot": false,
+        "direction": [
+          null,
+          null,
+          null
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          null,
+          null,
+          null
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 0,
+          "accepted3d": 0,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 1
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": null,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": false,
+        "observation_shoot_allowed": false,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                -61.86271667480469,
+                319.9932861328125
+              ],
+              [
+                1117.5474853515625,
+                318.841796875
+              ],
+              [
+                1117.5474853515625,
+                810.3225708007812
+              ],
+              [
+                -61.86271667480469,
+                809.1710205078125
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.19549999999999737,
+              0.02000000919260008,
+              -8.448979007744105e-10
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    },
+    {
+      "name": "pitch60",
+      "source_scene": "pitch60",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          427.7854309082031,
+          486.677001953125
+        ],
+        [
+          974.8258666992188,
+          486.677001953125
+        ],
+        [
+          1010.0147705078125,
+          604.9081420898438
+        ],
+        [
+          392.59649658203125,
+          604.9081420898438
+        ]
+      ],
+      "min_pixel": [
+        392.59649658203125,
+        486.677001953125
+      ],
+      "max_pixel": [
+        1010.0147705078125,
+        604.9081420898438
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": false,
+        "should_shoot": false,
+        "direction": [
+          null,
+          null,
+          null
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          null,
+          null,
+          null
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 0,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 0,
+        "target_age_s": null,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": false,
+        "observation_shoot_allowed": false,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                427.7854309082031,
+                486.677001953125
+              ],
+              [
+                974.8258666992188,
+                486.677001953125
+              ],
+              [
+                1010.0147705078125,
+                604.9081420898438
+              ],
+              [
+                392.59649658203125,
+                604.9081420898438
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": []
+      },
+      "exit": 0
+    },
+    {
+      "name": "yaw30",
+      "source_scene": "yaw30",
+      "face_plane_distance_m": 0.2,
+      "core_plane_distance_m": 0.1955,
+      "corners": [
+        [
+          211.58206176757812,
+          316.94189453125
+        ],
+        [
+          1104.68017578125,
+          380.52044677734375
+        ],
+        [
+          1104.68017578125,
+          748.6439208984375
+        ],
+        [
+          211.58206176757812,
+          812.2224731445312
+        ]
+      ],
+      "min_pixel": [
+        211.58206176757812,
+        316.94189453125
+      ],
+      "max_pixel": [
+        1104.68017578125,
+        812.2224731445312
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": true,
+        "should_shoot": true,
+        "direction": [
+          0.999913046528422,
+          -0.013187091500777466,
+          -7.334537302880177e-09
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          0.22747598871963765,
+          -0.0030000075385459212,
+          -1.668576213268069e-09
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 1,
+          "accepted3d": 1,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 0,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": 0,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": true,
+        "observation_shoot_allowed": true,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                211.58206176757812,
+                316.94189453125
+              ],
+              [
+                1104.68017578125,
+                380.52044677734375
+              ],
+              [
+                1104.68017578125,
+                748.6439208984375
+              ],
+              [
+                211.58206176757812,
+                812.2224731445312
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.22747598871963765,
+              -0.0030000075385459212,
+              -1.668576213268069e-09
+            ]
+          }
+        ]
+      },
+      "exit": 0
+    }
+  ],
+  "scope": "Fresh native process each. Ideal projected optical tips from actual rendered scene, no detector; paired actual image detections separately retained. Nominal 56mm endpoints vs capsule core axis54.7mm mismatch explicitly retained. No guessed real camera pose."
+}

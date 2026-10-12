@@ -1,0 +1,25 @@
+--- @WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/armor_detection.cpp
++++ armor_detection_trace.cpp
+@@ -93,10 +93,12 @@
+             auto boxes          = std::vector<cv::Rect> { };
+ 
+             const auto* data = tensor.data<precision_type>();
++            float diagnostic_max=-1.f; result_type diagnostic_top{};
+             for (std::size_t row = 0; row < rows; row++) {
+                 auto line = result_type { };
+                 line.unsafe_from(std::span { data + row * cols, cols });
+                 line.confidence() = util::sigmoid(line.confidence());
++                if(line.confidence()>diagnostic_max){diagnostic_max=line.confidence();diagnostic_top=line;}
+ 
+                 if (line.confidence() > min_confidence) {
+                     parsed_results.push_back(line);
+@@ -107,6 +109,9 @@
+ 
+             auto kept_points = std::vector<int> { };
+             cv::dnn::NMSBoxes(boxes, scores, score_threshold, nms_threshold, kept_points);
++            const auto diagnostic_armor=cast_to_armor_result(diagnostic_top);
++            std::fprintf(stderr,"[NEAR20_DETECTOR] rows=%zu cols=%zu max_conf=%.9g min_conf=%.9g score_threshold=%.9g above_min=%zu nms_kept=%zu top_genre=%d top_color=%d scale=%.9g roi_x=%.9g roi_y=%.9g top_corners=[%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g,%.9g]\n",rows,cols,diagnostic_max,min_confidence,score_threshold,parsed_results.size(),kept_points.size(),static_cast<int>(diagnostic_armor.genre),static_cast<int>(diagnostic_armor.color),adapt_scaling,roi_offset.x,roi_offset.y,diagnostic_armor.tl.x,diagnostic_armor.tl.y,diagnostic_armor.tr.x,diagnostic_armor.tr.y,diagnostic_armor.br.x,diagnostic_armor.br.y,diagnostic_armor.bl.x,diagnostic_armor.bl.y);
++
+ 
+             auto final_result = Armor2ds { };
+             final_result.reserve(kept_points.size());

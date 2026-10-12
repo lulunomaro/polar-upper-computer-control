@@ -1,0 +1,68 @@
+--- original/main.cpp
++++ near20/main.cpp
+@@ -90,7 +90,7 @@
+         {
+             std::ifstream mode("./tracking_mode",std::ios::binary);
+             runtime_mode_contents=std::string(std::istreambuf_iterator<char>(mode),{});
+-            if (runtime_mode_contents!="multi_ekf\n") throw std::runtime_error("Candidate benchmark requires exact tracking_mode contents multi_ekf\\n");
++            if (runtime_mode_contents!="single\n") throw std::runtime_error("Candidate benchmark requires exact tracking_mode contents single\\n");
+         }
+         tracker=std::make_unique<Tracker>(cfg["tracker"], "./tracking_mode");
+ #else
+@@ -124,7 +124,7 @@
+ #endif
+         bool detector_executed=false, frame_accepted=false, completed=false;
+         [[maybe_unused]] bool observed_now=false;
+-        std::string stats="null";
++        std::string stats="null"; std::string diag2d="[]",diag3d="[]";
+         std::size_t pose_estimated3d=0;
+         [[maybe_unused]] std::size_t raw2d=0;
+         double result_exposure=kNaN;
+@@ -175,10 +175,23 @@
+                 if (team!="red" && team!="blue") throw std::runtime_error("own_team must be red or blue");
+                 const auto enemy=team=="red" ? CampColor::BLUE : CampColor::RED;
+                 detector.update_detect_color(enemy); tracker->update_track_color(enemy);
+-                auto detections=detector.detect(image); detector_executed=true; ++inference_calls;
++                decltype(detector.detect(image)) detections{};
++                if (request["diagnostic_armors"]) {
++                    for (const auto& raw : request["diagnostic_armors"]) {
++                        Armor2d a{}; a.genre=static_cast<DeviceId>(raw["genre"].as<int>());a.color=static_cast<ArmorColor>(raw["color"].as<int>());a.confidence=raw["confidence"].as<float>();
++                        auto c=raw["corners"].as<std::array<std::array<float,2>,4>>();
++                        a.tl={c[0][0],c[0][1]};a.tr={c[1][0],c[1][1]};a.br={c[2][0],c[2][1]};a.bl={c[3][0],c[3][1]};detections.armors.push_back(a);
++                    }
++                } else { detections=detector.detect(image); detector_executed=true; ++inference_calls; }
++                std::ostringstream d2;d2<<"[";bool first2=true;
++                for (const auto& a:detections.armors) { if(!first2)d2<<",";first2=false;
++                    d2<<"{\"genre\":"<<static_cast<int>(a.genre)<<",\"color\":"<<static_cast<int>(a.color)<<",\"confidence\":"<<num(a.confidence)<<",\"corners\":[";
++                    bool fc=true;for(const auto& p:std::array{a.tl,a.tr,a.br,a.bl}) {if(!fc)d2<<",";fc=false;d2<<"["<<num(p.x)<<","<<num(p.y)<<"]";}d2<<"]}";}
++                d2<<"]";diag2d=d2.str();
+                 raw2d=detections.armors.size();
+                 estimator.update_camera_transform(iso);
+                 auto armors3d=estimator.estimate_armor(detections.armors,image); pose_estimated3d=armors3d.size();
++                std::ostringstream d3;d3<<"[";bool first3=true;for(const auto& a:armors3d){if(!first3)d3<<",";first3=false;d3<<"{\"id\":"<<a.id<<",\"translation\":"<<vec(a.translation)<<"}";}d3<<"]";diag3d=d3.str();
+                 tracker->update_camera(iso);
+ #ifdef REBUILD_CANDIDATE
+                 tracker->update_image_size(image.cols,image.rows);
+@@ -228,7 +241,7 @@
+ #endif
+         const double age=current ? std::chrono::duration<double>(Clock::now()-current->get_timestamp()).count() : kNaN;
+         std::ostringstream out;
+-        out << "{\"status\":\"ok\",\"runner_identity\":\"rmcs-sync-rebuild-v2\",\"time_s\":" << num(t) << ",\"clock_time_ns\":" << headless::nanoseconds_from_timestamp(Clock::now())
++        out << "{\"status\":\"ok\",\"runner_identity\":\"rmcs-near20-single-diagnostic-v1\",\"time_s\":" << num(t) << ",\"clock_time_ns\":" << headless::nanoseconds_from_timestamp(Clock::now())
+             << ",\"tracking\":" << (tracking?"true":"false") << ",\"should_shoot\":" << (shooting?"true":"false")
+             << ",\"direction\":" << vec(direction) << ",\"direction_frame\":\"world\",\"robot_center\":" << vec(center)
+             << ",\"detector_executed\":" << (detector_executed?"true":"false") << ",\"inference_calls\":" << inference_calls
+@@ -238,11 +251,11 @@
+ #ifdef REBUILD_CANDIDATE
+         out << ",\"completed_result_observed_now\":" << (observed_now?"true":"false")
+             << ",\"observation_shoot_allowed\":" << (results.shoot_allowed()?"true":"false")
+-            << ",\"runtime_mode_observed_config\":\"multi_ekf\",\"runtime_mode_state_api\":null";
++            << ",\"runtime_mode_observed_config\":\"single\",\"runtime_mode_state_api\":null";
+ #else
+         out << ",\"completed_result_observed_now\":null,\"observation_shoot_allowed\":null";
+ #endif
+-        return out.str()+"}";
++        return out.str()+",\"diagnostic_armors2d\":"+diag2d+",\"diagnostic_armors3d\":"+diag3d+"}";
+     }
+ };
+ }

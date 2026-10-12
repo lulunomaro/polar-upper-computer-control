@@ -1,0 +1,11 @@
+{
+  "scope": "One diagnostic wrapper TU, original production-identical PnP/tracker reused, single only; inputs explicitly distinguish ideal corner injection from real detector frames",
+  "files": {
+    "@WORKSPACE@/near20-single-simulation-v1/main.cpp": "3f670b8b1ce2885c7ca3af60bec79e63bd2cdcbf7a4f99ba11fb501d80f5a673",
+    "@WORKSPACE@/near20-single-simulation-v1/config.yaml": "0d3b47083e5803de8bbe584eb490bf75940fc45082d546ea4f8d5760566a727e",
+    "@WORKSPACE@/near20-single-simulation-v1/executor.yaml": "b7d09fb0631e23e9a54187dcfd6517950d1aa8bdb4278c80fd58ef1ec5270e6a",
+    "@WORKSPACE@/near20-single-simulation-v1/tracking_mode": "f9ea4b8413f7b84383d16b6fdf36872439f9d7223623480c0eebfba0e5291ded",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/tracker.cpp": "2a70d1f9a252a2f1169a916b3da48b13a9058f7bc1e7f76e763bbc764ff66981",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/pnp_solution.cpp": "537f97231dfbaba8c1c51ddbee2b2d1bbf780c2735740d381018b34cfcb05934"
+  }
+}

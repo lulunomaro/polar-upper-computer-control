@@ -1,0 +1,20 @@
+[
+  {
+    "name": "center20",
+    "exit": 0,
+    "stdout_byte_exact_original": true,
+    "trace": "[NEAR20_DETECTOR] rows=25200 cols=22 max_conf=0.0414622687 min_conf=0.5 score_threshold=0.699999988 above_min=0 nms_kept=0 top_genre=4 top_color=2 scale=0.444444448 roi_x=0 roi_y=0 top_corners=[158.214844,192.646484,545.785156,192.646484,539.957031,321.900391,152.386719,319.353516]"
+  },
+  {
+    "name": "center30",
+    "exit": 0,
+    "stdout_byte_exact_original": true,
+    "trace": "[NEAR20_DETECTOR] rows=25200 cols=22 max_conf=0.269710124 min_conf=0.5 score_threshold=0.699999988 above_min=0 nms_kept=0 top_genre=4 top_color=2 scale=0.444444448 roi_x=0 roi_y=0 top_corners=[179.53125,211.175781,464.09375,210.648438,463.1875,293.792969,178.625,303.460938]"
+  },
+  {
+    "name": "center50",
+    "exit": 0,
+    "stdout_byte_exact_original": true,
+    "trace": "[NEAR20_DETECTOR] rows=25200 cols=22 max_conf=0.771843493 min_conf=0.5 score_threshold=0.699999988 above_min=2 nms_kept=1 top_genre=4 top_color=2 scale=0.444444448 roi_x=0 roi_y=0 top_corners=[215.359375,219.873047,411.53125,232.661133,406.6875,285,209.0625,277.617188]"
+  }
+]

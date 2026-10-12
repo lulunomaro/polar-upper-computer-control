@@ -1,0 +1,1070 @@
+{
+  "camera": {
+    "name": "rmcs_config_KD_assumed_1440x1080_v1_overscan64_v2",
+    "render_resolution": [
+      1568,
+      1208
+    ],
+    "overscan_pixels": 64,
+    "resolution": [
+      1440,
+      1080
+    ],
+    "K": [
+      [
+        1722.231837421459,
+        0.0,
+        701.3056440882832
+      ],
+      [
+        0.0,
+        1724.876404292754,
+        564.5821718351237
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion": [
+      -0.064232403853946,
+      -0.087667493884102,
+      0.0,
+      0.0,
+      0.792381808294582
+    ],
+    "ideal_render_K": [
+      [
+        1724.876404292754,
+        0.0,
+        783.5
+      ],
+      [
+        0.0,
+        1724.876404292754,
+        603.5
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "ideal_render_fovy_degrees": 38.597447888301296,
+    "source_repository": "lulunomaro/polar-upper-computer-control",
+    "source_commit": "fafe897dfffd5989789871225d7ca5d551b0674f",
+    "source_path": "sentry-rmcs/autaim/autoaim_config.yaml",
+    "source_git_blob": "4e63337a47c929d977f2af45807780ce976e27f5",
+    "calibration_resolution_association": "ASSUMED; absent from source YAML",
+    "optical_model": "ideal centered MuJoCo render then source-configured Brown-Conrady lens warp",
+    "exposure_us_configured": 2000,
+    "exposure_blur_modeled": false,
+    "gain": null,
+    "binning": null,
+    "sensor_roi": null
+  },
+  "cases": [
+    {
+      "name": "d0.20_x-0.020_p15",
+      "d": 0.2,
+      "x": -0.02,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2009975124224178,
+      "normal_plane_distance_m": 0.19318516525781368,
+      "corners": [
+        [
+          -18.56259536743164,
+          341.7319030761719
+        ],
+        [
+          1094.20703125,
+          340.5253601074219
+        ],
+        [
+          1123.4560546875,
+          805.318603515625
+        ],
+        [
+          -72.79698944091797,
+          804.2218017578125
+        ]
+      ],
+      "min_corner_depth_m": 0.19275306673712944,
+      "projected_width_px": 1196.2530517578125,
+      "inside_image": false,
+      "inside_tracker_margin": false,
+      "raw_ippe_branches": [
+        {
+          "z": 0.2000000118894526,
+          "backdot": 0.9611321196225091,
+          "odom_pitch_deg": 14.999998890420105,
+          "pitch_gate": true,
+          "error": 7.851465852581896e-06
+        },
+        {
+          "z": 0.19904654592851606,
+          "backdot": 0.9561970414821492,
+          "odom_pitch_deg": -14.999999199290844,
+          "pitch_gate": true,
+          "error": 31.2705020904541
+        }
+      ]
+    },
+    {
+      "name": "d0.20_x+0.000_p15",
+      "d": 0.2,
+      "x": 0,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.19318516525781368,
+      "corners": [
+        [
+          144.7290496826172,
+          341.2304382324219
+        ],
+        [
+          1257.8822021484375,
+          341.2304382324219
+        ],
+        [
+          1299.20556640625,
+          804.5167846679688
+        ],
+        [
+          103.40570068359375,
+          804.5167846679688
+        ]
+      ],
+      "min_corner_depth_m": 0.19275306673712944,
+      "projected_width_px": 1195.7998046875,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000001262972175,
+          "backdot": 0.9659258342914834,
+          "odom_pitch_deg": 14.999998071901649,
+          "pitch_gate": true,
+          "error": 1.4404791727429256e-05
+        },
+        {
+          "z": 0.1990234080756819,
+          "backdot": 0.9633332348214343,
+          "odom_pitch_deg": -14.999998383861094,
+          "pitch_gate": true,
+          "error": 29.482419967651367
+        }
+      ]
+    },
+    {
+      "name": "d0.20_x+0.020_p15",
+      "d": 0.2,
+      "x": 0.02,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2009975124224178,
+      "normal_plane_distance_m": 0.19318516525781368,
+      "corners": [
+        [
+          308.40423583984375,
+          340.5253601074219
+        ],
+        [
+          1421.173828125,
+          341.7319030761719
+        ],
+        [
+          1475.4083251953125,
+          804.2218017578125
+        ],
+        [
+          279.1551818847656,
+          805.318603515625
+        ]
+      ],
+      "min_corner_depth_m": 0.19275306673712944,
+      "projected_width_px": 1196.253173828125,
+      "inside_image": false,
+      "inside_tracker_margin": false,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000000459906742,
+          "backdot": 0.9611320683191512,
+          "odom_pitch_deg": 15.000006515578896,
+          "pitch_gate": true,
+          "error": 2.071812195936218e-05
+        },
+        {
+          "z": 0.19904653646962941,
+          "backdot": 0.9561969807400954,
+          "odom_pitch_deg": -15.000007828286636,
+          "pitch_gate": true,
+          "error": 31.270536422729492
+        }
+      ]
+    },
+    {
+      "name": "d0.30_x-0.020_p15",
+      "d": 0.3,
+      "x": -0.02,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.30066592756745814,
+      "normal_plane_distance_m": 0.2897777478867205,
+      "corners": [
+        [
+          213.70208740234375,
+          413.6343078613281
+        ],
+        [
+          967.0026245117188,
+          413.06524658203125
+        ],
+        [
+          980.096435546875,
+          723.5660400390625
+        ],
+        [
+          189.83921813964844,
+          722.9172973632812
+        ]
+      ],
+      "min_corner_depth_m": 0.2927530667371294,
+      "projected_width_px": 790.2572021484375,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.30000000204588556,
+          "backdot": 0.9637864345699619,
+          "odom_pitch_deg": 14.999999249170004,
+          "pitch_gate": true,
+          "error": 9.050335393112618e-06
+        },
+        {
+          "z": 0.2993554209072326,
+          "backdot": 0.9622077561521377,
+          "odom_pitch_deg": -14.999998577328087,
+          "pitch_gate": true,
+          "error": 13.439090728759766
+        }
+      ]
+    },
+    {
+      "name": "d0.30_x+0.000_p15",
+      "d": 0.3,
+      "x": 0,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.3,
+      "normal_plane_distance_m": 0.2897777478867205,
+      "corners": [
+        [
+          324.3560485839844,
+          413.31396484375
+        ],
+        [
+          1078.2552490234375,
+          413.31396484375
+        ],
+        [
+          1096.7679443359375,
+          723.2794189453125
+        ],
+        [
+          305.8433837890625,
+          723.2794189453125
+        ]
+      ],
+      "min_corner_depth_m": 0.2927530667371294,
+      "projected_width_px": 790.924560546875,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.2999999998035271,
+          "backdot": 0.9659257016584495,
+          "odom_pitch_deg": 15.000026930665301,
+          "pitch_gate": true,
+          "error": 1.3434076208795886e-05
+        },
+        {
+          "z": 0.2993485194393954,
+          "backdot": 0.9647873308005946,
+          "odom_pitch_deg": -15.000027921129345,
+          "pitch_gate": true,
+          "error": 13.146830558776855
+        }
+      ]
+    },
+    {
+      "name": "d0.30_x+0.020_p15",
+      "d": 0.3,
+      "x": 0.02,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.30066592756745814,
+      "normal_plane_distance_m": 0.2897777478867205,
+      "corners": [
+        [
+          435.6086730957031,
+          413.06524658203125
+        ],
+        [
+          1188.9091796875,
+          413.6343078613281
+        ],
+        [
+          1212.7720947265625,
+          722.9172973632812
+        ],
+        [
+          422.51483154296875,
+          723.5660400390625
+        ]
+      ],
+      "min_corner_depth_m": 0.2927530667371294,
+      "projected_width_px": 790.2572631835938,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.3000000095515752,
+          "backdot": 0.9637864683121307,
+          "odom_pitch_deg": 14.999993737462619,
+          "pitch_gate": true,
+          "error": 1.5672645531594753e-05
+        },
+        {
+          "z": 0.29935542816932026,
+          "backdot": 0.9622077903147134,
+          "odom_pitch_deg": -14.999993240022569,
+          "pitch_gate": true,
+          "error": 13.43910026550293
+        }
+      ]
+    },
+    {
+      "name": "d0.50_x-0.020_p15",
+      "d": 0.5,
+      "x": -0.02,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.5003998401278722,
+      "normal_plane_distance_m": 0.48296291314453416,
+      "corners": [
+        [
+          404.8625793457031,
+          472.81201171875
+        ],
+        [
+          862.4581909179688,
+          472.6829833984375
+        ],
+        [
+          867.1907348632812,
+          659.18017578125
+        ],
+        [
+          396.18310546875,
+          659.0392456054688
+        ]
+      ],
+      "min_corner_depth_m": 0.49275306673712943,
+      "projected_width_px": 471.00762939453125,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.5000000068339422,
+          "backdot": 0.9651540632484634,
+          "odom_pitch_deg": 14.999986699199985,
+          "pitch_gate": true,
+          "error": 8.478350537188817e-06
+        },
+        {
+          "z": 0.49961048878302594,
+          "backdot": 0.9646912423736602,
+          "odom_pitch_deg": -14.999986497177495,
+          "pitch_gate": true,
+          "error": 4.790457248687744
+        }
+      ]
+    },
+    {
+      "name": "d0.50_x+0.000_p15",
+      "d": 0.5,
+      "x": 0,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.5,
+      "normal_plane_distance_m": 0.48296291314453416,
+      "corners": [
+        [
+          472.43548583984375,
+          472.7375793457031
+        ],
+        [
+          930.17578125,
+          472.7375793457031
+        ],
+        [
+          936.888427734375,
+          659.1205444335938
+        ],
+        [
+          465.72283935546875,
+          659.1205444335938
+        ]
+      ],
+      "min_corner_depth_m": 0.49275306673712943,
+      "projected_width_px": 471.16558837890625,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.5000000595287313,
+          "backdot": 0.9659260573266377,
+          "odom_pitch_deg": 14.999949401473398,
+          "pitch_gate": true,
+          "error": 9.22878462006338e-06
+        },
+        {
+          "z": 0.49960904659251937,
+          "backdot": 0.9655187966984139,
+          "odom_pitch_deg": -14.999948875390798,
+          "pitch_gate": true,
+          "error": 4.753912448883057
+        }
+      ]
+    },
+    {
+      "name": "d0.50_x+0.020_p15",
+      "d": 0.5,
+      "x": 0.02,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.5003998401278722,
+      "normal_plane_distance_m": 0.48296291314453416,
+      "corners": [
+        [
+          540.153076171875,
+          472.6829833984375
+        ],
+        [
+          997.7487182617188,
+          472.81201171875
+        ],
+        [
+          1006.4281616210938,
+          659.0392456054688
+        ],
+        [
+          535.4205322265625,
+          659.18017578125
+        ]
+      ],
+      "min_corner_depth_m": 0.49275306673712943,
+      "projected_width_px": 471.00762939453125,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.5000000024200247,
+          "backdot": 0.9651540594074909,
+          "odom_pitch_deg": 14.999988710209516,
+          "pitch_gate": true,
+          "error": 8.115436685329769e-06
+        },
+        {
+          "z": 0.4996104854297354,
+          "backdot": 0.9646912398490666,
+          "odom_pitch_deg": -14.999988250791558,
+          "pitch_gate": true,
+          "error": 4.790452003479004
+        }
+      ]
+    },
+    {
+      "name": "d0.20_x-0.015_p15",
+      "d": 0.2,
+      "x": -0.015,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2005617112013158,
+      "normal_plane_distance_m": 0.19318516525781368,
+      "corners": [
+        [
+          22.369775772094727,
+          341.665283203125
+        ],
+        [
+          1135.240478515625,
+          340.6928405761719
+        ],
+        [
+          1167.5052490234375,
+          805.1185302734375
+        ],
+        [
+          -28.436384201049805,
+          804.180419921875
+        ]
+      ],
+      "min_corner_depth_m": 0.19275306673712944,
+      "projected_width_px": 1195.941650390625,
+      "inside_image": false,
+      "inside_tracker_margin": false,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000000567153536,
+          "backdot": 0.9632205826971295,
+          "odom_pitch_deg": 14.999993875526632,
+          "pitch_gate": true,
+          "error": 2.3062018954078667e-05
+        },
+        {
+          "z": 0.19903647391001464,
+          "backdot": 0.9592958628568933,
+          "odom_pitch_deg": -14.999993688768381,
+          "pitch_gate": true,
+          "error": 30.495187759399414
+        }
+      ]
+    },
+    {
+      "name": "d0.20_x+0.015_p15",
+      "d": 0.2,
+      "x": 0.015,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2005617112013158,
+      "normal_plane_distance_m": 0.19318516525781368,
+      "corners": [
+        [
+          267.37078857421875,
+          340.6928405761719
+        ],
+        [
+          1380.241455078125,
+          341.665283203125
+        ],
+        [
+          1431.0477294921875,
+          804.180419921875
+        ],
+        [
+          235.10606384277344,
+          805.1185302734375
+        ]
+      ],
+      "min_corner_depth_m": 0.19275306673712944,
+      "projected_width_px": 1195.941650390625,
+      "inside_image": true,
+      "inside_tracker_margin": false,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000000017820183,
+          "backdot": 0.9632205255936725,
+          "odom_pitch_deg": 14.999999644247044,
+          "pitch_gate": true,
+          "error": 4.258300759829581e-05
+        },
+        {
+          "z": 0.1990364669682085,
+          "backdot": 0.9592957948657408,
+          "odom_pitch_deg": -15.000000137842392,
+          "pitch_gate": true,
+          "error": 30.495210647583008
+        }
+      ]
+    },
+    {
+      "name": "d0.20_yaw-30",
+      "d": 0.2,
+      "x": 0,
+      "pitch": 15,
+      "yaw": -30,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.1673032607475616,
+      "corners": [
+        [
+          309.56658935546875,
+          371.0643005371094
+        ],
+        [
+          1315.3914794921875,
+          296.63800048828125
+        ],
+        [
+          1286.43896484375,
+          853.63623046875
+        ],
+        [
+          234.02915954589844,
+          768.468994140625
+        ]
+      ],
+      "min_corner_depth_m": 0.15997397169482364,
+      "projected_width_px": 1081.3623046875,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000000210742488,
+          "backdot": 0.836516237845291,
+          "odom_pitch_deg": 14.999996659167987,
+          "pitch_gate": true,
+          "error": 1.592063927091658e-05
+        },
+        {
+          "z": 0.18644445179378552,
+          "backdot": 0.779409695086443,
+          "odom_pitch_deg": -14.99999630123186,
+          "pitch_gate": true,
+          "error": 65.00360870361328
+        }
+      ]
+    },
+    {
+      "name": "d0.20_yaw+30",
+      "d": 0.2,
+      "x": 0,
+      "pitch": 15,
+      "yaw": 30,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.1673032607475616,
+      "corners": [
+        [
+          87.21978759765625,
+          296.63800048828125
+        ],
+        [
+          1093.044677734375,
+          371.0643005371094
+        ],
+        [
+          1168.5821533203125,
+          768.468994140625
+        ],
+        [
+          116.17231750488281,
+          853.63623046875
+        ]
+      ],
+      "min_corner_depth_m": 0.15997397169482364,
+      "projected_width_px": 1081.3623046875,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.19999999104228758,
+          "backdot": 0.836516189033805,
+          "odom_pitch_deg": 15.00000911999742,
+          "pitch_gate": true,
+          "error": 1.5173169231275097e-05
+        },
+        {
+          "z": 0.1864444404517665,
+          "backdot": 0.7794096427883255,
+          "odom_pitch_deg": -15.000009334951242,
+          "pitch_gate": true,
+          "error": 65.00361633300781
+        }
+      ]
+    },
+    {
+      "name": "d0.20_pitch-60",
+      "d": 0.2,
+      "x": 0,
+      "pitch": -60,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.10000000000000003,
+      "corners": [
+        [
+          45.85638427734375,
+          428.4283752441406
+        ],
+        [
+          1356.7548828125,
+          428.4283752441406
+        ],
+        [
+          1216.500244140625,
+          671.6014404296875
+        ],
+        [
+          186.1110382080078,
+          671.6014404296875
+        ]
+      ],
+      "min_corner_depth_m": 0.17575128869403572,
+      "projected_width_px": 1310.8984375,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000001392513886,
+          "backdot": 0.500000073076999,
+          "odom_pitch_deg": -59.99999528278003,
+          "pitch_gate": false,
+          "error": 1.126058486988768e-05
+        },
+        {
+          "z": 0.18864259520115967,
+          "backdot": 0.48455535083930185,
+          "odom_pitch_deg": 59.99999511062286,
+          "pitch_gate": false,
+          "error": 108.52498626708984
+        }
+      ]
+    },
+    {
+      "name": "d0.20_pitch-30",
+      "d": 0.2,
+      "x": 0,
+      "pitch": -30,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.17320508075688776,
+      "corners": [
+        [
+          81.85486602783203,
+          341.7088623046875
+        ],
+        [
+          1320.7564697265625,
+          341.7088623046875
+        ],
+        [
+          1240.6226806640625,
+          758.6240234375
+        ],
+        [
+          161.98861694335938,
+          758.6240234375
+        ]
+      ],
+      "min_corner_depth_m": 0.186,
+      "projected_width_px": 1238.901611328125,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.19999999840218782,
+          "backdot": 0.8660253585127259,
+          "odom_pitch_deg": -30.000004862154206,
+          "pitch_gate": false,
+          "error": 1.2270274055481423e-05
+        },
+        {
+          "z": 0.1963199999263161,
+          "backdot": 0.8572895178296936,
+          "odom_pitch_deg": 30.000005678311744,
+          "pitch_gate": true,
+          "error": 58.33602523803711
+        }
+      ]
+    },
+    {
+      "name": "d0.20_pitch+0",
+      "d": 0.2,
+      "x": 0,
+      "pitch": 0,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.2,
+      "corners": [
+        [
+          124.84915924072266,
+          325.09228515625
+        ],
+        [
+          1277.7620849609375,
+          325.09228515625
+        ],
+        [
+          1277.7620849609375,
+          804.072021484375
+        ],
+        [
+          124.84915924072266,
+          804.072021484375
+        ]
+      ],
+      "min_corner_depth_m": 0.2,
+      "projected_width_px": 1152.9129638671875,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.2000000053218434,
+          "backdot": 0.9999999508428222,
+          "odom_pitch_deg": -8.537736124275432e-07,
+          "pitch_gate": true,
+          "error": 0.016058824956417084
+        },
+        {
+          "z": 0.2000000053218433,
+          "backdot": 0.9999999508417577,
+          "odom_pitch_deg": -8.537736124257526e-07,
+          "pitch_gate": true,
+          "error": 0.016060350462794304
+        }
+      ]
+    },
+    {
+      "name": "d0.20_pitch+55",
+      "d": 0.2,
+      "x": 0,
+      "pitch": 55,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.11471528727020924,
+      "corners": [
+        [
+          183.1510009765625,
+          441.109375
+        ],
+        [
+          1219.4603271484375,
+          441.109375
+        ],
+        [
+          1351.9033203125,
+          719.6152954101562
+        ],
+        [
+          50.70795440673828,
+          719.6152954101562
+        ]
+      ],
+      "min_corner_depth_m": 0.17706374275990824,
+      "projected_width_px": 1301.1953125,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000000519452382,
+          "backdot": 0.57357643821623,
+          "odom_pitch_deg": 55.00000037475402,
+          "pitch_gate": false,
+          "error": 1.3933060472481884e-05
+        },
+        {
+          "z": 0.1898863081520506,
+          "backdot": 0.5577787359042593,
+          "odom_pitch_deg": -54.999999142564974,
+          "pitch_gate": false,
+          "error": 101.43287658691406
+        }
+      ]
+    },
+    {
+      "name": "d0.20_pitch+60",
+      "d": 0.2,
+      "x": 0,
+      "pitch": 60,
+      "yaw": 0,
+      "camera_pitch": 0,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.10000000000000003,
+      "corners": [
+        [
+          186.1110382080078,
+          457.56292724609375
+        ],
+        [
+          1216.500244140625,
+          457.56292724609375
+        ],
+        [
+          1356.7548828125,
+          700.7359619140625
+        ],
+        [
+          45.85638427734375,
+          700.7359619140625
+        ]
+      ],
+      "min_corner_depth_m": 0.17575128869403572,
+      "projected_width_px": 1310.8984375,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000001418308913,
+          "backdot": 0.5000000072026171,
+          "odom_pitch_deg": 59.99999979063099,
+          "pitch_gate": false,
+          "error": 1.1479054592200555e-05
+        },
+        {
+          "z": 0.1886425949044216,
+          "backdot": 0.4845552863204448,
+          "odom_pitch_deg": -59.999999275637215,
+          "pitch_gate": false,
+          "error": 108.52498626708984
+        }
+      ]
+    },
+    {
+      "name": "d0.20_same2d_cameraPitch-60",
+      "d": 0.2,
+      "x": 0,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": -60,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.19318516525781368,
+      "corners": [
+        [
+          144.7290496826172,
+          341.2304382324219
+        ],
+        [
+          1257.8822021484375,
+          341.2304382324219
+        ],
+        [
+          1299.20556640625,
+          804.5167846679688
+        ],
+        [
+          103.40570068359375,
+          804.5167846679688
+        ]
+      ],
+      "min_corner_depth_m": 0.19275306673712944,
+      "projected_width_px": 1195.7998046875,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000001262972175,
+          "backdot": 0.9659258342914834,
+          "odom_pitch_deg": -45.0000019280968,
+          "pitch_gate": false,
+          "error": 1.4404791727429256e-05
+        },
+        {
+          "z": 0.1990234080756819,
+          "backdot": 0.9633332348214343,
+          "odom_pitch_deg": -74.99999838385749,
+          "pitch_gate": false,
+          "error": 29.482419967651367
+        }
+      ]
+    },
+    {
+      "name": "d0.20_same2d_cameraPitch+60",
+      "d": 0.2,
+      "x": 0,
+      "pitch": 15,
+      "yaw": 0,
+      "camera_pitch": 60,
+      "unit": "metre",
+      "distance_definition": "board centre optical Z; centred case lens-to-plane normal distance differs by cos(pitch/yaw), frontal-normal case exact .20m; actual measured test plane angle unknown",
+      "center_ray_m": 0.2,
+      "normal_plane_distance_m": 0.19318516525781368,
+      "corners": [
+        [
+          144.7290496826172,
+          341.2304382324219
+        ],
+        [
+          1257.8822021484375,
+          341.2304382324219
+        ],
+        [
+          1299.20556640625,
+          804.5167846679688
+        ],
+        [
+          103.40570068359375,
+          804.5167846679688
+        ]
+      ],
+      "min_corner_depth_m": 0.19275306673712944,
+      "projected_width_px": 1195.7998046875,
+      "inside_image": true,
+      "inside_tracker_margin": true,
+      "raw_ippe_branches": [
+        {
+          "z": 0.20000001262972175,
+          "backdot": 0.9659258342914834,
+          "odom_pitch_deg": 74.99999807189741,
+          "pitch_gate": false,
+          "error": 1.4404791727429256e-05
+        },
+        {
+          "z": 0.1990234080756819,
+          "backdot": 0.9633332348214343,
+          "odom_pitch_deg": 45.00000161613758,
+          "pitch_gate": true,
+          "error": 29.482419967651367
+        }
+      ]
+    }
+  ],
+  "unit_note": "Synthetic corners, no detector; original PnP/tracker then run. No GT enters runtime except explicit manufactured measurement."
+}
