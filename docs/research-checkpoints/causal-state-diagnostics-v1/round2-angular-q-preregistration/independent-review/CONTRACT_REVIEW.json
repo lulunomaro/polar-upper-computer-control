@@ -1,0 +1,18 @@
+{
+  "status": "PASS_LIMITED_PREREGISTERED_NUMERIC_COMPARISON_CONTRACT",
+  "original_preregistration_sha256": "0a61c0daf3f5ba388a1c00c03fb12ffd73af975d8d881a5db819a685af9345e9",
+  "evaluator_rev02_sha256": "a40195200d8aad070266b59fbd58dfe77a93a7827bc86d261b90466b68589be1",
+  "build_inputs": 54,
+  "baseline_candidate_object_differences": [
+    [
+      "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/on.o",
+      "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/candidate.o"
+    ]
+  ],
+  "q_helper_independently_passed": true,
+  "lifecycle_author_passed": 90,
+  "no_candidate_performance_read_by_reviewer": true,
+  "absolute_physical_phase_promotion_blocked": true,
+  "promotion_blocker": "Case04 physical plate identity unverified; no proxy metric may replace this gate",
+  "comparison_allowed": "Registered numeric evidence only; baseline full identity gate required per stream; no retuning"
+}

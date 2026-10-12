@@ -1,0 +1,6 @@
+{
+  "property_stdout": "PASS angular Q properties checks=71, qtheta=0.0023333333333333331 rad^2/s qomega=8 rad^2/s^3\n",
+  "model_lifecycle_exit": 0,
+  "model_lifecycle_stdout": "PASS existing Robot lifecycle checks=90\n",
+  "scope": "Existing fixture/geometry has old sanitizer instrumentation; candidate model is native non-sanitized object, not full sanitizer coverage"
+}

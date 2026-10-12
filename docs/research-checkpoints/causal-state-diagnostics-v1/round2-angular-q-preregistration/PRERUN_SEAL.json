@@ -1,0 +1,18 @@
+{
+  "scope": "Exact three actors/config/all7 immutable input streams sealed before any candidate trajectory run. Review approved REV02 semantics.",
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/replay_all.py": "f19526169a9b361605f84cec83bb4bda656f39960da38c8d3f4c74891e6e5595",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/INPUTS.json": "b4997e1848a9320bb0b0d3d093bb716dfd5866df5a7bcca0cc2891e3752b53c1",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/PREREGISTRATION_SEAL.json": "0a61c0daf3f5ba388a1c00c03fb12ffd73af975d8d881a5db819a685af9345e9",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/EVALUATION_SEAL_REV02.json": "a40195200d8aad070266b59fbd58dfe77a93a7827bc86d261b90466b68589be1",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/BUILD_MANIFEST.json": "a749f3a87a7ae0945502001b82a4c019d4288b2cb03e8270e7e9e48dad0930b0",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/UNIT_RESULT.json": "92b3080677e202c5a235b9ce3f3f95686b450ba33a3369f01827d1b62079f004",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/bin/t2": "94246296459c2952a12ffa5d79fe0158e4a86be9e8febd0cf59011f5d908d100",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/bin/t3b": "d782e2e82f4a52c7644597aed697a72046f4284d21b9205153e21e52b869e287",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/bin/candidate": "0270274c54b1c9f5d4b954eddbb76e7515bccf7b3a223c7480eb0f783e93693c",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_spec.json": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_executor.yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+    "/workspace/scratch/8fc313400f06/autoaim-covariance-symmetry-fix-v1/replay_baseline/responses.jsonl": "23aa5095fc5ea08bf20b39dc8b4279dd7c6534113545a6a9d84f2723da8472de"
+  }
+}
