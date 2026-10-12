@@ -1,0 +1,33 @@
+{
+  "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94",
+  "bidirectional_motor_tests_passed": true,
+  "inverted_board_compensation": "Rx(pi), body gyro/accel rotated consistently",
+  "full_extrinsics_verified": false,
+  "maximum_run_seconds": 600,
+  "proof": [
+    {
+      "session": "commission_both_braking_20261012",
+      "axis": "yaw",
+      "goal_deg": 10.0,
+      "end_deg": 8.876950977455452
+    },
+    {
+      "session": "commission_both_braking_20261012",
+      "axis": "pitch",
+      "goal_deg": 10.0,
+      "end_deg": 9.228514474414348
+    },
+    {
+      "session": "commission_both_braking_reverse_20261012",
+      "axis": "yaw",
+      "goal_deg": -10.0,
+      "end_deg": -8.876950977455452
+    },
+    {
+      "session": "commission_both_braking_reverse_20261012",
+      "axis": "pitch",
+      "goal_deg": -10.0,
+      "end_deg": -8.876950977455452
+    }
+  ]
+}

@@ -15,6 +15,7 @@ from sentry_msgs.msg import BoardStatus, DjiMotorStateArray, GimbalState, ImuSam
 import yaml
 
 from model import Calibration, SERIAL, zero_request
+from gimbal_settings import Settings
 
 DATA = Path(os.environ.get("AXIS_CALIBRATION_DATA", "/data/current_board/axis_calibration"))
 TEMPLATE = Path(os.environ.get("AXIS_CALIBRATION_TEMPLATE", "/axis/template.yaml"))
@@ -49,6 +50,12 @@ class API(BaseHTTPRequestHandler):
 
     def do_GET(self):
         with LOCK:
+            if self.path == '/settings':
+                try:
+                    self.reply(200, Settings(DATA, atomic_write).read())
+                except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
+                    self.reply(503, {'ok': False, 'message': str(exc)})
+                return
             if self.path == "/state":
                 state = CAL.status()
                 state["saved"] = LAST_SAVED
@@ -64,6 +71,17 @@ class API(BaseHTTPRequestHandler):
 
     def do_POST(self):
         global LAST_SAVED
+        if self.path == '/settings':
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 0 < size <= 2048:
+                    raise ValueError('请求长度无效。')
+                values = json.loads(self.rfile.read(size))
+                with LOCK:
+                    self.reply(200, Settings(DATA, atomic_write).apply(values))
+            except (ValueError, KeyError, TypeError, OSError, RuntimeError) as exc:
+                self.reply(409, {'ok': False, 'message': str(exc)})
+            return
         if self.path != "/action":
             self.reply(404, {"ok": False, "error": "unknown endpoint"})
             return

@@ -1,0 +1,36 @@
+[
+  {
+    "axis": "yaw",
+    "generation": "1",
+    "frames": 38,
+    "accepted": true,
+    "encoder_span_rad": 0.16413593292236328,
+    "image_motion_per_encoder_rad_px": [
+      251.09645704785788,
+      0.716556367431152
+    ],
+    "fit_r2": 0.8905692051130691,
+    "image_residual_rms_px": 1.746976625065384,
+    "predicted_image_shift_px": 41.214119046879155,
+    "apparent_arrival_delay_s": 0.3,
+    "delay_search_at_boundary": true,
+    "reason": "fit accepted"
+  },
+  {
+    "axis": "yaw",
+    "generation": "2",
+    "frames": 61,
+    "accepted": false,
+    "encoder_span_rad": 0.16413593292236328,
+    "image_motion_per_encoder_rad_px": [
+      -1987.405727681557,
+      47.93496049331497
+    ],
+    "fit_r2": 0.028984207587474664,
+    "image_residual_rms_px": 1.8400179356099358,
+    "predicted_image_shift_px": 326.2995631719774,
+    "apparent_arrival_delay_s": 0.13,
+    "delay_search_at_boundary": false,
+    "reason": "image/encoder agreement insufficient"
+  }
+]

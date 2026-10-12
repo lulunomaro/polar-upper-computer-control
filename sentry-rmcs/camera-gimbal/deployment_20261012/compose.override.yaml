@@ -15,8 +15,8 @@ services:
     command:
       - >-
         source /opt/ros/jazzy/setup.bash && source /opt/sentry_ws/install/setup.bash &&
-        exec python3 /preview_bridge.py --yaw-limit 0.2617993877991494
-        --pitch-limit 0.2617993877991494
+        exec python3 /preview_bridge.py --yaw-limit 0.7526050629986486
+        --pitch-limit 0.7618089477259624 --loss-coast-rate 0.4
   vision:
     image: polarbear/rmcs-autaim:079a7fe-20261012
     volumes:

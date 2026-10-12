@@ -1,0 +1,14 @@
+{
+  "complete": false,
+  "pid_updated": false,
+  "cap_equivalent": 0.03,
+  "reference_step_rad": -0.17453292519943295,
+  "hold_seconds": 3.0,
+  "settle_seconds": 0.6,
+  "motion_limit_rad": 0.1832595714594046,
+  "ramp_seconds": 3.4906585039886586,
+  "steps": [],
+  "camera_quality_gates_motion": false,
+  "error": "CAN1 ID 1 feedback missing/stale",
+  "outputs_off_confirmed": true
+}

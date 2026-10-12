@@ -1,0 +1,25 @@
+{
+  "complete": false,
+  "pid_updated": false,
+  "cap_equivalent": 0.1,
+  "reference_step_rad": -0.17453292519943295,
+  "hold_seconds": 4.0,
+  "settle_seconds": 0.6,
+  "motion_limit_rad": 0.1832595714594046,
+  "ramp_seconds": 1.1635528346628863,
+  "steps": [
+    {
+      "axis": "yaw",
+      "start_monotonic_s": 11844.02434642,
+      "baseline_angle": -2.28409743309021,
+      "angle_kp": 4.0,
+      "velocity_kp": 0.4,
+      "velocity_ki_per_cycle": 0.001,
+      "velocity_max_iout": 0.01,
+      "end_monotonic_s": 11850.395541275,
+      "aborted": true
+    }
+  ],
+  "camera_quality_gates_motion": false,
+  "error": "('rc_reference_max_lead_rad', 'rc_yaw_angle_max_out', 'max_abs_feedback_vel')"
+}

@@ -1,0 +1,26 @@
+{
+  "complete": false,
+  "pid_updated": false,
+  "cap_equivalent": 0.1,
+  "reference_step_rad": 0.17453292519943295,
+  "hold_seconds": 4.0,
+  "settle_seconds": 0.6,
+  "motion_limit_rad": 0.1832595714594046,
+  "ramp_seconds": 0.8,
+  "steps": [
+    {
+      "axis": "yaw",
+      "start_monotonic_s": 12444.097990004,
+      "baseline_angle": -2.2933013439178467,
+      "angle_kp": 4.0,
+      "velocity_kp": 0.4,
+      "velocity_ki_per_cycle": 0.001,
+      "velocity_max_iout": 0.01,
+      "end_monotonic_s": 12445.818751358,
+      "aborted": true
+    }
+  ],
+  "camera_quality_gates_motion": false,
+  "error": "CAN1 ID 1: displacement 0.18331/0.18326 rad, raw speed 0.41888/1.0 rad/s exceeds probe guard",
+  "outputs_off_confirmed": true
+}

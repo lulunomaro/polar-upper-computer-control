@@ -1,0 +1,37 @@
+{
+  "note": "Decoded arrival timestamps; not exposure time. Encoder-only probe, optical calibration separate.",
+  "segments": [
+    {
+      "reference_id": "1",
+      "frames": 55,
+      "accepted": true,
+      "encoder_span_rad": 0.16566991806030273,
+      "image_motion_per_encoder_rad_px": [
+        -8.594474041851687,
+        -465.6228194311179
+      ],
+      "fit_r2": 0.9673171233848452,
+      "image_residual_rms_px": 1.7841465896131457,
+      "predicted_image_shift_px": 77.15283390837568,
+      "apparent_arrival_delay_s": 0.3,
+      "delay_search_at_boundary": true,
+      "reason": "fit accepted"
+    },
+    {
+      "reference_id": "2",
+      "frames": 52,
+      "accepted": false,
+      "encoder_span_rad": 0.16566991806030273,
+      "image_motion_per_encoder_rad_px": [
+        -32.57793417294462,
+        -2824.8947250373453
+      ],
+      "fit_r2": 0.25923463609432207,
+      "image_residual_rms_px": 0.8533987789175965,
+      "predicted_image_shift_px": 468.0311979447474,
+      "apparent_arrival_delay_s": 0.29,
+      "delay_search_at_boundary": false,
+      "reason": "image/encoder agreement insufficient"
+    }
+  ]
+}

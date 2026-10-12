@@ -1,0 +1,40 @@
+{
+  "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94",
+  "settings": {
+    "ok": true,
+    "max_torque": 0.1,
+    "yaw_speed": 0.8,
+    "pitch_speed": 0.8,
+    "torque_max": 0.1,
+    "torque_min": 0.02,
+    "speed_min": 0.05,
+    "speed_max": 1.0,
+    "units": "drive_equivalent_and_rad_per_sec",
+    "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94"
+  },
+  "python_settings_calibration_tests": {
+    "tests": 20,
+    "failures": 0
+  },
+  "python_motion_abort_tests": {
+    "tests": 8,
+    "failures": 0
+  },
+  "isolated_controller_cpp_tests": {
+    "tests": 43,
+    "failures": 0
+  },
+  "actual_http_post_checks": [
+    "changed runtime to .09/.75/.65",
+    "saved YAML SHA256 matches metadata",
+    "mechanical reference and bounds unchanged",
+    "output and signs remain disabled",
+    "out-of-range .13 rejected with HTTP409",
+    "restored .10/.80/.80"
+  ],
+  "performance_test": false,
+  "runtime_binaries": [
+    "14ec9d8f35cc3351552bf5eec17f76dfce855fe03a6e822164a1bd89650fc22a  /opt/sentry_ws/install/lib/sentry_control/gimbal_controller_node",
+    "8c469ac4cf8cc8a73ef08a3bbad10c8232009ed2030f1bda909cba77db8b2dd3  /opt/sentry_ws/install/lib/sentry_bridge/sentry_bridge_node"
+  ]
+}

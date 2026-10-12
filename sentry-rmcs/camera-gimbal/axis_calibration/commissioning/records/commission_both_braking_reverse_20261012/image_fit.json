@@ -1,0 +1,26 @@
+[
+  {
+    "axis": "pitch",
+    "generation": "1",
+    "frames": 1,
+    "accepted": false,
+    "reason": "insufficient samples"
+  },
+  {
+    "axis": "pitch",
+    "generation": "2",
+    "frames": 46,
+    "accepted": false,
+    "encoder_span_rad": 0.15493202209472656,
+    "image_motion_per_encoder_rad_px": [
+      -7.243893121792274,
+      -222.42916595465024
+    ],
+    "fit_r2": 0.14893797689355315,
+    "image_residual_rms_px": 0.050885764127292864,
+    "predicted_image_shift_px": 34.479670869454765,
+    "apparent_arrival_delay_s": 0.11,
+    "delay_search_at_boundary": false,
+    "reason": "image/encoder agreement insufficient"
+  }
+]

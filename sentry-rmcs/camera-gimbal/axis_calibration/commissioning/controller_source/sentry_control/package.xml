@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>sentry_control</name>
+  <version>0.1.0</version>
+  <description>
+    PolarBear RM sentry 上位机控制层：姿态解算 / 底盘 / 云台 / 射击。
+    这些逻辑原来跑在 C 板的 StandardRobotpp 固件里，现在全部搬到 NUC。
+  </description>
+  <maintainer email="dev@polarbear.local">PolarBear E-Control</maintainer>
+  <license>GPL-3.0-or-later</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sentry_msgs</depend>
+  <depend>rcl_interfaces</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

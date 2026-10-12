@@ -1,0 +1,51 @@
+[
+  {
+    "axis": "yaw",
+    "generation": "2",
+    "frames": 4,
+    "accepted": false,
+    "reason": "insufficient samples"
+  },
+  {
+    "axis": "yaw",
+    "generation": "3",
+    "frames": 1,
+    "accepted": false,
+    "reason": "insufficient samples"
+  },
+  {
+    "axis": "yaw",
+    "generation": "4",
+    "frames": 1,
+    "accepted": false,
+    "reason": "insufficient samples"
+  },
+  {
+    "axis": "yaw",
+    "generation": "5",
+    "frames": 6,
+    "accepted": false,
+    "reason": "insufficient samples"
+  },
+  {
+    "axis": "yaw",
+    "generation": "6",
+    "frames": 17,
+    "accepted": false,
+    "reason": "insufficient samples"
+  },
+  {
+    "axis": "pitch",
+    "generation": "10",
+    "frames": 3,
+    "accepted": false,
+    "reason": "insufficient samples"
+  },
+  {
+    "axis": "pitch",
+    "generation": "9",
+    "frames": 1,
+    "accepted": false,
+    "reason": "insufficient samples"
+  }
+]

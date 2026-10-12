@@ -1,0 +1,83 @@
+<section class="card full" id="camera-gimbal-settings">
+  <div class="tag">CAMERA GIMBAL</div><h2>小云台 · 出力与转速</h2>
+  <p>热更新并保存，启停仍由视频页按钮控制。参数仅用于这套小云台。</p>
+  <div class="field"><label for="gset-torque">扭矩上限（驱动等效值）</label>
+    <div class="input-row">
+      <button type="button" data-gset="torque" data-delta="-0.01">−0.01</button>
+      <input id="gset-torque" type="number" min="0.02" max="0.10" step="0.01" value="0.10" inputmode="decimal">
+      <button type="button" data-gset="torque" data-delta="0.01">+0.01</button>
+      <span class="unit" id="gset-torque-range">0.02–0.10</span>
+    </div><small class="unit">GM6020 当前使用电压控制，此值不是实测 N·m。</small>
+  </div>
+  <div class="field"><label for="gset-yaw">Yaw · 左右转速上限</label>
+    <div class="input-row">
+      <button type="button" data-gset="yaw" data-delta="-0.1">−0.1</button>
+      <input id="gset-yaw" type="number" min="0.05" max="1" step="0.05" value="0.8" inputmode="decimal">
+      <button type="button" data-gset="yaw" data-delta="0.1">+0.1</button>
+      <span class="unit">rad/s · <span id="gset-yaw-deg">45.8</span> °/s</span>
+    </div>
+  </div>
+  <div class="field"><label for="gset-pitch">Pitch · 上下转速上限</label>
+    <div class="input-row">
+      <button type="button" data-gset="pitch" data-delta="-0.1">−0.1</button>
+      <input id="gset-pitch" type="number" min="0.05" max="1" step="0.05" value="0.8" inputmode="decimal">
+      <button type="button" data-gset="pitch" data-delta="0.1">+0.1</button>
+      <span class="unit">rad/s · <span id="gset-pitch-deg">45.8</span> °/s</span>
+    </div>
+  </div>
+  <div class="row"><button class="primary" type="button" id="gset-save">热更新并保存</button>
+    <button type="button" id="gset-refresh">重新读取运行值</button>
+    <span id="gset-status" class="status" aria-live="polite">正在读取小云台参数…</span>
+  </div>
+</section>
+<script>
+(() => {
+  const card = document.getElementById('camera-gimbal-settings');
+  const input = name => document.getElementById('gset-' + name);
+  let busy = false, dirty = false;
+  const status = (text, tone='') => { input('status').textContent=text; input('status').dataset.tone=tone; };
+  const degrees = () => ['yaw','pitch'].forEach(axis => {
+    input(axis+'-deg').textContent = Number.isFinite(Number(input(axis).value)) ? (Number(input(axis).value)*180/Math.PI).toFixed(1) : '—';
+  });
+  const display = data => {
+    input('torque').max = data.torque_max;
+    input('torque-range').textContent = `${data.torque_min}–${data.torque_max}`;
+    if (!dirty) {
+      input('torque').value = Number(data.max_torque).toFixed(2);
+      input('yaw').value = Number(data.yaw_speed).toFixed(2);
+      input('pitch').value = Number(data.pitch_speed).toFixed(2);
+      degrees();
+    }
+  };
+  async function request(payload) {
+    if (busy) return;
+    busy=true;
+    card.querySelectorAll('button').forEach(button => button.disabled=true);
+    status(payload ? '正在热更新并保存…' : '正在读取…');
+    try {
+      const response=await fetch('/api/gimbal-settings', payload ? {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload), signal:AbortSignal.timeout(6000)
+      } : {cache:'no-store', signal:AbortSignal.timeout(6000)});
+      const data=await response.json();
+      if (!response.ok || !data.ok) throw new Error(data.message || data.error || '请求失败');
+      if (payload) dirty=false;
+      display(data);
+      status(payload ? '已热更新并保存' : '已读取当前执行值', 'ok');
+    } catch(error) { status(error.message, 'error'); }
+    finally { busy=false; card.querySelectorAll('button').forEach(button => button.disabled=false); }
+  }
+  ['torque','yaw','pitch'].forEach(name => input(name).addEventListener('input', () => {dirty=true;degrees();}));
+  card.querySelectorAll('[data-gset]').forEach(button => button.addEventListener('click', () => {
+    if(busy) return;
+    const field=input(button.dataset.gset);
+    field.value=Math.max(Number(field.min),Math.min(Number(field.max),Math.round((Number(field.value)+Number(button.dataset.delta))*100)/100));
+    dirty=true;degrees();
+  }));
+  input('save').addEventListener('click', () => {
+    if(!['torque','yaw','pitch'].every(name => input(name).reportValidity())) return;
+    request({max_torque:Number(input('torque').value),yaw_speed:Number(input('yaw').value),pitch_speed:Number(input('pitch').value)});
+  });
+  input('refresh').addEventListener('click', () => {if(!busy){dirty=false;request();}});
+  request();
+})();
+</script>

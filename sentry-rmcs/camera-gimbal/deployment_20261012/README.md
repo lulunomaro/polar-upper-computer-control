@@ -52,3 +52,14 @@ bash camera-gimbal/deployment_20261012/start.sh
 `camera-gimbal/deployments/079a7fe-20261012/`。
 原 `aa_cam` 容器及回退镜像 `polarbear/rmcs-autaim:pre-079a-20261012` 保留，
 不要直接启动它们驱动这块小云台。
+
+## 后续更新：当前板轴测试与网页调参
+
+两轴正反 10°动作已通过，用户实际报告网页能跟随。倒置 C 板的 Rx(pi)
+补偿已启用，完整相机外参仍未验证。以上初始部署验证记录保留其原始结论。
+
+网页新增出力与两轴转速控制：<http://10.24.5.100:18080/autoaim/settings>。
+当前默认出力 0.10（驱动等效值）、Yaw/Pitch 各 0.8 rad/s，可热更新并保存。
+机械范围仍使用实际标定结果；输出默认关闭。该更新只进入小云台安装目录。
+完整说明、实际控制源码快照和现场 CSV 见
+[当前板调试记录](../axis_calibration/commissioning/README.md)。

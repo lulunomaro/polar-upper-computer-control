@@ -1,0 +1,26 @@
+{
+  "complete": false,
+  "pid_updated": false,
+  "cap_equivalent": 0.03,
+  "reference_step_rad": -0.17453292519943295,
+  "hold_seconds": 3.0,
+  "settle_seconds": 0.6,
+  "motion_limit_rad": 0.1832595714594046,
+  "ramp_seconds": 3.4906585039886586,
+  "steps": [
+    {
+      "axis": "pitch",
+      "start_monotonic_s": 9314.907903546,
+      "baseline_angle": -0.49547579884529114,
+      "angle_kp": 2.0,
+      "velocity_kp": 0.25,
+      "velocity_ki_per_cycle": 0.0,
+      "velocity_max_iout": 0.0,
+      "end_monotonic_s": 9322.600679678,
+      "aborted": true
+    }
+  ],
+  "camera_quality_gates_motion": false,
+  "error": "No measurable motor response",
+  "outputs_off_confirmed": true
+}
