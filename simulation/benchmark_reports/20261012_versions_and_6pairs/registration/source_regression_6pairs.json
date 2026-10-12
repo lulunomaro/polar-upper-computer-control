@@ -1,0 +1,188 @@
+{
+  "schema": "portable-source-regression-heldout-plan-v1",
+  "registered_utc": "2026-10-12T01:50:30.207936+00:00",
+  "status": "registered_not_executed",
+  "purpose": "small regression check of baseline40f7 vs source079a7fe beyond used seed1729; not a general upstream superiority claim",
+  "common_environment": "timing-v4 geometry and40ms reference parameters unchanged; no new official CAD revision mixed",
+  "sources": [
+    "40f7af130d076bcabab98613bd66745f81c7f643",
+    "079a7fe29966fe467630f0c4ab8c3ed075edaad9"
+  ],
+  "pair_count": 6,
+  "algorithm_runs": 12,
+  "cases": [
+    {
+      "block": "nominal",
+      "distance_m": 2.5,
+      "motion": "p4pi",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "seed": 2027,
+      "initial_target_yaw_rad": -2.0068093498529795,
+      "dynamic_phase_rad": 3.50850615090175,
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "pair_id": "nominal_2.5m_p4pi_none_s2027",
+      "variant_order": [
+        "user_07pitch_rebuilt",
+        "upstream_4f434095_rebuilt"
+      ],
+      "case_sha256": "1cf72a1692b377a1c92baf1836a5cb8f9f45cfe43c454f2672779c3ade5c5292"
+    },
+    {
+      "block": "nominal",
+      "distance_m": 2.5,
+      "motion": "p4pi",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "seed": 4099,
+      "initial_target_yaw_rad": 0.4203956635363202,
+      "dynamic_phase_rad": 5.613091490947481,
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "pair_id": "nominal_2.5m_p4pi_none_s4099",
+      "variant_order": [
+        "upstream_4f434095_rebuilt",
+        "user_07pitch_rebuilt"
+      ],
+      "case_sha256": "5e244fa11f2127fdc9f2693fe6ba6e4e6573f2046127aa8c6459a08633950742"
+    },
+    {
+      "block": "nominal",
+      "distance_m": 5.0,
+      "motion": "p2pi",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "seed": 8191,
+      "initial_target_yaw_rad": 1.1319212770654685,
+      "dynamic_phase_rad": 3.37130667367376,
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "pair_id": "nominal_5m_p2pi_none_s8191",
+      "variant_order": [
+        "upstream_4f434095_rebuilt",
+        "user_07pitch_rebuilt"
+      ],
+      "case_sha256": "88aa4a9a3583ad7d7696d61dbfe0eec59b08423b487bb9cfecfa230817e7c5e8"
+    },
+    {
+      "block": "nominal",
+      "distance_m": 5.0,
+      "motion": "p2pi",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "seed": 65537,
+      "initial_target_yaw_rad": 2.621327238323185,
+      "dynamic_phase_rad": 2.023176497169664,
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "pair_id": "nominal_5m_p2pi_none_s65537",
+      "variant_order": [
+        "user_07pitch_rebuilt",
+        "upstream_4f434095_rebuilt"
+      ],
+      "case_sha256": "f819b783a5e1e721627042d3b2e9aba661ae3e5a393463baf9e3d313901d49bd"
+    },
+    {
+      "block": "nominal",
+      "distance_m": 3.5,
+      "motion": "n2pi",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "seed": 2027,
+      "initial_target_yaw_rad": -2.0068093498529795,
+      "dynamic_phase_rad": 3.50850615090175,
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "pair_id": "nominal_3.5m_n2pi_none_s2027",
+      "variant_order": [
+        "user_07pitch_rebuilt",
+        "upstream_4f434095_rebuilt"
+      ],
+      "case_sha256": "629f9963141983dee676c2017e72a57ffad1bea88f4eed916f13af3c22f64601"
+    },
+    {
+      "block": "nominal",
+      "distance_m": 3.5,
+      "motion": "n2pi",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "seed": 4099,
+      "initial_target_yaw_rad": 0.4203956635363202,
+      "dynamic_phase_rad": 5.613091490947481,
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "pair_id": "nominal_3.5m_n2pi_none_s4099",
+      "variant_order": [
+        "user_07pitch_rebuilt",
+        "upstream_4f434095_rebuilt"
+      ],
+      "case_sha256": "71abcdb33def4ab1110826ce4ab46225b4539b2772a6bc6a648e58645daa0fd5"
+    }
+  ],
+  "execution_order": "case list order; variant order alternate baseline/latest then latest/baseline across rows",
+  "safety_gate": "both source development diagnostics validated first; no full DR expansion; simulation perception remains unqualified",
+  "statistics": "all6 paired results with per-scenario individual values and min/max; no pooled bullet inference or statistical significance claim",
+  "post_result_changes": "any algorithm or fixture adjustment after reading these results requires separate version and these cases cease to be heldout",
+  "execution_status_note": "must be scheduled after current fixed-known-case diagnosis; present registration is not a claim these ran"
+}

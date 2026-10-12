@@ -1,0 +1,696 @@
+{
+  "independent_uid_auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27",
+  "independent_uid_audit_json_sha256": "8948d2ffffc67ec9bed0030efaacd162f8297a94fac4727ac6df0a70223f8898",
+  "actual_timing_pose_audit_json_sha256": "3cb78d29458dd0e288e57638f49436f6a37f18647e13153215da39472161673b",
+  "episodes": [
+    {
+      "pair_id": "nominal_2.5m_p4pi_none_s2027",
+      "variant": "candidate_latest_079a7fe",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 6.082578201,
+      "first_death_from_scoring_start_s": 4.082578201,
+      "full_window": {
+        "armor_contacts": 64,
+        "contact_reasons": {
+          "dead_target": 26,
+          "invulnerable_target": 22,
+          "non_armor_contact": 11,
+          "normal_speed_below_strict_threshold": 1,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 75,
+        "launched_at_dead_target": 27,
+        "launched_at_invulnerable_target": 32,
+        "resolved": 75,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 16,
+        "contact_reasons": {
+          "normal_speed_below_strict_threshold": 1,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 6.082578201,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 16,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 16,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "44ab0ea1971d62615efc9d89af86fdbeb824db92b94005fc2d5f3c463b02f856",
+        "case.json": "a393b9cfce1b9fb5e5b224a9e811c33788f1ea85e50ee0b5cbab498779c4674a",
+        "contacts.json.gz": "50f86e76520eab4d21fd6a464dbff0d7ad359b8e5c1f240ddcc2e6a55a824b02",
+        "environment.jsonl.gz": "6b670ebdb71d55a7b0ff975a08a35670ec0bdf35a2a653682971c8343d85a845",
+        "fire_attempts.json.gz": "9fbef2f53e3692bceefe062461b51efb1a1436b048e5a55661f96c39e2a63e02",
+        "fire_transport.json.gz": "2a860b4a8b807bd23a21e47f8fd7c849f6af3713e673379ba89f60a1a9a26a38",
+        "launches.json.gz": "1d74af3ad2f90ed0caf90bf65f17a06b386ba7626492e0c40da7cf7da433fd25",
+        "referee_events.json.gz": "bbc2dc3f703e7ab1e1bd665052dc4bf214bed8dde74c8bf3c01486fef4ee2216",
+        "resolutions.json.gz": "116ff9e1a98b1bcc43f8c8bd57af146d237144b9bc373998079ea9c847ac8794",
+        "scene.xml": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16"
+      }
+    },
+    {
+      "pair_id": "nominal_2.5m_p4pi_none_s2027",
+      "variant": "user_07pitch_rebuilt",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 7.332526558,
+      "first_death_from_scoring_start_s": 5.332526558,
+      "full_window": {
+        "armor_contacts": 46,
+        "contact_reasons": {
+          "dead_target": 11,
+          "invulnerable_target": 20,
+          "non_armor_contact": 22,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 68,
+        "launched_at_dead_target": 15,
+        "launched_at_invulnerable_target": 22,
+        "resolved": 68,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 15,
+        "contact_reasons": {
+          "non_armor_contact": 16,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 7.332526558,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 31,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 31,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "afd31ecf58f495cc672c344b980d4ececa371071d2cf842a91f7078cb74e09a1",
+        "case.json": "377407ee2f40fb313c5b5dbc59b1f8be9e7103b891655b3339037025cc566343",
+        "contacts.json.gz": "57151d992f4527a4e8d6d47567db704bd56b29a4115e8b942709ae187fcc7db7",
+        "environment.jsonl.gz": "2408fec484e802aeb60433bf40126443d76f640ec0189c96770924e69ec4de56",
+        "fire_attempts.json.gz": "102f3c16b1273620814ba6950fa0cb418494a743a1943dab65e557e9b8cf855e",
+        "fire_transport.json.gz": "11d5a67cb3bc41ffd5d4f7cb5cf578eac78dae6b2a13f3bd2609540c0aaf4d46",
+        "launches.json.gz": "a6a8ca64db29e8ee8b63bb6d2f3eafe3eddcb9b384550fd8b748f3e2233ec4f6",
+        "referee_events.json.gz": "1e35c08cc7ba0c30fe25d699673a07ead5fc832a56917234c7a2f8cb5b939534",
+        "resolutions.json.gz": "e1c98d8f41e68861af9ce65f4cd076d1f77964de9fbec1c4dac30a85d6b992e1",
+        "scene.xml": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16"
+      }
+    },
+    {
+      "pair_id": "nominal_2.5m_p4pi_none_s4099",
+      "variant": "candidate_latest_079a7fe",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 12.402847169,
+      "first_death_from_scoring_start_s": 10.402847169,
+      "full_window": {
+        "armor_contacts": 60,
+        "contact_reasons": {
+          "dead_target": 22,
+          "invulnerable_target": 18,
+          "non_armor_contact": 23,
+          "normal_speed_below_strict_threshold": 5,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 83,
+        "launched_at_dead_target": 25,
+        "launched_at_invulnerable_target": 23,
+        "resolved": 83,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 20,
+        "contact_reasons": {
+          "non_armor_contact": 15,
+          "normal_speed_below_strict_threshold": 5,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 12.402847169,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 35,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 35,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "ec6cc8eb8092b5e8fdc31decc001e8728d0395594d77b9517024e49d4953513b",
+        "case.json": "3366856e05c273ae7089571c34b4b7a26b3cb4230e09185ed3f98b081a190539",
+        "contacts.json.gz": "4681333ad32f8b0b2ea7660609d4f813406e04bbaf7be26c10e0116217b1d329",
+        "environment.jsonl.gz": "252210d31ed52b9f1001d1ab1aa03cc98a1aa3b805ae316af70f1eeaafdad357",
+        "fire_attempts.json.gz": "40d398929eae684704a1f7b7135b71d88b6ef9b54fb5300a800e7540eec80e43",
+        "fire_transport.json.gz": "c4d3316bc48109d25b30aef912437c7810ca95fa8a351689f6711557a465d088",
+        "launches.json.gz": "965903db74e641a810f5b6a7dd6b6aecea229053ef8f6dcee936f4691b0081d8",
+        "referee_events.json.gz": "e9f6365a26c3ab8082430642f755ebafab2b0f7b3f2908bdf5fa727572dc5c69",
+        "resolutions.json.gz": "500bd127aa875743a28ee24177c07a89dc6ef662ab98f03ef1121c6cd3faba93",
+        "scene.xml": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16"
+      }
+    },
+    {
+      "pair_id": "nominal_2.5m_p4pi_none_s4099",
+      "variant": "user_07pitch_rebuilt",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 12.902851839,
+      "first_death_from_scoring_start_s": 10.902851839,
+      "full_window": {
+        "armor_contacts": 58,
+        "contact_reasons": {
+          "dead_target": 22,
+          "invulnerable_target": 20,
+          "non_armor_contact": 22,
+          "normal_speed_below_strict_threshold": 1,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 80,
+        "launched_at_dead_target": 26,
+        "launched_at_invulnerable_target": 21,
+        "resolved": 80,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 16,
+        "contact_reasons": {
+          "non_armor_contact": 17,
+          "normal_speed_below_strict_threshold": 1,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 12.902851839,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 33,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 33,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "cffd3954143be3dcc600cb32f2b6580412d5405fb00dbd35241a91f23022e396",
+        "case.json": "a54b7982fa6d6bb577b4111144002327df3bdab7b5a1071097a12ba5940ddc94",
+        "contacts.json.gz": "8f164b236cc8b64bde980d427b5984c1c693de3b883f7a2df9aa1496d8d116f1",
+        "environment.jsonl.gz": "62568206a0f6bb4821360d5d08fb6a6474494157e44a59cd94b9d101aa64a531",
+        "fire_attempts.json.gz": "370e631899556d7d5c7b69e01c804d41bc2216ad99da7e8bf88dfcda84cab82b",
+        "fire_transport.json.gz": "759bb704fbf18607c21a8c73485eb7ebd1f7952032014e5aafe8ba318fd7debb",
+        "launches.json.gz": "ea3b8a347264a8b2e3659ca3892220ca187581c66494ec20107bcb04fe126886",
+        "referee_events.json.gz": "aa9eadf9a7533645d721e75f8add6cae09c36d367706b68b94adaa7fbcee132d",
+        "resolutions.json.gz": "b9f9e27120c8dbfb83c95fda158631f6f6804aa26ecf4a5db6d4707e21d474b8",
+        "scene.xml": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16"
+      }
+    },
+    {
+      "pair_id": "nominal_3.5m_n2pi_none_s2027",
+      "variant": "candidate_latest_079a7fe",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 6.897392608,
+      "first_death_from_scoring_start_s": 4.897392608,
+      "full_window": {
+        "armor_contacts": 36,
+        "contact_reasons": {
+          "dead_target": 4,
+          "invulnerable_target": 17,
+          "non_armor_contact": 28,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 2,
+        "launched": 64,
+        "launched_at_dead_target": 7,
+        "launched_at_invulnerable_target": 38,
+        "resolved": 64,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 15,
+        "contact_reasons": {
+          "non_armor_contact": 4,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 6.897392608,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 1,
+        "launched": 19,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 19,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "ebb3381be729116ca807ffaba25ad44335e8418ae89cc86f071c8f6a428cc8d8",
+        "case.json": "f3849948b55211d63a20410a4cc9028e4f35787b9dd2cf68bf6ae7273ee44e75",
+        "contacts.json.gz": "55f07578482f13702f3120266c40af686ef401b31d36e2838fe5d580f5b38049",
+        "environment.jsonl.gz": "3a88944c6630080d800129c773f0654846e22a14020e4adf164eee2ad639eb6a",
+        "fire_attempts.json.gz": "0c11021306e30e603dc45c2921779e9b39ccd9e991cae922d3773d668e1bdc68",
+        "fire_transport.json.gz": "4832f1c64fed1f186f6ae2c61580e5c782c0386bb5d7070ec081b94ec8d52630",
+        "launches.json.gz": "04053faf2f3007f51cd05dc2c30f11172143bcd60af8c85e50341358fa4d037a",
+        "referee_events.json.gz": "735ab0db8f7193ba506d09319ec51cb4809ca0524e896bbb8c05d108b84cdc1c",
+        "resolutions.json.gz": "86818bfd6ede1f8270cc226223f808ccedf952e58a3423c2b395483b93a7ef77",
+        "scene.xml": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85"
+      }
+    },
+    {
+      "pair_id": "nominal_3.5m_n2pi_none_s2027",
+      "variant": "user_07pitch_rebuilt",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 7.165391409,
+      "first_death_from_scoring_start_s": 5.165391409,
+      "full_window": {
+        "armor_contacts": 47,
+        "contact_reasons": {
+          "dead_target": 10,
+          "invulnerable_target": 22,
+          "non_armor_contact": 28,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 75,
+        "launched_at_dead_target": 13,
+        "launched_at_invulnerable_target": 43,
+        "resolved": 75,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 15,
+        "contact_reasons": {
+          "non_armor_contact": 4,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 7.165391409,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 1,
+        "launched": 19,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 19,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "cff88e1fd5d880d5aad50e43b16027569023a64444d35d3973f5ee080bb3cf89",
+        "case.json": "87c00fd0e1fc418abea37109488abc4c674046e73508d69279b8a36ab0c26617",
+        "contacts.json.gz": "eda501b93d9138631faa7d6bd4fdac0f59f2f134cdb3770ff12dff0a013eb902",
+        "environment.jsonl.gz": "fd661bb2fcc227f3b0ce87f3a73f61f94404914dcee7db7039553494f6d996db",
+        "fire_attempts.json.gz": "c7bcdb671e84c5d08943a3ead7517e33bde06b5848a3e6d414fef754156da67c",
+        "fire_transport.json.gz": "4616954f9794b062976b660990d92a05fbab5d3c9611e4e88a05de5e3ebb511c",
+        "launches.json.gz": "0854e15d29f145729d8a305df5d26b9bf015f0edf6f3f429428e07c952ecb93a",
+        "referee_events.json.gz": "ad04e0f1f650c56c10a9439f70266444a05eafd7fd161618cc2be4dada85762f",
+        "resolutions.json.gz": "ffe95b3eb9d70126176b0345719043a9813a7af5dce4ddcfc80a5fb2c66ec4d2",
+        "scene.xml": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85"
+      }
+    },
+    {
+      "pair_id": "nominal_3.5m_n2pi_none_s4099",
+      "variant": "candidate_latest_079a7fe",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 7.025251307,
+      "first_death_from_scoring_start_s": 5.025251307,
+      "full_window": {
+        "armor_contacts": 56,
+        "contact_reasons": {
+          "dead_target": 8,
+          "invulnerable_target": 33,
+          "non_armor_contact": 12,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 68,
+        "launched_at_dead_target": 11,
+        "launched_at_invulnerable_target": 39,
+        "resolved": 68,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 15,
+        "contact_reasons": {
+          "non_armor_contact": 3,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 7.025251307,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 1,
+        "launched": 18,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 18,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "2ddbb385fb4373c91b620cb602f304663fdb37fcf7c0646c0f29a187957d7961",
+        "case.json": "dc674a90d5e75e9011796657ae92ce11756b96dc9500e5cb7770e1c8e0f599b8",
+        "contacts.json.gz": "e7b208e6c381ed7f8dcfc74c0b259e0ad422e788783aa0c9bec8d51469f74b76",
+        "environment.jsonl.gz": "8cb482928aebb039ab7049e9270848ddaa130f14b7a449d3de3b64f7df1326fe",
+        "fire_attempts.json.gz": "00be13b413d9b699cb6fd969ba72e145019301777a5420047675bc873324f6c7",
+        "fire_transport.json.gz": "f3200e9db5f4ea83281d0d2248985796264887bade5f07aa62f94730e8cb1e73",
+        "launches.json.gz": "02c5cf826d6be7f328a5a7b3a47047487a3001e71945812af1f87a4fbaf12d51",
+        "referee_events.json.gz": "0411ad4ba5babcbae217f2838795ed12d7ad8eec891c4a2a841a6fb994fcda69",
+        "resolutions.json.gz": "afa6f2b68894de167f84b8c5bbe558c1f6cc7e976b557f34f392d4a3be2006c5",
+        "scene.xml": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85"
+      }
+    },
+    {
+      "pair_id": "nominal_3.5m_n2pi_none_s4099",
+      "variant": "user_07pitch_rebuilt",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 8.565389991,
+      "first_death_from_scoring_start_s": 6.565389991,
+      "full_window": {
+        "armor_contacts": 50,
+        "contact_reasons": {
+          "dead_target": 34,
+          "invulnerable_target": 1,
+          "non_armor_contact": 9,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 59,
+        "launched_at_dead_target": 38,
+        "launched_at_invulnerable_target": 1,
+        "resolved": 59,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 15,
+        "contact_reasons": {
+          "non_armor_contact": 5,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 8.565389991,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 20,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 20,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "75df1054478d01fb629661a16a12fa0dab0b01d1d940c07b0465f24c49d90b63",
+        "case.json": "8c6944e18a8ec953f229df769e124b6b4ea7f269120e62756356ca5d54441311",
+        "contacts.json.gz": "a5b32d31eaa68e2a34f416c6cbc8ba36e4261ff348b63eb14ea38814a8498eab",
+        "environment.jsonl.gz": "dfef8c5f9e793f7439e7e16461e3a5a6f705fd4021786545ce6c34dc6de77c23",
+        "fire_attempts.json.gz": "9214737a0e0d89753177717933a610a9172d3b7074cf76269f99875e8fcf06f5",
+        "fire_transport.json.gz": "09a51f9756f538f7181e2e99aee2db2d85421b7542f97266a0ebc3daa6d8e434",
+        "launches.json.gz": "0d4527339861eae6c9769d4af49c6c8c5162f6bd64c76c995c821136736c6c56",
+        "referee_events.json.gz": "5abb18dcbc4ea535083c96832d153794f499ebc61493d3870cc20ef68e4e4408",
+        "resolutions.json.gz": "33a5284b1f83ee46a3c5a868b8dfe9cc6706106d8f4a494373a06354abcff79a",
+        "scene.xml": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85"
+      }
+    },
+    {
+      "pair_id": "nominal_5m_p2pi_none_s65537",
+      "variant": "candidate_latest_079a7fe",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 12.783939613,
+      "first_death_from_scoring_start_s": 10.783939613,
+      "full_window": {
+        "armor_contacts": 25,
+        "contact_reasons": {
+          "armor_debounce": 1,
+          "dead_target": 1,
+          "invulnerable_target": 7,
+          "non_armor_contact": 14,
+          "normal_speed_below_strict_threshold": 1,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 39,
+        "launched_at_dead_target": 3,
+        "launched_at_invulnerable_target": 7,
+        "resolved": 39,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 17,
+        "contact_reasons": {
+          "armor_debounce": 1,
+          "non_armor_contact": 12,
+          "normal_speed_below_strict_threshold": 1,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 12.783939613,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 29,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 29,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "9f0c71e03bc0cc133888e271b36a1f7525e5589d47d24a0ca3472e91a679d3af",
+        "case.json": "b78deb910522fbac93fc3ab6a2e4d85df71a68e878e53f8aa0bc5e1bd1814e87",
+        "contacts.json.gz": "67b02ef03ddba0d7b9fc451b65f900e25a283200a736ab259b8cd75a6e7df24e",
+        "environment.jsonl.gz": "38b63fbb4c7d0215532c6c26f977ac60948163fa0a8512419fd6e8c988e62d52",
+        "fire_attempts.json.gz": "d552bef1af3d9560cdef38abf11874217f3caa0bb16b021b57447503e173c27f",
+        "fire_transport.json.gz": "e402f4773c69ef408f44225553ff3fed0eea97b2c4e5defc2ee40e37113861c7",
+        "launches.json.gz": "a5d2bca6e44ccc2b0691a3b886f62804d7db5d5f44b065b396823b2eabd2e77e",
+        "referee_events.json.gz": "fb79ba8c7b2c3f48fc8dc821adb281401a1481a2664adde521fadad4b7df260e",
+        "resolutions.json.gz": "f58c711b33df765b319d304a3801a764ef4aacaa2e0927fea442b5e0906f088e",
+        "scene.xml": "ed69f12da9f5dcadf9100104facaf6e36d1b0005b08b14f59fda325502d254ed"
+      }
+    },
+    {
+      "pair_id": "nominal_5m_p2pi_none_s65537",
+      "variant": "user_07pitch_rebuilt",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 9.794425949,
+      "first_death_from_scoring_start_s": 7.794425949000001,
+      "full_window": {
+        "armor_contacts": 34,
+        "contact_reasons": {
+          "armor_debounce": 1,
+          "dead_target": 2,
+          "invulnerable_target": 16,
+          "non_armor_contact": 34,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 1,
+        "launched": 68,
+        "launched_at_dead_target": 5,
+        "launched_at_invulnerable_target": 29,
+        "resolved": 68,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 16,
+        "contact_reasons": {
+          "armor_debounce": 1,
+          "non_armor_contact": 18,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 9.794425949,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 34,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 34,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "a19f8785e74a8dfbcc6b1e4072049c4fda1b12e62e287c7d32180f69964d1927",
+        "case.json": "6155a1317d969cefcaa20fd0f256f388e3ff1f0a31bb6c66826f8fec75b5cf9b",
+        "contacts.json.gz": "0f7bd0c6d25433dfa1902981dffb5f6ebd7ebd8933603477f835be9c64e49f5f",
+        "environment.jsonl.gz": "4162f9b76407b23c35a820c634a33027b5508e5148c93dfc86888c63b7494b7f",
+        "fire_attempts.json.gz": "cb3d9e6413d9287d9ef94ba3855d4cf3bbe67b62412ed82b81dd2e2ad17f1a9c",
+        "fire_transport.json.gz": "7c01cd62a48142d61a415c8907ea137437d520caaf60c8b078552bbd2b24c7ab",
+        "launches.json.gz": "890ffadd0ab4ad7d2aea77791e64707c3d27c44c94682fa142cf3a3af95473f1",
+        "referee_events.json.gz": "3cfb8e95326b425bd602c08248f22cc56ababb03659a2ffd70e3f763dfe3c1a3",
+        "resolutions.json.gz": "eb3a6dce91e6cd00aab3b57ae904057d5d747b9ea4476806e4fafb8140f4e3c1",
+        "scene.xml": "ed69f12da9f5dcadf9100104facaf6e36d1b0005b08b14f59fda325502d254ed"
+      }
+    },
+    {
+      "pair_id": "nominal_5m_p2pi_none_s8191",
+      "variant": "candidate_latest_079a7fe",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 17.513833748,
+      "first_death_from_scoring_start_s": 15.513833748,
+      "full_window": {
+        "armor_contacts": 19,
+        "contact_reasons": {
+          "armor_debounce": 2,
+          "dead_target": 2,
+          "non_armor_contact": 10,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 29,
+        "launched_at_dead_target": 2,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 29,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 18,
+        "contact_reasons": {
+          "armor_debounce": 2,
+          "dead_target": 1,
+          "non_armor_contact": 9,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 17.513833748,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 1,
+        "launched": 27,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 27,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "3497f35ecdc828b80ecfede4ac34a5cfb7a7b18fc913d82e9e39785b39c62c5e",
+        "case.json": "dc88b87cb55b4e09a872d2d03b844ac0f13530187eadede981a34e9d34f1fcfe",
+        "contacts.json.gz": "9731e95bbcb92ad643ec97918a42c0d13d0dd6e5cedca5359bcb3cf73e723583",
+        "environment.jsonl.gz": "e1a86af903e10091134e565415bd8c5996498c4395641e7880d56133c33204a1",
+        "fire_attempts.json.gz": "5ba37c160e11c85976753f2056bbeb5f6503900a8115757a749ead25960b1c13",
+        "fire_transport.json.gz": "ec7cb3ac249bd2fc3c5948b2f07f3a53d4e2d5c5b7ad80fec88d690614c90314",
+        "launches.json.gz": "7876f907055482d549397c8e96293f9768e2831df2aae830decb9b115c3d6d10",
+        "referee_events.json.gz": "c15c231b87a48208fc158afc92d63547572f8735f7c21100439382234b94fa07",
+        "resolutions.json.gz": "3e62b72e3ae0fca3f70ab5b23db2216f775d62de355849562faff58b234b935a",
+        "scene.xml": "ed69f12da9f5dcadf9100104facaf6e36d1b0005b08b14f59fda325502d254ed"
+      }
+    },
+    {
+      "pair_id": "nominal_5m_p2pi_none_s8191",
+      "variant": "user_07pitch_rebuilt",
+      "status": "independent_saved_record_checks_passed",
+      "summary_read_by_independent_auditor": false,
+      "environment_rows_verified": 2501,
+      "unresolved_UIDs": [],
+      "first_death_absolute_s": 8.514183891,
+      "first_death_from_scoring_start_s": 6.514183891,
+      "full_window": {
+        "armor_contacts": 42,
+        "contact_reasons": {
+          "armor_debounce": 1,
+          "invulnerable_target": 26,
+          "non_armor_contact": 19,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 22.0,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 1,
+        "launched": 61,
+        "launched_at_dead_target": 6,
+        "launched_at_invulnerable_target": 31,
+        "resolved": 61,
+        "start_s": 2.0
+      },
+      "first_life": {
+        "armor_contacts": 16,
+        "contact_reasons": {
+          "armor_debounce": 1,
+          "non_armor_contact": 8,
+          "valid_damage": 15
+        },
+        "effective_hits": 15,
+        "end_s": 8.514183891,
+        "hp_removed": 300.0,
+        "impacts_after_window_end": 0,
+        "launched": 24,
+        "launched_at_dead_target": 0,
+        "launched_at_invulnerable_target": 0,
+        "resolved": 24,
+        "start_s": 2.0
+      },
+      "event_file_sha256": {
+        "actor.jsonl.gz": "d83ea4ff517cefb08fd27a20ab0aaa8365e59056a51d84131e44962cf8664838",
+        "case.json": "2013089b40840355b1ed9550ef227045b62bef5b9b8bfba7dc22dbc8a6f89f31",
+        "contacts.json.gz": "40510fe4d2701860f8d0743fab41902354700645fc755c25ea621a4c18bcfdec",
+        "environment.jsonl.gz": "2357b528e97fb84d54591ec4caf4da33d4da7d1c46c4dc07e7e7eb4d37edc636",
+        "fire_attempts.json.gz": "0f6ff7fdd99556923bed73807d6acd675d09b26c59b9e17b68773dc18137ce6f",
+        "fire_transport.json.gz": "53cadb6273adff73c8ccd09043b5b86805a86118694dc4c1624408c8bce8df12",
+        "launches.json.gz": "58f1ea90bca053fe02a0d211833df5654d9e0b9f324ef5624e1363c9aab5f57f",
+        "referee_events.json.gz": "aefc03f88b345d5ab74efebc0bc4198013d773a085fa95f64ed484942f538529",
+        "resolutions.json.gz": "fae2d2fcd93f628a5268ec04eb6eef4b9145b651e89ada365ac76a000cf85a08",
+        "scene.xml": "ed69f12da9f5dcadf9100104facaf6e36d1b0005b08b14f59fda325502d254ed"
+      }
+    }
+  ],
+  "all_actual_fire_levels_released_exactly_40ms": true,
+  "all_12_nominal_source_fire_safety_flags_zero": true,
+  "scope": "Saved-record consistency and declared timing/UID rules only; does not certify synthetic perception or hardware."
+}
