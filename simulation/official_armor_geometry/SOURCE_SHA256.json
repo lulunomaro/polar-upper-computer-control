@@ -1,0 +1,13 @@
+{
+  ".gitignore": "a313c8c58f69931d2171044ae6a6c9a7393a4540cb38cf0b16f6439729e94985",
+  "README_zh.md": "3cf5f95af21f7c02e144f38246fa6df7a23f72388afb2bb77f9a9768858f151b",
+  "config/shape_registration.json": "ea5c9197d28a5e5e7684217ec95b3af107d9e56403df4921ebda86e5f25d4bfc",
+  "official_current_sources.json": "f2c6f58da6a1cc93fdd191b67d1e527951b6d0b1a51afa84a31cbcb2dcc6cd21",
+  "requirements-geometry.txt": "2bd888136a56190530a36ab73ec6a8b1956865110815dbe46aa81cb5df9f3877",
+  "semantic_dimensions.json": "6044f71c783613003382caa5b8b56cf6c1e7e34c3ebc1a9413d5da4c23809600",
+  "source/am02_official_shape.py": "faefe879f49447f504489aec02f7ea6f16fe6a8ad38c0211eb263528098f3fa1",
+  "source/export_private_meshes.py": "f744c22ab254de98e8c94ea646710a3251b96e7ed39a8bbb91ef0fbe78909ee2",
+  "source/fetch_official.py": "32b3b0b986c583c1bfe15c8a8094d40c9d06ece6e894027d1ed626554cad4c2f",
+  "source/measure_semantic_geometry.py": "093fff07a05ec9cb9c8e4df11d048a89a608a41d4d70ee04a9c7fec5f595f828",
+  "tests/test_shape.py": "f7d51774a9100957da9d35b22cb6a92775b6fe43e12506b954ca442f3dbbb2b0"
+}

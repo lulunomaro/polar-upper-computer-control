@@ -1,0 +1,50 @@
+[
+  {
+    "id": "AM02_hub_2019",
+    "landing_page": "https://bbs.robomaster.com/wiki/20204847/811816",
+    "url": "https://hz-rm-bbs-web-prod.oss-cn-hangzhou.aliyuncs.com/be2a04862db54079b0bdfa100f5a963d1761019143407/RoboMaster%20%E8%A3%85%E7%94%B2%E6%A8%A1%E5%9D%97%20AM02%202019.STEP",
+    "local": "AM02_hub_2019.STEP",
+    "name": "RoboMaster 装甲模块 AM02 2019.STEP",
+    "listed_release": "2022-02-28",
+    "page_updated": "2025-12-10T16:39:53.000+00:00",
+    "bytes": 5476473,
+    "md5": "2d15c261e2351e6371fe8cb57efb0104",
+    "sha256": "dcc2141c6a2928493f9f95ba00eb103ccd15354433f81b03dbba9f58e92e7e49"
+  },
+  {
+    "id": "AM12_hub_2019",
+    "landing_page": "https://bbs.robomaster.com/wiki/20204847/811817",
+    "url": "https://hz-rm-bbs-web-prod.oss-cn-hangzhou.aliyuncs.com/66d700a688cf4e769b1d35678d63c0481761019186033/RoboMaster%20%E8%A3%85%E7%94%B2%E6%A8%A1%E5%9D%97%20AM12%202019.STEP",
+    "local": "AM12_hub_2019.STEP",
+    "name": "RoboMaster 装甲模块 AM12 2019.STEP",
+    "listed_release": "2022-02-28",
+    "page_updated": "2025-12-10T16:39:53.000+00:00",
+    "bytes": 4931824,
+    "md5": "8f21917ed851118f72be8c1ea71dc2be",
+    "sha256": "3793c09fd458c0f590ce92e5004016ad3530b3f48176f7c6cc8930b36704ffca"
+  },
+  {
+    "id": "AH02_A_2019",
+    "landing_page": "https://bbs.robomaster.com/wiki/20204847/811821",
+    "url": "https://hz-rm-bbs-web-prod.oss-cn-hangzhou.aliyuncs.com/3cba0787759f43799e65f1aad6f2612f1758941699123/RoboMaster%20%E8%A3%85%E7%94%B2%E6%94%AF%E6%92%91%E6%9E%B6A%E5%9E%8B%202019.STEP",
+    "local": "AH02_A_2019.STEP",
+    "name": "RoboMaster 装甲支撑架A型 2019.STEP",
+    "listed_release": "2022-02-28",
+    "page_updated": "2025-12-10T16:39:53.000+00:00",
+    "bytes": 537427,
+    "md5": "37ee5b722dfc8cd80fe55073d57be501",
+    "sha256": "6a7c6b9dc7b9ddf14d7ff7e6164aced72c401b5ea3afab2a45064e5f662ca5b8"
+  },
+  {
+    "id": "AH01_B_2019",
+    "landing_page": "https://bbs.robomaster.com/wiki/20204847/811821",
+    "url": "https://hz-rm-bbs-web-prod.oss-cn-hangzhou.aliyuncs.com/7a875ca9d1a64f678fed5d073390bcd41758941638111/RoboMaster%20%E8%A3%85%E7%94%B2%E6%94%AF%E6%92%91%E6%9E%B6B%E5%9E%8B%202019.STEP",
+    "local": "AH01_B_2019.STEP",
+    "name": "RoboMaster 装甲支撑架B型 2019.STEP",
+    "listed_release": "2018-02",
+    "page_updated": "2025-12-10T16:39:53.000+00:00",
+    "bytes": 551068,
+    "md5": "864304118f102083f63d9a40bc50d676",
+    "sha256": "32a933f3de38d0ce49611b2aa423e3230b8cab85ba781f2efa3ed4c084f6fa84"
+  }
+]
