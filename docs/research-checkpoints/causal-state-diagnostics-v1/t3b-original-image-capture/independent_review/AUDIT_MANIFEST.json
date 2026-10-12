@@ -1,0 +1,12 @@
+{
+  "status": "PASS_BOUNDED_ORIGINAL_T3B_TRACE_AND_TEN_FAILURE_JOIN",
+  "source_freeze_sha256": "9dd241bda409a45a85aaa83f9ba0e1e8bbe8b174a3438d02390eaa03199abab8",
+  "files": {
+    "BUILD_GATE.json": "4c919db028ed552b9c7a54983350e690e50aa263bf6e9ac45bdd20e0a27bfedb",
+    "CAUSAL_JOIN_AUDIT.json": "e740fb01243eb237ef87c02983ab9fed409b15ee742b4047f41aaabe95f03668",
+    "OUTPUT_GATE.json": "e3b728d0f22825e4f924b29fbdc5d747e77dc87393020586fa4e9aa2c2c321c0",
+    "REVIEW.md": "1fed91bce7b3ce59d25c668fab198933e57f1f88924364f81c6858d2d5fd2035",
+    "verify.py": "8042b7946be7f894bc52f5babb3293e0486a32c0e7e9b791db476b4bfe0ae851",
+    "verify_join.py": "ed380b4a66359aaaa2310dc6abac7fa1b93150caec6b13ead49ebfce509e3b5c"
+  }
+}

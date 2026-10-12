@@ -1,0 +1,15 @@
+{
+  "status": "PASS_BOUNDED_TEN_FAILURE_ATTRIBUTION",
+  "source_freeze_sha256": "9dd241bda409a45a85aaa83f9ba0e1e8bbe8b174a3438d02390eaa03199abab8",
+  "frozen_files": 24,
+  "identical_fire_horizon": 2389,
+  "failures": 10,
+  "all_same_instance_basis": true,
+  "all_consecutive_commits": true,
+  "all_selected_original_candidate_zero": true,
+  "all_alpha_equals_current_correction_jump_over_dt": true,
+  "anchor_changes": 3,
+  "accepted_model_bar_changes": 6,
+  "physical_wrong_plate_proven": false,
+  "new_hitrate_or_algorithm_fix": false
+}
