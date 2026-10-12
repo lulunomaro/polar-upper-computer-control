@@ -1,0 +1,1290 @@
+{
+  "supplied_separately": true,
+  "external_file_count": 182,
+  "external_bytes": 307597044,
+  "model_source": {
+    "url": "https://raw.githubusercontent.com/Alliance-Algorithm/rmcs_auto_aim_v2/4f4340956a989b0d3ecd4fbd94b1e72a301293cd/models/shenzhen-0526.onnx",
+    "basis": "Exact fixed-commit URL from the frozen original dependency-download record; local bytes independently rehashed. Link availability was not freshly tested in this stage."
+  },
+  "openvino_source": {
+    "url": "https://storage.openvinotoolkit.org/repositories/openvino/packages/2025.4/linux/openvino_toolkit_ubuntu24_2025.4.0.20398.8fdad55727d_x86_64.tgz",
+    "sha256": "c57bc759a04bf316d66dc42d644433cf3bd590ad640933630a0616efb380a630",
+    "scope": "Original pinned OpenVINO archive reference only; it does not contain every system library listed below."
+  },
+  "files": [
+    {
+      "id": "model:0526",
+      "path": "@RUNTIME@/models/shenzhen-0526.onnx",
+      "sha256": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+      "bytes": 4359932,
+      "role": "external_model"
+    },
+    {
+      "id": "lib:ld-linux-x86-64.so.2",
+      "path": "@RUNTIME@/lib/ld-linux-x86-64.so.2",
+      "sha256": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+      "bytes": 225672,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libGLX.so.0",
+      "path": "@RUNTIME@/lib/libGLX.so.0",
+      "sha256": "6b9525981881bb388b8726c8862d2ac5c2484e81328738d924415692d873018c",
+      "bytes": 141744,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libGLdispatch.so.0",
+      "path": "@RUNTIME@/lib/libGLdispatch.so.0",
+      "sha256": "890baeef03fd73560a2fde85ebe9fb49ca3e90686923c5ee22101b28ec8ee7aa",
+      "bytes": 723248,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libIex-3_1.so.30",
+      "path": "@RUNTIME@/lib/libIex-3_1.so.30",
+      "sha256": "2d6c6e53067e7f9d67afc05a09441ff913fefe38ad076b45f6586b5d8c601699",
+      "bytes": 522408,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libIlmThread-3_1.so.30",
+      "path": "@RUNTIME@/lib/libIlmThread-3_1.so.30",
+      "sha256": "0c6fce3377c37563bab8a00498b0e68662ea0f14ffb700ed712df1128f2433ec",
+      "bytes": 47272,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libImath-3_1.so.29",
+      "path": "@RUNTIME@/lib/libImath-3_1.so.29",
+      "sha256": "dcf5400ee224af08e57cf2098476ab3c84db66512307343b22e2c087b0b9bea5",
+      "bytes": 313192,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libLerc.so.4",
+      "path": "@RUNTIME@/lib/libLerc.so.4",
+      "sha256": "b04bc6a13a8cda1d3f60b7e8b9b69e38f8a998b3364705168510285c29719bee",
+      "bytes": 579608,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libOpenEXR-3_1.so.30",
+      "path": "@RUNTIME@/lib/libOpenEXR-3_1.so.30",
+      "sha256": "a2c777b2c6fcddc4ffc271998bc1cfc0b411924ad5ea6ff8efc74019b9792dce",
+      "bytes": 3258664,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libSvtAv1Enc.so.2",
+      "path": "@RUNTIME@/lib/libSvtAv1Enc.so.2",
+      "sha256": "48713dd9caf08909462bad0274cc9d9b249ccf836a9be72fd731f8d8096c4d35",
+      "bytes": 7984736,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libX11.so.6",
+      "path": "@RUNTIME@/lib/libX11.so.6",
+      "sha256": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099",
+      "bytes": 1342984,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libXau.so.6",
+      "path": "@RUNTIME@/lib/libXau.so.6",
+      "sha256": "4275ec5b14bec21770c44447b3a52977e211c7ba08745008f3a1783878e091bb",
+      "bytes": 14472,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libXdmcp.so.6",
+      "path": "@RUNTIME@/lib/libXdmcp.so.6",
+      "sha256": "761409b24c818719f8c8a2a64a61c8ac6a3067f3d8882485dca64a98d7500040",
+      "bytes": 26728,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_base.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_base.so.20240722",
+      "sha256": "ce6e0277f39095e41c702f07d0296613998f28ff5a91cd1386d1d3421e4d9c78",
+      "bytes": 26816,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_debugging_internal.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_debugging_internal.so.20240722",
+      "sha256": "d01e490e9c9fc5418757546bf1cee078a3bb6d122b47a358c5ea8e69cb52bf70",
+      "bytes": 26728,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_decode_rust_punycode.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_decode_rust_punycode.so.20240722",
+      "sha256": "cf57510609f019b8317ede2068ca854576aebffd22727d25c7787c54f502591f",
+      "bytes": 14264,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_demangle_internal.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_demangle_internal.so.20240722",
+      "sha256": "7db343e0f82b2c727b14c99d710cbb786cabeab8ae973f8f9242d4e9ba299da5",
+      "bytes": 55464,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_demangle_rust.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_demangle_rust.so.20240722",
+      "sha256": "6633d804d318e522111fe01775bdcd6fbecae23537ac0b83d9e04ca8d8c83ff8",
+      "bytes": 22528,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_graphcycles_internal.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_graphcycles_internal.so.20240722",
+      "sha256": "d288cfb08341417f60f9b435a3c68715bbfab564e857b9aab6aa97950ae6c626",
+      "bytes": 26712,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_kernel_timeout_internal.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_kernel_timeout_internal.so.20240722",
+      "sha256": "07c594332bd057eeb95c7f2200fe5e36e514d37c47d13c8751b56575a7e45c50",
+      "bytes": 14336,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_malloc_internal.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_malloc_internal.so.20240722",
+      "sha256": "d983ae0d418415512f4fbe21d78f48afeffe6e3acd16fb5e39d5219f92dad6f9",
+      "bytes": 22696,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_raw_logging_internal.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_raw_logging_internal.so.20240722",
+      "sha256": "e47ad22ddf37a5b46545f3ec19e95b83a0fd83f71ba08b97bf87e9262af30449",
+      "bytes": 14392,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_spinlock_wait.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_spinlock_wait.so.20240722",
+      "sha256": "be72e6ea2a3cc5c2fe05d0d70bd22fa2c0b45b1beb57835a6d79fb99bdb2ed02",
+      "bytes": 14264,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_stacktrace.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_stacktrace.so.20240722",
+      "sha256": "656acc5c75a7b334e854e01e89b4f899775e927c472468425466bfe2e0ec5c66",
+      "bytes": 14264,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_string_view.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_string_view.so.20240722",
+      "sha256": "577dc7860074ae44b2287349b61960403db9353c1764eaf6006791bb65c3edfb",
+      "bytes": 14352,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_strings.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_strings.so.20240722",
+      "sha256": "070e9f258c9e9f9c2334265f5a2067a75ef25afe6457102cc4152a727ef66008",
+      "bytes": 137304,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_strings_internal.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_strings_internal.so.20240722",
+      "sha256": "d77d607a37405d45adcf2987d1e83690a2796221eb3d2c73f3523c3fba838c12",
+      "bytes": 18600,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_symbolize.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_symbolize.so.20240722",
+      "sha256": "2d78269db6eb85a7620b6531542fd4ac7a19142967f4e30e18420486a0a19479",
+      "bytes": 30808,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_synchronization.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_synchronization.so.20240722",
+      "sha256": "c41a4504d3be4bbc45adbf68d350441f303c0c7af66aaa4ac15a82cf61634809",
+      "bytes": 71912,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_throw_delegate.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_throw_delegate.so.20240722",
+      "sha256": "5561dd4aafeb487395c0d3cd20e372c3818a1bef496c750217b132480b9549b6",
+      "bytes": 18448,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_time.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_time.so.20240722",
+      "sha256": "2ee94f4f464d255862c2bbd8a9cc203a50c8189db0c21feb29a5d769e63507b5",
+      "bytes": 71928,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_time_zone.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_time_zone.so.20240722",
+      "sha256": "f05758bb944d5659a99423dad00a79a5573ab128fdf72e364abb769c43e2728a",
+      "bytes": 104624,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libabsl_utf8_for_code_point.so.20240722",
+      "path": "@RUNTIME@/lib/libabsl_utf8_for_code_point.so.20240722",
+      "sha256": "2e1337d52ae937b6c3ce68c7a8f1cab01aca3aff9dd4a1f1a265fa12feb59cec",
+      "bytes": 14112,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libaec.so.0",
+      "path": "@RUNTIME@/lib/libaec.so.0",
+      "sha256": "2fe4cf3269ae27f95fa28eb4b3717170609cbfbc2d5ce35e45565eaaa07771f7",
+      "bytes": 42848,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libaom.so.3",
+      "path": "@RUNTIME@/lib/libaom.so.3",
+      "sha256": "85a81615a4994aa59be5795aecd60b4146926ef2c0e88812d2f38aa8e91f894f",
+      "bytes": 5663608,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libarmadillo.so.14",
+      "path": "@RUNTIME@/lib/libarmadillo.so.14",
+      "sha256": "3e8906909984c69b27c938280f4b0b9a90b575bd3358e57d78f673c8e5f004b2",
+      "bytes": 69320,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libarpack.so.2",
+      "path": "@RUNTIME@/lib/libarpack.so.2",
+      "sha256": "22145260dc30fae16ae703137f2713a67590e2beefc69db3d6ee83224a937fc9",
+      "bytes": 302664,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libassuan.so.9",
+      "path": "@RUNTIME@/lib/libassuan.so.9",
+      "sha256": "3cb64a2b25aa728b908fe9c3c11c17aeaba566c2c4ba90d82cb087b402d92207",
+      "bytes": 84120,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libavif.so.16",
+      "path": "@RUNTIME@/lib/libavif.so.16",
+      "sha256": "221910702cacbfaa78a1a02eb2b3d9408d28420c91d424cb3b1ae39bba75b1b0",
+      "bytes": 240464,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libblas.so.3",
+      "path": "@RUNTIME@/lib/libblas.so.3",
+      "sha256": "2b3fdbf8e9daa85ce62e449b9738cad4c8b50ba220342f51501c9ade19670895",
+      "bytes": 505696,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libblosc.so.1",
+      "path": "@RUNTIME@/lib/libblosc.so.1",
+      "sha256": "121e01873f7961b397debed4a4bb110b4fb21028c6fb4a5b64615e8f3382d4a9",
+      "bytes": 63336,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libbrotlicommon.so.1",
+      "path": "@RUNTIME@/lib/libbrotlicommon.so.1",
+      "sha256": "7b0b0de90d8d3d4f07b99738c0285c6a0dbb6611d774ca44e7ea53a19a01ea68",
+      "bytes": 141496,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libbrotlidec.so.1",
+      "path": "@RUNTIME@/lib/libbrotlidec.so.1",
+      "sha256": "06530583d5927000480f4214d80d0213fec3d34cc448527f932a6eceb50cefef",
+      "bytes": 51376,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libbz2.so.1.0",
+      "path": "@RUNTIME@/lib/libbz2.so.1.0",
+      "sha256": "c630f057efedc12f848710d71f40283895591e5b4608539f387895c64e0553da",
+      "bytes": 74688,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libc.so.6",
+      "path": "@RUNTIME@/lib/libc.so.6",
+      "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+      "bytes": 1995216,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libcfitsio.so.10",
+      "path": "@RUNTIME@/lib/libcfitsio.so.10",
+      "sha256": "ddadb7c4de64a5e21dcc2f34b9cce16371cfc506f9b55db9f4e3c8a9399bd99a",
+      "bytes": 1656880,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libcharls.so.2",
+      "path": "@RUNTIME@/lib/libcharls.so.2",
+      "sha256": "6b72ba0cd8c4ce32332dd67b375b443b3a5f702278ee393ed9b41872aa87b90c",
+      "bytes": 309288,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libcom_err.so.2",
+      "path": "@RUNTIME@/lib/libcom_err.so.2",
+      "sha256": "dc4828400674492839b630c001db424cd38e5cecfcf46dbf705a637647e04bea",
+      "bytes": 18344,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libcrypto.so.3",
+      "path": "@RUNTIME@/lib/libcrypto.so.3",
+      "sha256": "8bb5f3fdffe280d4453eb79a4663c2c47af70b7c247fe2e94e2da703cee1fd3d",
+      "bytes": 6517312,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libcurl-gnutls.so.4",
+      "path": "@RUNTIME@/lib/libcurl-gnutls.so.4",
+      "sha256": "2bb1c5c8ee8800820269aee650e3c316a9dea080f4888cf69612badf48bf56d0",
+      "bytes": 963560,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libcurl.so.4",
+      "path": "@RUNTIME@/lib/libcurl.so.4",
+      "sha256": "8427e62c31f9dbe0291e24db9dd338e2e584033f781253f92d94a97acd2e4acf",
+      "bytes": 983720,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libdav1d.so.7",
+      "path": "@RUNTIME@/lib/libdav1d.so.7",
+      "sha256": "1d7a4182344230d5f4cf9f58bf4485da2801c411e9c9fd6d8471460c75ae8fbf",
+      "bytes": 1746880,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libdeflate.so.0",
+      "path": "@RUNTIME@/lib/libdeflate.so.0",
+      "sha256": "1f21f19cb8406b030cdf01b598ff399e084618e53164b56c813d8c2cd6e88aca",
+      "bytes": 87944,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libdfalt.so.0",
+      "path": "@RUNTIME@/lib/libdfalt.so.0",
+      "sha256": "52c6f1036419951c7a508bafd2128e7dc00688608679003d2797555f6912ba08",
+      "bytes": 528304,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libexpat.so.1",
+      "path": "@RUNTIME@/lib/libexpat.so.1",
+      "sha256": "0fd7d092bd0bf5dcc29f31daaba2bad993b0d18a1ab771fb844e0a6dfa8efe18",
+      "bytes": 186520,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libffi.so.8",
+      "path": "@RUNTIME@/lib/libffi.so.8",
+      "sha256": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2",
+      "bytes": 47576,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libfontconfig.so.1",
+      "path": "@RUNTIME@/lib/libfontconfig.so.1",
+      "sha256": "d6344f71a0cfd5fcb154278f0be706021f75f79d1fcc973fc4ddb1dff40ab0ee",
+      "bytes": 317360,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libfreetype.so.6",
+      "path": "@RUNTIME@/lib/libfreetype.so.6",
+      "sha256": "9e376992a91e92d86809893a3b9eea22a4e27849db1686f6ca58032f79cdafb5",
+      "bytes": 845736,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libfreexl.so.1",
+      "path": "@RUNTIME@/lib/libfreexl.so.1",
+      "sha256": "3098b54a5d3361c698456ffeeec49229a8c753eae3a0278a950d5f859263c548",
+      "bytes": 67432,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libfyba.so.0",
+      "path": "@RUNTIME@/lib/libfyba.so.0",
+      "sha256": "cd8add5d269746cd41353fbc95965dc0644ea7131a32a4d301ac27845789d79a",
+      "bytes": 235608,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libfygm.so.0",
+      "path": "@RUNTIME@/lib/libfygm.so.0",
+      "sha256": "8e92d3e7ceb7078f6f21ea896a4e9e91f754763adb045ec787aa811cbe2d2cb9",
+      "bytes": 30712,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libfyut.so.0",
+      "path": "@RUNTIME@/lib/libfyut.so.0",
+      "sha256": "f65b53e897dfed347401aafef9a481ff3fc1e1d329398efe8d0d6c647f868616",
+      "bytes": 43016,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgav1.so.1",
+      "path": "@RUNTIME@/lib/libgav1.so.1",
+      "sha256": "dee27a6677269aea4defe679127097456dde2478eeeebe681c522dd8b91921aa",
+      "bytes": 1161232,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgcc_s.so.1",
+      "path": "@RUNTIME@/lib/libgcc_s.so.1",
+      "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "bytes": 182856,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdal.so.36",
+      "path": "@RUNTIME@/lib/libgdal.so.36",
+      "sha256": "6dcf0cf936e06c34552c2b25f10fd6155e8c1f6912d76c7ce26dfdf06bda3e34",
+      "bytes": 29738800,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdcmCommon.so.3.0",
+      "path": "@RUNTIME@/lib/libgdcmCommon.so.3.0",
+      "sha256": "4e83650da3e3b414985aa2de8fca342d4a3290d3dc2f46da72c5a9bdcbb7018c",
+      "bytes": 186648,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdcmDICT.so.3.0",
+      "path": "@RUNTIME@/lib/libgdcmDICT.so.3.0",
+      "sha256": "e504d72cc830670093e0cb511f3da199339c3730e357c1da131a0e13220d768a",
+      "bytes": 2988200,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdcmDSED.so.3.0",
+      "path": "@RUNTIME@/lib/libgdcmDSED.so.3.0",
+      "sha256": "09c76e6157aa038bc76b6818e19e7bb805a7ef301c80be6495b925c57122ebde",
+      "bytes": 1444536,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdcmIOD.so.3.0",
+      "path": "@RUNTIME@/lib/libgdcmIOD.so.3.0",
+      "sha256": "900ade3b37a03af883644743a8b6f64b94a3f850f4c79f2a94ffe533623d1c6e",
+      "bytes": 100520,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdcmMSFF.so.3.0",
+      "path": "@RUNTIME@/lib/libgdcmMSFF.so.3.0",
+      "sha256": "227dd0eaf011baae29fd7abc61eecbdb7cb9d2d7337582025d1a4522c80724db",
+      "bytes": 3418416,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdcmjpeg12.so.3.0",
+      "path": "@RUNTIME@/lib/libgdcmjpeg12.so.3.0",
+      "sha256": "649c1d6df9ca743d022159048ba5f65a72f12b5dd821ceb89632779029c0b603",
+      "bytes": 178256,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdcmjpeg16.so.3.0",
+      "path": "@RUNTIME@/lib/libgdcmjpeg16.so.3.0",
+      "sha256": "711a4c249e785e126ca9540cd955142b0e1c1058518855372d580a7e0dabea72",
+      "bytes": 178256,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgdcmjpeg8.so.3.0",
+      "path": "@RUNTIME@/lib/libgdcmjpeg8.so.3.0",
+      "sha256": "a2849df354d3fb3fbff9e2cb9302b4a1795a6314079673d238a66333c54e1db6",
+      "bytes": 174160,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgeos.so.3.13.1",
+      "path": "@RUNTIME@/lib/libgeos.so.3.13.1",
+      "sha256": "6c45eaeaa14224a136814fde55a67de4d7ff030c77aa0dc147e9a34dcd0c9379",
+      "bytes": 3479776,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgeos_c.so.1",
+      "path": "@RUNTIME@/lib/libgeos_c.so.1",
+      "sha256": "50a74a5e45e18803ee2af907724cfc824add2294b9d273849e8f206bcf45591f",
+      "bytes": 354328,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgeotiff.so.5",
+      "path": "@RUNTIME@/lib/libgeotiff.so.5",
+      "sha256": "eea1b2dca0f3770eef6e8fba31f6ff71a5d36df42c2ff87902936fc812cbbbae",
+      "bytes": 219176,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgfortran.so.5",
+      "path": "@RUNTIME@/lib/libgfortran.so.5",
+      "sha256": "d1c716d10039872bb5481b921d2142577c7873cad4d8d9f09028231aa7e42127",
+      "bytes": 3157224,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgif.so.7",
+      "path": "@RUNTIME@/lib/libgif.so.7",
+      "sha256": "6cd3c080a86388318765b6c5d2fda2439f5f7cb537bcd4a463ce297b50b60fcb",
+      "bytes": 42848,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgmp.so.10",
+      "path": "@RUNTIME@/lib/libgmp.so.10",
+      "sha256": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2",
+      "bytes": 566080,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgnutls.so.30",
+      "path": "@RUNTIME@/lib/libgnutls.so.30",
+      "sha256": "4b14edde42e7cbeefd8a6d88d035e096f2e6412a535388bb1d073a1c196e2822",
+      "bytes": 2246712,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgpg-error.so.0",
+      "path": "@RUNTIME@/lib/libgpg-error.so.0",
+      "sha256": "0f791efb82fb4a48f2704bd2bebc509e97d91aeec6102f7148a9dadca1cb7594",
+      "bytes": 170056,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgpgme.so.11",
+      "path": "@RUNTIME@/lib/libgpgme.so.11",
+      "sha256": "04eadac3a19e7b37ac8cf4bd8a80d70722c44923a6f1b349979e1f123f80595a",
+      "bytes": 363912,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgpgmepp.so.6",
+      "path": "@RUNTIME@/lib/libgpgmepp.so.6",
+      "sha256": "2c8ce3c7cd6de04cb3fc656615291a799f03fd433548b5897b65598807157a74",
+      "bytes": 469000,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libgssapi_krb5.so.2",
+      "path": "@RUNTIME@/lib/libgssapi_krb5.so.2",
+      "sha256": "c290f761873ebeac539911010526e1c5db86218bfcb29672760da46841741de0",
+      "bytes": 346904,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libhdf5_serial.so.310",
+      "path": "@RUNTIME@/lib/libhdf5_serial.so.310",
+      "sha256": "a544be0de301b91dcca21095442ff03e18f07d8ca8cd7a8150bbd08790d9e7bf",
+      "bytes": 4184928,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libhdf5_serial_hl.so.310",
+      "path": "@RUNTIME@/lib/libhdf5_serial_hl.so.310",
+      "sha256": "cc227859900c69227872f0c2b8cc3d523b299822738749a6b98900a1281e95dc",
+      "bytes": 143104,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libheif.so.1",
+      "path": "@RUNTIME@/lib/libheif.so.1",
+      "sha256": "72fa0d914abe972a6e4157c1f601b4d29f93b514ca375a4a8eb034e98b1deaba",
+      "bytes": 1661240,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libhogweed.so.6",
+      "path": "@RUNTIME@/lib/libhogweed.so.6",
+      "sha256": "2663d9bdca20ba67d2d72f1d4c24b6fd0a3e97d5ee23e7b739788176cf904380",
+      "bytes": 305144,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libicudata.so.76",
+      "path": "@RUNTIME@/lib/libicudata.so.76",
+      "sha256": "a04b2b906193fa1e40f968a3d16d7d6c844a1fafbdd5bce6e9f67b01c124ff24",
+      "bytes": 31864368,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libicuuc.so.76",
+      "path": "@RUNTIME@/lib/libicuuc.so.76",
+      "sha256": "a8e433e81075732faf255b17d4a25ce28632e41fef1a75e727ee7f4ed73ab151",
+      "bytes": 2230288,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libidn2.so.0",
+      "path": "@RUNTIME@/lib/libidn2.so.0",
+      "sha256": "299cdc741f1dd0834a49d5cb44f3da26b1960bb110c1f521a084400d9b603cbf",
+      "bytes": 202872,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libjbig.so.0",
+      "path": "@RUNTIME@/lib/libjbig.so.0",
+      "sha256": "7a4ff4cd3d0012f610f9eaed154ce593c5a26aaf08993456dbb3f4ac2d23cc6c",
+      "bytes": 66240,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libjpeg.so.62",
+      "path": "@RUNTIME@/lib/libjpeg.so.62",
+      "sha256": "0928fd49fa79e10f72eb3276f1cf603d928201a628cd78e0118a2e9c01fd2dac",
+      "bytes": 616512,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libjson-c.so.5",
+      "path": "@RUNTIME@/lib/libjson-c.so.5",
+      "sha256": "e89c0b57f2cb3b2b6aea9231fe8cec777ba4a553a790fc2cb68673c34fde5149",
+      "bytes": 76024,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libk5crypto.so.3",
+      "path": "@RUNTIME@/lib/libk5crypto.so.3",
+      "sha256": "c4c3221d0350f882cee0430b58d5fb289a5776c684d3156964864c8a9719dff1",
+      "bytes": 187144,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libkeyutils.so.1",
+      "path": "@RUNTIME@/lib/libkeyutils.so.1",
+      "sha256": "e5d5a7450d08eff7d4bbcaac75ef2b94d3447c81a1b2ddf3ab85d2de4709a9a8",
+      "bytes": 22448,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libkmlbase.so.1",
+      "path": "@RUNTIME@/lib/libkmlbase.so.1",
+      "sha256": "45be56c2b2e7351ebbd89c312d1a36697ec950e70ece8ec24287a963c237e064",
+      "bytes": 124968,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libkmldom.so.1",
+      "path": "@RUNTIME@/lib/libkmldom.so.1",
+      "sha256": "31fc2048b0ef0c99577bb35103d0c034ff712152421f9163af1ecbdc261b15f1",
+      "bytes": 686104,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libkmlengine.so.1",
+      "path": "@RUNTIME@/lib/libkmlengine.so.1",
+      "sha256": "cd0c33caaa3403af13c25ba801ce04efc8f44906ea51648eba4f9c85c81d38e2",
+      "bytes": 235528,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libkrb5.so.3",
+      "path": "@RUNTIME@/lib/libkrb5.so.3",
+      "sha256": "c4ab64e6bc2874a83e649e4439be752465da027a0041e2bb5343f81c80f0882d",
+      "bytes": 883984,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libkrb5support.so.0",
+      "path": "@RUNTIME@/lib/libkrb5support.so.0",
+      "sha256": "f559f051ee5d39f151a57d79f2cde475c484030098b0c73f9f7035b421b187c4",
+      "bytes": 52208,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:liblapack.so.3",
+      "path": "@RUNTIME@/lib/liblapack.so.3",
+      "sha256": "7efae004d2cafae3d37c7690bbf3c1ad9e4cd01db01c125755d2db74f7a565b1",
+      "bytes": 7604088,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:liblber.so.2",
+      "path": "@RUNTIME@/lib/liblber.so.2",
+      "sha256": "ca319704dd4f58b5b3fc8510738850f03f18940544ba04bebf2fa8a23a798346",
+      "bytes": 63824,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:liblcms2.so.2",
+      "path": "@RUNTIME@/lib/liblcms2.so.2",
+      "sha256": "a0afaac586186b4e6b06c157e48c49480fde35d671052ee1309f36881a4508e7",
+      "bytes": 422952,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libldap.so.2",
+      "path": "@RUNTIME@/lib/libldap.so.2",
+      "sha256": "e8f34e65087f24f296fa7a65a8c65383f4a7e2b532c46e40463d4e59a206c20a",
+      "bytes": 400912,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libltdl.so.7",
+      "path": "@RUNTIME@/lib/libltdl.so.7",
+      "sha256": "b1c24cddbf2709e4c9b83a74aba40635629805bfb452b7fe074860e0c7b3357d",
+      "bytes": 43560,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:liblz4.so.1",
+      "path": "@RUNTIME@/lib/liblz4.so.1",
+      "sha256": "67bf8b84af77e962e09be661944f7c61393c4806746734e36db9fbdaebc1de36",
+      "bytes": 154096,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:liblzma.so.5",
+      "path": "@RUNTIME@/lib/liblzma.so.5",
+      "sha256": "01e05a4b5268805a10a2414a8904fb1fb45c60626dce53b5ea19c1d491049b99",
+      "bytes": 198832,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libm.so.6",
+      "path": "@RUNTIME@/lib/libm.so.6",
+      "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "bytes": 977112,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libmariadb.so.3",
+      "path": "@RUNTIME@/lib/libmariadb.so.3",
+      "sha256": "d283268434adf3cc3ffcb0580b384f3e13c91bd24b58114022073694dbcc2928",
+      "bytes": 366288,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libmfhdfalt.so.0",
+      "path": "@RUNTIME@/lib/libmfhdfalt.so.0",
+      "sha256": "a4d1b7df7defcd146bc06c1d77973e06217fab067d582d891ef04409b1fdff70",
+      "bytes": 165912,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libminizip.so.1",
+      "path": "@RUNTIME@/lib/libminizip.so.1",
+      "sha256": "24a231d99ee8ca630e520bf8742d4263f2a5e6eb024716c8bd6e6afa426c60cd",
+      "bytes": 55672,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libnetcdf.so.22",
+      "path": "@RUNTIME@/lib/libnetcdf.so.22",
+      "sha256": "b7d5b055223f20a6b3baa28461e1d0e10612ae43661ce5ba9e41286834d23aee",
+      "bytes": 1617344,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libnettle.so.8",
+      "path": "@RUNTIME@/lib/libnettle.so.8",
+      "sha256": "34ac695c167a593d3587bd88592d33d53e5dc4035984f84446100962f57376fd",
+      "bytes": 346216,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libnghttp2.so.14",
+      "path": "@RUNTIME@/lib/libnghttp2.so.14",
+      "sha256": "207268890b5be3043575c97af4e08c8326a12321a8a83e7278681b6b6f7d5ea8",
+      "bytes": 199152,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libnghttp3.so.9",
+      "path": "@RUNTIME@/lib/libnghttp3.so.9",
+      "sha256": "37ecaa050c23fee92d563eec8701164505ef880c00a513cbd6d1d03beeb8fa29",
+      "bytes": 173392,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libngtcp2.so.16",
+      "path": "@RUNTIME@/lib/libngtcp2.so.16",
+      "sha256": "ac58fdb952991fdb624bcb275e9a9ded9e59228eb7a989c4d18b4339103f50d3",
+      "bytes": 301592,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libngtcp2_crypto_gnutls.so.8",
+      "path": "@RUNTIME@/lib/libngtcp2_crypto_gnutls.so.8",
+      "sha256": "32ff8ebba031c45a407f0d4bb7f0f97b372089789de05e43a8d9deb97f569edf",
+      "bytes": 43608,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libnspr4.so",
+      "path": "@RUNTIME@/lib/libnspr4.so",
+      "sha256": "bd0acf4c8a3e08970b0a187d4e2cbb52fefe2b5ccb9761d86b21d18d5f109830",
+      "bytes": 258536,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libnss3.so",
+      "path": "@RUNTIME@/lib/libnss3.so",
+      "sha256": "b13e6eedabfe3d1cc2aa6d3d75da9cbfe894902d22a8012fff7f1ada25b7d0ed",
+      "bytes": 1443248,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libnssutil3.so",
+      "path": "@RUNTIME@/lib/libnssutil3.so",
+      "sha256": "17048afceb6088836f42049dfbda80d2f096fb69a65786d51af8864fe783506e",
+      "bytes": 211248,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libodbc.so.2",
+      "path": "@RUNTIME@/lib/libodbc.so.2",
+      "sha256": "f51ac70c241676eee2d118e7ef427797ba3e2df76248960d51a34f466dd0bfbb",
+      "bytes": 455600,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libodbcinst.so.2",
+      "path": "@RUNTIME@/lib/libodbcinst.so.2",
+      "sha256": "5b0b22a649f23fa1c3dc0af2d40e7d29c4e339a68581cc922fdf5dd16128bf0b",
+      "bytes": 79784,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libogdi.so.4.1",
+      "path": "@RUNTIME@/lib/libogdi.so.4.1",
+      "sha256": "bb0a20881ce0d5cb3af7473434c9e323687e558223aa125be17dfaf0665f1c00",
+      "bytes": 117192,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_calib3d.so.410",
+      "path": "@RUNTIME@/lib/libopencv_calib3d.so.410",
+      "sha256": "2d4805cc932590ee280f63f7c16ed047aafc4b692c5add31891611c07ab01d56",
+      "bytes": 2496832,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_core.so.410",
+      "path": "@RUNTIME@/lib/libopencv_core.so.410",
+      "sha256": "f858246820b4cfa078c0c0776ac08d56d2e664c7be89fd214b3dfe777bfab2fe",
+      "bytes": 3971840,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_dnn.so.410",
+      "path": "@RUNTIME@/lib/libopencv_dnn.so.410",
+      "sha256": "718ef8bffd51da239ad1a59012021aff525d14ab7f007576d05aaa9f7f63baa5",
+      "bytes": 5457000,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_features2d.so.410",
+      "path": "@RUNTIME@/lib/libopencv_features2d.so.410",
+      "sha256": "e60590aff77a3d0f71641a81ebfe486c682602d07e06682af5f252a789ec2d94",
+      "bytes": 846080,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_flann.so.410",
+      "path": "@RUNTIME@/lib/libopencv_flann.so.410",
+      "sha256": "b2f3f9ee73d6f4112641794405f66f2d09b3b0b605e5bdce79d9591a12aa70c5",
+      "bytes": 461392,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_imgcodecs.so.410",
+      "path": "@RUNTIME@/lib/libopencv_imgcodecs.so.410",
+      "sha256": "76d27673d79f237703c1a5a974949a7f7fd1156a812f0248ce214f9e7ac113c7",
+      "bytes": 440344,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_imgproc.so.410",
+      "path": "@RUNTIME@/lib/libopencv_imgproc.so.410",
+      "sha256": "423afee50896b6f58c477d1696f973adc8c9dcd9cf3e9efdffedf0b8f89b234e",
+      "bytes": 5450368,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_video.so.410",
+      "path": "@RUNTIME@/lib/libopencv_video.so.410",
+      "sha256": "e2b88f7417b4c06ca5f503a1239b4640ef57035e1d8b214c219ba9130e43bdc1",
+      "bytes": 547136,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopencv_ximgproc.so.410",
+      "path": "@RUNTIME@/lib/libopencv_ximgproc.so.410",
+      "sha256": "3e85a68e959edb5241705dcf1a7b00d62687e32ee7758f5c1b986556624d4f51",
+      "bytes": 1325280,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopenjp2.so.7",
+      "path": "@RUNTIME@/lib/libopenjp2.so.7",
+      "sha256": "aa1654c4757c8b37f744d1b12c75f19166b298c05c0c8dbcff5467e300e3da18",
+      "bytes": 465352,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopenvino.so.2540",
+      "path": "@RUNTIME@/lib/libopenvino.so.2540",
+      "sha256": "b83b7a04dafe0bdf3ced2f8cf6e7b7f80c91a43105672d4cf982fd76a0f6a819",
+      "bytes": 17382088,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopenvino_intel_cpu_plugin.so",
+      "path": "@RUNTIME@/lib/libopenvino_intel_cpu_plugin.so",
+      "sha256": "63de60fa2f23ca4717119e072b42c03b9ce304872c83f37d65c7c7eeefa8d914",
+      "bytes": 52719280,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopenvino_ir_frontend.so.2025.4.0",
+      "path": "@RUNTIME@/lib/libopenvino_ir_frontend.so.2025.4.0",
+      "sha256": "b1ad51f52baed1d31a0803b463e85d73a73b65f948b8c0289c23a9fa47541cc3",
+      "bytes": 523496,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopenvino_ir_frontend.so.2540",
+      "path": "@RUNTIME@/lib/libopenvino_ir_frontend.so.2540",
+      "sha256": "b1ad51f52baed1d31a0803b463e85d73a73b65f948b8c0289c23a9fa47541cc3",
+      "bytes": 523496,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopenvino_onnx_frontend.so",
+      "path": "@RUNTIME@/lib/libopenvino_onnx_frontend.so",
+      "sha256": "0ae479b36d00c0f8a4369b6927489709ff8b7007fbae71690ec817297a46a2be",
+      "bytes": 5051792,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopenvino_onnx_frontend.so.2025.4.0",
+      "path": "@RUNTIME@/lib/libopenvino_onnx_frontend.so.2025.4.0",
+      "sha256": "0ae479b36d00c0f8a4369b6927489709ff8b7007fbae71690ec817297a46a2be",
+      "bytes": 5051792,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libopenvino_onnx_frontend.so.2540",
+      "path": "@RUNTIME@/lib/libopenvino_onnx_frontend.so.2540",
+      "sha256": "0ae479b36d00c0f8a4369b6927489709ff8b7007fbae71690ec817297a46a2be",
+      "bytes": 5051792,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libp11-kit.so.0",
+      "path": "@RUNTIME@/lib/libp11-kit.so.0",
+      "sha256": "e4ae39be74740511cf8e49e80fdfc16aeee7b822ee313793da1b78ce148ba05f",
+      "bytes": 1705664,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libpcre2-8.so.0",
+      "path": "@RUNTIME@/lib/libpcre2-8.so.0",
+      "sha256": "8dde125b341abfdf4a596d2974cd3048e350cbc8d2d77acd54ea044f7815ca77",
+      "bytes": 711216,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libplc4.so",
+      "path": "@RUNTIME@/lib/libplc4.so",
+      "sha256": "6236e9a36b61830d671668d0db7311042b5b48a226702c29523a12c25906798f",
+      "bytes": 22632,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libplds4.so",
+      "path": "@RUNTIME@/lib/libplds4.so",
+      "sha256": "cb1c194a3c6c7e8e16fcc99d2b3bf1f71e35c599179bda43fa883ec23a195aef",
+      "bytes": 14472,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libpng16.so.16",
+      "path": "@RUNTIME@/lib/libpng16.so.16",
+      "sha256": "56485ea502d222fa8b0d99f899470c1bacdca815a958d83c1b349d4e8f605255",
+      "bytes": 231416,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libpoppler.so.147",
+      "path": "@RUNTIME@/lib/libpoppler.so.147",
+      "sha256": "8f199d8f320d485c8a0051676b8a0d6c6019900e5643b685afd7e304250ef340",
+      "bytes": 3969912,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libpq.so.5",
+      "path": "@RUNTIME@/lib/libpq.so.5",
+      "sha256": "f64dcec14657e4123621448442cd3d0795744d238e588774f5c864f592f4860d",
+      "bytes": 362832,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libproj.so.25",
+      "path": "@RUNTIME@/lib/libproj.so.25",
+      "sha256": "8290d3e1116139cea04d2e74336aa077d8974f3e3c285e1a2420c1f210973fa4",
+      "bytes": 4490552,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libprotobuf.so.32",
+      "path": "@RUNTIME@/lib/libprotobuf.so.32",
+      "sha256": "993fe6c3aa495bf8efac8a0b73f14a1a12a4d028816eb4f55c704ddbf1403e3a",
+      "bytes": 3524496,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libpsl.so.5",
+      "path": "@RUNTIME@/lib/libpsl.so.5",
+      "sha256": "d9a6975db1b66ed34bdc04195a92a77b7d29b8d6affe4c35c05d7eafe5424fef",
+      "bytes": 75616,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libqhull_r.so.8.0",
+      "path": "@RUNTIME@/lib/libqhull_r.so.8.0",
+      "sha256": "08f4bb2c9388d18bda3c3696464869c3b2ef9a897d098e62a51305840d0608c6",
+      "bytes": 493616,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:librav1e.so.0.7",
+      "path": "@RUNTIME@/lib/librav1e.so.0.7",
+      "sha256": "10bf3d6ee37a1c2b69736ea333278b5053c80f894e8dc656cc377d9312b1839b",
+      "bytes": 3287296,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libresolv.so.2",
+      "path": "@RUNTIME@/lib/libresolv.so.2",
+      "sha256": "d41dd4adacf5a35df426461dd8a92d7bdd5ba29bb61a1c3531bec0ada386f8dd",
+      "bytes": 63936,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:librtmp.so.1",
+      "path": "@RUNTIME@/lib/librtmp.so.1",
+      "sha256": "7d4c54c51f62085d79a4c96c7ad52f680f1f2e6d38ff7c8b8fa18d57f89df130",
+      "bytes": 122256,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:librttopo.so.1",
+      "path": "@RUNTIME@/lib/librttopo.so.1",
+      "sha256": "3aed7e57ebeaea8258e759a673d2447661cecb0e6b1083bdb9169a55f3a895da",
+      "bytes": 482768,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libsasl2.so.2",
+      "path": "@RUNTIME@/lib/libsasl2.so.2",
+      "sha256": "3f93968591811eb3972c3467c69c2968dd9cb2b51f7b7bb48de22ba8e17d13fd",
+      "bytes": 109232,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libsharpyuv.so.0",
+      "path": "@RUNTIME@/lib/libsharpyuv.so.0",
+      "sha256": "36969fea33a1afb64c381f053a8870b486c41cba93e9cc4779a42687c1b391ca",
+      "bytes": 26656,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libsmime3.so",
+      "path": "@RUNTIME@/lib/libsmime3.so",
+      "sha256": "959dc25a7396f70eefdccff49b246cb91224b52e5b1b4f7ab8a4879b5e070aee",
+      "bytes": 211200,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libsnappy.so.1",
+      "path": "@RUNTIME@/lib/libsnappy.so.1",
+      "sha256": "ec0adbc41eb69633a846e676b11aa16cdcf460f84906bc362424b71f8a4b37f3",
+      "bytes": 47496,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libspatialite.so.8",
+      "path": "@RUNTIME@/lib/libspatialite.so.8",
+      "sha256": "8772117bda560c886148075b638a7d5dc7f482e7bf005c08922ced4a25db1acf",
+      "bytes": 8061216,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libsqlite3.so.0",
+      "path": "@RUNTIME@/lib/libsqlite3.so.0",
+      "sha256": "14c4418a06c5c2e30f5fb57bc8add93762236ae17898c6708984cf15e680ca71",
+      "bytes": 1571096,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libssh2.so.1",
+      "path": "@RUNTIME@/lib/libssh2.so.1",
+      "sha256": "bea384b0ed8797abdba6cb31b2de38ae2a6ad38d5a1cc13fb3704863bcbb15ca",
+      "bytes": 297472,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libssl.so.3",
+      "path": "@RUNTIME@/lib/libssl.so.3",
+      "sha256": "4b34859318555bf96d518131bed5fc4d5e35fefa4e1729f49eaa26bd05263850",
+      "bytes": 1101760,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libstdc++.so.6",
+      "path": "@RUNTIME@/lib/libstdc++.so.6",
+      "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "bytes": 2497768,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libsz.so.2",
+      "path": "@RUNTIME@/lib/libsz.so.2",
+      "sha256": "6ba3f6b139bef0cae81f9edc54ac5862d6d14e09d8d05167e7fd28bc50f61255",
+      "bytes": 14104,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libtasn1.so.6",
+      "path": "@RUNTIME@/lib/libtasn1.so.6",
+      "sha256": "cea637336b0855f91260714181894bcea9f345a3a97ce68d6447f6031728cabd",
+      "bytes": 88064,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libtbb.so.12",
+      "path": "@RUNTIME@/lib/libtbb.so.12",
+      "sha256": "134b73cd640bf9ae6b8b7e266332a421bd19f892ce428032b4c173eefeecde0c",
+      "bytes": 268800,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libtiff.so.6",
+      "path": "@RUNTIME@/lib/libtiff.so.6",
+      "sha256": "7f2309b13404f98171b54c07f75ad7c54673cec26ecaa874ac5273feda916c6f",
+      "bytes": 604168,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libtirpc.so.3",
+      "path": "@RUNTIME@/lib/libtirpc.so.3",
+      "sha256": "fb1bea42ac131a4da3b085d7d51f2d329b9f61b100338918d7415d9a94e0bc1f",
+      "bytes": 195024,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libunistring.so.5",
+      "path": "@RUNTIME@/lib/libunistring.so.5",
+      "sha256": "9c200ec975ff24c0a259d4f6cf0d0fc1736d0c86da30fff3d499ad3d9a368b65",
+      "bytes": 1996840,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:liburiparser.so.1",
+      "path": "@RUNTIME@/lib/liburiparser.so.1",
+      "sha256": "3bb30d33e25477ab9734a6987c1e7161e50ab04ec48c8d9f7d2c6f53fd3ea353",
+      "bytes": 100336,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libuuid.so.1",
+      "path": "@RUNTIME@/lib/libuuid.so.1",
+      "sha256": "632fd43a9d8d6f3496833b7e62e7840f397163373dddf8b8eb0b2b7f36593117",
+      "bytes": 39048,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libwebp.so.7",
+      "path": "@RUNTIME@/lib/libwebp.so.7",
+      "sha256": "5f547b804f9c8f70aa2d64a70d49eb406ec4e295fa0772ebcadfba719f8c8668",
+      "bytes": 527000,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libxcb.so.1",
+      "path": "@RUNTIME@/lib/libxcb.so.1",
+      "sha256": "a1cde2cec9b7b8b38e4cca450c55c63651efb80a2458d76964b56b763043f533",
+      "bytes": 170936,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libxerces-c-3.2.so",
+      "path": "@RUNTIME@/lib/libxerces-c-3.2.so",
+      "sha256": "a4c2b234fb38209123cd702e6269e7dfd0dd77c819da319dfc031881b770d1a6",
+      "bytes": 3906656,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libxml2.so.2",
+      "path": "@RUNTIME@/lib/libxml2.so.2",
+      "sha256": "8f2643af68a9eba917929046806dabd1848867068d0eee0f6799288a8e886963",
+      "bytes": 1799256,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libxxhash.so.0",
+      "path": "@RUNTIME@/lib/libxxhash.so.0",
+      "sha256": "7dd49b353facbee50c371d0559ce29db5afee5ac33249ca5c7068420fb642762",
+      "bytes": 71592,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libyaml-cpp.so.0.8",
+      "path": "@RUNTIME@/lib/libyaml-cpp.so.0.8",
+      "sha256": "d8d71580a3a434354371fd93222ae999432ca5d03a99f177170852ab7c66cf9a",
+      "bytes": 414976,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libyuv.so.0",
+      "path": "@RUNTIME@/lib/libyuv.so.0",
+      "sha256": "d97b6e2cb9084cf874fa39bd4ff072d9f6d9b8671a479d0650c8d6dd1a51b445",
+      "bytes": 694200,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libz.so.1",
+      "path": "@RUNTIME@/lib/libz.so.1",
+      "sha256": "85590dd58edf5445e18bc7193e5ebc01ac5841f1ae187e97705a662e90c6421e",
+      "bytes": 125376,
+      "role": "external_native_runtime"
+    },
+    {
+      "id": "lib:libzstd.so.1",
+      "path": "@RUNTIME@/lib/libzstd.so.1",
+      "sha256": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21",
+      "bytes": 825336,
+      "role": "external_native_runtime"
+    }
+  ]
+}

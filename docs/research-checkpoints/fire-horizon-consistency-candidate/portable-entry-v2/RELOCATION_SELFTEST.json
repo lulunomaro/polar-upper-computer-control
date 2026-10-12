@@ -1,0 +1,192 @@
+{
+  "status": "PASS_TWO_LAYOUTS_REAL_ASSETS_DRY_RUN_ONLY",
+  "identity": {
+    "entry_sha256": "3a6e2a0d32ac71c23d4d2d724dc795c4fbc1ead0bf7f023479fbc11e398cad08",
+    "manifest_sha256": "6b04e337a7ec91be2393e73c0792e2bc265cd93be34203a01c06f8428152e378",
+    "fragments": [
+      {
+        "path": "manifests/dynamic_stage1_03_sine_reversing_3.5m_s131071.json",
+        "bytes": 598394,
+        "sha256": "ced671c9f7aea2b259dfee2147f4fd1bb27c936ba418c98540e2f4db18a0f09f"
+      },
+      {
+        "path": "manifests/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071.json",
+        "bytes": 641702,
+        "sha256": "391cc3861b124da05f7c1311ef3c14014cb8e1731abcff97dfa8493b57bb1c22"
+      },
+      {
+        "path": "manifests/dynamic_stage1_06_combined_3.5m_s131071.json",
+        "bytes": 576740,
+        "sha256": "74fc952818b2c1ef680f00490bd83ef3d99860201c40699405f97c800ca8b25b"
+      }
+    ]
+  },
+  "tests": [
+    {
+      "status": "PASS_RELOCATION_DRY_RUN",
+      "profile": "t3b",
+      "assets_verified": 2891,
+      "bytes_verified": 521952379,
+      "cases": [
+        {
+          "case": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        },
+        {
+          "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        },
+        {
+          "case": "dynamic_stage1_06_combined_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        }
+      ],
+      "actor_executed": false,
+      "renderer_executed": false,
+      "network_used": false,
+      "limits": [
+        "Hash/path verification only; no new-host ABI, inference equivalence, closed-loop qualification or score is asserted.",
+        "Runtime closure is the exact archived host reference. Missing/different files block rather than silently substituting versions."
+      ],
+      "archive_import": {
+        "imported_files": 2709,
+        "existing_matching_files": 0,
+        "archives_verified": 16
+      },
+      "manifest_sha256": "6b04e337a7ec91be2393e73c0792e2bc265cd93be34203a01c06f8428152e378",
+      "entry_sha256": "3a6e2a0d32ac71c23d4d2d724dc795c4fbc1ead0bf7f023479fbc11e398cad08",
+      "test": "relocated_1",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "ordered_input_identities_sha256": "e1fe778b814d68a0185b873b4cad29fffc144ad61ed72dc7c08aac5b1380eb81"
+    },
+    {
+      "status": "PASS_RELOCATION_DRY_RUN",
+      "profile": "t3b",
+      "assets_verified": 2891,
+      "bytes_verified": 521952379,
+      "cases": [
+        {
+          "case": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        },
+        {
+          "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        },
+        {
+          "case": "dynamic_stage1_06_combined_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        }
+      ],
+      "actor_executed": false,
+      "renderer_executed": false,
+      "network_used": false,
+      "limits": [
+        "Hash/path verification only; no new-host ABI, inference equivalence, closed-loop qualification or score is asserted.",
+        "Runtime closure is the exact archived host reference. Missing/different files block rather than silently substituting versions."
+      ],
+      "archive_import": {
+        "imported_files": 2709,
+        "existing_matching_files": 0,
+        "archives_verified": 16
+      },
+      "manifest_sha256": "6b04e337a7ec91be2393e73c0792e2bc265cd93be34203a01c06f8428152e378",
+      "entry_sha256": "3a6e2a0d32ac71c23d4d2d724dc795c4fbc1ead0bf7f023479fbc11e398cad08",
+      "test": "relocated_2",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "ordered_input_identities_sha256": "e1fe778b814d68a0185b873b4cad29fffc144ad61ed72dc7c08aac5b1380eb81"
+    },
+    {
+      "status": "PASS_RELOCATION_DRY_RUN",
+      "profile": "t2",
+      "assets_verified": 2891,
+      "bytes_verified": 521943627,
+      "cases": [
+        {
+          "case": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        },
+        {
+          "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        },
+        {
+          "case": "dynamic_stage1_06_combined_3.5m_s131071",
+          "ticks": 2501,
+          "unique_pngs": 901
+        }
+      ],
+      "actor_executed": false,
+      "renderer_executed": false,
+      "network_used": false,
+      "limits": [
+        "Hash/path verification only; no new-host ABI, inference equivalence, closed-loop qualification or score is asserted.",
+        "Runtime closure is the exact archived host reference. Missing/different files block rather than silently substituting versions."
+      ],
+      "archive_import": {
+        "imported_files": 1,
+        "existing_matching_files": 2708,
+        "archives_verified": 1
+      },
+      "manifest_sha256": "6b04e337a7ec91be2393e73c0792e2bc265cd93be34203a01c06f8428152e378",
+      "entry_sha256": "3a6e2a0d32ac71c23d4d2d724dc795c4fbc1ead0bf7f023479fbc11e398cad08",
+      "test": "second_profile_t2",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "ordered_input_identities_sha256": "6d718d6f001e55b8b13698d286dbaef61e260020fd1df46cfe1f4967dad8e0d6"
+    },
+    {
+      "status": "REJECTED",
+      "actor_execution_requested": false,
+      "test": "missing_model",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "expected_rejection": "MISSING_FILE"
+    },
+    {
+      "status": "REJECTED",
+      "actor_execution_requested": false,
+      "test": "missing_native_dependency",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "expected_rejection": "MISSING_FILE"
+    },
+    {
+      "status": "REJECTED",
+      "actor_execution_requested": false,
+      "test": "wrong_model_hash",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "expected_rejection": "SHA256_MISMATCH"
+    },
+    {
+      "status": "REJECTED",
+      "actor_execution_requested": false,
+      "test": "missing_original_png",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "expected_rejection": "MISSING_FILE"
+    }
+  ],
+  "same_input_identity_across_roots": true,
+  "native_actor_executions": 0,
+  "inferences": 0,
+  "renders": 0,
+  "network_requests": 0,
+  "asset_mutations": "Only new test directories; original assets were read or hardlinked and never overwritten.",
+  "limits": [
+    "Two relocated layouts on the current host, not proof on another OS or ABI.",
+    "The opt-in --run-replay branch was not executed or qualified.",
+    "The supplied model and exact native runtime files are external dependencies, not published assets."
+  ]
+}
