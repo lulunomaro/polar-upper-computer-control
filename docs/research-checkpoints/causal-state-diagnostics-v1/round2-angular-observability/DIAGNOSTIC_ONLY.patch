@@ -1,0 +1,90 @@
+--- a/causal_state_robot.cpp
++++ b/innovation_trace_robot.cpp
+@@ -253,6 +253,21 @@
+         audit_number(theta_before);std::fprintf(stderr,",\"omega_before\":");audit_number(omega_before);
+         std::fprintf(stderr,",\"theta_after\":");audit_number(context.posteriors_state[kStateA]);
+         std::fprintf(stderr,",\"omega_after\":");audit_number(context.posteriors_state[kStateW]);std::fprintf(stderr,"}\n");
++    }
++#endif
++
++#ifdef RMCS_EKF_INNOVATION_TRACE
++    double audit_dt=0.0;
++    std::size_t audit_trial_index=0,audit_update_index=0;
++    template<class M> static void audit_matrix(const char* name,const M& m) noexcept {
++        std::fprintf(stderr,",\"%s\":[",name);
++        for(int row=0;row<m.rows();++row)for(int col=0;col<m.cols();++col){if(row||col)std::fprintf(stderr,",");audit_number(m(row,col));}
++        std::fprintf(stderr,"]");
++    }
++    void audit_update_prefix(const char* event,int lightbar) const noexcept {
++        std::fprintf(stderr,"{\"event\":\"%s\",\"control_ns\":%lld,\"instance_epoch\":%llu,\"basis_epoch\":%llu,\"commits\":%llu,\"trial_index\":%zu,\"update_index\":%zu,\"genre\":%d,\"lightbar_id\":%d,\"dt_s\":%.17g",
++            event,static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now().time_since_epoch()).count()),
++            static_cast<unsigned long long>(audit_state.instance),static_cast<unsigned long long>(audit_state.basis),static_cast<unsigned long long>(audit_state.commits),audit_trial_index,audit_update_index,static_cast<int>(genre),lightbar,audit_dt);
+     }
+ #endif
+ 
+@@ -461,6 +476,9 @@
+     }
+ 
+     auto predict(double dt) noexcept -> void {
++#ifdef RMCS_EKF_INNOVATION_TRACE
++        audit_dt=dt;
++#endif
+ #ifdef RMCS_CAUSAL_STATE_TRACE
+         const auto audit_theta=context.posteriors_state[kStateA],audit_omega=context.posteriors_state[kStateW];
+ #endif
+@@ -517,6 +535,13 @@
+         auto innovation = Eigen::Vector4d { };
+         innovation << upper.x() - pred_upper.x(), upper.y() - pred_upper.y(),
+             lower.x() - pred_lower.x(), lower.y() - pred_lower.y();
++
++#ifdef RMCS_EKF_INNOVATION_TRACE
++        ++audit_update_index;
++        audit_update_prefix("ekf_observation_attempt",id);
++        audit_matrix("innovation_px",innovation);
++        std::fprintf(stderr,"}\n");
++#endif
+ 
+         // 单装甲板时 anchor 偶尔会关联到另一块虚拟装甲板，残差达到数百像素；
+         // 这种观测不能交给 EKF（线性化误差会把 x/y 放大到公里级）。
+@@ -580,6 +605,21 @@
+ 
+         context.posteriors_state      = posterior_state;
+         context.posteriors_covariance = posterior_covariance;
++
++#ifdef RMCS_EKF_INNOVATION_TRACE
++        audit_update_prefix("ekf_measurement_update",id);
++        audit_matrix("prior_state",prior_state);
++        audit_matrix("posterior_state",posterior_state);
++        audit_matrix("prior_P",prior_covariance);
++        audit_matrix("posterior_P",posterior_covariance);
++        audit_matrix("H",jacobian);
++        audit_matrix("K",kalman_gain);
++        audit_matrix("innovation_px",innovation);
++        audit_matrix("S",innovation_covariance);
++        audit_matrix("R",context.noise_observation);
++        audit_matrix("process_Q",context.noise_process);
++        std::fprintf(stderr,"}\n");
++#endif
+ 
+         // 刷新 observable，下个灯条用最新状态预测
+         observable.update(
+@@ -824,6 +864,9 @@
+             state[kStateA], state[kStateRF], state[kStateRL], state[kStateHL], prior.genre);
+         auto trials = std::vector<Impl> { prior };
+         auto records = std::vector<TrialRecord>(1);
++#ifdef RMCS_EKF_INNOVATION_TRACE
++        trials[0].audit_trial_index=0;trials[0].audit_update_index=0;
++#endif
+         const bool original_result = trials[0].correct_trial(armors, lightbars, -1, 0, records[0]);
+ #ifdef RMCS_CAUSAL_STATE_TRACE
+         auto audit_results=std::vector<bool>{original_result};
+@@ -854,6 +897,9 @@
+                     }
+                     if (!best) continue;
+                     auto trial = prior;
++#ifdef RMCS_EKF_INNOVATION_TRACE
++                    trial.audit_trial_index=trials.size();trial.audit_update_index=0;
++#endif
+                     auto record = TrialRecord { };
+                     const bool result = trial.correct_trial(armors, lightbars, board, *best, record);
+                     util::AssociationTrialScore score;

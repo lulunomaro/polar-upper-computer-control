@@ -1,0 +1,16 @@
+{
+  "status": "PASS_BOUNDED_DIAGNOSTIC_OUTPUT_AND_SELECTED_GAIN",
+  "source_default_off_tokens_equal": true,
+  "responses": 2501,
+  "native_fields": 21,
+  "stdout_byte_exact_numeric_baseline": true,
+  "detector_calls": 0,
+  "commits": 605,
+  "selected_bar_updates": 1584,
+  "direct_H_omega_zero": true,
+  "max_gain_innovation_vs_delta_error": 1.7763568394002505e-15,
+  "selected_trial_only": true,
+  "GT_actor_input": false,
+  "calibrated_noise_or_Q_units_established": false,
+  "global_observability_proven": false
+}

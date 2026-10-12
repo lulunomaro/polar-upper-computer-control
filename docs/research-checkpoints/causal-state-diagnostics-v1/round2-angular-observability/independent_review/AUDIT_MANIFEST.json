@@ -1,0 +1,10 @@
+{
+  "status": "PASS_DIAGNOSTIC_ONLY",
+  "source_freeze_sha256": "7b0dc842db459a5da634dbee7b6270fa09e25126ec16b4c562e841db6e5950d6",
+  "files": {
+    "AUDIT.json": "8d93478a62e87df7fe76e63a2f2fd128ca8ec43b4db71d748e315aa416809e15",
+    "FREEZE_GROUP_AUDIT.json": "02124a28326aa862cca09d077677523347ce16e8048af94b7e12ef1bdb3e2187",
+    "REVIEW.md": "22e30a222018ef558f7f4ccf193ecffe24e62053a8c48ced0ba6f4608a31ed06",
+    "verify.py": "6e1c4d4275f38bf80e98fb02b604bde831f96b27eed0fe3676286596c834094e"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "status": "READ_ONLY_SELECTED_GAIN_OBSERVABILITY_DIAGNOSIS",
+  "commits_total": 605,
+  "commits_with_update_details": 605,
+  "missing_or_reinitialized_commits": [],
+  "selected_updates": 1584,
+  "direct_H_omega_column_all_zero": true,
+  "max_gain_times_innovation_vs_actual_omega_change_error": 8.881784197001252e-16,
+  "committed_update_sum_verified": true,
+  "measurement_dt_s": {
+    "n": 605,
+    "min": 0.025,
+    "median": 0.025,
+    "p95": 0.1125,
+    "max": 0.1875,
+    "rmse": 0.05032436112176736
+  },
+  "per_lightbar_NIS": {
+    "n": 1584,
+    "min": 0.013148527649440675,
+    "median": 1.0115743202340814,
+    "p95": 16.020050734918375,
+    "max": 579.6607353989235,
+    "rmse": 29.124152827805368
+  },
+  "per_lightbar_residual_l2_px": {
+    "n": 1584,
+    "min": 0.8689596035854574,
+    "median": 10.580412922155302,
+    "p95": 72.37435870306487,
+    "max": 352.32084572154065,
+    "rmse": 43.71563839826611
+  },
+  "omega_gain_l2_rad_s_per_px": {
+    "n": 1584,
+    "min": 0.002839346315420576,
+    "median": 0.01993458629848974,
+    "p95": 0.03883386350775716,
+    "max": 0.4296555671093155,
+    "rmse": 0.028728973493834478
+  },
+  "omega_variance_remaining_fraction_per_bar": {
+    "n": 1584,
+    "min": 0.22829063460362398,
+    "median": 0.9446922892862117,
+    "p95": 0.9916628332478483,
+    "max": 0.9992526251598366,
+    "rmse": 0.9165067304529267
+  },
+  "posterior_omega_std_rad_s": {
+    "n": 605,
+    "min": 0.5032577205620553,
+    "median": 0.8449258892571532,
+    "p95": 1.0111572239137114,
+    "max": 9.48833611591914,
+    "rmse": 0.9737404941051522
+  },
+  "offline_abs_omega_error_rad_s": {
+    "n": 605,
+    "min": 0.009928350630207916,
+    "median": 1.847127165336241,
+    "p95": 8.81615480249462,
+    "max": 13.135693593549421,
+    "rmse": 3.5805193304286975
+  },
+  "offline_rate_sign_disagreement_count": 93,
+  "model_armor_count_histogram": {
+    "1": 418,
+    "2": 187
+  },
+  "historical_local_measurement_only_omega_std_rad_s": {
+    "n": 602,
+    "min": 0.2939622874660197,
+    "median": 1.1929827265972173,
+    "p95": 4.071448327230255,
+    "max": 22.455176943107674,
+    "rmse": 2.5342720317272596
+  },
+  "orthogonal_omega_column_fraction": {
+    "n": 605,
+    "min": 0,
+    "median": 0.09526601484802932,
+    "p95": 0.20544087104547315,
+    "max": 0.3971908479726524,
+    "rmse": 0.11856238025380801
+  },
+  "interpretation_limits": [
+    "No direct angular-rate sensor; omega is inferred through temporal geometry and prior cross-covariance.",
+    "Posterior correction combines measurement error, association/phase ambiguity and model mismatch. Logged gain does not alone identify random sensor noise.",
+    "Finite-history information uses the current local linearization and assumed independent pixel R. It is a diagnostic, not a statistical calibration result.",
+    "Original gyro is own-state sensor, not target angular velocity truth. No GT enters model."
+  ],
+  "files": {
+    "autoaim-ekf-angular-observability-v1/replay/events.jsonl": "1e94bb3498baf4a3a37d473c568cf82ff50b9e304d558fcb4e49f2a299f4b7ff",
+    "autoaim-ekf-angular-observability-v1/RESULT.json": "cc5a55aa31b0200f8778329e3a620a7ba35f40fc1f3dd69c585cf773c87e01ed",
+    "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/case.json": "586c3fc08c38913cf94631206f2e14600d8673935187327d768821049a52950a",
+    "autoaim-ekf-angular-observability-v1/analyze_gain.py": "05d1ae5bf8a401be3bd38ecd65a6658762bceeb111cc6e0af69a9577a2e458a1"
+  }
+}

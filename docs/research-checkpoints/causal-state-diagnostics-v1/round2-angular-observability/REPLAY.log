@@ -1,0 +1,21 @@
+{
+  "status": "PASS_2501_X_21_BYTE_EXACT_NUMERIC_BASELINE",
+  "responses": 2501,
+  "native_fields": 21,
+  "exit": 0,
+  "elapsed_s": 14.960378974006744,
+  "inference_calls": 0,
+  "event_counts": {
+    "model_initialization": 6,
+    "tracker_frame": 900,
+    "fire_horizon": 2389,
+    "model_prediction": 605,
+    "ekf_observation_attempt": 2080,
+    "ekf_measurement_update": 2074,
+    "model_correction_trial": 810,
+    "model_association_candidate": 810,
+    "model_correction_commit": 605
+  },
+  "response_sha256": "23aa5095fc5ea08bf20b39dc8b4279dd7c6534113545a6a9d84f2723da8472de",
+  "events_sha256": "1e94bb3498baf4a3a37d473c568cf82ff50b9e304d558fcb4e49f2a299f4b7ff"
+}

@@ -1,0 +1,11 @@
+{
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-covariance-symmetry-fix-v1/REQUESTS.jsonl": "6770fbda7f955a8d5dd889c927800bc738c372da7d13c58c6c56bf68bd7fc76a",
+    "/workspace/scratch/8fc313400f06/autoaim-covariance-symmetry-fix-v1/replay_baseline/responses.jsonl": "23aa5095fc5ea08bf20b39dc8b4279dd7c6534113545a6a9d84f2723da8472de",
+    "/workspace/scratch/8fc313400f06/autoaim-ekf-angular-observability-v1/bin/innovation_actor": "28a917f9930f701d768ff318899442e760f3f078fa7b17b1e00248f3254dfb5c",
+    "/workspace/scratch/8fc313400f06/autoaim-ekf-angular-observability-v1/BUILD_MANIFEST.json": "4b11b014cbe5835bd8206a1330d07b774c096f9d69e79ccdc87dce44ec930713",
+    "/workspace/scratch/8fc313400f06/autoaim-ekf-angular-observability-v1/CONTRACT.md": "8138e8eb76a4d545f23db850f831450dca81866b17d71bbfe089ab8ca40b3e0c",
+    "/workspace/scratch/8fc313400f06/autoaim-ekf-angular-observability-v1/replay_diagnostic.py": "dc21cc3efc49139103dedf5c302f9cc653a6bce0cfa725c086893b7adfe9a0dc"
+  },
+  "scope": "One existing measured-input numeric replay; no detector inference"
+}
