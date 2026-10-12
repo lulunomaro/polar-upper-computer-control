@@ -1,0 +1,221 @@
+{
+  "scope": "Private PR6 minimal redacted audit view; not executable replacement identity",
+  "files": [
+    {
+      "path": "entry/t3b_driver.py",
+      "sha256": "c8f483696eb67bcad152b0b488da759b41d5f4dd801d2eb4f2f1ca09a5fbf244",
+      "source_path": "autoaim-t3b-stage1-regression/t3b_driver.py",
+      "source_sha256": "c8f483696eb67bcad152b0b488da759b41d5f4dd801d2eb4f2f1ca09a5fbf244",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/qualify_macro_off_identity.py",
+      "sha256": "5c6e5b7273e36ed8bd016c54580cdbc919c21dad8d4d1f5042f99b2806be3a41",
+      "source_path": "autoaim-t3b-stage1-regression/qualify_macro_off_identity.py",
+      "source_sha256": "5c6e5b7273e36ed8bd016c54580cdbc919c21dad8d4d1f5042f99b2806be3a41",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/test_entry_identity.py",
+      "sha256": "6a378a0dcac0e6e8d2f940351bba1904eb0daa899e2adebadc27f690bff64c78",
+      "source_path": "autoaim-t3b-stage1-regression/test_entry_identity.py",
+      "source_sha256": "6a378a0dcac0e6e8d2f940351bba1904eb0daa899e2adebadc27f690bff64c78",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/python_runtime_identity.py",
+      "sha256": "6cb37a7fb946a29a040b8b8c65039d9c8bab4adf29f6642b27966f1a2bde9202",
+      "source_path": "autoaim-t3b-stage1-regression/python_runtime_identity.py",
+      "source_sha256": "6cb37a7fb946a29a040b8b8c65039d9c8bab4adf29f6642b27966f1a2bde9202",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/run_dynamic_stage1.py",
+      "sha256": "ce29e26b3f8cbac8ce67122210b6d35c7b482facb6df9b8420f6c996ca56019b",
+      "source_path": "autoaim-t3b-stage1-regression/run_dynamic_stage1.py",
+      "source_sha256": "ce29e26b3f8cbac8ce67122210b6d35c7b482facb6df9b8420f6c996ca56019b",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/validate_saved_dynamic_episode.py",
+      "sha256": "69c88a31be35564d56ed77944d62d8de35dd19250c1e2804b5f21e84abf042a9",
+      "source_path": "autoaim-t3b-stage1-regression/validate_saved_dynamic_episode.py",
+      "source_sha256": "69c88a31be35564d56ed77944d62d8de35dd19250c1e2804b5f21e84abf042a9",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/audit_dynamic_contact_sensitivity.py",
+      "sha256": "69c1ec75eadba180c8300005b7ed5395f494641afd7a609a99dabe61b50d8416",
+      "source_path": "autoaim-t3b-stage1-regression/audit_dynamic_contact_sensitivity.py",
+      "source_sha256": "69c1ec75eadba180c8300005b7ed5395f494641afd7a609a99dabe61b50d8416",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/independent_auditors/verify_uid_lifecycle_evidence_v3.py",
+      "sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27",
+      "source_path": "autoaim-t3b-stage1-regression/independent_auditors/verify_uid_lifecycle_evidence_v3.py",
+      "source_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/fire_archive_review/audit.py",
+      "sha256": "4203096816185b77b77231ececf505518a14832aa7d81003be632a1c37348769",
+      "source_path": "autoaim-t3b-stage1-regression/fire_archive_review/audit.py",
+      "source_sha256": "4203096816185b77b77231ececf505518a14832aa7d81003be632a1c37348769",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/fire_archive_review/__init__.py",
+      "sha256": "59329ae532fef812d18c70f6c8a57eb1207534f8ad8a026a2d65923fb99b5302",
+      "source_path": "autoaim-t3b-stage1-regression/fire_archive_review/__init__.py",
+      "source_sha256": "59329ae532fef812d18c70f6c8a57eb1207534f8ad8a026a2d65923fb99b5302",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/registration/T3B_REGRESSION_PLAN.json",
+      "sha256": "1adabe96dd4fd06af1ad81533db8a32346eaa9c7b54393d150326b9c46ad5887",
+      "source_path": "autoaim-t3b-stage1-regression/registration/T3B_REGRESSION_PLAN.json",
+      "source_sha256": "1adabe96dd4fd06af1ad81533db8a32346eaa9c7b54393d150326b9c46ad5887",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "entry/runtime/configs/t3b_incoming_intercept_spec.json",
+      "sha256": "375cc9e0e979a8b12d05d78783b314a8d6187b94dd08f9bee02158020bc056b8",
+      "source_path": "autoaim-t3b-stage1-regression/runtime/configs/t3b_incoming_intercept_spec.json",
+      "source_sha256": "850976bc323b40ebe5ae744f4cbfc5d1c4552f9de8df6d8fa5c544ca852cab9c",
+      "path_redacted": true,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "analysis/summarize_t3b.py",
+      "sha256": "a650613d5405d97296f3d4932799b0261ece1bd888ebe18a7433b1aa6c56d0ed",
+      "source_path": "autoaim-t3b-stage1-analysis/summarize_t3b.py",
+      "source_sha256": "a650613d5405d97296f3d4932799b0261ece1bd888ebe18a7433b1aa6c56d0ed",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "analysis/ENTRY_TESTS.log",
+      "sha256": "57c0f1264b90f06a6f26703c2d1db4b74b10d59c0307745120ab7306f8396079",
+      "source_path": "autoaim-t3b-stage1-analysis/ENTRY_TESTS.log",
+      "source_sha256": "57c0f1264b90f06a6f26703c2d1db4b74b10d59c0307745120ab7306f8396079",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "identity/SOURCE_SNAPSHOT_METADATA.json",
+      "sha256": "3b31ce4e47eb74d44d029f754bc71ab85ebae7fc53894ed73bd2a49347e7879c",
+      "source_path": "autoaim-t3b-stage1-regression/SOURCE_SNAPSHOT.json",
+      "source_sha256": "e693f91c9237809953199e84d0359edc2b31534ee208c44728bf95cd1e476859",
+      "path_redacted": true,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "identity/EXECUTION_LOCK_METADATA.json",
+      "sha256": "c3b05fbf3eed1b1bdcff953ce281506c9deb01e59aba2ab9d42d71426fc09474",
+      "source_path": "autoaim-t3b-stage1-regression/runtime/registration/EXECUTION_LOCK.json",
+      "source_sha256": "b8abd6cfec8b94568a051c579e02d70a0ef18c3f1d76cef70c64335bf652d3c2",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/FORMAL_ACTOR_BINDING.json",
+      "sha256": "0c2d3ed323735e173c57eebb40f2cfa6cfa3b284b51efd9c0680c3551074c7fe",
+      "source_path": "autoaim-t3b-stage1-regression/FORMAL_ACTOR_BINDING.json",
+      "source_sha256": "d8fb84624280f2cbbfb05df35c5e11b5a77e7ed291641e86f0d625a10daeafda",
+      "path_redacted": true,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/NATIVE_FREEZE_RESULT.json",
+      "sha256": "6bb61957ef640fe6c5726d0034bad0f6a8ef2a8447bfe0f905dd6932ee897edc",
+      "source_path": "autoaim-t3b-stage1-regression/NATIVE_FREEZE_RESULT.json",
+      "source_sha256": "6bb61957ef640fe6c5726d0034bad0f6a8ef2a8447bfe0f905dd6932ee897edc",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/actor_qualification/FORMAL_PROTOCOL_RESULT.json",
+      "sha256": "6ea991ae655a47c33b93c62f5a3294db39d4954a4f830ae4a798df3cfc509364",
+      "source_path": "autoaim-t3b-stage1-regression/actor_qualification/FORMAL_PROTOCOL_RESULT.json",
+      "source_sha256": "6ea991ae655a47c33b93c62f5a3294db39d4954a4f830ae4a798df3cfc509364",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/native_qualification/QUALIFICATION_PASSED.json",
+      "sha256": "07fa870da8c9447892ff77c41a47550883da5f04120422c88ecf5655bcd0b62d",
+      "source_path": "autoaim-t3b-stage1-regression/native_qualification/QUALIFICATION_PASSED.json",
+      "source_sha256": "07fa870da8c9447892ff77c41a47550883da5f04120422c88ecf5655bcd0b62d",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/native_qualification/EXACT_REPEAT.json",
+      "sha256": "3950766e478a39e355aebbb7f5b5c977d3ef5d30d6ea809cb45580b51eaf7855",
+      "source_path": "autoaim-t3b-stage1-regression/native_qualification/EXACT_REPEAT.json",
+      "source_sha256": "426b64e7967cf73b5c957582e343eb77f131600de10e5a0332538cb9c37104f8",
+      "path_redacted": true,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/native_qualification/PROGRESS.json",
+      "sha256": "91228980f0764b9000bae67cc92b2f8f37b1a3ea3da5a36b4bb4290d3010678f",
+      "source_path": "autoaim-t3b-stage1-regression/native_qualification/PROGRESS.json",
+      "source_sha256": "91228980f0764b9000bae67cc92b2f8f37b1a3ea3da5a36b4bb4290d3010678f",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/native_qualification/t3b_repeat1_audit.json",
+      "sha256": "567a2de179954d4c0b388ec5d41d747b7b909f9e2875d53721bd678ef09e5cad",
+      "source_path": "autoaim-t3b-stage1-regression/native_qualification/t3b_repeat1_audit.json",
+      "source_sha256": "567a2de179954d4c0b388ec5d41d747b7b909f9e2875d53721bd678ef09e5cad",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/native_qualification/t3b_repeat2_audit.json",
+      "sha256": "4fc4e54ecda7e0d9d97c4f5494da7af12c1cc5ecb93548693bc30b6d5e3a7849",
+      "source_path": "autoaim-t3b-stage1-regression/native_qualification/t3b_repeat2_audit.json",
+      "source_sha256": "4fc4e54ecda7e0d9d97c4f5494da7af12c1cc5ecb93548693bc30b6d5e3a7849",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/independent_review/FORMAL_ENTRY_SIGNOFF.json",
+      "sha256": "a119c054e0317d414a14c538751b51c11a7778a0771a002483a3944a240df672",
+      "source_path": "autoaim-t3b-stage1-regression/independent_review/FORMAL_ENTRY_SIGNOFF.json",
+      "source_sha256": "a119c054e0317d414a14c538751b51c11a7778a0771a002483a3944a240df672",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "qualification/FORMAL_IMAGE_RESULT_REDACTED.json",
+      "sha256": "baea1eb9582feb7a1972139745d3417e80b5889d088b093b890eaf5081b89c10",
+      "source_path": "autoaim-t3b-stage1-regression/actor_qualification/FORMAL_IMAGE_RESULT.json",
+      "source_sha256": "eff8182de15296290a906b4aa8e7cfbb9130b8e2472982bd710128e7b31fd744",
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    },
+    {
+      "path": "README.txt",
+      "sha256": "4b5e69a8b3481c972235a80fcc53d30a754e00e3cad501d1adfa0b163626ae79",
+      "source_path": null,
+      "source_sha256": null,
+      "path_redacted": false,
+      "executable_scope": "archive reconstruction only; exact tested identity remains original immutable files"
+    }
+  ]
+}

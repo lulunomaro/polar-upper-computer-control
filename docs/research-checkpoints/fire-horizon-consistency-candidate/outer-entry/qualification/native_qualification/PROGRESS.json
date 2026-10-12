@@ -1,0 +1,76 @@
+[
+  {
+    "repeat": 1,
+    "summary_sha256": "16dea9cda798856a7d9347966e6753a259bdd5d04ffe9c12b491c27caefbde4e",
+    "counts": {
+      "applied_fire_ticks": 33,
+      "captures": 481,
+      "delivered_frames": 217,
+      "detector_3d_count_provided": 216,
+      "detector_calls": 216,
+      "detector_opportunities": 217,
+      "detector_positive_calls": 197,
+      "fire_on_completed_negative_observation": 0,
+      "fire_while_control_clamped": 0,
+      "fire_with_stale_target": 0,
+      "fire_without_tracking": 0,
+      "observation_contract_provided_ticks": 250,
+      "scoring_captures": 200,
+      "scoring_delivered_frames": 90,
+      "scoring_detector_3d_count_provided": 90,
+      "scoring_detector_calls": 90,
+      "scoring_detector_opportunities": 90,
+      "scoring_detector_positive_calls": 77,
+      "scoring_ticks": 250,
+      "source_fire_ticks": 33,
+      "target_age_provided_ticks": 244,
+      "target_age_unavailable_ticks": 6,
+      "tracking_ticks": 244
+    },
+    "first_kill": {
+      "absolute_first_death_s": null,
+      "censor_time_s": 2.5,
+      "event": false,
+      "restricted_time_s": 2.5,
+      "time_s": null
+    },
+    "wall_seconds": 66.91240978900169
+  },
+  {
+    "repeat": 2,
+    "summary_sha256": "1200be9a8f436264010d466732d3663c64c33e1464529e6009e08d8f02dd82af",
+    "counts": {
+      "applied_fire_ticks": 33,
+      "captures": 481,
+      "delivered_frames": 217,
+      "detector_3d_count_provided": 216,
+      "detector_calls": 216,
+      "detector_opportunities": 217,
+      "detector_positive_calls": 197,
+      "fire_on_completed_negative_observation": 0,
+      "fire_while_control_clamped": 0,
+      "fire_with_stale_target": 0,
+      "fire_without_tracking": 0,
+      "observation_contract_provided_ticks": 250,
+      "scoring_captures": 200,
+      "scoring_delivered_frames": 90,
+      "scoring_detector_3d_count_provided": 90,
+      "scoring_detector_calls": 90,
+      "scoring_detector_opportunities": 90,
+      "scoring_detector_positive_calls": 77,
+      "scoring_ticks": 250,
+      "source_fire_ticks": 33,
+      "target_age_provided_ticks": 244,
+      "target_age_unavailable_ticks": 6,
+      "tracking_ticks": 244
+    },
+    "first_kill": {
+      "absolute_first_death_s": null,
+      "censor_time_s": 2.5,
+      "event": false,
+      "restricted_time_s": 2.5,
+      "time_s": null
+    },
+    "wall_seconds": 68.98657617600111
+  }
+]

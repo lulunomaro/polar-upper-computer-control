@@ -1,0 +1,21 @@
+{
+  "status": "PASS_FORMAL_WRAPPER_TIMING_SMOKE",
+  "all_response_fields_exact": true,
+  "original_constructor_sha256": "0cf36bce58c3ba5e61dfd4112b70cc95cbd418107f850b774c6d64723d61f20e",
+  "variants": {
+    "frozen_t2": {
+      "binary_sha256": "e69fbb9eb39bb421458ada703656d7d83446fe0f749fa5bdf28ac612d397e795",
+      "responses_sha256": "3ccaf2e8cb8966a0d5c3053e91e845d974856d701230c377aad7de2e2c917285",
+      "stderr_sha256": "cba4991f3e745762d1f1a66e223286b11d4226d6ef5f7b3c5d5817a4850e0739",
+      "ticks": 15,
+      "elapsed_s": 0.36846502899425104
+    },
+    "formal_t3b": {
+      "binary_sha256": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+      "responses_sha256": "3ccaf2e8cb8966a0d5c3053e91e845d974856d701230c377aad7de2e2c917285",
+      "stderr_sha256": "cba4991f3e745762d1f1a66e223286b11d4226d6ef5f7b3c5d5817a4850e0739",
+      "ticks": 15,
+      "elapsed_s": 0.3924660189950373
+    }
+  }
+}

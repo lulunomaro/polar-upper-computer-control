@@ -1,0 +1,218 @@
+{
+  "decision": "APPROVE_EXACT_T3B_CASE03_THEN05_CONTROLLED_DEVELOPMENT_RUNS",
+  "approved_for_exact_two_formal_cases": true,
+  "created_utc": "2026-10-12T10:35:28.850522+00:00",
+  "formal_order": [
+    "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+    "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071"
+  ],
+  "source_snapshot_sha256": "e693f91c9237809953199e84d0359edc2b31534ee208c44728bf95cd1e476859",
+  "execution_lock_sha256": "b8abd6cfec8b94568a051c579e02d70a0ef18c3f1d76cef70c64335bf652d3c2",
+  "plan_sha256": "1adabe96dd4fd06af1ad81533db8a32346eaa9c7b54393d150326b9c46ad5887",
+  "formal_candidate_sha256": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+  "algorithm_signoff_sha256": "971080d83df867f93febd8746c0514041543b6f603c400c7bae391f957068a1c",
+  "native_evidence_manifest_sha256": "1a04339db5f5c468d7bca540543600fbb75f11c4cac95e07f9bce16d2b6dc20a",
+  "qualified_simulation_seconds_per_repeat": 6.01,
+  "repeat_comparison": {
+    "actor.jsonl.gz": {
+      "rows": 601,
+      "artifact_path_only_differences": 217
+    },
+    "environment.jsonl.gz": {
+      "rows": 601,
+      "artifact_path_only_differences": 0
+    },
+    "launches.json.gz": {
+      "rows": 11,
+      "exact": true
+    },
+    "resolutions.json.gz": {
+      "rows": 11,
+      "exact": true
+    },
+    "contacts.json.gz": {
+      "rows": 11,
+      "exact": true
+    },
+    "referee_events.json.gz": {
+      "rows": 12045,
+      "exact": true
+    },
+    "fire_transport.json.gz": {
+      "rows": 601,
+      "exact": true
+    },
+    "fire_attempts.json.gz": {
+      "rows": 660,
+      "exact": true
+    }
+  },
+  "qualification_runs": [
+    {
+      "summary_sha256": "16dea9cda798856a7d9347966e6753a259bdd5d04ffe9c12b491c27caefbde4e",
+      "independent_scoring": {
+        "first_kill": {
+          "event": false,
+          "time_s": null,
+          "censor_time_s": 2.5,
+          "restricted_time_s": 2.5,
+          "absolute_first_death_s": null
+        },
+        "windows": {
+          "full_registered": {
+            "start_s": 0.5,
+            "end_s": 3.0,
+            "launched": 11,
+            "resolved": 11,
+            "geometric_armor_contacts": 1,
+            "valid_hp_removed": 20.0,
+            "valid_damage_hits": 1,
+            "valid_hits_per_launched": 0.09090909090909091,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "impacts_after_window_end": 0
+          },
+          "own_first_life": {
+            "start_s": 0.5,
+            "end_s": 3.0,
+            "launched": 11,
+            "resolved": 11,
+            "geometric_armor_contacts": 1,
+            "valid_hp_removed": 20.0,
+            "valid_damage_hits": 1,
+            "valid_hits_per_launched": 0.09090909090909091,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "impacts_after_window_end": 0
+          }
+        },
+        "launches_all": 11,
+        "resolutions_all": 11,
+        "outer_rows": 601,
+        "real_inference_calls": 216,
+        "legacy_late_death_boundary_triggered": false
+      }
+    },
+    {
+      "summary_sha256": "1200be9a8f436264010d466732d3663c64c33e1464529e6009e08d8f02dd82af",
+      "independent_scoring": {
+        "first_kill": {
+          "event": false,
+          "time_s": null,
+          "censor_time_s": 2.5,
+          "restricted_time_s": 2.5,
+          "absolute_first_death_s": null
+        },
+        "windows": {
+          "full_registered": {
+            "start_s": 0.5,
+            "end_s": 3.0,
+            "launched": 11,
+            "resolved": 11,
+            "geometric_armor_contacts": 1,
+            "valid_hp_removed": 20.0,
+            "valid_damage_hits": 1,
+            "valid_hits_per_launched": 0.09090909090909091,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "impacts_after_window_end": 0
+          },
+          "own_first_life": {
+            "start_s": 0.5,
+            "end_s": 3.0,
+            "launched": 11,
+            "resolved": 11,
+            "geometric_armor_contacts": 1,
+            "valid_hp_removed": 20.0,
+            "valid_damage_hits": 1,
+            "valid_hits_per_launched": 0.09090909090909091,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "impacts_after_window_end": 0
+          }
+        },
+        "launches_all": 11,
+        "resolutions_all": 11,
+        "outer_rows": 601,
+        "real_inference_calls": 216,
+        "legacy_late_death_boundary_triggered": false
+      }
+    }
+  ],
+  "decoded_native_qualification_pngs": 434,
+  "validated_native_control_ticks": 1202,
+  "macro_off_fixed_input_pngs": 2703,
+  "macro_off_fixed_input_ticks": 7503,
+  "protocol_requests_per_actor": 15,
+  "negative_checks": [
+    {
+      "test": "wrong_source_role",
+      "rejected_by": "ValueError",
+      "message": "Wrong saved source role"
+    },
+    {
+      "test": "wrong_summary_binary",
+      "rejected_by": "ValueError",
+      "message": "Saved source assets mismatch"
+    },
+    {
+      "test": "wrong_expected_snapshot",
+      "rejected_by": "ValueError",
+      "message": "Unexpected new snapshot identity"
+    },
+    {
+      "test": "wrong_expected_execution_lock",
+      "rejected_by": "ValueError",
+      "message": "Unexpected execution lock"
+    },
+    {
+      "test": "wrong_episode",
+      "rejected_by": "FireArchiveError",
+      "message": "actor[0].response.episode: mismatch (1 != 0)"
+    },
+    {
+      "test": "wrong_clock",
+      "rejected_by": "FireArchiveError",
+      "message": "actor[0].response.clock_time_ns: mismatch (1 != 0)"
+    },
+    {
+      "test": "nonboolean_tracking",
+      "rejected_by": "FireArchiveError",
+      "message": "actor[0]: nonboolean tracking"
+    },
+    {
+      "test": "wrong_direction_frame",
+      "rejected_by": "FireArchiveError",
+      "message": "actor[0]: failed/unsupported source response"
+    }
+  ],
+  "execution_runtime_files": 88,
+  "external_runtime_files": 34520,
+  "formal_not_started_at_signoff": true,
+  "qualification_is_not_score_gate": true,
+  "late_death_boundary_triggered": false,
+  "legacy_validator_fixed": false,
+  "baseline": "Frozen corresponding T2 completed case03 and05 archives only",
+  "performance_or_deployment_approved": false,
+  "scope": "Same-host exact formal macro-off T3B source/outer clock/UID/fire/geometry/repeat qualification. Run full original03 then05 independent of score, preserve both failures/adverse outcomes; report TTK/censoring, first-life and full20s-window ammunition separately. No generalization, cross-machine, optical realism, hardware, deployment or real-time guarantee.",
+  "reviewer_initial_check_correction": "Initial entry-review assumption required outer binding to equal author manifest byte-for-byte; it instead adds exactly the author manifest SHA. Initial script/log retained; corrected check accepts only this single declared addition. No source, qualification or scores changed.",
+  "bound_files": {
+    "autoaim-t3b-stage1-regression/SOURCE_SNAPSHOT.json": "e693f91c9237809953199e84d0359edc2b31534ee208c44728bf95cd1e476859",
+    "autoaim-t3b-stage1-regression/runtime/registration/EXECUTION_LOCK.json": "b8abd6cfec8b94568a051c579e02d70a0ef18c3f1d76cef70c64335bf652d3c2",
+    "autoaim-t3b-stage1-regression/registration/T3B_REGRESSION_PLAN.json": "1adabe96dd4fd06af1ad81533db8a32346eaa9c7b54393d150326b9c46ad5887",
+    "autoaim-t3b-stage1-regression/t3b_driver.py": "c8f483696eb67bcad152b0b488da759b41d5f4dd801d2eb4f2f1ca09a5fbf244",
+    "autoaim-t3b-stage1-regression/FORMAL_ACTOR_BINDING.json": "d8fb84624280f2cbbfb05df35c5e11b5a77e7ed291641e86f0d625a10daeafda",
+    "autoaim-t3b-stage1-regression/actor_qualification/FORMAL_PROTOCOL_RESULT.json": "6ea991ae655a47c33b93c62f5a3294db39d4954a4f830ae4a798df3cfc509364",
+    "autoaim-t3b-stage1-regression/actor_qualification/FORMAL_IMAGE_RESULT.json": "eff8182de15296290a906b4aa8e7cfbb9130b8e2472982bd710128e7b31fd744",
+    "fire-horizon-consistency-candidate/independent_review/T3B_ALGORITHM_SIGNOFF.json": "971080d83df867f93febd8746c0514041543b6f603c400c7bae391f957068a1c",
+    "autoaim-t3b-stage1-regression/native_qualification/EVIDENCE_MANIFEST.json": "1a04339db5f5c468d7bca540543600fbb75f11c4cac95e07f9bce16d2b6dc20a",
+    "autoaim-t3b-stage1-regression/native_qualification/QUALIFICATION_PASSED.json": "07fa870da8c9447892ff77c41a47550883da5f04120422c88ecf5655bcd0b62d",
+    "autoaim-t3b-stage1-regression/native_qualification/EXACT_REPEAT.json": "426b64e7967cf73b5c957582e343eb77f131600de10e5a0332538cb9c37104f8",
+    "autoaim-t3b-stage1-regression/independent_review/ENTRY_REVIEW.json": "7beb8b162bd56b42546ab8c15bd0765795a731e71229f157dfc7c9d25fff5e31",
+    "autoaim-t3b-stage1-regression/independent_review/check_entry.py": "3bf38c11874d29b37c03479a2b503e40b5ad61d632880393c5e049837dac9f66",
+    "autoaim-t3b-stage1-regression/independent_review/check_archive.py": "14ceef8d56299a01e69b91800fde0eadfe55fe41c5aae1897c3e48ed7032a419",
+    "autoaim-t3b-stage1-regression/independent_review/QUALIFICATION_REPEAT1_REVIEW.json": "e116df4e89ae893bd14423812a37aa49cb477e12bde5eae1b8b25c7c40e58556",
+    "autoaim-t3b-stage1-regression/independent_review/QUALIFICATION_REPEAT2_REVIEW.json": "b086e5b760db1467e0973b37d9e649282dd4c8899ef0c2ef4b2082c0a3af64fd",
+    "autoaim-t3b-stage1-regression/independent_review/check_qualification.py": "bdf8e3ed17d75810e7d519ae326f32c7d11f1845cf5b0d6218c09e72cf5d31ba"
+  }
+}

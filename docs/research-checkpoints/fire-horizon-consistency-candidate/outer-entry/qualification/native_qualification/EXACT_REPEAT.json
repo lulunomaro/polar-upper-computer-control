@@ -1,0 +1,22 @@
+{
+  "schema": "portable-rmcs-exact-functional-repeat-v1",
+  "equal": true,
+  "left": "<WORKSPACE>/autoaim-t3b-stage1-regression/native_qualification/t3b_repeat1",
+  "right": "<WORKSPACE>/autoaim-t3b-stage1-regression/native_qualification/t3b_repeat2",
+  "compared_counts": {
+    "actor.jsonl.gz": [
+      601,
+      601
+    ],
+    "environment.jsonl.gz": [
+      601,
+      601
+    ]
+  },
+  "mismatches": [],
+  "excluded": [
+    "artifact-local paths",
+    "wall-clock execution costs"
+  ],
+  "interpretation": "Only these actual executions were compared; this is not a cross-hardware bit-identity guarantee."
+}

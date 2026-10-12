@@ -1,0 +1,22 @@
+{
+  "schema": "t3b-two-case-qualified-execution-lock-v1",
+  "qualification_status": "dynamic_kinematics_qualified",
+  "source_snapshot_sha256": "e693f91c9237809953199e84d0359edc2b31534ee208c44728bf95cd1e476859",
+  "native_evidence_manifest_sha256": "1a04339db5f5c468d7bca540543600fbb75f11c4cac95e07f9bce16d2b6dc20a",
+  "variants": {
+    "dynamic_t3b_incoming_intercept": {
+      "binary": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+      "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+      "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+      "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+      "spec": "850976bc323b40ebe5ae744f4cbfc5d1c4552f9de8df6d8fa5c544ca852cab9c"
+    }
+  },
+  "allowed_pair_ids": [
+    "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+    "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071"
+  ],
+  "original_sha256": "b8abd6cfec8b94568a051c579e02d70a0ef18c3f1d76cef70c64335bf652d3c2",
+  "runtime_file_count": 88,
+  "external_runtime_file_count": 34520
+}

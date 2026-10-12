@@ -1,0 +1,9 @@
+T3B bounded controlled development assessment, private audit view.
+
+The exact tested files and raw PNG/UID/source archives remain in private local/Library evidence. This view excludes binaries, dependencies, models, private file identifiers and original PNGs. Absolute workspace prefixes are redacted to <WORKSPACE>. These redacted JSONs are descriptive evidence, not replacement executable locks.
+
+Reproduction limitation: these archive-specific entrypoints depend on frozen original T2/079a build objects, model/config trees, complete prior24 episodes and source-qualified synthetic runtime. They are NOT a standalone clean build or portable benchmark. Restoring exact original inputs and path identities is necessary for same-archive reproduction; any relocation or rebuild needs a newly registered identity and qualification. No credentials are supplied or required by these scripts.
+
+New source roles are only dynamic_t3b_incoming_intercept; physics, camera, fire transport, scoring and UID auditors are byte-identical to frozen T2, except the saved-episode validator's exact allowed role. Author recompiled fire_control.cpp and trajectory_solution.cpp, reused T2 RobotModel and original wrapper/detector/tracker objects, and linked macro-off formal actor8bef53f…; this is not a full clean rebuild.
+
+Eligibility evidence: original15-request blank protocol, three original T2 fixed PNG streams each2501 full21-field equality to already-reviewed T3B diagnostic candidate, and two original6.01s native qualification episodes. 15 requests is not15 seconds. Formal only after independent exact-lock signature. Formal scope: case03 reversing then case05 whole-target vertical sine, original seed131071/distance3.5m/25.01s, scoring2–22s. T2 is the only score baseline. No hardware, online GT control input, external services, production or real-time claim.
