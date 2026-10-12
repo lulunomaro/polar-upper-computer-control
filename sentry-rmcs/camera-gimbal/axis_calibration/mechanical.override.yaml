@@ -1,0 +1,4 @@
+services:
+  camera-gimbal:
+    volumes:
+      - ./data/current_board/axis_calibration/current_board.calibrated.yaml:/camera_gimbal.yaml:ro

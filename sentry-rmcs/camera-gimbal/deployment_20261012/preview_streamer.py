@@ -5,6 +5,8 @@ import importlib.util
 import os
 import json
 from pathlib import Path
+import urllib.request
+import urllib.error
 
 if os.environ.get("ROS_DOMAIN_ID") != "43":
     raise SystemExit("Camera preview requires isolated ROS domain 43")
@@ -40,7 +42,44 @@ def preview_api(self):
 original_get = streamer.AutoAimHandler.do_GET
 
 
+def axis_response(self, endpoint, payload=None):
+    request = urllib.request.Request("http://127.0.0.1:18081/" + endpoint,
+        data=payload, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=2) as response:
+            self._json_response(response.status, json.loads(response.read()))
+    except urllib.error.HTTPError as exc:
+        self._json_response(exc.code, json.loads(exc.read()))
+    except (OSError, ValueError):
+        self._json_response(503, {"ok": False, "error": "轴标定反馈服务暂不可用，请稍后重试。"})
+
+
+def axis_action(self):
+    try:
+        length = int(self.headers.get("Content-Length", "0"))
+        if not 0 < length <= 2048 or self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+            raise ValueError("请求格式无效。")
+        origin = self.headers.get("Origin")
+        if origin and origin != "http://" + self.headers.get("Host", ""):
+            raise ValueError("只能从本机标定页面提交。")
+        axis_response(self, "action", self.rfile.read(length))
+    except ValueError as exc:
+        self._json_response(400, {"ok": False, "error": str(exc)})
+
+
 def preview_get(self):
+    if self.path in ("/autoaim/calibration", "/autoaim/calibration/"):
+        payload = Path("/axis_calibration/index.html").read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+        return
+    if self.path in ("/api/axis-calibration/state", "/api/axis-calibration/export"):
+        axis_response(self, self.path.rsplit("/", 1)[1])
+        return
     if self.path == "/api/calibration":
         try:
             status = json.loads(Path("/camera_data/automatic_state.json").read_text())
@@ -55,7 +94,8 @@ def preview_get(self):
         page = page.replace("启动自瞄", "待轴标定")
         page = page.replace('<div class="actions">', '''<section class="panel" aria-live="polite">
 <h2>小云台自瞄 079a7fe</h2><p id="calibration-status">正在读取状态</p>
-<p>当前 C 板倒置，坐标待标定；云台输出关闭。支持在设置页热切换追踪模式。</p></section><div class="actions">''', 1)
+<p>当前 C 板倒置，坐标待标定；云台输出关闭。支持在设置页热切换追踪模式。</p>
+<p><a href="/autoaim/calibration">打开手动轴标定：实时角度 / 中位 / 左右上下范围 →</a></p></section><div class="actions">''', 1)
         page = page.replace('</body>', '''<script>
 async function refreshCalibration() {
   try {
@@ -84,6 +124,7 @@ refreshCalibration(); setInterval(refreshCalibration, 1000);
 streamer.AutoAimHandler.do_GET = preview_get
 streamer.AutoAimHandler._POST_ROUTES = dict(streamer.AutoAimHandler._POST_ROUTES)
 streamer.AutoAimHandler._POST_ROUTES["/api/autoaim"] = preview_api
+streamer.AutoAimHandler._POST_ROUTES["/api/axis-calibration/action"] = axis_action
 if __name__ == "__main__":
     streamer.sync_tracking_mode("single")
     raise SystemExit(streamer.main())

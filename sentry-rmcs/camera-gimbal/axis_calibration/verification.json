@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-12",
+  "nuc": "10.24.5.100",
+  "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94",
+  "scope": "Manual calibration UI and simulated state/persistence contracts; no active motion or actual operator endpoints recorded",
+  "unique_tests_passed": 13,
+  "tests_run_in": "camera-gimbal-axis-calibration container",
+  "http_page_status": 200,
+  "http_feedback_status": 200,
+  "browser_console_warnings_or_errors": [],
+  "browser_visual_check": "Two live gauges, workflow, four endpoints and offline inhibition rendered",
+  "reader_publishers": ["/parameter_events", "/rosout"],
+  "actuator_publishers": [],
+  "start_script_bash_syntax": "passed",
+  "live_state_at_verification": {
+    "revision": 0,
+    "center_recorded": false,
+    "yaw_online": true,
+    "pitch_online": false,
+    "recording_inhibited": true,
+    "saved_configuration": null
+  },
+  "remaining_operator_work": "Restore pitch feedback, record approximate center and four manual endpoints in webpage, then save",
+  "not_verified": ["Active motor direction", "Camera/IMU extrinsics", "PID", "End-to-end target following"]
+}

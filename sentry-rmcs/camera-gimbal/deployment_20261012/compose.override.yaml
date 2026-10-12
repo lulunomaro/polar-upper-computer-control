@@ -21,3 +21,27 @@ services:
     image: polarbear/rmcs-autaim:079a7fe-20261012
     volumes:
       - ./deployment_20261012/preview_streamer.py:/preview_streamer.py:ro
+      - ./axis_calibration:/axis_calibration:ro
+    depends_on:
+      - axis-calibration
+  axis-calibration:
+    image: polarbear/sentry-rmcs:3.3.0b1
+    container_name: camera-gimbal-axis-calibration
+    network_mode: host
+    restart: "no"
+    environment:
+      ROS_DOMAIN_ID: "43"
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      AXIS_CALIBRATION_TEMPLATE: /template.yaml
+    volumes:
+      - ./ws_install:/opt/sentry_ws/install:ro
+      - ./axis_calibration:/axis:ro
+      - ./deployment_20261012/current_board.yaml:/template.yaml:ro
+      - ./data:/data
+    entrypoint: ["bash", "-lc"]
+    command:
+      - >-
+        source /opt/ros/jazzy/setup.bash && source /opt/sentry_ws/install/setup.bash &&
+        exec python3 /axis/service.py
+    depends_on:
+      - camera-gimbal
