@@ -42,3 +42,9 @@ add_test(NAME test_center_pitch_regression_candidate COMMAND test_center_pitch_r
 # Output-only comparison driver. A candidate-only execution is not a before/after
 # comparison, so this executable is deliberately not registered as a CTest pass.
 add_pitch_candidate_tool(test_center_pitch_unchanged_candidate center_pitch_unchanged_test.cpp)
+
+# Every ordinary/pre-aim branch shares the same optional physical muzzle origin.
+foreach(name muzzle_branch_geometry muzzle_nontracking_branches muzzle_solver_convergence)
+    add_pitch_candidate_tool(test_${name} ${name}_test.cpp)
+    add_test(NAME test_${name} COMMAND test_${name})
+endforeach()

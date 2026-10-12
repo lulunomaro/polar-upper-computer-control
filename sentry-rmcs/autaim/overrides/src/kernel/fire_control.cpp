@@ -368,7 +368,14 @@ struct FireController::Impl {
 
         auto new_time  = double { fly_time };
 
-        auto solution = TrajectorySolution { };
+        // All target points are pivot-relative. The same configured physical
+        // muzzle must be used for ordinary tracking and pre-aim as for the
+        // degraded center interceptor; otherwise switching branches changes
+        // both ballistic pitch and target arrival time.
+        auto solution = TrajectorySolution { .input = {
+            .muzzle_offset = Point3d { config.muzzle_offset_x,
+                config.muzzle_offset_y, config.muzzle_offset_z },
+        } };
         for (auto i = std::size_t { 0 }; i < kMaxIterate; ++i) {
             auto clone = trackable.clone();
             clone->jump_into(new_time + increment);

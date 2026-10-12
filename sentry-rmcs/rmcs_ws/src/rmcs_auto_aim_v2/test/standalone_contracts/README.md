@@ -1,6 +1,6 @@
 # Portable production-contract tests (Linux)
 
-This entry builds twelve CTest contracts plus one candidate-output tool from the
+This entry builds fifteen CTest contracts plus two candidate-output tools from the
 supplied source. It uses real Tracker, Robot/Outpost/Rune/VirtualRune,
 FireController, TrajectorySolution and production steady_clock. Four small
 headers replace ROS logging/ok and its parameter exception type only. No detector
@@ -39,7 +39,7 @@ retains `--before` for a genuine separate baseline build, but this candidate-onl
 entry never registers that mode and cannot reconstruct a baseline from private
 objects. Previously saved old/new evidence is distinct from this package's run.
 The standard package's continuity and model-shape registrations remain; model
-shape needs OpenVINO and model metadata and is not one of these twelve tests.
+shape needs OpenVINO and model metadata and is not one of these fifteen tests.
 
 CTest sets `ASAN_OPTIONS=detect_leaks=0` and `UBSAN_OPTIONS=halt_on_error=1`.
 Leak detection was disabled in the prior cloud environment due to ptrace
@@ -52,3 +52,9 @@ Do not infer deployment readiness from a finite offline suite. No full-package
 deployment is recommended. Historical CPU costs increased and are documented in
 the delivery note; this entry does not run a CPU benchmark, actor, plant,
 inference or rendering.
+
+The muzzle-origin follow-up adds three registered regressions for ordinary
+tracking, pre-aim/center-hold, and a reachable short-range solver failure. Its
+zero_muzzle_branch_equivalence output driver requires a separate frozen baseline
+comparison and is deliberately not a candidate-only CTest. See
+[`../../doc/muzzle-origin-branch-consistency.md`](../../doc/muzzle-origin-branch-consistency.md).

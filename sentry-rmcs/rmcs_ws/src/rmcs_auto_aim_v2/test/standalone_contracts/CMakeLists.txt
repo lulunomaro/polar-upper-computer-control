@@ -36,7 +36,7 @@ enable_testing()
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fixtures)
 # Replaces only the obsolete center-height planned-front execution; the original
 # helper/oracle source stays unchanged. All nine other old contracts remain.
-foreach(NAME observation_event tracker_observation tracker_failed_correction outpost_correction_contract model_observation_contract control_safety degraded_alignment center_pitch center_pitch_measured center_pitch_regression_candidate measured_ray_gate tracker_single_observation)
+foreach(NAME observation_event tracker_observation tracker_failed_correction outpost_correction_contract model_observation_contract control_safety degraded_alignment center_pitch center_pitch_measured center_pitch_regression_candidate measured_ray_gate tracker_single_observation muzzle_branch_geometry muzzle_nontracking_branches muzzle_solver_convergence)
  if(NAME STREQUAL "tracker_single_observation")
   set(FILE ${TEST}/${NAME}.cpp)
  elseif(NAME STREQUAL "center_pitch_regression_candidate")
@@ -69,3 +69,9 @@ endforeach()
 add_executable(center_pitch_unchanged_candidate ${TEST}/center_pitch_unchanged_test.cpp
  $<TARGET_OBJECTS:production>)
 target_link_libraries(center_pitch_unchanged_candidate PRIVATE ${CONTRACT_LIBRARIES})
+
+# Output-only zero-extrinsic comparison driver. Compare against a separately
+# frozen baseline; a candidate-only run is not an equivalence test.
+add_executable(zero_muzzle_branch_equivalence
+ ${TEST}/zero_muzzle_branch_equivalence_test.cpp $<TARGET_OBJECTS:production>)
+target_link_libraries(zero_muzzle_branch_equivalence PRIVATE ${CONTRACT_LIBRARIES})

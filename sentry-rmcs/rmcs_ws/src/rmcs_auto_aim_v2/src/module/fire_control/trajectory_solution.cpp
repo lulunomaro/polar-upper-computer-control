@@ -120,7 +120,18 @@ auto TrajectorySolution::solve() const -> std::optional<Output> {
         solution = next;
         if (change < 1e-7) return solution;
     }
-    return std::nullopt;
+    // A short muzzle-to-target range can make the rotated-origin fixed point
+    // converge too slowly for the bounded iteration count, even for reachable
+    // low-arc targets. Preserve every legacy
+    // converged result, but resolve that failure with the existing forward-
+    // validated fixed-yaw pitch solver. In barrel coordinates the target's
+    // lateral component must equal the fixed muzzle Y offset, so yaw is exact.
+    const auto horizontal_range = std::hypot(input.point.x, input.point.y);
+    if (horizontal_range <= std::abs(input.muzzle_offset.y)) return std::nullopt;
+    const auto yaw = std::atan2(input.point.y, input.point.x)
+        - std::asin(input.muzzle_offset.y / horizontal_range);
+    return solve_pitch_for_vertical_plane(yaw, solution->pitch, input.point,
+        Vector3d { std::cos(yaw), std::sin(yaw), 0.0 });
 }
 
 auto TrajectorySolution::intersect_vertical_plane(const Output& launch,

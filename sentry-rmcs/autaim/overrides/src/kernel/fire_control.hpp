@@ -20,7 +20,7 @@ public:
         double offset_yaw   = 0.0;
         double offset_pitch = 0.0;
 
-        // Optional known own-gun extrinsic for degraded center interception.
+        // Optional known own-gun extrinsic for every ballistic aim branch.
         // Metres in barrel/PitchLink axes, NOT camera-to-muzzle displacement.
         double muzzle_offset_x = 0.0;
         double muzzle_offset_y = 0.0;
