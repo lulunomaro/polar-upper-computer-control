@@ -1,0 +1,784 @@
+{
+  "decision": "VALID_TWO_CASE_DEVELOPMENT_EVIDENCE_ONLY",
+  "created_utc": "2026-10-12T10:51:41.885452+00:00",
+  "closed_loop_evidence_valid": true,
+  "author_result_objects_faithful": true,
+  "formal_order": [
+    "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+    "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071"
+  ],
+  "new_completed_runs": 2,
+  "frozen_t2_runs_reused": 2,
+  "decoded_pngs": 1802,
+  "validated_control_ticks": 5002,
+  "source_snapshot_sha256": "e693f91c9237809953199e84d0359edc2b31534ee208c44728bf95cd1e476859",
+  "execution_lock_sha256": "b8abd6cfec8b94568a051c579e02d70a0ef18c3f1d76cef70c64335bf652d3c2",
+  "legacy_late_death_boundary_triggered": false,
+  "legacy_validator_repaired": false,
+  "deployment_approved": false,
+  "additional_experiments_authorized_by_this_signoff": false,
+  "scope": "Same-host exact known-case development comparison, original seed/physics/optics/fire/windows. No generalization, production preference, hardware, cross-machine or wall-clock real-time qualification.",
+  "rows": [
+    {
+      "pair_id": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "baseline_first_kill": {
+        "absolute_first_death_s": 8.609077668,
+        "censor_time_s": 20.0,
+        "event": true,
+        "restricted_time_s": 6.609077667999999,
+        "time_s": 6.609077667999999
+      },
+      "candidate_first_kill": {
+        "absolute_first_death_s": 14.535015272,
+        "censor_time_s": 20.0,
+        "event": true,
+        "restricted_time_s": 12.535015272,
+        "time_s": 12.535015272
+      },
+      "baseline_first_life": {
+        "end_s": 8.609077668,
+        "geometric_armor_contacts": 15,
+        "impacts_after_window_end": 1,
+        "launched": 36,
+        "launches_while_target_dead": 0,
+        "launches_while_target_invulnerable": 0,
+        "resolved": 36,
+        "start_s": 2.0,
+        "valid_damage_hits": 15,
+        "valid_hits_per_launched": 0.4166666666666667,
+        "valid_hp_removed": 300.0
+      },
+      "candidate_first_life": {
+        "end_s": 14.535015272,
+        "geometric_armor_contacts": 18,
+        "impacts_after_window_end": 2,
+        "launched": 56,
+        "launches_while_target_dead": 0,
+        "launches_while_target_invulnerable": 0,
+        "resolved": 56,
+        "start_s": 2.0,
+        "valid_damage_hits": 15,
+        "valid_hits_per_launched": 0.26785714285714285,
+        "valid_hp_removed": 300.0
+      },
+      "baseline_full_window": {
+        "end_s": 22.0,
+        "geometric_armor_contacts": 26,
+        "impacts_after_window_end": 1,
+        "launched": 64,
+        "launches_while_target_dead": 21,
+        "launches_while_target_invulnerable": 7,
+        "resolved": 64,
+        "start_s": 2.0,
+        "valid_damage_hits": 15,
+        "valid_hits_per_launched": 0.234375,
+        "valid_hp_removed": 300.0
+      },
+      "candidate_full_window": {
+        "end_s": 22.0,
+        "geometric_armor_contacts": 23,
+        "impacts_after_window_end": 0,
+        "launched": 68,
+        "launches_while_target_dead": 12,
+        "launches_while_target_invulnerable": 0,
+        "resolved": 68,
+        "start_s": 2.0,
+        "valid_damage_hits": 15,
+        "valid_hits_per_launched": 0.22058823529411764,
+        "valid_hp_removed": 300.0
+      },
+      "descriptive_t3b_minus_t2": {
+        "first_kill_time_s": 5.925937604000001,
+        "restricted_first_kill_time_s": 5.925937604000001,
+        "baseline_censored": false,
+        "candidate_censored": false,
+        "own_first_life": {
+          "launched": 20,
+          "valid_damage_hits": 0,
+          "valid_hp_removed": 0.0
+        },
+        "full_registered": {
+          "launched": 4,
+          "valid_damage_hits": 0,
+          "valid_hp_removed": 0.0
+        }
+      },
+      "baseline_uid_cohorts": {
+        "groups": {
+          "own_first_life": {
+            "launched": 36,
+            "uids": [
+              "0:0",
+              "0:1",
+              "0:2",
+              "0:3",
+              "0:4",
+              "0:5",
+              "0:6",
+              "0:7",
+              "0:8",
+              "0:9",
+              "0:10",
+              "0:11",
+              "0:12",
+              "0:13",
+              "0:14",
+              "0:15",
+              "0:16",
+              "0:17",
+              "0:18",
+              "0:19",
+              "0:20",
+              "0:21",
+              "0:22",
+              "0:23",
+              "0:24",
+              "0:25",
+              "0:26",
+              "0:27",
+              "0:28",
+              "0:29",
+              "0:30",
+              "0:31",
+              "0:32",
+              "0:33",
+              "0:34",
+              "0:35"
+            ],
+            "valid_damage_hits": 15,
+            "non_damage_launches": 21,
+            "impact_reasons": {
+              "valid_damage": 15,
+              "non_armor_contact": 21
+            },
+            "launch_target_state": {
+              "alive_damageable": 36
+            },
+            "impact_geometry": {
+              "blue_infantry__armor_front": 5,
+              "blue_infantry__chassis": 18,
+              "blue_infantry__armor_right": 4,
+              "blue_infantry__armor_back": 4,
+              "blue_infantry__armor_left": 2,
+              "fixture_floor": 3
+            },
+            "resolutions_at_or_after_cohort_end": 1
+          },
+          "after_first_death": {
+            "launched": 28,
+            "uids": [
+              "0:36",
+              "0:37",
+              "0:38",
+              "0:39",
+              "0:40",
+              "0:41",
+              "0:42",
+              "0:43",
+              "0:44",
+              "0:45",
+              "0:46",
+              "0:47",
+              "0:48",
+              "0:49",
+              "0:50",
+              "0:51",
+              "0:52",
+              "0:53",
+              "0:54",
+              "0:55",
+              "0:56",
+              "0:57",
+              "0:58",
+              "0:59",
+              "0:60",
+              "0:61",
+              "0:62",
+              "0:63"
+            ],
+            "valid_damage_hits": 0,
+            "non_damage_launches": 28,
+            "impact_reasons": {
+              "non_armor_contact": 17,
+              "dead_target": 7,
+              "invulnerable_target": 4
+            },
+            "launch_target_state": {
+              "target_dead": 21,
+              "alive_invulnerable": 7
+            },
+            "impact_geometry": {
+              "blue_infantry__chassis": 16,
+              "blue_infantry__armor_left": 3,
+              "fixture_floor": 1,
+              "blue_infantry__armor_right": 2,
+              "blue_infantry__armor_back": 6
+            },
+            "resolutions_at_or_after_cohort_end": 1
+          }
+        },
+        "life_events": [
+          {
+            "sequence": 17294,
+            "episode": 0,
+            "sim_time": 8.609077668,
+            "type": "death",
+            "robot_id": "blue_infantry",
+            "respawn_at": 13.609077668340678,
+            "vp": 180
+          },
+          {
+            "sequence": 27518,
+            "episode": 0,
+            "sim_time": 13.7,
+            "type": "respawn",
+            "robot_id": "blue_infantry",
+            "hp": 60.0,
+            "weak": true
+          }
+        ]
+      },
+      "candidate_uid_cohorts": {
+        "groups": {
+          "own_first_life": {
+            "launched": 56,
+            "uids": [
+              "0:0",
+              "0:1",
+              "0:2",
+              "0:3",
+              "0:4",
+              "0:5",
+              "0:6",
+              "0:7",
+              "0:8",
+              "0:9",
+              "0:10",
+              "0:11",
+              "0:12",
+              "0:13",
+              "0:14",
+              "0:15",
+              "0:16",
+              "0:17",
+              "0:18",
+              "0:19",
+              "0:20",
+              "0:21",
+              "0:22",
+              "0:23",
+              "0:24",
+              "0:25",
+              "0:26",
+              "0:27",
+              "0:28",
+              "0:29",
+              "0:30",
+              "0:31",
+              "0:32",
+              "0:33",
+              "0:34",
+              "0:35",
+              "0:36",
+              "0:37",
+              "0:38",
+              "0:39",
+              "0:40",
+              "0:41",
+              "0:42",
+              "0:43",
+              "0:44",
+              "0:45",
+              "0:46",
+              "0:47",
+              "0:48",
+              "0:49",
+              "0:50",
+              "0:51",
+              "0:52",
+              "0:53",
+              "0:54",
+              "0:55"
+            ],
+            "valid_damage_hits": 15,
+            "non_damage_launches": 41,
+            "impact_reasons": {
+              "non_armor_contact": 38,
+              "valid_damage": 15,
+              "normal_speed_below_strict_threshold": 2,
+              "armor_debounce": 1
+            },
+            "launch_target_state": {
+              "alive_damageable": 56
+            },
+            "impact_geometry": {
+              "blue_infantry__chassis": 38,
+              "blue_infantry__armor_back": 5,
+              "blue_infantry__armor_right": 3,
+              "blue_infantry__armor_left": 7,
+              "blue_infantry__armor_front": 3
+            },
+            "resolutions_at_or_after_cohort_end": 2
+          },
+          "after_first_death": {
+            "launched": 12,
+            "uids": [
+              "0:56",
+              "0:57",
+              "0:58",
+              "0:59",
+              "0:60",
+              "0:61",
+              "0:62",
+              "0:63",
+              "0:64",
+              "0:65",
+              "0:66",
+              "0:67"
+            ],
+            "valid_damage_hits": 0,
+            "non_damage_launches": 12,
+            "impact_reasons": {
+              "non_armor_contact": 7,
+              "dead_target": 5
+            },
+            "launch_target_state": {
+              "target_dead": 12
+            },
+            "impact_geometry": {
+              "blue_infantry__chassis": 7,
+              "blue_infantry__armor_left": 2,
+              "blue_infantry__armor_back": 1,
+              "blue_infantry__armor_front": 1,
+              "blue_infantry__armor_right": 1
+            },
+            "resolutions_at_or_after_cohort_end": 0
+          }
+        },
+        "life_events": [
+          {
+            "sequence": 29185,
+            "episode": 0,
+            "sim_time": 14.535015272,
+            "type": "death",
+            "robot_id": "blue_infantry",
+            "respawn_at": 19.535015272252284,
+            "vp": 180
+          },
+          {
+            "sequence": 39340,
+            "episode": 0,
+            "sim_time": 19.6,
+            "type": "respawn",
+            "robot_id": "blue_infantry",
+            "hp": 60.0,
+            "weak": true
+          }
+        ]
+      }
+    },
+    {
+      "pair_id": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "baseline_first_kill": {
+        "absolute_first_death_s": 8.534929131,
+        "censor_time_s": 20.0,
+        "event": true,
+        "restricted_time_s": 6.534929131,
+        "time_s": 6.534929131
+      },
+      "candidate_first_kill": {
+        "absolute_first_death_s": 7.485964472,
+        "censor_time_s": 20.0,
+        "event": true,
+        "restricted_time_s": 5.485964472,
+        "time_s": 5.485964472
+      },
+      "baseline_first_life": {
+        "end_s": 8.534929131,
+        "geometric_armor_contacts": 17,
+        "impacts_after_window_end": 2,
+        "launched": 43,
+        "launches_while_target_dead": 0,
+        "launches_while_target_invulnerable": 0,
+        "resolved": 43,
+        "start_s": 2.0,
+        "valid_damage_hits": 15,
+        "valid_hits_per_launched": 0.3488372093023256,
+        "valid_hp_removed": 300.0
+      },
+      "candidate_first_life": {
+        "end_s": 7.485964472,
+        "geometric_armor_contacts": 19,
+        "impacts_after_window_end": 1,
+        "launched": 21,
+        "launches_while_target_dead": 0,
+        "launches_while_target_invulnerable": 0,
+        "resolved": 21,
+        "start_s": 2.0,
+        "valid_damage_hits": 15,
+        "valid_hits_per_launched": 0.7142857142857143,
+        "valid_hp_removed": 300.0
+      },
+      "baseline_full_window": {
+        "end_s": 22.0,
+        "geometric_armor_contacts": 36,
+        "impacts_after_window_end": 0,
+        "launched": 68,
+        "launches_while_target_dead": 5,
+        "launches_while_target_invulnerable": 20,
+        "resolved": 68,
+        "start_s": 2.0,
+        "valid_damage_hits": 15,
+        "valid_hits_per_launched": 0.22058823529411764,
+        "valid_hp_removed": 300.0
+      },
+      "candidate_full_window": {
+        "end_s": 22.0,
+        "geometric_armor_contacts": 66,
+        "impacts_after_window_end": 0,
+        "launched": 82,
+        "launches_while_target_dead": 23,
+        "launches_while_target_invulnerable": 38,
+        "resolved": 82,
+        "start_s": 2.0,
+        "valid_damage_hits": 15,
+        "valid_hits_per_launched": 0.18292682926829268,
+        "valid_hp_removed": 300.0
+      },
+      "descriptive_t3b_minus_t2": {
+        "first_kill_time_s": -1.0489646590000001,
+        "restricted_first_kill_time_s": -1.0489646590000001,
+        "baseline_censored": false,
+        "candidate_censored": false,
+        "own_first_life": {
+          "launched": -22,
+          "valid_damage_hits": 0,
+          "valid_hp_removed": 0.0
+        },
+        "full_registered": {
+          "launched": 14,
+          "valid_damage_hits": 0,
+          "valid_hp_removed": 0.0
+        }
+      },
+      "baseline_uid_cohorts": {
+        "groups": {
+          "own_first_life": {
+            "launched": 43,
+            "uids": [
+              "0:0",
+              "0:1",
+              "0:2",
+              "0:3",
+              "0:4",
+              "0:5",
+              "0:6",
+              "0:7",
+              "0:8",
+              "0:9",
+              "0:10",
+              "0:11",
+              "0:12",
+              "0:13",
+              "0:14",
+              "0:15",
+              "0:16",
+              "0:17",
+              "0:18",
+              "0:19",
+              "0:20",
+              "0:21",
+              "0:22",
+              "0:23",
+              "0:24",
+              "0:25",
+              "0:26",
+              "0:27",
+              "0:28",
+              "0:29",
+              "0:30",
+              "0:31",
+              "0:32",
+              "0:33",
+              "0:34",
+              "0:35",
+              "0:36",
+              "0:37",
+              "0:38",
+              "0:39",
+              "0:40",
+              "0:41",
+              "0:42"
+            ],
+            "valid_damage_hits": 15,
+            "non_damage_launches": 28,
+            "impact_reasons": {
+              "valid_damage": 15,
+              "non_armor_contact": 26,
+              "armor_debounce": 2
+            },
+            "launch_target_state": {
+              "alive_damageable": 43
+            },
+            "impact_geometry": {
+              "blue_infantry__armor_left": 8,
+              "blue_infantry__chassis": 26,
+              "blue_infantry__armor_front": 3,
+              "blue_infantry__armor_back": 3,
+              "blue_infantry__armor_right": 3
+            },
+            "resolutions_at_or_after_cohort_end": 2
+          },
+          "after_first_death": {
+            "launched": 25,
+            "uids": [
+              "0:43",
+              "0:44",
+              "0:45",
+              "0:46",
+              "0:47",
+              "0:48",
+              "0:49",
+              "0:50",
+              "0:51",
+              "0:52",
+              "0:53",
+              "0:54",
+              "0:55",
+              "0:56",
+              "0:57",
+              "0:58",
+              "0:59",
+              "0:60",
+              "0:61",
+              "0:62",
+              "0:63",
+              "0:64",
+              "0:65",
+              "0:66",
+              "0:67"
+            ],
+            "valid_damage_hits": 0,
+            "non_damage_launches": 25,
+            "impact_reasons": {
+              "dead_target": 3,
+              "non_armor_contact": 6,
+              "invulnerable_target": 16
+            },
+            "launch_target_state": {
+              "target_dead": 5,
+              "alive_invulnerable": 20
+            },
+            "impact_geometry": {
+              "blue_infantry__armor_right": 5,
+              "blue_infantry__armor_back": 4,
+              "blue_infantry__chassis": 6,
+              "blue_infantry__armor_left": 6,
+              "blue_infantry__armor_front": 4
+            },
+            "resolutions_at_or_after_cohort_end": 0
+          }
+        },
+        "life_events": [
+          {
+            "sequence": 17158,
+            "episode": 0,
+            "sim_time": 8.534929131,
+            "type": "death",
+            "robot_id": "blue_infantry",
+            "respawn_at": 13.534929131369008,
+            "vp": 180
+          },
+          {
+            "sequence": 27300,
+            "episode": 0,
+            "sim_time": 13.6,
+            "type": "respawn",
+            "robot_id": "blue_infantry",
+            "hp": 60.0,
+            "weak": true
+          }
+        ]
+      },
+      "candidate_uid_cohorts": {
+        "groups": {
+          "own_first_life": {
+            "launched": 21,
+            "uids": [
+              "0:0",
+              "0:1",
+              "0:2",
+              "0:3",
+              "0:4",
+              "0:5",
+              "0:6",
+              "0:7",
+              "0:8",
+              "0:9",
+              "0:10",
+              "0:11",
+              "0:12",
+              "0:13",
+              "0:14",
+              "0:15",
+              "0:16",
+              "0:17",
+              "0:18",
+              "0:19",
+              "0:20"
+            ],
+            "valid_damage_hits": 15,
+            "non_damage_launches": 6,
+            "impact_reasons": {
+              "valid_damage": 15,
+              "armor_debounce": 3,
+              "non_armor_contact": 2,
+              "dead_target": 1
+            },
+            "launch_target_state": {
+              "alive_damageable": 21
+            },
+            "impact_geometry": {
+              "blue_infantry__armor_left": 6,
+              "blue_infantry__armor_front": 6,
+              "blue_infantry__armor_back": 4,
+              "blue_infantry__chassis": 2,
+              "blue_infantry__armor_right": 3
+            },
+            "resolutions_at_or_after_cohort_end": 1
+          },
+          "after_first_death": {
+            "launched": 61,
+            "uids": [
+              "0:21",
+              "0:22",
+              "0:23",
+              "0:24",
+              "0:25",
+              "0:26",
+              "0:27",
+              "0:28",
+              "0:29",
+              "0:30",
+              "0:31",
+              "0:32",
+              "0:33",
+              "0:34",
+              "0:35",
+              "0:36",
+              "0:37",
+              "0:38",
+              "0:39",
+              "0:40",
+              "0:41",
+              "0:42",
+              "0:43",
+              "0:44",
+              "0:45",
+              "0:46",
+              "0:47",
+              "0:48",
+              "0:49",
+              "0:50",
+              "0:51",
+              "0:52",
+              "0:53",
+              "0:54",
+              "0:55",
+              "0:56",
+              "0:57",
+              "0:58",
+              "0:59",
+              "0:60",
+              "0:61",
+              "0:62",
+              "0:63",
+              "0:64",
+              "0:65",
+              "0:66",
+              "0:67",
+              "0:68",
+              "0:69",
+              "0:70",
+              "0:71",
+              "0:72",
+              "0:73",
+              "0:74",
+              "0:75",
+              "0:76",
+              "0:77",
+              "0:78",
+              "0:79",
+              "0:80",
+              "0:81"
+            ],
+            "valid_damage_hits": 0,
+            "non_damage_launches": 61,
+            "impact_reasons": {
+              "dead_target": 17,
+              "non_armor_contact": 14,
+              "invulnerable_target": 30
+            },
+            "launch_target_state": {
+              "target_dead": 23,
+              "alive_invulnerable": 38
+            },
+            "impact_geometry": {
+              "blue_infantry__armor_right": 17,
+              "blue_infantry__armor_back": 7,
+              "blue_infantry__armor_left": 15,
+              "blue_infantry__armor_front": 8,
+              "blue_infantry__chassis": 14
+            },
+            "resolutions_at_or_after_cohort_end": 0
+          }
+        },
+        "life_events": [
+          {
+            "sequence": 15016,
+            "episode": 0,
+            "sim_time": 7.485964472,
+            "type": "death",
+            "robot_id": "blue_infantry",
+            "respawn_at": 12.485964471951089,
+            "vp": 180
+          },
+          {
+            "sequence": 25092,
+            "episode": 0,
+            "sim_time": 12.5,
+            "type": "respawn",
+            "robot_id": "blue_infantry",
+            "hp": 60.0,
+            "weak": true
+          }
+        ]
+      }
+    }
+  ],
+  "bound_files": {
+    "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE03_COMPARISON.json": "86e85865bece749a5acb2f7d939a06533f40e08d6aa00cb8d1bef74f6d3c3bf8",
+    "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE03_RAW_REVIEW.json": "ac862178e0f2e0eeef8ea6dd131611024b4d32233c4ac66bf78268b8fa60e0a3",
+    "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/summary.json": "06e96b85321dd3d4a49d99a97f7e2519a0ce0aff1eea2177a7671045f294eda1",
+    "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071_audit.json": "5526163829e1bc99672928c9615020973f3d6dafc573cbb2bea846d698e7a777",
+    "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE05_COMPARISON.json": "0f67e1aca3fc620293dcc13125e95e8ee34d266f9c239efd79eccd2a01d0a961",
+    "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE05_RAW_REVIEW.json": "0d050d500d262afd4d8b45fadcd28b87b3525f32ea0846485c8f9c8f5c3da7eb",
+    "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/summary.json": "a6c9a2238b3c72dcab8259d44c5e08fa468cfa8dd66e234aec00df2b61b42e1d",
+    "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_audit.json": "f2a6f9e89b922c3a0710eb1105980cf32a74df06eee98c67a5d6369e73340d62",
+    "autoaim-t3b-stage1-regression/independent_review/FORMAL_ENTRY_SIGNOFF.json": "a119c054e0317d414a14c538751b51c11a7778a0771a002483a3944a240df672",
+    "autoaim-t3b-stage1-regression/SOURCE_SNAPSHOT.json": "e693f91c9237809953199e84d0359edc2b31534ee208c44728bf95cd1e476859",
+    "autoaim-t3b-stage1-regression/runtime/registration/EXECUTION_LOCK.json": "b8abd6cfec8b94568a051c579e02d70a0ef18c3f1d76cef70c64335bf652d3c2",
+    "autoaim-t3b-stage1-regression/registration/T3B_REGRESSION_PLAN.json": "1adabe96dd4fd06af1ad81533db8a32346eaa9c7b54393d150326b9c46ad5887",
+    "autoaim-t3b-stage1-regression/formal_results/COMPLETED.json": "bcd1aa7040c5531d305f974f5a0611a280127ae8088ebcaf6d5c94c6d3a27503",
+    "autoaim-t3b-stage1-regression/formal_results/PROGRESS.json": "fec3199a2835994b6990a718bdb461bb73f24664a5c1da31b98bb19db3f51511",
+    "autoaim-t3b-stage1-analysis/RESULTS_FINAL.json": "07b5e253d4d904f376a7c7c4e681a4e63d915808dc61dfae30c765986994220d",
+    "autoaim-t3b-stage1-analysis/summarize_t3b.py": "a650613d5405d97296f3d4932799b0261ece1bd888ebe18a7433b1aa6c56d0ed",
+    "autoaim-t3b-stage1-analysis/test_summary_integrity.py": "f6da69cf624f592329eb09f046848e16a5158dcb4f035773b0b164fde3601fd0",
+    "autoaim-t3b-stage1-regression/independent_review/review_formal_case.py": "5e338ac63c64d1ccdd8223fc0aa894471b1434af61a64e17977770c295e307ec",
+    "autoaim-t3b-stage1-regression/independent_review/review_final_results.py": "8205a4d7d04b99493251f327dd1335b6a30672ff5212addd72f1443fe9a47724",
+    "autoaim-t2-stage1-analysis/RESULTS_FINAL.json": "54a279d8bbbc4e9df4a70afee37b024564af2d3df9e0620aa548c89b67dadbc1",
+    "autoaim-t3b-stage1-analysis/SUMMARY_TESTS_CASE03.log": "f8be76da432d55446b0177b959aa2c80e4b169813cac61987b52e125a9b2e105",
+    "autoaim-t3b-stage1-analysis/SUMMARY_TESTS_FINAL.log": "81c78e5d5087be0603fe3d3ac719c4533db89d939e7c7d2d1427e5416d45ee41",
+    "autoaim-t3b-stage1-regression/independent_review/SUMMARY_TESTS_INDEPENDENT.log": "b54cafb68934748aea78534828a5d7a7eaaf7dba7f3483cfc14d718a68faebe5"
+  }
+}
