@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+private_assets/
+private_outlines/
+private_glyph/
+results/
+*.obj
+*.stl
+*.jpg
+*.png
+*.zip
