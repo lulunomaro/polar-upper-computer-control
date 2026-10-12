@@ -1,0 +1,11 @@
+# Independent bounded failure-diagnosis review
+
+The frozen failed-Q diagnostic stdout equals all 2501 by 21 numeric outputs of the failed candidate. Both baseline and candidate model commit streams match their previously frozen variants. The reviewer recomputed 3165 selected lightbar update increments, including all 12 angular-speed clamp residuals, and verified the reported chronology. This is a zero-detector, fixed-input diagnostic, not a new performance experiment.
+
+At control time 2.34 s (exposure 2.3375 s), the reviewer independently parsed the actual archived MuJoCo scene XML, checked its provenance hash, reconstructed the camera using the original exposure own-pose fields, verified K/D, and implemented Brown-Conrady projection without using the author's OpenCV helper. BLUE matches the physical left plate's nominal landmarks with coordinate RMS 1.92065375 px; the actual XML luminous-core axial extrema give 1.94504957 px. The reported 1.92065 px refers to nominal landmarks, not the exact luminous silhouette. This is strong geometric evidence for that one simulated frame, not real-camera calibration, global detector accuracy, or full-track physical identity qualification.
+
+The current complete-board policy admits only model board2 at that frame. Model board3 is closer in pixel space but has prior facing angle 109.53 degrees for T2 and 103.40 degrees for the Q candidate, so it is excluded by the >=90-degree gate; the partial-view XOR branch also excludes it. The first sequential lightbar innovation is independently verified at roughly 211-217 horizontal pixels. A closer hypothetical model board is not by itself proof that adopting it repairs the tracker.
+
+Anchor changes at 1.03 s leave the selected lightbar set unchanged; the first changed selected set is 2.48 s, followed by basis rebuild at 3.00 s. This is chronology and exact algebra, not a controlled intervention demonstrating necessity/sufficiency. Physical plate labels and GT were used only in offline evaluation. No GT enters the actor, and prior phase-identity blockers remain.
+
+The author's seven historical-evidence checks are analyzer constraints, not qualification of a new neighbor-board algorithm. Initial analysis, scan and pose-assumption failures remain archived. Production sources and main are not replaced.

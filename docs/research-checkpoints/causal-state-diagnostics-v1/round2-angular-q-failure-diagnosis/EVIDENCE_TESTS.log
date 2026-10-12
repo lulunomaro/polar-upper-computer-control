@@ -1,0 +1,12 @@
+test_actual_same_sensor_forward_projection (__main__.Evidence.test_actual_same_sensor_forward_projection) ... ok
+test_do_not_blanket_rollback_inconsistent_updates (__main__.Evidence.test_do_not_blanket_rollback_inconsistent_updates) ... ok
+test_full_output_identity (__main__.Evidence.test_full_output_identity) ... ok
+test_gain_clamp_bookkeeping (__main__.Evidence.test_gain_clamp_bookkeeping) ... ok
+test_one_frame_ground_truth_evaluation_only (__main__.Evidence.test_one_frame_ground_truth_evaluation_only) ... ok
+test_preserve_all_four_known_t1_legal_reversal_failures (__main__.Evidence.test_preserve_all_four_known_t1_legal_reversal_failures) ... ok
+test_t2_prior_guard_preserves_those_legal_recoveries (__main__.Evidence.test_t2_prior_guard_preserves_those_legal_recoveries) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+OK

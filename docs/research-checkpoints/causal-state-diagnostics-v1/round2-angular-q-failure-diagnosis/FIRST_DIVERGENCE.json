@@ -1,0 +1,211 @@
+{
+  "scope": "Read existing frozen21run only; descriptive chronological first divergence; trial ordinal alone is not physical association identity",
+  "first_continuous_state_difference": {
+    "control_ns": 60000000,
+    "different_fields": {
+      "omega_after": {
+        "t2": -2.6439606814491485,
+        "candidate": -2.6466046421306593
+      }
+    },
+    "t2": {
+      "event": "model_correction_commit",
+      "control_ns": 60000000,
+      "time_basis": "adapter_clock",
+      "genre": 4,
+      "model_point_count": 4,
+      "instance_epoch": 1,
+      "basis_epoch": 1,
+      "commits": 1,
+      "identity_valid": true,
+      "speculative": false,
+      "reason": "measurement_correction",
+      "accepted": true,
+      "selected": 0,
+      "candidate_count": 1,
+      "update_count": 1,
+      "correction_consistent": true,
+      "theta_before": 2.5077777082760853,
+      "omega_before": 0,
+      "theta_after": 2.0185392237807243,
+      "omega_after": -2.6439606814491485
+    },
+    "candidate": {
+      "event": "model_correction_commit",
+      "control_ns": 60000000,
+      "time_basis": "adapter_clock",
+      "genre": 4,
+      "model_point_count": 4,
+      "instance_epoch": 1,
+      "basis_epoch": 1,
+      "commits": 1,
+      "identity_valid": true,
+      "speculative": false,
+      "reason": "measurement_correction",
+      "accepted": true,
+      "selected": 0,
+      "candidate_count": 1,
+      "update_count": 1,
+      "correction_consistent": true,
+      "theta_before": 2.5077777082760853,
+      "omega_before": 0,
+      "theta_after": 2.0185392237807243,
+      "omega_after": -2.6466046421306593
+    }
+  },
+  "first_discrete_selection_or_acceptance_difference": {
+    "control_ns": 1200000000,
+    "different_fields": {
+      "candidate_count": {
+        "t2": 1,
+        "candidate": 2
+      },
+      "theta_before": {
+        "t2": -1.5312958779067898,
+        "candidate": -1.5148803853005952
+      },
+      "omega_before": {
+        "t2": 3.7522094034610953,
+        "candidate": 3.863682531272463
+      },
+      "theta_after": {
+        "t2": -1.5169690603149788,
+        "candidate": -1.4988444587504428
+      },
+      "omega_after": {
+        "t2": 3.8502293838076262,
+        "candidate": 3.9811082342895463
+      }
+    },
+    "t2": {
+      "event": "model_correction_commit",
+      "control_ns": 1200000000,
+      "time_basis": "adapter_clock",
+      "genre": 4,
+      "model_point_count": 4,
+      "instance_epoch": 1,
+      "basis_epoch": 1,
+      "commits": 35,
+      "identity_valid": true,
+      "speculative": false,
+      "reason": "measurement_correction",
+      "accepted": true,
+      "selected": 0,
+      "candidate_count": 1,
+      "update_count": 35,
+      "correction_consistent": true,
+      "theta_before": -1.5312958779067898,
+      "omega_before": 3.7522094034610953,
+      "theta_after": -1.5169690603149788,
+      "omega_after": 3.8502293838076262
+    },
+    "candidate": {
+      "event": "model_correction_commit",
+      "control_ns": 1200000000,
+      "time_basis": "adapter_clock",
+      "genre": 4,
+      "model_point_count": 4,
+      "instance_epoch": 1,
+      "basis_epoch": 1,
+      "commits": 35,
+      "identity_valid": true,
+      "speculative": false,
+      "reason": "measurement_correction",
+      "accepted": true,
+      "selected": 0,
+      "candidate_count": 2,
+      "update_count": 35,
+      "correction_consistent": true,
+      "theta_before": -1.5148803853005952,
+      "omega_before": 3.863682531272463,
+      "theta_after": -1.4988444587504428,
+      "omega_after": 3.9811082342895463
+    }
+  },
+  "first_model_generation_difference": {
+    "control_ns": 3000000000,
+    "different_fields": {
+      "basis_epoch": {
+        "t2": 1,
+        "candidate": 2
+      },
+      "reason": {
+        "t2": "measurement_correction",
+        "candidate": "reinit_zero_accepted_corrections"
+      },
+      "update_count": {
+        "t2": 77,
+        "candidate": 0
+      },
+      "correction_consistent": {
+        "t2": true,
+        "candidate": false
+      },
+      "theta_before": {
+        "t2": 2.604701669407406,
+        "candidate": -3.016177619582795
+      },
+      "omega_before": {
+        "t2": 3.2438743697868198,
+        "candidate": -0.306296643785585
+      },
+      "theta_after": {
+        "t2": 2.2590360141683368,
+        "candidate": 2.9519674390712543
+      },
+      "omega_after": {
+        "t2": 1.085731646991552,
+        "candidate": 0
+      }
+    },
+    "t2": {
+      "event": "model_correction_commit",
+      "control_ns": 3000000000,
+      "time_basis": "adapter_clock",
+      "genre": 4,
+      "model_point_count": 4,
+      "instance_epoch": 1,
+      "basis_epoch": 1,
+      "commits": 77,
+      "identity_valid": true,
+      "speculative": false,
+      "reason": "measurement_correction",
+      "accepted": true,
+      "selected": 0,
+      "candidate_count": 1,
+      "update_count": 77,
+      "correction_consistent": true,
+      "theta_before": 2.604701669407406,
+      "omega_before": 3.2438743697868198,
+      "theta_after": 2.2590360141683368,
+      "omega_after": 1.085731646991552
+    },
+    "candidate": {
+      "event": "model_correction_commit",
+      "control_ns": 3000000000,
+      "time_basis": "adapter_clock",
+      "genre": 4,
+      "model_point_count": 4,
+      "instance_epoch": 1,
+      "basis_epoch": 2,
+      "commits": 77,
+      "identity_valid": true,
+      "speculative": false,
+      "reason": "reinit_zero_accepted_corrections",
+      "accepted": true,
+      "selected": 0,
+      "candidate_count": 1,
+      "update_count": 0,
+      "correction_consistent": false,
+      "theta_before": -3.016177619582795,
+      "omega_before": -0.306296643785585,
+      "theta_after": 2.9519674390712543,
+      "omega_after": 0
+    }
+  },
+  "commits_different": 605,
+  "input_hashes": {
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/runs/development03/t2/events.jsonl": "5b4b7c5295564936ffe24bc6d02cdcc8beb975a94dc18d46010859897d6f22b9",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/runs/development03/candidate/events.jsonl": "52c1dd3d9ead9b2f0736c34afb9e4279aaf66fe50acf59c06709099459af7a84"
+  }
+}

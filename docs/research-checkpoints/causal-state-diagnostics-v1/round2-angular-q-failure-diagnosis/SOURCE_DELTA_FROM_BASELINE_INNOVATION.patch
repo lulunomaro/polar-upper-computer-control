@@ -1,0 +1,57 @@
+--- a/baseline_innovation.cpp
++++ b/failed_q_diagnostic.cpp
+@@ -1,3 +1,4 @@
++#include "module/tracker/angular_process_noise.hpp"
+ #ifdef RMCS_CAUSAL_STATE_TRACE
+ #include "module/tracker/causal_audit_state.hpp"
+ #include <cstdio>
+@@ -258,6 +259,7 @@
+ 
+ #ifdef RMCS_EKF_INNOVATION_TRACE
+     double audit_dt=0.0;
++    ProcessNoise audit_effective_process_q = ProcessNoise::Zero();
+     std::size_t audit_trial_index=0,audit_update_index=0;
+     template<class M> static void audit_matrix(const char* name,const M& m) noexcept {
+         std::fprintf(stderr,",\"%s\":[",name);
+@@ -507,9 +509,18 @@
+         jacobian(kStateZ, kStateVz) = dt;
+         jacobian(kStateA, kStateW)  = dt;
+ 
++        auto process_noise = context.noise_process;
++        const auto angular_q = angular_q_research::covariance(dt);
++        process_noise(kStateA, kStateA) = angular_q.aa;
++        process_noise(kStateA, kStateW) = angular_q.aw;
++        process_noise(kStateW, kStateA) = angular_q.aw;
++        process_noise(kStateW, kStateW) = angular_q.ww;
++#ifdef RMCS_EKF_INNOVATION_TRACE
++        audit_effective_process_q = process_noise;
++#endif
+         context.posteriors_state = next;
+         context.posteriors_covariance =
+-            jacobian * context.posteriors_covariance * jacobian.transpose() + context.noise_process;
++            jacobian * context.posteriors_covariance * jacobian.transpose() + process_noise;
+ 
+         observable.update(
+             {
+@@ -540,6 +551,8 @@
+         ++audit_update_index;
+         audit_update_prefix("ekf_observation_attempt",id);
+         audit_matrix("innovation_px",innovation);
++        Eigen::Vector4d audit_measurement; audit_measurement << upper.x(),upper.y(),lower.x(),lower.y();
++        audit_matrix("measurement_px",audit_measurement);
+         std::fprintf(stderr,"}\n");
+ #endif
+ 
+@@ -615,9 +628,11 @@
+         audit_matrix("H",jacobian);
+         audit_matrix("K",kalman_gain);
+         audit_matrix("innovation_px",innovation);
++        Eigen::Vector4d audit_accepted_measurement; audit_accepted_measurement << upper.x(),upper.y(),lower.x(),lower.y();
++        audit_matrix("measurement_px",audit_accepted_measurement);
+         audit_matrix("S",innovation_covariance);
+         audit_matrix("R",context.noise_observation);
+-        audit_matrix("process_Q",context.noise_process);
++        audit_matrix("process_Q",audit_effective_process_q);
+         std::fprintf(stderr,"}\n");
+ #endif
+ 

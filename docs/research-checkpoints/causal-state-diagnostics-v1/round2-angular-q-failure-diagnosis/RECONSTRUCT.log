@@ -1,0 +1,84 @@
+{
+  "status": "PASS_RECONSTRUCTED_ACTUAL_234_MEASUREMENT_PREDICTION_RESIDUAL",
+  "control_ns": 2340000000,
+  "exposure_ns": 2337500000,
+  "color_enum": {
+    "0": "DARK",
+    "1": "RED",
+    "2": "BLUE",
+    "3": "MIX"
+  },
+  "eligible_same_BLUE_measurement_count": 1,
+  "camera_q_wxyz": [
+    0.9986049517688378,
+    -0.0013408140389320582,
+    0.0317529103506416,
+    0.04216758476287744
+  ],
+  "camera_p_m": [
+    0.24246079974452442,
+    0.020513114865458825,
+    0.04463152143678416
+  ],
+  "K": [
+    1722.231837421459,
+    0,
+    701.3056440882832,
+    0,
+    1724.876404292754,
+    564.5821718351237,
+    0,
+    0,
+    1
+  ],
+  "D": [
+    -0.064232403853946,
+    -0.087667493884102,
+    0,
+    0,
+    0.792381808294582
+  ],
+  "both_variants_same_blue_pixel_input_verified_by_single_eligible_armor_and_fixed_assignment": true,
+  "max_forward_projection_vs_logged_innovation_error_px": 0,
+  "blanket_inconsistency_rollback_counterevidence": [
+    {
+      "variant": "t2",
+      "correction_consistent": true,
+      "n": 570,
+      "prior_omega_rmse_rad_s": 3.806609638625841,
+      "posterior_omega_rmse_rad_s": 3.3744970902873184,
+      "updates_closer_to_GT": 491,
+      "scope": "Descriptive same-prior one-step diagnostic only, not recursively replayed rollback candidate"
+    },
+    {
+      "variant": "t2",
+      "correction_consistent": false,
+      "n": 35,
+      "prior_omega_rmse_rad_s": 6.419383634152442,
+      "posterior_omega_rmse_rad_s": 6.012963019719952,
+      "updates_closer_to_GT": 21,
+      "scope": "Descriptive same-prior one-step diagnostic only, not recursively replayed rollback candidate"
+    },
+    {
+      "variant": "candidate",
+      "correction_consistent": true,
+      "n": 554,
+      "prior_omega_rmse_rad_s": 5.326259520936322,
+      "posterior_omega_rmse_rad_s": 5.103685070891684,
+      "updates_closer_to_GT": 466,
+      "scope": "Descriptive same-prior one-step diagnostic only, not recursively replayed rollback candidate"
+    },
+    {
+      "variant": "candidate",
+      "correction_consistent": false,
+      "n": 51,
+      "prior_omega_rmse_rad_s": 17.52611347321392,
+      "posterior_omega_rmse_rad_s": 17.413487740482307,
+      "updates_closer_to_GT": 28,
+      "scope": "Descriptive same-prior one-step diagnostic only, not recursively replayed rollback candidate"
+    }
+  ],
+  "remaining_gap": "This verifies the selected model projection and actual pixel association, not which physical GT plate each image detection represents. Do not label DARK as a valid enemy or a false detector output without further correspondence evidence."
+}
+t2 boards [(0, 'not_front_visible', 153.87, 342949.05), (1, 'partial', 75.59, 572077.69), (2, 'full', 20.97, 147380.36), (3, 'not_front_visible', 109.53, 55962.11)] final_energy [72.47310061240569, 1.2325160107575357]
+candidate boards [(0, 'not_front_visible', 157.11, 266187.41), (1, 'partial', 82.04, 522461.02), (2, 'full', 14.72, 148042.25), (3, 'not_front_visible', 103.4, 35691.52)] final_energy [66.29582729618997, 1.1401578208431602]

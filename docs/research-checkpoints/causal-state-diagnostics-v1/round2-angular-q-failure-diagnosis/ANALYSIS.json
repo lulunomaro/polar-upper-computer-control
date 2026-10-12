@@ -1,0 +1,110 @@
+{
+  "status": "QUALIFIED_FIXED_TRACE_FAILURE_DIAGNOSIS_NO_NEW_REPAIR",
+  "first_continuous_difference_s": 0.06,
+  "first_anchor_only_difference_s": 1.03,
+  "first_candidate_pool_count_difference_s": 1.2,
+  "first_actual_assigned_model_bar_set_difference_s": 2.48,
+  "first_candidate_basis_rebuild_s": 3.0,
+  "max_selected_gain_update_sum_error": 1.7763568394002505e-15,
+  "max_algebraic_difference_split_error": 3.552713678800501e-15,
+  "clamped_updates": [
+    {
+      "variant": "candidate",
+      "control_ns": 10200000000,
+      "bar": 0,
+      "clamp_residual_rad_s": 8.023666923531753
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10200000000,
+      "bar": 1,
+      "clamp_residual_rad_s": 2.5852294807064844
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10310000000,
+      "bar": 0,
+      "clamp_residual_rad_s": 0.08420599240309112
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10340000000,
+      "bar": 2,
+      "clamp_residual_rad_s": 1.03265331250071
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10340000000,
+      "bar": 3,
+      "clamp_residual_rad_s": 0.39948286988190324
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10920000000,
+      "bar": 0,
+      "clamp_residual_rad_s": 0.2685222631150319
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10920000000,
+      "bar": 1,
+      "clamp_residual_rad_s": 0.816126407832894
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10950000000,
+      "bar": 2,
+      "clamp_residual_rad_s": 0.7507247147457984
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10950000000,
+      "bar": 3,
+      "clamp_residual_rad_s": 0.24187605047317629
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10950000000,
+      "bar": 4,
+      "clamp_residual_rad_s": 1.8924381662883134
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10950000000,
+      "bar": 5,
+      "clamp_residual_rad_s": 0.36831567828791717
+    },
+    {
+      "variant": "candidate",
+      "control_ns": 10980000000,
+      "bar": 2,
+      "clamp_residual_rad_s": 0.5277376388248886
+    }
+  ],
+  "max_sum_verification_pass": true,
+  "focused_controls_s": [
+    0.06,
+    1.03,
+    1.2,
+    2.31,
+    2.34,
+    2.37,
+    2.42,
+    2.45,
+    2.48,
+    2.59,
+    2.92,
+    3.0
+  ],
+  "key_causal_limits": [
+    "Temporal order is identified, not a complete controlled intervention proving which model component is necessary/sufficient.",
+    "Changing Q increases gain on innovations that can already have the wrong physical sign; it does not identify/reject a phase-ambiguous measurement.",
+    "Trial indices and model bar ids are not physical GT plate labels. No GT enters actor."
+  ],
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-ekf-angular-observability-v1/replay/events.jsonl": "1e94bb3498baf4a3a37d473c568cf82ff50b9e304d558fcb4e49f2a299f4b7ff",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/replay/events.jsonl": "f14ad2b4cb2ed689ff1c5255fe5308f0a3d85de632b6863764bd16b00ed360e1",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/RESULT.json": "0a964d65993e559fb8e7b5a511fbe8542f1cb22d1fe910d7bf6799f72bf7860d",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/analyze_failure.py": "dc302f569fc676ef0f83f28a330593f0329929e09f2d0fd1221d3e612c5b5a2d"
+  }
+}
