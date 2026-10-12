@@ -10,9 +10,9 @@ from model import SERIAL
 
 class MockRPC:
     def __init__(self):
-        self.bridge = dict(board_serial=SERIAL, motor_layout='camera_gimbal', motor_command_torque_limit=.12)
+        self.bridge = dict(board_serial=SERIAL, motor_layout='camera_gimbal', motor_command_torque_limit=2.223)
         self.values = dict(zip(NAMES, (.1, .4, .4, .1, .1, .4, .8)))
-        self.values.update(angle_feedback_source='motor', yaw_travel_limit_enabled=True, enable_output=True)
+        self.values.update(angle_feedback_source='motor', yaw_travel_limit_enabled=True, bench_init_at_current_position=True, enable_output=True)
         self.calls=[]
     def get(self, node, names):
         values=self.bridge if node=='sentry_bridge' else self.values
@@ -48,15 +48,26 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(saved['yaw_velocity_max_out'],.12)
         self.assertAlmostEqual(saved['max_abs_feedback_vel'],1.2)
     def test_nonfinite_boolean_unknown_fields_and_outside_limits_are_rejected(self):
-        for invalid in (math.nan,math.inf,True,-.1,.13):
+        for invalid in (math.nan,math.inf,True,-.1,2.224):
             with self.assertRaises(ValueError):validate(dict(max_torque=invalid,yaw_speed=.8,pitch_speed=.8))
-        with self.assertRaises(ValueError):validate(dict(max_torque=.1,yaw_speed=2.2,pitch_speed=.8))
+        with self.assertRaises(ValueError):validate(dict(max_torque=.1,yaw_speed=33.52,pitch_speed=.8))
         with self.assertRaises(ValueError):validate(dict(max_torque=.1,yaw_speed=.8,pitch_speed=.8,enable_output=True))
         self.assertEqual(self.rpc.calls,[])
     def test_actual_bridge_permission_is_enforced(self):
         self.rpc.bridge['motor_command_torque_limit']=.1
         with self.assertRaises(ValueError):self.store.apply(dict(max_torque=.12,yaw_speed=.8,pitch_speed=.8))
         self.assertEqual(self.rpc.calls,[])
+    def test_expanded_speed_limits_are_saved_with_matching_feedback_guard(self):
+        result=self.store.apply(dict(max_torque=2.223,yaw_speed=33.51,pitch_speed=20.0))
+        self.assertEqual(result['speed_max'],33.51)
+        self.assertEqual(self.rpc.values['yaw_angle_max_out'],33.51)
+        self.assertEqual(self.rpc.values['pitch_angle_max_out'],20.0)
+        self.assertAlmostEqual(self.rpc.values['max_abs_feedback_vel'],50.265)
+        self.assertTrue(self.rpc.values['enable_output'])
+        for axis in ('yaw_speed','pitch_speed'):
+            values=dict(max_torque=2.223,yaw_speed=33.51,pitch_speed=20.0)
+            values[axis]=33.5101
+            with self.assertRaises(ValueError):validate(values)
     def test_wrong_board_is_rejected_before_mutation(self):
         self.rpc.bridge['board_serial']='other'
         with self.assertRaises(ValueError):self.store.apply(dict(max_torque=.1,yaw_speed=.8,pitch_speed=.8))
@@ -66,6 +77,21 @@ class SettingsTests(unittest.TestCase):
         def fail(path,text):raise OSError('disk unavailable')
         self.store.write=fail
         with self.assertRaises(OSError):self.store.apply(dict(max_torque=.12,yaw_speed=.8,pitch_speed=.6))
+        self.assertEqual(self.rpc.get('gimbal_controller',NAMES),original)
+        self.assertTrue(self.rpc.values['enable_output'])
+    def test_failed_native_write_restores_partially_changed_runtime(self):
+        original=self.rpc.get('gimbal_controller',NAMES)
+        original_set=self.rpc.set
+        attempts=0
+        def fail_first(values):
+            nonlocal attempts
+            attempts+=1
+            if attempts==1:
+                self.rpc.values['max_gimbal_torque']=values['max_gimbal_torque']
+                raise RuntimeError('native rejection after partial callback mutation')
+            original_set(values)
+        self.rpc.set=fail_first
+        with self.assertRaises(RuntimeError):self.store.apply(dict(max_torque=2.223,yaw_speed=33.51,pitch_speed=20.0))
         self.assertEqual(self.rpc.get('gimbal_controller',NAMES),original)
         self.assertTrue(self.rpc.values['enable_output'])
     def test_tampered_saved_hash_is_rejected_before_live_change(self):

@@ -1,0 +1,166 @@
+{
+  "analyze_yaw_jitter.py": {
+    "bytes": 3182,
+    "sha256": "d8accbaadd4c49714d6ac00e6dcca46f2683e7f5035e2745d0a52822e930a386"
+  },
+  "axis_calibration.json": {
+    "bytes": 2648,
+    "sha256": "3bf703a347701957d5685f037ced676fa3819a8c8ec3035e384f6c4548ea1438"
+  },
+  "camera_identity.cpp": {
+    "bytes": 771,
+    "sha256": "dd1abd81f7e65f0bcf39f60212d728bdf126654cf7e31d4f8d0b2f1dc89b953d"
+  },
+  "camera_identity.tsv": {
+    "bytes": 103,
+    "sha256": "230c134fb4dc428ac655c89efac82eb550053f8b61a3f00d64146740c147506f"
+  },
+  "collect_sensors.py": {
+    "bytes": 4335,
+    "sha256": "cabddc3af4fce780a90e585dc97b5b2ce66900ad1d850ea5af8b81300a43f329"
+  },
+  "current_board.calibrated.yaml": {
+    "bytes": 2075,
+    "sha256": "cb0c053d4fad464a8bbdb8a099c1cf1b6a0b5de58fad8507798e74b413000fb4"
+  },
+  "observed_statistics.json": {
+    "bytes": 3036,
+    "sha256": "8a848ef15232f4509d6badcd230ed02b5473e7dd88fefa55c6ece2feab252175"
+  },
+  "README.md": {
+    "bytes": 4554,
+    "sha256": "f60d2955b35f26e6e6129f512d3b5dc7a6a2cb8c66ce1457f3cb2bb1dc68c8f3"
+  },
+  "rtsp_benchmarks.json": {
+    "bytes": 874,
+    "sha256": "c4c4f6304a77a4e565e731317aa89181bd19d2eb9524008d5000a79dbc7ce56e"
+  },
+  "runtime_camera.yaml": {
+    "bytes": 1162,
+    "sha256": "b9b680fa398af45d94eb7cea165a24bcb1b8ad0f373825d61ed0ca2f48643a72"
+  },
+  "runtime_images.json": {
+    "bytes": 161,
+    "sha256": "438f946dca39877861ea83ead8f733b1033368237ba6ef8d4beabb04f3bcf1e4"
+  },
+  "runtime_processing.yaml": {
+    "bytes": 2605,
+    "sha256": "222b73cda0f761f45bc84abb3e6b01cb6c1d1ffa4f94e28980f36469ef246e9c"
+  },
+  "simulation_camera80_final_20261012/attitude.csv": {
+    "bytes": 987173,
+    "sha256": "6a4a246c551a9abfd3e1bd6ccbe6a0c80f82380971dac02dffcebb52f6738367",
+    "data_rows": 5004,
+    "columns": 14
+  },
+  "simulation_camera80_final_20261012/capture.json": {
+    "bytes": 1121,
+    "sha256": "54981fb2b5722b40b6c1e0819c896f9ec2291b9ba2bcc049a0b3b7ffdb52179c"
+  },
+  "simulation_camera80_final_20261012/imu.csv": {
+    "bytes": 552990,
+    "sha256": "c7abcc877982f57a6fc8b578e5252e2995f893061e05c960552155866810bf8e",
+    "data_rows": 5004,
+    "columns": 14
+  },
+  "simulation_camera80_final_20261012/motors.csv": {
+    "bytes": 826184,
+    "sha256": "22089e3736e871293f3a55aa69f6389500d479d21d4d6de8bd692da8c093e928",
+    "data_rows": 10010,
+    "columns": 11
+  },
+  "simulation_camera80_final_20261012/state.csv": {
+    "bytes": 412373,
+    "sha256": "566cd4830b8beb3cacf620f21800c424dea6881c5c958a444978c57039275e76",
+    "data_rows": 3162,
+    "columns": 10
+  },
+  "simulation_profile.json": {
+    "bytes": 3224,
+    "sha256": "82a3be684f1db9f937c0cd9b98d514e6b072702063d60deb514cd82afc210092"
+  },
+  "verification.json": {
+    "bytes": 1417,
+    "sha256": "c3f1bb0c905a61141e6aab2805eeb5952fff25bb506e6ded9d1722ad20729733"
+  },
+  "verify_archive.py": {
+    "bytes": 1567,
+    "sha256": "687991e2302c8e781b54c841d5e9527fc200ce97e4a799f231bac929211fe438"
+  },
+  "vision_runtime.log": {
+    "bytes": 242017,
+    "sha256": "2d48ac854a9f8419347e26f1e4df68b530b640cafda119038ae366ef56efcc21"
+  },
+  "web_calibration_traces/manual_trace_20261012_223301.csv": {
+    "bytes": 87,
+    "sha256": "baa623e493d3ee0350ea4cbcb4bea72c1b508cdedf2dfee3fb64127a01aa0e60",
+    "data_rows": 0,
+    "columns": 9
+  },
+  "web_calibration_traces/manual_trace_20261012_223313.csv": {
+    "bytes": 2684107,
+    "sha256": "ba0716d6352eaff73a2bd1f02940c2353168acdf7a8eb549a31643eb6698bce8",
+    "data_rows": 29186,
+    "columns": 9
+  },
+  "web_calibration_traces/manual_trace_20261012_225743.csv": {
+    "bytes": 87,
+    "sha256": "baa623e493d3ee0350ea4cbcb4bea72c1b508cdedf2dfee3fb64127a01aa0e60",
+    "data_rows": 0,
+    "columns": 9
+  },
+  "web_calibration_traces/manual_trace_20261012_230627.csv": {
+    "bytes": 227915,
+    "sha256": "85f12e33ea89cecd8734b22ef6210320e6027089a3d853f87807e594305060d0",
+    "data_rows": 2474,
+    "columns": 9
+  },
+  "web_calibration_traces/manual_trace_20261012_230832.csv": {
+    "bytes": 1987414,
+    "sha256": "316d978ec0fa08ec80f0252d910a5fdc9deed524e11dd1efb195ac97fbca5326",
+    "data_rows": 22002,
+    "columns": 9
+  },
+  "web_calibration_traces/manual_trace_20261012_232704.csv": {
+    "bytes": 1634034,
+    "sha256": "3301ee2123ec3f69819e5a6b470b23149bdaea1e587fe488921db6a3742dffff",
+    "data_rows": 18068,
+    "columns": 9
+  },
+  "web_calibration_traces/manual_trace_20261012_234220.csv": {
+    "bytes": 1590715,
+    "sha256": "e05716a6c2e98ffa8f586404789f664160e32b43018063d12573125322e2edf0",
+    "data_rows": 17230,
+    "columns": 9
+  },
+  "web_calibration_traces/manual_trace_20261012_235655.csv": {
+    "bytes": 482757,
+    "sha256": "1496cc6412ad04cad4c9f76ff27fb4a6cef16f6c0224d16db52a623eb07fc0bf",
+    "data_rows": 5308,
+    "columns": 9
+  },
+  "web_calibration_traces/manual_trace_20261013_000122.csv": {
+    "bytes": 5452159,
+    "sha256": "c18b47211f4c80886339ac12a600b5101568a17566a223398c4752f42d23ea69",
+    "data_rows": 63486,
+    "columns": 9
+  },
+  "yaw_damping_candidate/axis_calibration.json": {
+    "bytes": 2975,
+    "sha256": "af109ff465d5f8481aa5d97238a15de5a94336e2316a646c515c106d0b1b2f4a"
+  },
+  "yaw_damping_candidate/current_board.calibrated.yaml": {
+    "bytes": 2092,
+    "sha256": "437b63dc924336257dbb53fd2b5b8989a395ec744d3e174b0e67d7e4548903eb"
+  },
+  "yaw_jitter_analysis.json": {
+    "bytes": 1571,
+    "sha256": "1f9db709dff9e8fcd5f46870238508592c145e63ee23e79fc5f4e320ecfe91a8"
+  },
+  "yaw_jitter_baseline_20261013.csv": {
+    "bytes": 25776355,
+    "sha256": "83d22c3b31ea4ca987c55fd0abca8d01719f932fca9c9e0be6e50c22ffc99d6c",
+    "data_rows": 69329,
+    "columns": 40
+  }
+}

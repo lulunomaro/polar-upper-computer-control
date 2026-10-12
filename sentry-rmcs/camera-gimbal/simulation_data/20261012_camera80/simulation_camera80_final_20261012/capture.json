@@ -1,0 +1,43 @@
+{
+  "start_wall_seconds": 1791819922.22172,
+  "duration_seconds": 20.00158844500038,
+  "counts": {
+    "imu": 5004,
+    "attitude": 5004,
+    "motors": 10010,
+    "state": 3162
+  },
+  "parameters": {
+    "auto_aim_capturer": {},
+    "sentry_bridge": {
+      "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94",
+      "motor_layout": "camera_gimbal",
+      "motor_publish_rate": 250.0,
+      "transmit_rate": 250.0,
+      "camera_exposure_gpio": -1
+    },
+    "imu_ekf": {
+      "gyro_bias_yaw": 0.0,
+      "gyro_lsb_per_dps": 16.384,
+      "accel_lsb_per_g": 5461.333333333333,
+      "imu_axis_map": [
+        1,
+        2,
+        3
+      ]
+    },
+    "gimbal_controller": {
+      "enable_output": false,
+      "max_gimbal_torque": 0.12,
+      "yaw_angle_max_out": 1.4,
+      "pitch_angle_max_out": 1.5,
+      "yaw_lower_limit": -0.7526050629986486,
+      "yaw_upper_limit": 0.7564400149683627,
+      "pitch_lower_limit": -0.767944870877505,
+      "pitch_upper_limit": 0.7618089477259624
+    }
+  },
+  "stationary_operator_confirmation": false,
+  "camera_extrinsics_verified": false,
+  "publishes_motor_commands": false
+}

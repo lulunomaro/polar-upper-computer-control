@@ -20,6 +20,7 @@ services:
   vision:
     image: polarbear/rmcs-autaim:079a7fe-20261012
     volumes:
+      - ./deployment_20261012/camera_processing.yaml:/ws/install/share/rmcs_auto_aim_v2/config.yaml:ro
       - ./deployment_20261012/preview_streamer.py:/preview_streamer.py:ro
       - ./axis_calibration:/axis_calibration:ro
     depends_on:

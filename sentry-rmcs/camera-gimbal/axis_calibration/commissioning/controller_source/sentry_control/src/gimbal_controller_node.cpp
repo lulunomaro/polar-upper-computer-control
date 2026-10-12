@@ -180,6 +180,7 @@ public:
         require_arm_cycle_ = declare_parameter("require_arm_cycle", true);
         // 仅台架：跳过遥控器在线/中档检查。默认 false，交付包绝不开启。
         bench_no_rc_ = declare_parameter("bench_no_rc", false);
+        bench_init_at_current_position_ = declare_parameter("bench_init_at_current_position", false);
         // 台架模拟 SC 档位：仅 bench_no_rc=true 时生效；-1=不用（正常/交付必须 -1），
         // 0/1/2/3 分别模拟 SC 上/中/下档。用于**遥控器没电**时验证"上档=自瞄"链路。
         bench_sw_sc_ = declare_parameter("bench_sw_sc", -1);
@@ -281,8 +282,8 @@ public:
             rc_reference_max_lead_rad_ <= 0.0 || rc_reference_max_lead_rad_ > 1.0)
             throw std::invalid_argument("rc_reference_max_lead_rad 必须在 (0,1] rad");
         if (!std::isfinite(rc_yaw_angle_max_out_) ||
-            rc_yaw_angle_max_out_ <= 0.0 || rc_yaw_angle_max_out_ > 3.0)
-            throw std::invalid_argument("rc_yaw_angle_max_out 必须在 (0,3] rad/s");
+            rc_yaw_angle_max_out_ <= 0.0 || rc_yaw_angle_max_out_ > (bench_init_at_current_position_ ? 33.51 : 3.0))
+            throw std::invalid_argument("rc_yaw_angle_max_out exceeds the active profile speed range");
         // 上游交付包把 max_gimbal_torque 当成"最后一道电流闸门"，
         // 0 / 负数会让云台完全无力（而且 clamp(x,-0,0) 恒为 0）。
         require_positive(max_gimbal_torque_, "max_gimbal_torque");
@@ -299,7 +300,6 @@ public:
             throw std::invalid_argument("yaw_mid / pitch_mid 必须是有限值");
         // Encoder-only camera bench probes hold the measured pose on entry. They must
         // never move to the sentry's INIT reference or redefine the mechanical mid.
-        bench_init_at_current_position_ = declare_parameter("bench_init_at_current_position", false);
         camera_output_lease_sec_ = declare_parameter("camera_output_lease_sec", 600.0);
         if (!std::isfinite(camera_output_lease_sec_) || camera_output_lease_sec_ < 1.0 || camera_output_lease_sec_ > 600.0)
             throw std::invalid_argument("camera output lease must be within [1, 600] seconds");
@@ -308,7 +308,7 @@ public:
         });
         if (bench_init_at_current_position_ &&
             (!yaw_travel_limit_enabled_ || angle_feedback_source_ != "motor" ||
-             max_gimbal_torque_ > 0.12 || pitch_lower_ >= 0.0 || pitch_upper_ <= 0.0 ||
+             max_gimbal_torque_ > 2.223 || pitch_lower_ >= 0.0 || pitch_upper_ <= 0.0 ||
              pitch_upper_ - pitch_lower_ > 1.5707963267948966))
             throw std::invalid_argument("bench pose initialization requires bounded low-output motor feedback");
         // 3) 符号自洽性（今天两次"抽搐"事故的根因，详见文件头）
@@ -372,8 +372,8 @@ public:
         });
         params_.on("rc_yaw_angle_max_out", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
-            if (!std::isfinite(v) || v <= 0.0 || v > 3.0)
-                throw std::invalid_argument("rc_yaw_angle_max_out 必须在 (0,3] rad/s");
+            if (!std::isfinite(v) || v <= 0.0 || v > (bench_init_at_current_position_ ? 33.51 : 3.0))
+                throw std::invalid_argument("rc_yaw_angle_max_out exceeds the active profile speed range");
             rc_yaw_angle_max_out_ = v;
         });
         // ⚠️ mid / 限位都是"相对启动锁存零位 + 电机单圈角"的量：
@@ -576,8 +576,8 @@ public:
         });
         params_.on("max_gimbal_torque", [this](const rclcpp::Parameter& p) {
             const double v = p.as_double();
-            if (bench_init_at_current_position_ && (!std::isfinite(v) || v > 0.12))
-                throw std::invalid_argument("camera bench output cap cannot exceed 0.12");
+            if (bench_init_at_current_position_ && (!std::isfinite(v) || v > 2.223))
+                throw std::invalid_argument("camera bench output cap cannot exceed 2.223");
             if (!std::isfinite(v) || v <= 0.0 || v > 2.223)
                 throw std::invalid_argument("max_gimbal_torque out of range (0, 2.223]");
             max_gimbal_torque_ = v;

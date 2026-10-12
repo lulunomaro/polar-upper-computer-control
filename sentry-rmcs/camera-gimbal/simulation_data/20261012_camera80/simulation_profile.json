@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "device_identity": {
+    "model": "MV-CS016-10UC",
+    "serial": "DB1111571",
+    "vendor": "Hikrobot",
+    "firmware": "V4.5.3 251219 1723896",
+    "usb_protocol": "800"
+  },
+  "image": {
+    "native_runtime_width_px": 1440,
+    "native_runtime_height_px": 1080,
+    "pixel_axes": "u right; v down",
+    "raw_sensor_pixel_format": null,
+    "preview_codec": "H264",
+    "raw_image_noise_calibrated": false
+  },
+  "intrinsics": {
+    "source": "runtime_processing.yaml, loaded configuration; not newly calibrated",
+    "K_row_major": [
+      1722.231837421459,
+      0.0,
+      701.3056440882832,
+      0.0,
+      1724.876404292754,
+      564.5821718351237,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "distortion_opencv_order": [
+      "k1",
+      "k2",
+      "p1",
+      "p2",
+      "k3"
+    ],
+    "distortion_coefficients": [
+      -0.064232403853946,
+      -0.087667493884102,
+      0.0,
+      0.0,
+      0.792381808294582
+    ],
+    "fresh_camera_calibration_verified": false,
+    "calibration_capture_resolution_documented": false,
+    "simulation_reference_size_px": [
+      1440,
+      1080
+    ],
+    "assumed_K_fov_degrees": {
+      "horizontal": 45.37183099178299,
+      "vertical": 34.761076006393
+    }
+  },
+  "acquisition_config": {
+    "framerate_requested_fps": 80,
+    "exposure_requested_us": 2000,
+    "gain_actual": null,
+    "gain_source": "not exposed in captured parameters; unresolved camera default",
+    "hardware_sync_enabled": false,
+    "camera_exposure_gpio": -1,
+    "image_inverted": false
+  },
+  "imu": {
+    "hardware": "BMI088",
+    "raw_accel_to_m_s2": 0.0017956512451171875,
+    "raw_gyro_to_rad_s": 0.0010652644360316954,
+    "timestamp_tick_seconds": 2.5e-07,
+    "timestamp_modulus": 4294967296,
+    "timestamp_wrap_period_seconds": 1073.741824,
+    "board_to_camera_rotation_assumed": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        -1
+      ]
+    ],
+    "extrinsic_translation_m": null,
+    "full_extrinsics_verified": false
+  },
+  "motor": {
+    "type": "GM6020",
+    "can_bus": 1,
+    "yaw_id": 1,
+    "pitch_id": 2,
+    "encoder_counts_per_rev": 8192,
+    "driver_equivalent_full_scale": 2.223,
+    "can_voltage_command_full_scale": 30000,
+    "driver_equivalent_to_can_voltage_gain": 13495.276653171391,
+    "driver_equivalent_is_measured_Nm": false,
+    "official_no_load_speed_rpm": 320,
+    "official_rated_continuous_torque_Nm": 1.2,
+    "ui_speed_max_rad_s": 33.51,
+    "official_source": "https://rm-static.djicdn.com/tem/17348/RoboMaster%20GM6020%E7%9B%B4%E6%B5%81%E6%97%A0%E5%88%B7%E7%94%B5%E6%9C%BA%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E20231013.pdf"
+  },
+  "timing_limitations": {
+    "receipt_monotonic_is_host_arrival_time": true,
+    "rtsp_jitter_is_not_raw_camera_jitter": true,
+    "camera_imu_clock_offset_seconds": null,
+    "end_to_end_capture_to_motor_delay_seconds": null,
+    "hardware_trigger_alignment_verified": false
+  },
+  "stationary_noise_calibrated": false,
+  "controller_configuration_changed_during_capture": true
+}

@@ -10,10 +10,10 @@ from model import SERIAL
 NAMES = ('max_gimbal_torque', 'yaw_angle_max_out', 'pitch_angle_max_out',
          'yaw_velocity_max_out', 'pitch_velocity_max_out', 'rc_yaw_angle_max_out', 'max_abs_feedback_vel')
 
-def validate(values, maximum=.12):
+def validate(values, maximum=2.223):
     if not isinstance(values, dict) or set(values) != {'max_torque', 'yaw_speed', 'pitch_speed'}:
         raise ValueError('请提交出力上限和两轴转速，不接受其他控制字段。')
-    limits = {'max_torque': (.02, min(.12, maximum)), 'yaw_speed': (.05, 1.), 'pitch_speed': (.05, 1.)}
+    limits = {'max_torque': (.02, min(2.223, maximum)), 'yaw_speed': (.05, 33.51), 'pitch_speed': (.05, 33.51)}
     result = {}
     for key, value in values.items():
         low, high = limits[key]
@@ -72,19 +72,19 @@ class Settings:
 
     def check_profile(self, rpc):
         bridge = rpc.get('sentry_bridge', ('board_serial', 'motor_layout', 'motor_command_torque_limit'))
-        control = rpc.get('gimbal_controller', ('angle_feedback_source', 'yaw_travel_limit_enabled'))
-        if bridge['board_serial'] != SERIAL or bridge['motor_layout'] != 'camera_gimbal' or control['angle_feedback_source'] != 'motor' or not control['yaw_travel_limit_enabled']:
+        control = rpc.get('gimbal_controller', ('angle_feedback_source', 'yaw_travel_limit_enabled', 'bench_init_at_current_position'))
+        if bridge['board_serial'] != SERIAL or bridge['motor_layout'] != 'camera_gimbal' or control['angle_feedback_source'] != 'motor' or not control['yaw_travel_limit_enabled'] or not control['bench_init_at_current_position']:
             raise ValueError('当前不是这套独立小云台配置，未修改。')
         maximum = bridge['motor_command_torque_limit']
-        if not isinstance(maximum, (int, float)) or not math.isfinite(maximum) or not .02 <= maximum <= .12:
+        if not isinstance(maximum, (int, float)) or not math.isfinite(maximum) or not .02 <= maximum <= 2.223:
             raise ValueError('小云台出力权限不匹配，未修改。')
         return maximum
 
     @staticmethod
     def display(runtime, maximum):
         return dict(ok=True, max_torque=runtime['max_gimbal_torque'], yaw_speed=runtime['yaw_angle_max_out'],
-            pitch_speed=runtime['pitch_angle_max_out'], torque_max=min(.12, maximum), torque_min=.02,
-            speed_min=.05, speed_max=1., units='drive_equivalent_and_rad_per_sec', board_serial=SERIAL)
+            pitch_speed=runtime['pitch_angle_max_out'], torque_max=min(2.223, maximum), torque_min=.02,
+            speed_min=.05, speed_max=33.51, units='drive_equivalent_and_rad_per_sec', board_serial=SERIAL)
 
     def read(self):
         rpc = self.rpc_factory()
@@ -119,8 +119,10 @@ class Settings:
                 yaw_angle_max_out=data['yaw_speed'], rc_yaw_angle_max_out=data['yaw_speed'],
                 pitch_angle_max_out=data['pitch_speed'],
                 max_abs_feedback_vel=max(.8, 1.5 * max(data['yaw_speed'], data['pitch_speed'])))
-            rpc.set(changes)
+            # Callback rejection or a response timeout can follow partial native mutation.
+            # Roll back whenever a write was attempted, not only after an acknowledgement.
             applied = True
+            rpc.set(changes)
             config['gimbal_controller']['ros__parameters'].update(changes)
             # Persistent startup state is always disabled, even when adjusted live.
             config['gimbal_controller']['ros__parameters'].update(enable_output=False, yaw_output_sign=0., pitch_output_sign=0.)

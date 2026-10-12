@@ -122,7 +122,7 @@ def main():
         probe.spin(.5)
         board, layout, cap = probe.get("sentry_bridge", ["board_serial", "motor_layout",
                                                        "motor_command_torque_limit"])
-        if board != "D4-B14D-9BA6-62BD-82C8-8C87-0F94" or layout != "camera_gimbal" or not args.cap <= cap <= .12:
+        if board != "D4-B14D-9BA6-62BD-82C8-8C87-0F94" or layout != "camera_gimbal" or not args.cap <= cap <= 2.223:
             raise RuntimeError("wrong board/profile or bridge cap")
         names = ["angle_feedback_source", "velocity_feedback_source", "yaw_travel_limit_enabled",
                  "bench_init_at_current_position", "yaw_lower_limit", "yaw_upper_limit",

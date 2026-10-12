@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>sentry_bridge</name>
+  <version>0.1.0</version>
+  <description>
+    PolarBear RM sentry 上位机硬件桥：通过 librmcs 把 C 板的 CAN / IMU / DBUS
+    搬进 ROS2，把上层的电机转矩指令搬回 C 板。不含任何控制算法。
+  </description>
+  <maintainer email="dev@polarbear.local">PolarBear E-Control</maintainer>
+  <license>GPL-3.0-or-later</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>sentry_msgs</depend>
+  <depend>std_msgs</depend>
+  <!-- librmcs 由 CMake 手工查找，不是 ament 包 -->
+  <depend>libusb-1.0-0-dev</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

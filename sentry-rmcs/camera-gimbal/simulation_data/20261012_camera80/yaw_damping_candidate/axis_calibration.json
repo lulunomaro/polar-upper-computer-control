@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94",
+  "method": "manual_encoder_endpoints",
+  "center": {
+    "yaw": {
+      "ecd": 1322,
+      "angle_rad": -2.127631425857544
+    },
+    "pitch": {
+      "ecd": 2535,
+      "angle_rad": -1.1972720623016357
+    }
+  },
+  "points": {
+    "left": {
+      "raw_deg": -44.12109375,
+      "actual_deg": 44.12109375,
+      "ecd": 318,
+      "angle_rad": -2.8976898193359375,
+      "target_deg": 45.0,
+      "gyro_integral_deg": [
+        -1.8079469909667967,
+        -0.2829158325195329,
+        43.20316755676273
+      ],
+      "imu_samples": 3753,
+      "recorded_wall_time_s": 1791809000.7048664
+    },
+    "right": {
+      "raw_deg": 44.3408203125,
+      "actual_deg": 44.3408203125,
+      "ecd": 2331,
+      "angle_rad": -1.3537380695343018,
+      "target_deg": 45.0,
+      "gyro_integral_deg": [
+        2.82612886047363,
+        -3.4138790740966694,
+        -44.417251220703186
+      ],
+      "imu_samples": 4942,
+      "recorded_wall_time_s": 1791809039.9537892
+    },
+    "up": {
+      "raw_deg": -45.0,
+      "actual_deg": 45.0,
+      "ecd": 1511,
+      "angle_rad": -1.9826701879501343,
+      "target_deg": 45.0,
+      "gyro_integral_deg": [
+        1.0393224945068484,
+        42.18020596313475,
+        -1.1272830200195343
+      ],
+      "imu_samples": 6245,
+      "recorded_wall_time_s": 1791809108.9123545
+    },
+    "down": {
+      "raw_deg": 44.6484375,
+      "actual_deg": 44.6484375,
+      "ecd": 3551,
+      "angle_rad": -0.41800975799560547,
+      "target_deg": 45.0,
+      "gyro_integral_deg": [
+        -0.35367317199707066,
+        -45.564137924194355,
+        1.2273719940185546
+      ],
+      "imu_samples": 2733,
+      "recorded_wall_time_s": 1791809129.682665
+    }
+  },
+  "encoder_physical_signs": {
+    "yaw": 1,
+    "pitch": -1
+  },
+  "mechanical_calibration_complete": true,
+  "motor_drive_direction_verified": false,
+  "camera_imu_extrinsic_verified": false,
+  "controller_parameters": {
+    "enable_output": false,
+    "yaw_output_sign": 0.0,
+    "pitch_output_sign": 0.0,
+    "yaw_mid": -2.127631425857544,
+    "pitch_mid": -1.1972720623016357,
+    "yaw_travel_limit_enabled": true,
+    "yaw_lower_limit": -0.7526050629986486,
+    "yaw_upper_limit": 0.7564400149683627,
+    "pitch_lower_limit": -0.767944870877505,
+    "pitch_upper_limit": 0.7618089477259624
+  },
+  "saved_wall_time_s": 1791809162.0327458,
+  "controller_config_sha256": "437b63dc924336257dbb53fd2b5b8989a395ec744d3e174b0e67d7e4548903eb",
+  "commissioning_bridge_limit_equivalent": 2.223,
+  "gimbal_settings": {
+    "max_torque": 2.0,
+    "yaw_speed": 4.77,
+    "pitch_speed": 2.0
+  },
+  "yaw_damping_candidate": {
+    "parameters": {
+      "yaw_angle_kp": 2.0,
+      "yaw_velocity_kp": 0.16
+    },
+    "previous_parameters": {
+      "yaw_angle_kp": 4.0,
+      "yaw_velocity_kp": 0.4
+    },
+    "evidence": "2026-10-13 stationary-board yaw oscillation about 3.82 Hz",
+    "physical_retest_completed": false
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "phase": "capture80_preview30_initial",
+    "duration_s": 12.005248716999631,
+    "frames": 316,
+    "measured_delivery_fps": 26.321820351171798,
+    "declared_stream_fps": 30,
+    "width": 1440,
+    "height": 1080,
+    "source": "local RTSP decode tool after capture requested 80, before preview was changed"
+  },
+  {
+    "phase": "capture80_preview80",
+    "duration_s": 12.008863930001098,
+    "frames": 522,
+    "measured_delivery_fps": 43.467891970689706,
+    "declared_stream_fps": 80,
+    "width": 1440,
+    "height": 1080,
+    "processing_fps_observed_range": [
+      42,
+      47
+    ]
+  },
+  {
+    "phase": "capture80_preview30_restored",
+    "duration_s": 12.034331235001446,
+    "frames": 294,
+    "measured_delivery_fps": 24.430107021228643,
+    "declared_stream_fps": 30,
+    "width": 1440,
+    "height": 1080
+  }
+]

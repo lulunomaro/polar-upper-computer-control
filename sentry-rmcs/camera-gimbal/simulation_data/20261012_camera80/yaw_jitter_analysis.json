@@ -1,0 +1,42 @@
+{
+  "source": "yaw_jitter_baseline_20261013.csv",
+  "rows": 69329,
+  "active_rows": 1704,
+  "active_duration_s": 18.747153057000105,
+  "operator_report": "stationary-board yaw jitter reproduced, then web output stopped",
+  "analysis": {
+    "skip_acquisition_s": 2.0,
+    "interpolation_step_s": 0.01,
+    "dominant_yaw_frequency_hz": 3.8208955223880596,
+    "yaw_peak_to_peak_deg": 7.369677537396704,
+    "reference_peak_to_peak_deg": 11.72436201891658,
+    "velocity_std_rad_s": 0.5978118344249634
+  },
+  "same_input_proportional_replay": {
+    "baseline": {
+      "angle_kp": 4.0,
+      "velocity_kp": 0.4,
+      "proportional_effort_rms": 0.30446096435223446,
+      "proportional_effort_std": 0.3043984811297047
+    },
+    "candidate": {
+      "angle_kp": 2.0,
+      "velocity_kp": 0.16,
+      "proportional_effort_rms": 0.1067751754460282,
+      "proportional_effort_std": 0.10664924019453642
+    }
+  },
+  "replay_limitations": "Drive-equivalent approximation, not actual torque/current or a new closed-loop trajectory; excludes integral and slew.",
+  "findings": [
+    "The reference oscillates as well as the motor angle.",
+    "Reducing yaw gains is a damping candidate; PID is not established as the sole root cause."
+  ],
+  "unresolved": [
+    "Camera/IMU time alignment",
+    "Current camera intrinsics/extrinsics verification",
+    "Lightweight plant inertia/friction and voltage-to-torque mapping"
+  ],
+  "candidate_deployed": true,
+  "physical_retest_completed": false,
+  "output_enabled_after_deployment": false
+}

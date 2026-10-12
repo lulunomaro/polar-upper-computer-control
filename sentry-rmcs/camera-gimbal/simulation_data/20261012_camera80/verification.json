@@ -1,0 +1,46 @@
+{
+  "runtime_settings": {
+    "ok": true,
+    "max_torque": 2.0,
+    "yaw_speed": 4.77,
+    "pitch_speed": 2.0,
+    "torque_max": 2.223,
+    "torque_min": 0.02,
+    "speed_min": 0.05,
+    "speed_max": 33.51,
+    "units": "drive_equivalent_and_rad_per_sec",
+    "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94"
+  },
+  "python_tests": {
+    "total": 22,
+    "failures": 0
+  },
+  "cpp_tests": {
+    "total": 43,
+    "failures": 0
+  },
+  "isolated_motor_simulation": "full cap and RC speed accepted; entry holds current pose; travel violation stops",
+  "full_scale_physical_motion_tested": false,
+  "runtime_binaries": [
+    "118422b82591320eb8255c936bccca5d1acfabd3c0e893feff42345d3e6346aa  /opt/sentry_ws/install/lib/sentry_control/gimbal_controller_node",
+    "f24eaf858ffb7f589a99a923f61d1a00015064c99f031331dc33c74ba7e2f8d8  /opt/sentry_ws/install/lib/sentry_bridge/sentry_bridge_node"
+  ],
+  "range_upgrade_settings": {
+    "ok": true,
+    "max_torque": 1.0,
+    "yaw_speed": 2.0,
+    "pitch_speed": 2.0,
+    "torque_max": 2.223,
+    "torque_min": 0.02,
+    "speed_min": 0.05,
+    "speed_max": 33.51,
+    "units": "drive_equivalent_and_rad_per_sec",
+    "board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94"
+  },
+  "yaw_damping_candidate": {
+    "output_enabled": false,
+    "yaw_angle_kp": 2.0,
+    "yaw_velocity_kp": 0.16,
+    "physical_retest_completed": false
+  }
+}
