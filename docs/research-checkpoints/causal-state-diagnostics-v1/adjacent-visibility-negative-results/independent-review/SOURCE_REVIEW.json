@@ -1,0 +1,19 @@
+{
+  "status": "PASS_BOUNDED_SOURCE_DESIGN_REVIEW_PENDING_PRELIMINARY_FIXTURES",
+  "implementation_seal_sha256": "ddfc5eb654f791cff7df677cc21be0ad3453cf3ae71e5cca86d20989abd7a78c",
+  "sealed_files_verified": 19,
+  "candidate_delta_exact": true,
+  "pareto_and_motion_helpers_byte_unchanged": true,
+  "T2_winner_dedicated_isolation": true,
+  "posterior_visibility_uses_actual_corrected_transaction": true,
+  "no_manual_state_reorientation": true,
+  "failure_commits_entire_T2_winner": true,
+  "GT_in_selector": false,
+  "pending": [
+    "Mechanical and negative fixtures",
+    "Independent full P/state isolation against new log-only T2",
+    "Predeclared diagnostic pool-count difference, no unknown ignored fields",
+    "Existing eighteen synthetic fixtures and seven fixed-input regressions"
+  ],
+  "qualification": "Source mechanism only; no behavior improvement or deployment approval"
+}

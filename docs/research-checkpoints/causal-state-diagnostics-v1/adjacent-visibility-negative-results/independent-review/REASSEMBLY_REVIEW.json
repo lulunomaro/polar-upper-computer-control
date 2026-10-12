@@ -1,0 +1,10 @@
+{
+  "status": "PASS_FRESH_DIRECTORY_FULL_REASSEMBLY",
+  "files": 115,
+  "large_chunked_files": 3,
+  "unique_parts": 12,
+  "original_freeze_sha256": "a497ddbe700f84554ce08ab4e5958a28c83b4c50942223e131fdef76f934d23f",
+  "stdout": "{\"status\": \"PASS_ORIGINAL_FROZEN_PACKET_REASSEMBLED\", \"files\": 115, \"large_chunked_files\": 3, \"source_freeze_sha256\": \"a497ddbe700f84554ce08ab4e5958a28c83b4c50942223e131fdef76f934d23f\"}\n",
+  "directory": "/tmp/adjacent-freeze-reassembly-vnp3ak1r",
+  "single_large_files_directly_uploaded": false
+}

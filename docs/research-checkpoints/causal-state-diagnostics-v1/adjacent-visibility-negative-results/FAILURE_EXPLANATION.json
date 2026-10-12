@@ -1,0 +1,178 @@
+{
+  "status": "REJECTED_AS_REGISTERED_NO_PERFORMANCE_QUALIFICATION",
+  "control_ns": 2340000000,
+  "native_input": "Only recorded 2D armor measurements, camera calibration/own pose, original predicted model prior; no ground truth used anywhere in this explanatory script.",
+  "reason": "Actual neighbor3 posterior is partial-facing, not full-visible, so cannot qualify. The registered geometric check cannot be relaxed after seeing this failure.",
+  "trials": [
+    {
+      "anchor": 2,
+      "regular": true,
+      "raw_fit_descriptive_only": 73.70561662316322,
+      "raw_motion_descriptive_only": 247.69642334425407,
+      "posterior_covariance_valid": true,
+      "consistent": false,
+      "logged_visible_pair": [
+        true,
+        true
+      ],
+      "reconstructed_facing_deg": 32.37785046075963,
+      "full_visibility_under70": true,
+      "all_posterior_board_facing_deg": [
+        146.42452094961334,
+        64.22794334012927,
+        32.37785046075963,
+        119.80992997514787
+      ],
+      "residuals": [
+        {
+          "model_lightbar": 4,
+          "observed_px": [
+            975.849609375,
+            632.6993408203125,
+            982.265625,
+            660.62109375
+          ],
+          "final_prediction_px": [
+            939.3135986328125,
+            634.1038818359375,
+            942.7533569335938,
+            661.5440673828125
+          ],
+          "residual_px": [
+            36.5360107421875,
+            -1.404541015625,
+            39.51226806640625,
+            -0.9229736328125
+          ],
+          "residual_squared_over_R": 72.47310061240569
+        },
+        {
+          "model_lightbar": 5,
+          "observed_px": [
+            997.294921875,
+            627.5291748046875,
+            1003.18359375,
+            653.765625
+          ],
+          "final_prediction_px": [
+            996.2323608398438,
+            631.3998413085938,
+            999.7686157226562,
+            658.4053955078125
+          ],
+          "residual_px": [
+            1.06256103515625,
+            -3.87066650390625,
+            3.41497802734375,
+            -4.6397705078125
+          ],
+          "residual_squared_over_R": 1.2325160107575357
+        }
+      ],
+      "omega_rad_s": 5.882145487174789,
+      "registered_scores": {
+        "fit": 73.70561662316322,
+        "motion": 247.6964233442543
+      }
+    },
+    {
+      "anchor": 1,
+      "regular": false,
+      "raw_fit_descriptive_only": null,
+      "raw_motion_descriptive_only": 4663.097858296762,
+      "posterior_covariance_valid": true,
+      "consistent": false,
+      "logged_visible_pair": [
+        false,
+        false
+      ],
+      "reconstructed_facing_deg": 151.24834261829722,
+      "full_visibility_under70": false,
+      "all_posterior_board_facing_deg": [
+        70.91240105896465,
+        151.24834261829722,
+        111.47852744338388,
+        23.647344775961805
+      ],
+      "residuals": [],
+      "omega_rad_s": 0,
+      "registered_scores": {
+        "fit": null,
+        "motion": null
+      }
+    },
+    {
+      "anchor": 3,
+      "regular": true,
+      "raw_fit_descriptive_only": 11.339322534203529,
+      "raw_motion_descriptive_only": 12.797699047678309,
+      "posterior_covariance_valid": true,
+      "consistent": true,
+      "logged_visible_pair": [
+        false,
+        true
+      ],
+      "reconstructed_facing_deg": 83.2918537737041,
+      "full_visibility_under70": false,
+      "all_posterior_board_facing_deg": [
+        157.50055396995086,
+        102.41957356169327,
+        13.649186068096014,
+        83.2918537737041
+      ],
+      "residuals": [
+        {
+          "model_lightbar": 6,
+          "observed_px": [
+            975.849609375,
+            632.6993408203125,
+            982.265625,
+            660.62109375
+          ],
+          "final_prediction_px": [
+            975.1759643554688,
+            632.75048828125,
+            982.3681030273438,
+            660.72802734375
+          ],
+          "residual_px": [
+            0.67364501953125,
+            -0.0511474609375,
+            -0.10247802734375,
+            -0.10693359375
+          ],
+          "residual_squared_over_R": 0.011958755366504193
+        },
+        {
+          "model_lightbar": 7,
+          "observed_px": [
+            997.294921875,
+            627.5291748046875,
+            1003.18359375,
+            653.765625
+          ],
+          "final_prediction_px": [
+            981.7816162109375,
+            626.059326171875,
+            988.7039184570312,
+            652.9843139648438
+          ],
+          "residual_px": [
+            15.5133056640625,
+            1.4698486328125,
+            14.47967529296875,
+            0.78131103515625
+          ],
+          "residual_squared_over_R": 11.327363778837025
+        }
+      ],
+      "omega_rad_s": 1.4453232514839405,
+      "registered_scores": {
+        "fit": null,
+        "motion": null
+      }
+    }
+  ],
+  "raw_cost_note": "Scores for excluded trials recomputed descriptively only; never supplied to actor or used for new selection. Complete11D prior LLT quadratic, theta wrap2pi, unchanged R40.",
+  "posterior_angles_are_model_hypotheses_not_physical_label_proof": true
+}

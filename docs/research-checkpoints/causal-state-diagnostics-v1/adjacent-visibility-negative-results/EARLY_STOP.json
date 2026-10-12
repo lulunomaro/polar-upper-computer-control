@@ -1,0 +1,7 @@
+{
+  "status": "REJECTED_RULE_AS_REGISTERED",
+  "reason": "2.34 extra neighbor not eligible unique winner; mechanism E fails. No behavioral candidate performance run or threshold adjustment.",
+  "completed_baseline_isolation_streams": 1,
+  "unrun_remaining_isolation_streams": 6,
+  "candidate_performance_runs": 0
+}

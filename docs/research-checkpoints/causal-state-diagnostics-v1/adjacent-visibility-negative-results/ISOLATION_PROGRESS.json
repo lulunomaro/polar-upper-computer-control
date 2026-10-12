@@ -1,0 +1,24 @@
+[
+  {
+    "stream": "development03",
+    "variant": "baseline",
+    "requests": 2501,
+    "native_fields": 21,
+    "zero_inference": true,
+    "full21_original_t2_bytes_exact": true,
+    "elapsed_s": 14.045145283991587,
+    "responses_sha256": "b117cea1aff5812361bac54ba54bd4ae5c27d3e03061199d5b5aa07741b91ab7",
+    "events_sha256": "eb88c0c165148d8a4888baa94f1d39a60a12e34dd50fa50a8f3c85b71e0cb322"
+  },
+  {
+    "stream": "development03",
+    "variant": "isolation",
+    "requests": 2501,
+    "native_fields": 21,
+    "zero_inference": true,
+    "full21_original_t2_bytes_exact": true,
+    "elapsed_s": 13.427730051000253,
+    "responses_sha256": "b117cea1aff5812361bac54ba54bd4ae5c27d3e03061199d5b5aa07741b91ab7",
+    "events_sha256": "9abba5da3f102fd04bdfbee89d224773faab6f86b87fe5c166342a7bff0490c0"
+  }
+]

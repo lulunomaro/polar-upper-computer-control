@@ -1,0 +1,103 @@
+{
+  "status": "PASS_BOUNDED_HISTORICAL_FIXTURE_EVIDENCE",
+  "mechanism_helper_independently_rerun": 1293,
+  "existing_helper_independently_rerun": 33,
+  "author_prerequisite_checks": 42,
+  "full_motion_frames_per_variant": 6498,
+  "variants": {
+    "baseline": {
+      "committed_snapshots": 6480,
+      "raw_complete_snapshot_sha256": "b2acae44880f0cc2ae84a7b5ae89d1f30d6a00451eb4f8f9dda23dc4134f98f0",
+      "declared_causal_sha256": "cc1cd250facbcf3980c0a0ce41bcff3ec3ab49cc35ef5941cd467760f47af62e",
+      "extra_commits": 0,
+      "eligible": 0
+    },
+    "isolation": {
+      "committed_snapshots": 6480,
+      "raw_complete_snapshot_sha256": "b2acae44880f0cc2ae84a7b5ae89d1f30d6a00451eb4f8f9dda23dc4134f98f0",
+      "declared_causal_sha256": "cc1cd250facbcf3980c0a0ce41bcff3ec3ab49cc35ef5941cd467760f47af62e",
+      "extra_commits": 0,
+      "eligible": 34
+    },
+    "candidate": {
+      "committed_snapshots": 6480,
+      "raw_complete_snapshot_sha256": "b2acae44880f0cc2ae84a7b5ae89d1f30d6a00451eb4f8f9dda23dc4134f98f0",
+      "declared_causal_sha256": "cc1cd250facbcf3980c0a0ce41bcff3ec3ab49cc35ef5941cd467760f47af62e",
+      "extra_commits": 0,
+      "eligible": 34
+    }
+  },
+  "T1_recovery_metrics": {
+    "baseline": {
+      "0": [
+        187,
+        32.1248875538816,
+        29.0
+      ],
+      "1": [
+        187,
+        32.23668214990027,
+        30.0
+      ],
+      "3": [
+        187,
+        32.11495575785291,
+        29.0
+      ],
+      "4": [
+        187,
+        32.22521190473255,
+        30.0
+      ]
+    },
+    "isolation": {
+      "0": [
+        187,
+        32.1248875538816,
+        29.0
+      ],
+      "1": [
+        187,
+        32.23668214990027,
+        30.0
+      ],
+      "3": [
+        187,
+        32.11495575785291,
+        29.0
+      ],
+      "4": [
+        187,
+        32.22521190473255,
+        30.0
+      ]
+    },
+    "candidate": {
+      "0": [
+        187,
+        32.1248875538816,
+        29.0
+      ],
+      "1": [
+        187,
+        32.23668214990027,
+        30.0
+      ],
+      "3": [
+        187,
+        32.11495575785291,
+        29.0
+      ],
+      "4": [
+        187,
+        32.22521190473255,
+        30.0
+      ]
+    }
+  },
+  "limits": [
+    "No extra candidate committed in these eighteen motion fixtures; this proves preservation here, not successful recovery.",
+    "Historical accuracy assertion failures are retained and do not become accuracy passes.",
+    "Seven real measured-stream baseline/isolation gates still pending."
+  ]
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "variant": "baseline",
+    "cmd": [
+      "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/bin/motion_baseline"
+    ],
+    "exit": 0,
+    "elapsed_s": 17.26677637299872,
+    "stdout": "scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.298273 one_plate=361 two_plate=0\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.284241 one_plate=187 two_plate=174\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.362672 one_plate=186 two_plate=175\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.806917 one_plate=361 two_plate=0\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.499565 one_plate=187 two_plate=174\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.541535 one_plate=186 two_plate=175\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.64517 one_plate=361 two_plate=0\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.62081 one_plate=187 two_plate=174\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.62148 one_plate=186 two_plate=175\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.297605 one_plate=361 two_plate=0\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.283551 one_plate=187 two_plate=174\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.360999 one_plate=186 two_plate=175\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.805491 one_plate=361 two_plate=0\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.496096 one_plate=187 two_plate=174\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.538694 one_plate=186 two_plate=175\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.63995 one_plate=361 two_plate=0\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.61235 one_plate=187 two_plate=174\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.6176 one_plate=186 two_plate=175\nDIAGNOSTIC completed checks=23880 accuracy_assertion_failures=1406 readiness_false=2\n",
+    "hashes": {
+      "stdout.log": "9b7380ffb3c8b1d955d41e60a5e8c7af4d486a5fd626c4085e51bd269f1b07f9",
+      "events.jsonl": "5a07da2a696a5cb88979424eef8b63b0cce112f945ebaed87a409da4a8c9f9d6"
+    }
+  },
+  {
+    "variant": "isolation",
+    "cmd": [
+      "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/bin/motion_isolation"
+    ],
+    "exit": 0,
+    "elapsed_s": 20.891779035999207,
+    "stdout": "scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.298273 one_plate=361 two_plate=0\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.284241 one_plate=187 two_plate=174\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.362672 one_plate=186 two_plate=175\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.806917 one_plate=361 two_plate=0\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.499565 one_plate=187 two_plate=174\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.541535 one_plate=186 two_plate=175\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.64517 one_plate=361 two_plate=0\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.62081 one_plate=187 two_plate=174\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.62148 one_plate=186 two_plate=175\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.297605 one_plate=361 two_plate=0\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.283551 one_plate=187 two_plate=174\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.360999 one_plate=186 two_plate=175\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.805491 one_plate=361 two_plate=0\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.496096 one_plate=187 two_plate=174\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.538694 one_plate=186 two_plate=175\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.63995 one_plate=361 two_plate=0\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.61235 one_plate=187 two_plate=174\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.6176 one_plate=186 two_plate=175\nDIAGNOSTIC completed checks=23880 accuracy_assertion_failures=1406 readiness_false=2\n",
+    "hashes": {
+      "stdout.log": "9b7380ffb3c8b1d955d41e60a5e8c7af4d486a5fd626c4085e51bd269f1b07f9",
+      "events.jsonl": "881d239856efef20f41347c0c209af5865d7f1e1741a14d05512d55157f39a86"
+    }
+  },
+  {
+    "variant": "candidate",
+    "cmd": [
+      "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/bin/motion_candidate"
+    ],
+    "exit": 0,
+    "elapsed_s": 22.69502330799878,
+    "stdout": "scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.298273 one_plate=361 two_plate=0\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.284241 one_plate=187 two_plate=174\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.362672 one_plate=186 two_plate=175\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.806917 one_plate=361 two_plate=0\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.499565 one_plate=187 two_plate=174\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.541535 one_plate=186 two_plate=175\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.64517 one_plate=361 two_plate=0\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.62081 one_plate=187 two_plate=174\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.62148 one_plate=186 two_plate=175\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.297605 one_plate=361 two_plate=0\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.283551 one_plate=187 two_plate=174\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.360999 one_plate=186 two_plate=175\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.805491 one_plate=361 two_plate=0\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.496096 one_plate=187 two_plate=174\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.538694 one_plate=186 two_plate=175\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.63995 one_plate=361 two_plate=0\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.61235 one_plate=187 two_plate=174\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.6176 one_plate=186 two_plate=175\nDIAGNOSTIC completed checks=23880 accuracy_assertion_failures=1406 readiness_false=2\n",
+    "hashes": {
+      "stdout.log": "9b7380ffb3c8b1d955d41e60a5e8c7af4d486a5fd626c4085e51bd269f1b07f9",
+      "events.jsonl": "881d239856efef20f41347c0c209af5865d7f1e1741a14d05512d55157f39a86"
+    }
+  }
+]
