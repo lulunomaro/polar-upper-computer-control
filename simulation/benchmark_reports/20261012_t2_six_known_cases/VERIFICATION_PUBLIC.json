@@ -1,0 +1,19 @@
+{
+  "source_qualification_signoff_sha256": "9024c1a69c89d7ca84e401f09ff09535223379c1400d238b64783aad48fd4a5e",
+  "outer_qualification_signoff_sha256": "03426dd760884f6d0f981bd24370905dc1f104e6ee0482b25896e393af1707fb",
+  "protocol_requests": 15,
+  "fixed_png_inferences": 900,
+  "short_repeats": 2,
+  "short_pngs": 434,
+  "short_control_ticks": 1202,
+  "functional_repeat": "all8 functional streams exact",
+  "formal_runs": 6,
+  "formal_pngs": 5406,
+  "formal_control_ticks": 15006,
+  "summary_negative_tests": 18,
+  "renderer_released_utc": "2026-10-12T09:26:09Z",
+  "realtime_performance_claim": false,
+  "legacy_late_death_validator_fixed": false,
+  "candidate_source_published_by_this_packet": false,
+  "final_closed_loop_review_sha256": "6ed265dce9059bec6738ec9d01f1095a201a34e7bb4e5efc9f10969433a548b7"
+}
