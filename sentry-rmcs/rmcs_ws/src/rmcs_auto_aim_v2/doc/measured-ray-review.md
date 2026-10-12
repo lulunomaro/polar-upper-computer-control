@@ -1,8 +1,10 @@
-# Measured launch-ray correction after independent review
+# Historical pre-07 measured launch-ray correction review
+
+**Historical baseline record:** the correction and 8476 / 3898 results here predate the 07 fixed-yaw pitch correction. The measured-ray safety gate remains, but these counts are not a run of the new package. See [center-waiting-pitch-delivery.md](center-waiting-pitch-delivery.md) for the current semantics, explicitly replaced planned-front expectation and twelve-test registration.
 
 ## What the previous tests missed
 
-The prior guarded candidate, patch SHA256 b950cbbe0d51370638d10735e69ab6be7841f6aca8df2660e52f9659dfa53919, must not be treated as the final candidate. Its 8476 assertions covered an exactly aligned gimbal, large alignment failures, geometry and configuration boundaries. They did not combine a near-edge commanded intersection with a still-permitted same-direction gimbal error.
+The prior guarded candidate, patch SHA256 b950cbbe0d51370638d10735e69ab6be7841f6aca8df2660e52f9659dfa53919, must not be treated as the accepted pre-07 measured-ray baseline or the new pitch candidate. Its 8476 assertions covered an exactly aligned gimbal, large alignment failures, geometry and configuration boundaries. They did not combine a near-edge commanded intersection with a still-permitted same-direction gimbal error.
 
 Independent review exposed an invalid composition: the command-to-armor intersection could consume the entire 0.07 m horizontal allowance, while the measured-versus-command alignment gate separately allowed another whole allowance. The final measured launch ray could therefore miss even though both gates passed individually.
 
@@ -29,15 +31,15 @@ The center-waiting command strategy, command-plane width/height gate and existin
 
 The fixed-launch wrapper rejects nonfinite measured yaw/pitch and nonpositive/nonfinite width/height before any target prediction. Instrumented tests assert zero jump_into calls for all of these invalid API inputs. Solver failure remains fail-closed.
 
-## Executed tests
+## Historical pre-07 executed tests
 
-The historical investigation driver built frozen before-code and corrected-code copies with syntax-first warnings and ASan/UBSan. That driver and before-code copy are not part of this source-only delivery. The delivered `test/standalone_contracts` CMake entry runs the final measured-ray test with the real FireController and independent projectile/rotating-plane oracle; see its README for dependencies and commands.
+The historical investigation driver built frozen before-code and corrected-code copies with syntax-first warnings and ASan/UBSan. That driver and before-code copy are not part of this source-only delivery. The delivered `test/standalone_contracts` CMake entry retains the measured-ray test source with the real FireController and independent projectile/rotating-plane oracle. Its new production pitch behavior can change acceptance counts; do not reuse the historical counts below as new results. See [its README](../test/standalone_contracts/README.md) for commands and [the pitch note](center-waiting-pitch-delivery.md) for registration changes.
 
 - Exact 2304-case review sweep: before 648 shots / 176 misses; after 472 shots / 0 misses. All 216 perfectly aligned positive cases are preserved.
 - Extended 31104-case sweep: 3898 shots / 0 configured-window misses, including 824 fully aligned positives. Covers positive/negative yaw AND pitch error, ±20 rad/s, 2/4/8 m, three muzzle XYZ offsets, zero and positive/negative command calibration offsets, translating targets, alternate radius/height, and unchanged age/delay compensation.
 - 129059 measured-ray test assertions pass.
-- Original 8476 assertion suite still passes; its exactly aligned phase sweep still has 922 accepted firings, zero modeled false positives and zero omitted well-inside crossings.
-- The final non-degraded output comparison and original safety regressions are run again. Test outputs are in `logs/`.
+- The original 8476-assertion suite passed against that pre-07 baseline; its then-aligned phase sweep had 922 accepted firings, zero modeled false positives and zero omitted well-inside crossings. This does not claim that the obsolete planned-front expectation passes against 07.
+- The non-degraded output comparison and original safety regressions were rerun in that historical investigation. Their logs remain in its archive, not in this source package.
 
 These are synthetic geometry/ballistic tests, not the frozen physics closed-loop score or hardware hit rate. The oracle and acceptance use the configured 0.07/0.04 m budgets, not a claim that every point lies inside a bare 13.5 cm armor face.
 

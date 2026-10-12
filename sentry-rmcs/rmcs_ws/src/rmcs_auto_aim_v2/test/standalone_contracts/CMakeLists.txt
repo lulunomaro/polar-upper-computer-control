@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(final_combined_aim_contracts LANGUAGES CXX)
+project(center_pitch_aim_contracts LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -34,9 +34,13 @@ add_library(production OBJECT ${SRC}/kernel/tracker.cpp ${MATH} ${MODELS}
  ${SRC}/module/fire_control/trajectory_solution.cpp ${SRC}/utility/logging/printer.cpp ${SRC}/utility/panic.cpp)
 enable_testing()
 file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/fixtures)
-foreach(NAME observation_event tracker_observation tracker_failed_correction outpost_correction_contract model_observation_contract control_safety degraded_alignment center_intercept measured_ray_gate tracker_single_observation)
+# Replaces only the obsolete center-height planned-front execution; the original
+# helper/oracle source stays unchanged. All nine other old contracts remain.
+foreach(NAME observation_event tracker_observation tracker_failed_correction outpost_correction_contract model_observation_contract control_safety degraded_alignment center_pitch center_pitch_measured center_pitch_regression_candidate measured_ray_gate tracker_single_observation)
  if(NAME STREQUAL "tracker_single_observation")
   set(FILE ${TEST}/${NAME}.cpp)
+ elseif(NAME STREQUAL "center_pitch_regression_candidate")
+  set(FILE ${TEST}/center_pitch_regression_test.cpp)
  else()
   set(FILE ${TEST}/${NAME}_test.cpp)
  endif()
@@ -47,6 +51,8 @@ foreach(NAME observation_event tracker_observation tracker_failed_correction out
   add_test(NAME ${NAME} COMMAND ${NAME} ${PACKAGE}/config/config.yaml ${CMAKE_CURRENT_BINARY_DIR}/fixtures)
  elseif(NAME STREQUAL "tracker_single_observation")
   add_test(NAME ${NAME} COMMAND ${NAME} ${PACKAGE}/config/config.yaml)
+ elseif(NAME STREQUAL "center_pitch_regression_candidate")
+  add_test(NAME ${NAME} COMMAND ${NAME} --fixed)
  elseif(NAME STREQUAL "degraded_alignment")
   add_test(NAME ${NAME} COMMAND ${NAME} --expect-safe)
  elseif(NAME STREQUAL "measured_ray_gate")
@@ -57,3 +63,9 @@ foreach(NAME observation_event tracker_observation tracker_failed_correction out
  endif()
  set_tests_properties(${NAME} PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;UBSAN_OPTIONS=halt_on_error=1")
 endforeach()
+
+# Build the non-target-branch candidate output driver, but do not count it as a
+# baseline comparison or CTest. No external baseline objects/sources are used.
+add_executable(center_pitch_unchanged_candidate ${TEST}/center_pitch_unchanged_test.cpp
+ $<TARGET_OBJECTS:production>)
+target_link_libraries(center_pitch_unchanged_candidate PRIVATE ${CONTRACT_LIBRARIES})

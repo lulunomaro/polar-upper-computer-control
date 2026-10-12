@@ -238,5 +238,7 @@ foreach(CONTRACT_TEST outpost_correction_contract model_observation_contract)
         ${RMCS_SOURCE_DIR}/config/config.yaml ${CMAKE_CURRENT_BINARY_DIR}/observation_event_fixtures)
 endforeach()
 
-# Geometry and measured-ray safety regression targets; keep all prior tests.
+# Geometry and measured-ray safety targets; only the obsolete center-height
+# planned-front expectation is explicitly replaced by the corrected pitch suite.
+# All other registrations above, including continuity/model shape, are retained.
 include(${CMAKE_CURRENT_LIST_DIR}/center_intercept.cmake)

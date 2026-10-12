@@ -1,33 +1,54 @@
 # Portable production-contract tests (Linux)
 
-This standalone entry reuses ten supplied test translation units and actual
-Tracker, Robot/Outpost/Rune/VirtualRune, FireController, TrajectorySolution and
-production steady_clock. Four minimal test headers replace ROS logging/ok and
-its parameter exception type only. No detector model, CAD, ROS node, fake clock,
-network download or private reconstruction workspace is required.
+This entry builds twelve CTest contracts plus one candidate-output tool from the
+supplied source. It uses real Tracker, Robot/Outpost/Rune/VirtualRune,
+FireController, TrajectorySolution and production steady_clock. Four small
+headers replace ROS logging/ok and its parameter exception type only. No detector
+model, CAD, ROS node, fake clock, download or private worktree/object is required.
 
-Prerequisites: CMake >=3.22, a C++23 compiler (tested GCC14), Eigen3, OpenCV core /
-imgproc / calib3d / features2d / flann, yaml-cpp, and POSIX threads. Dependencies
-must already be installed. Linux/GNU-compatible linking is required for the
-existing fopen wrappers. This target does not install anything.
+Prerequisites, already installed: CMake >=3.22, C++23 compiler (previous work used
+GCC14), Eigen3, OpenCV core/imgproc/calib3d/features2d/flann, yaml-cpp, and POSIX
+threads. Existing fopen wrappers require Linux/GNU-compatible linking. This
+entry does not download or install anything.
 
-From the rmcs_auto_aim_v2 package root:
+From the rmcs_auto_aim_v2 package root, after resource scheduling permits:
 
 ```sh
 cmake -S test/standalone_contracts -B build-contracts -DENABLE_SANITIZERS=ON
 cmake --build build-contracts --parallel 1
-ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 \
-ctest --test-dir build-contracts --output-on-failure
+ctest --test-dir build-contracts --output-on-failure -j1
 ```
 
-If dependencies are in a non-system prefix, pass `-DCMAKE_PREFIX_PATH=/your/prefix`
-and provide its runtime library search path as needed. Do not point at an
-unknown package/download. All source/package paths derive from this entry.
+For dependencies in an existing non-system prefix, set
+`-DCMAKE_PREFIX_PATH=/your/installed/prefix` and its runtime library search path
+as needed. All source/package paths derive from this entry. Clean build means
+all production objects are rebuilt here; no historical object reuse occurs.
 
-The tests take seconds after compilation; recorded assertion counts are not
-statistical reliability bounds. Leak detection is disabled in the recorded
-cloud run due to ptrace constraints, so that run does not prove leak freedom.
-These tests do not build ROS component threads, DDS, cameras, hardware or the
-complete robot process. CPU-performance and old output-row comparison drivers
-from the investigation are not bundled; their reports are historical evidence,
-not commands supported by this standalone entry.
+The former `center_intercept` executable is explicitly replaced by `center_pitch`:
+its old planned-front expectation describes the center-height behavior corrected
+by this change. The original file remains byte-for-byte intact as a shared
+independent oracle/helper, and its other applicable contracts run in the new
+suite. The nine other old standalone CTests remain; `center_pitch_measured` and
+`center_pitch_regression_candidate --fixed` bring the count to twelve. See
+[`../../doc/center-waiting-pitch-delivery.md`](../../doc/center-waiting-pitch-delivery.md)
+for the complete registration map and why this is a diagnostic regression.
+
+`center_pitch_unchanged_candidate` is built but deliberately not a CTest: its
+output alone cannot establish a before/after comparison. The regression source
+retains `--before` for a genuine separate baseline build, but this candidate-only
+entry never registers that mode and cannot reconstruct a baseline from private
+objects. Previously saved old/new evidence is distinct from this package's run.
+The standard package's continuity and model-shape registrations remain; model
+shape needs OpenVINO and model metadata and is not one of these twelve tests.
+
+CTest sets `ASAN_OPTIONS=detect_leaks=0` and `UBSAN_OPTIONS=halt_on_error=1`.
+Leak detection was disabled in the prior cloud environment due to ptrace
+constraints; this configuration does not prove leak freedom. Static CMake
+registration inspection does not count as compilation or test execution.
+
+This is not a ROS/full-process, camera, hardware, dynamic gimbal or 1 kHz budget
+validation. The 0.38 m muzzle is an explicit test fixture, not a hardware default.
+Do not infer deployment readiness from a finite offline suite. No full-package
+deployment is recommended. Historical CPU costs increased and are documented in
+the delivery note; this entry does not run a CPU benchmark, actor, plant,
+inference or rendering.

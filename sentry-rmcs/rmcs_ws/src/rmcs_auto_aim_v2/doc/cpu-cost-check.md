@@ -1,4 +1,6 @@
-# Final measured-ray candidate: isolated CPU-cost check
+# Historical pre-07 measured-ray candidate: isolated CPU-cost check
+
+**Historical baseline only:** “final candidate” in the retained tables means the accepted 04 measured-ray candidate before 07. These distributions are not timings of the new fixed-yaw pitch candidate. The separate 07 paired costs and unchanged hardware/1 kHz limitations are in [center-waiting-pitch-delivery.md](center-waiting-pitch-delivery.md). No CPU benchmark has been run by this package preparation.
 
 ## Conclusion
 
