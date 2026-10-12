@@ -1,0 +1,4 @@
+hwloc/linux: failed to find sysfs cpu topology directory, aborting linux discovery.
+tracking mode switched to multi_ekf
+observations frames=2 empty2d=2 single=0 no_detection=2 filtered=0 pnp_missing=0 last_raw2d=0 kept2d=0 kept3d=0
+rejected color=0 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN

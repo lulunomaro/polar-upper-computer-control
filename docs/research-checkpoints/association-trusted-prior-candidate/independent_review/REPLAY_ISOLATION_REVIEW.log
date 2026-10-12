@@ -1,0 +1,12 @@
+dynamic_stage1_03_sine_reversing_3.5m_s131071__combined 604 {'direction': 2229, 'robot_center': 2229, 'should_shoot': 383}
+dynamic_stage1_01_constant_3.5m_s131071__old 682 {'should_shoot': 138, 'direction': 784, 'robot_center': 784}
+dynamic_stage1_01_constant_3.5m_s131071__combined 570 {'should_shoot': 73, 'direction': 1801, 'robot_center': 1801}
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old 653 {'direction': 703, 'robot_center': 703, 'should_shoot': 115}
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined 557 {}
+dynamic_stage1_03_sine_reversing_3.5m_s131071__old 541 {'direction': 552, 'robot_center': 552, 'should_shoot': 88}
+dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old 617 {}
+dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined 564 {}
+dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old 649 {'direction': 2172, 'robot_center': 2172, 'should_shoot': 89}
+dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined 596 {'direction': 1896, 'robot_center': 1896, 'should_shoot': 304}
+dynamic_stage1_06_combined_3.5m_s131071__old 669 {'direction': 2064, 'robot_center': 2064, 'should_shoot': 214}
+dynamic_stage1_06_combined_3.5m_s131071__combined 653 {'direction': 1933, 'robot_center': 1933, 'should_shoot': 222}

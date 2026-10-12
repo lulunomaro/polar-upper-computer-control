@@ -1,0 +1,30 @@
+{
+  "status": "PASS_FORMAL_WRAPPER_TIMING_SMOKE",
+  "original_input_constructor_sha256": "0cf36bce58c3ba5e61dfd4112b70cc95cbd418107f850b774c6d64723d61f20e",
+  "variants": {
+    "baseline": {
+      "binary_sha256": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+      "responses_sha256": "3ccaf2e8cb8966a0d5c3053e91e845d974856d701230c377aad7de2e2c917285",
+      "requests": 15,
+      "real_inference_calls": 5
+    },
+    "isolation": {
+      "binary_sha256": "0df1c9c6b10ab5d8892af249c0c7caa4e69890e03ee242cd24010b9924e9cbf3",
+      "responses_sha256": "3ccaf2e8cb8966a0d5c3053e91e845d974856d701230c377aad7de2e2c917285",
+      "requests": 15,
+      "real_inference_calls": 5
+    },
+    "candidate": {
+      "binary_sha256": "e69fbb9eb39bb421458ada703656d7d83446fe0f749fa5bdf28ac612d397e795",
+      "responses_sha256": "3ccaf2e8cb8966a0d5c3053e91e845d974856d701230c377aad7de2e2c917285",
+      "requests": 15,
+      "real_inference_calls": 5
+    }
+  },
+  "all_response_fields_exact": true,
+  "limits": [
+    "Blank-image protocol/admission/timestamp check only; no target tracking or hit-rate qualification.",
+    "Untraced release actor is a different binary from the diagnostic fixed-input candidate and still needs actual-image interface comparison and independent qualification before controlled closed-loop.",
+    "No altered firing/source/target/calibration configuration, external rendering, hardware or production deployment."
+  ]
+}

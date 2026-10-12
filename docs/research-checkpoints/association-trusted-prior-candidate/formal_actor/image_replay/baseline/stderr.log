@@ -1,0 +1,63 @@
+hwloc/linux: failed to find sysfs cpu topology directory, aborting linux discovery.
+tracking mode switched to multi_ekf
+Init OK with INFANTRY_3
+Init OK with INFANTRY_5
+observations frames=36 empty2d=7 single=18 no_detection=4 filtered=3 pnp_missing=0 last_raw2d=2 kept2d=2 kept3d=2
+rejected color=8 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=11 single=18 no_detection=6 filtered=5 pnp_missing=0 last_raw2d=2 kept2d=2 kept3d=2
+rejected color=10 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=15 single=10 no_detection=5 filtered=10 pnp_missing=0 last_raw2d=1 kept2d=0 kept3d=0
+rejected color=12 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=9 single=17 no_detection=3 filtered=6 pnp_missing=0 last_raw2d=0 kept2d=0 kept3d=0
+rejected color=10 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=14 single=16 no_detection=7 filtered=7 pnp_missing=0 last_raw2d=1 kept2d=0 kept3d=0
+rejected color=10 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=15 single=13 no_detection=6 filtered=9 pnp_missing=0 last_raw2d=0 kept2d=0 kept3d=0
+rejected color=9 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+[PROF-DET] n=217 wall=5.0s fps=43.3 pre=0.69ms infer=8.78ms post=0.15ms sum=9.62ms
+observations frames=36 empty2d=13 single=18 no_detection=7 filtered=6 pnp_missing=0 last_raw2d=1 kept2d=1 kept3d=1
+rejected color=11 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=13 single=17 no_detection=7 filtered=6 pnp_missing=0 last_raw2d=0 kept2d=0 kept3d=0
+rejected color=8 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=12 single=19 no_detection=4 filtered=8 pnp_missing=0 last_raw2d=0 kept2d=0 kept3d=0
+rejected color=11 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=15 single=15 no_detection=10 filtered=5 pnp_missing=0 last_raw2d=2 kept2d=2 kept3d=2
+rejected color=9 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=15 single=12 no_detection=7 filtered=8 pnp_missing=0 last_raw2d=2 kept2d=2 kept3d=2
+rejected color=10 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+[PROF-DET] n=203 wall=5.0s fps=40.5 pre=0.68ms infer=10.39ms post=0.27ms sum=11.34ms
+observations frames=36 empty2d=18 single=14 no_detection=2 filtered=16 pnp_missing=0 last_raw2d=1 kept2d=0 kept3d=0
+rejected color=20 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=10 single=17 no_detection=8 filtered=2 pnp_missing=0 last_raw2d=1 kept2d=1 kept3d=1
+rejected color=7 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+Init OK with INFANTRY_4
+observations frames=36 empty2d=11 single=15 no_detection=6 filtered=5 pnp_missing=0 last_raw2d=1 kept2d=1 kept3d=1
+rejected color=7 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=13 single=15 no_detection=3 filtered=10 pnp_missing=0 last_raw2d=1 kept2d=1 kept3d=1
+rejected color=14 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+Init OK with HERO
+observations frames=36 empty2d=9 single=20 no_detection=6 filtered=3 pnp_missing=0 last_raw2d=1 kept2d=1 kept3d=1
+rejected color=6 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+Init OK with ENGINEER
+observations frames=36 empty2d=9 single=14 no_detection=1 filtered=8 pnp_missing=0 last_raw2d=2 kept2d=2 kept3d=2
+rejected color=10 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+[PROF-DET] n=225 wall=5.0s fps=45.0 pre=0.59ms infer=8.74ms post=0.19ms sum=9.51ms
+observations frames=36 empty2d=9 single=15 no_detection=5 filtered=4 pnp_missing=0 last_raw2d=2 kept2d=2 kept3d=2
+rejected color=9 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+Init OK with ENGINEER
+observations frames=36 empty2d=15 single=10 no_detection=4 filtered=11 pnp_missing=0 last_raw2d=1 kept2d=1 kept3d=1
+rejected color=13 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=14 single=17 no_detection=5 filtered=9 pnp_missing=0 last_raw2d=1 kept2d=0 kept3d=0
+rejected color=13 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+Init OK with HERO
+observations frames=36 empty2d=6 single=17 no_detection=4 filtered=2 pnp_missing=0 last_raw2d=2 kept2d=1 kept3d=1
+rejected color=7 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=11 single=19 no_detection=5 filtered=6 pnp_missing=0 last_raw2d=1 kept2d=1 kept3d=1
+rejected color=10 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=10 single=17 no_detection=2 filtered=8 pnp_missing=0 last_raw2d=0 kept2d=0 kept3d=0
+rejected color=12 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+observations frames=36 empty2d=8 single=14 no_detection=2 filtered=6 pnp_missing=0 last_raw2d=0 kept2d=0 kept3d=0
+rejected color=13 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN
+[PROF-DET] n=220 wall=5.0s fps=44.0 pre=0.61ms infer=8.82ms post=0.19ms sum=9.61ms
+observations frames=36 empty2d=10 single=14 no_detection=2 filtered=8 pnp_missing=0 last_raw2d=2 kept2d=2 kept3d=2
+rejected color=12 genre=0 margin_band=0 clipped=0 last_genre=UNKNOWN

@@ -1,0 +1,23 @@
+{
+  "status": "PASS_EXACT_T2_DELTA_AND_CAUSALITY",
+  "T1_signoff_sha256": "4ef2bbb02456c12675359bd4d560d8ec749c3a1364e38ea981765aaf9b1d2818",
+  "T1_bound_artifacts_and_reviews_unchanged": 92,
+  "robot_sha256": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+  "helper_sha256": "bbde3ed785d47c4c46c2356960ace782ccce06a076c30212e92e672957432faa",
+  "exact_changes": [
+    "Only branch eligibility adds association_prior_eligible(prior.update_count, prior.correction_consistent).",
+    "Only helper addition is count>=10 && last_correction_consistent.",
+    "Diagnostic addition exposes prior_consistent. No ranking, geometry, loss weighting, numeric cutoffs or existing update/guard/lifecycle difference."
+  ],
+  "causality": [
+    "prior is a by-value snapshot made before correct_trial. original trial runs on a separate copied Impl and cannot replace snapshot correction_consistent.",
+    "Eligibility reads last actually committed posterior-consistency boolean. It does not read this-frame trial0 consistency or converge(), future frames, GT, target identity labels or scenario scores.",
+    "predict preserves boolean; init/reinit sets false; original correction always runs and its complete result commits when alternative speculation is ineligible.",
+    "Selected Impl carries its own current correction consistency into the next frame. Value copying includes full covariance, state, count, readiness, timestamp and Addition."
+  ],
+  "limits": [
+    "Previous consistency is an existing residual proxy. It is not confidence calibration and may prevent a useful recovery hypothesis.",
+    "Recently supported means previous actual correction within existing model lifecycle; no new wallclock expiry has been introduced.",
+    "T1 evidence remains fixed; T2 is a new prospective qualification, not relabeling T1 failure."
+  ]
+}

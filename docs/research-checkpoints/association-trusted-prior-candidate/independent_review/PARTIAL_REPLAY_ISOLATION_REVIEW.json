@@ -1,0 +1,210 @@
+{
+  "status": "PARTIAL_PASS",
+  "completed_streams": 4,
+  "files_verified_against_prereplay_seal": 110,
+  "prereplay_seal_sha256": "ce0841aad0cda47f5207a8b913f5b35029e5aabfad34c2427b8c795e3cec735d",
+  "input_streams_sha256": "11acc16a474150cfee1f7172c016c839005a73eb2b97eddec573e78ee7c1bc58",
+  "rows": [
+    {
+      "input": "dynamic_stage1_03_sine_reversing_3.5m_s131071__combined",
+      "response_rows": 2501,
+      "exact_original_path_responses": true,
+      "all_input_tracker_frames_unchanged": 900,
+      "original_full_prior_states_covariances_exact": 604,
+      "changed_candidate_fields": {
+        "direction": 2229,
+        "robot_center": 2229,
+        "should_shoot": 383
+      },
+      "checks": {
+        "baseline": {
+          "input": "dynamic_stage1_03_sine_reversing_3.5m_s131071__combined",
+          "variant": "baseline",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "f60e4dea3b32e9e4da3a438acf025b1e4aca7bac5a95807d235e4f1b4f6b6de5",
+          "elapsed_s": 12.003965919007896,
+          "actor_sha256": "4c7201f6b84317d4ea59b84bdf05d92e6b6992f5dfa37bed4cc5603b7c77f7a3",
+          "input_trace_sha256": "77c17ee049b88fb37db1509d28466c73fe2755f33ac97626ce153570efeed827",
+          "responses_sha256": "f50abac5431ed3a2835e56c3a39bf1b6773a004ceced2621fda8279b258dfd9e",
+          "output_trace_sha256": "84a47f4820ce571c87a41d3093eee216cf1c2bb6a591ac38050a716f0c3c8aa6"
+        },
+        "isolation": {
+          "input": "dynamic_stage1_03_sine_reversing_3.5m_s131071__combined",
+          "variant": "isolation",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "3c2bc751e63fd4094688cc203fb54798fb861980f01a06f489c39261764ddafa",
+          "elapsed_s": 14.797010884998599,
+          "actor_sha256": "4c7201f6b84317d4ea59b84bdf05d92e6b6992f5dfa37bed4cc5603b7c77f7a3",
+          "input_trace_sha256": "77c17ee049b88fb37db1509d28466c73fe2755f33ac97626ce153570efeed827",
+          "responses_sha256": "f50abac5431ed3a2835e56c3a39bf1b6773a004ceced2621fda8279b258dfd9e",
+          "output_trace_sha256": "88b4f36d453ff4a90074f796fbe96826d46b4d395a1b80745cc2910cc283c757"
+        },
+        "candidate": {
+          "input": "dynamic_stage1_03_sine_reversing_3.5m_s131071__combined",
+          "variant": "candidate",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "501888867946f8718905716866ed87ce555c8454bf7df09eb1e85606a6c47fe1",
+          "elapsed_s": 13.016432971999166,
+          "actor_sha256": "4c7201f6b84317d4ea59b84bdf05d92e6b6992f5dfa37bed4cc5603b7c77f7a3",
+          "input_trace_sha256": "77c17ee049b88fb37db1509d28466c73fe2755f33ac97626ce153570efeed827",
+          "responses_sha256": "45711d282e50346ac1b7289a440aa75f8735a51512345db775d16ce5a36ec8dd",
+          "output_trace_sha256": "c0fca3f12c486b359951b9237cde41ad6046efc678cfa0cd62f892b97ed8e1d0"
+        }
+      }
+    },
+    {
+      "input": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "response_rows": 2501,
+      "exact_original_path_responses": true,
+      "all_input_tracker_frames_unchanged": 900,
+      "original_full_prior_states_covariances_exact": 682,
+      "changed_candidate_fields": {
+        "should_shoot": 138,
+        "direction": 784,
+        "robot_center": 784
+      },
+      "checks": {
+        "baseline": {
+          "input": "dynamic_stage1_01_constant_3.5m_s131071__old",
+          "variant": "baseline",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "f60e4dea3b32e9e4da3a438acf025b1e4aca7bac5a95807d235e4f1b4f6b6de5",
+          "elapsed_s": 12.198312186999829,
+          "actor_sha256": "b58effb35d66cfdb48200a15ba70cb036ad690b88ff15207e77231e8ad1fef4a",
+          "input_trace_sha256": "93d096ee911caefc7e2cadcd92e3716760b7ecbc1587f8c6bb24b6a391544e73",
+          "responses_sha256": "bc11342e90991e5f253e524f5e5db325ed24a927adfdb209ace580f99184a6a3",
+          "output_trace_sha256": "72b90e639800706f5c5600d13515daffde0d7e4a39cae39daeb59a13c399b4bb"
+        },
+        "isolation": {
+          "input": "dynamic_stage1_01_constant_3.5m_s131071__old",
+          "variant": "isolation",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "3c2bc751e63fd4094688cc203fb54798fb861980f01a06f489c39261764ddafa",
+          "elapsed_s": 12.46893141300825,
+          "actor_sha256": "b58effb35d66cfdb48200a15ba70cb036ad690b88ff15207e77231e8ad1fef4a",
+          "input_trace_sha256": "93d096ee911caefc7e2cadcd92e3716760b7ecbc1587f8c6bb24b6a391544e73",
+          "responses_sha256": "bc11342e90991e5f253e524f5e5db325ed24a927adfdb209ace580f99184a6a3",
+          "output_trace_sha256": "698f1574f159cbf2ad1f3e577aee30e8408b00d78933574ec1fe9dba45a93103"
+        },
+        "candidate": {
+          "input": "dynamic_stage1_01_constant_3.5m_s131071__old",
+          "variant": "candidate",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "501888867946f8718905716866ed87ce555c8454bf7df09eb1e85606a6c47fe1",
+          "elapsed_s": 13.885744706989499,
+          "actor_sha256": "b58effb35d66cfdb48200a15ba70cb036ad690b88ff15207e77231e8ad1fef4a",
+          "input_trace_sha256": "93d096ee911caefc7e2cadcd92e3716760b7ecbc1587f8c6bb24b6a391544e73",
+          "responses_sha256": "c4b2a47b3f820a8d6f07109ecdbb5dd0ea213eb9bb5cb8a035c45f2dc1c20f87",
+          "output_trace_sha256": "ffbc239dceb0c6c68916fbc9e2dd07ca63c8e7e1ef66d1532e4a3c4672b72b51"
+        }
+      }
+    },
+    {
+      "input": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "response_rows": 2501,
+      "exact_original_path_responses": true,
+      "all_input_tracker_frames_unchanged": 900,
+      "original_full_prior_states_covariances_exact": 570,
+      "changed_candidate_fields": {
+        "should_shoot": 73,
+        "direction": 1801,
+        "robot_center": 1801
+      },
+      "checks": {
+        "baseline": {
+          "input": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+          "variant": "baseline",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "f60e4dea3b32e9e4da3a438acf025b1e4aca7bac5a95807d235e4f1b4f6b6de5",
+          "elapsed_s": 12.132349626001087,
+          "actor_sha256": "6f1c34e628a47ccf7c2556ef29003fb6ee8b806ae3d3d88382041cf077206353",
+          "input_trace_sha256": "5d954c75644ef757acce240c33ade455a2748d4abd1210330a53bd2dcf102053",
+          "responses_sha256": "7de4a8275799893eaf6257d652f2de32cba1eab816d86405eef6d8ebe017ca16",
+          "output_trace_sha256": "52e24e4ed8d34de4f3cc0f9b0be19e700d3ebd16e5c1eac06ec1f893c16984d2"
+        },
+        "isolation": {
+          "input": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+          "variant": "isolation",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "3c2bc751e63fd4094688cc203fb54798fb861980f01a06f489c39261764ddafa",
+          "elapsed_s": 11.907209016004344,
+          "actor_sha256": "6f1c34e628a47ccf7c2556ef29003fb6ee8b806ae3d3d88382041cf077206353",
+          "input_trace_sha256": "5d954c75644ef757acce240c33ade455a2748d4abd1210330a53bd2dcf102053",
+          "responses_sha256": "7de4a8275799893eaf6257d652f2de32cba1eab816d86405eef6d8ebe017ca16",
+          "output_trace_sha256": "31852f2e93b2706993fefa83742dbfaa5bc891bf3f7ce52918f26962af73bff4"
+        },
+        "candidate": {
+          "input": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+          "variant": "candidate",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "501888867946f8718905716866ed87ce555c8454bf7df09eb1e85606a6c47fe1",
+          "elapsed_s": 12.071131000004243,
+          "actor_sha256": "6f1c34e628a47ccf7c2556ef29003fb6ee8b806ae3d3d88382041cf077206353",
+          "input_trace_sha256": "5d954c75644ef757acce240c33ade455a2748d4abd1210330a53bd2dcf102053",
+          "responses_sha256": "f779ef22bb19cdd0166fcdee7fac7e12534bc51cfc247743ca7062295d6a21b5",
+          "output_trace_sha256": "d6c8a85afcebc0ea42cdb3c595583cb3ac90ee54f371ae505968df94b630088c"
+        }
+      }
+    },
+    {
+      "input": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "response_rows": 2501,
+      "exact_original_path_responses": true,
+      "all_input_tracker_frames_unchanged": 900,
+      "original_full_prior_states_covariances_exact": 653,
+      "changed_candidate_fields": {
+        "direction": 703,
+        "robot_center": 703,
+        "should_shoot": 115
+      },
+      "checks": {
+        "baseline": {
+          "input": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+          "variant": "baseline",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "f60e4dea3b32e9e4da3a438acf025b1e4aca7bac5a95807d235e4f1b4f6b6de5",
+          "elapsed_s": 13.248434556997381,
+          "actor_sha256": "b6fa4d6008a2d4217e6371f6918bba0c6f7ada7969cddc20e86de0942daa075b",
+          "input_trace_sha256": "1c84af09fb4111b708af265cac16da1a54eeb55643bce46ea810a0db8addcbc4",
+          "responses_sha256": "fb937cd309a9a54cad133367e1168ac78e0b91c68b72a54c98888dfcbfae263f",
+          "output_trace_sha256": "690c9c17e01c1dfc9b41418c6c9e3a2c228224e9a58d2a3360b71519c6c76cfb"
+        },
+        "isolation": {
+          "input": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+          "variant": "isolation",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "3c2bc751e63fd4094688cc203fb54798fb861980f01a06f489c39261764ddafa",
+          "elapsed_s": 12.960922265003319,
+          "actor_sha256": "b6fa4d6008a2d4217e6371f6918bba0c6f7ada7969cddc20e86de0942daa075b",
+          "input_trace_sha256": "1c84af09fb4111b708af265cac16da1a54eeb55643bce46ea810a0db8addcbc4",
+          "responses_sha256": "fb937cd309a9a54cad133367e1168ac78e0b91c68b72a54c98888dfcbfae263f",
+          "output_trace_sha256": "0a8d69f5baf3610177e464ee80473485ab453aea0be488df66b48ad2879eba77"
+        },
+        "candidate": {
+          "input": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+          "variant": "candidate",
+          "ticks": 2501,
+          "numeric_observation_frames": 900,
+          "binary_sha256": "501888867946f8718905716866ed87ce555c8454bf7df09eb1e85606a6c47fe1",
+          "elapsed_s": 12.543489984993357,
+          "actor_sha256": "b6fa4d6008a2d4217e6371f6918bba0c6f7ada7969cddc20e86de0942daa075b",
+          "input_trace_sha256": "1c84af09fb4111b708af265cac16da1a54eeb55643bce46ea810a0db8addcbc4",
+          "responses_sha256": "38a41651d34f443fa2a2a6975812d38d39147a68d92f24adc7d41bf67b57768e",
+          "output_trace_sha256": "06f578761ae5ceb064b0f390f85b235052c58d028788558fed8dbf78b17ed10c"
+        }
+      }
+    }
+  ],
+  "scope": "Every algorithm uses combined079a except candidate association; __old/__combined identify original camera-stream source. Original observed 2D and pose-estimated 3D and camera copied exactly, no GT input."
+}
