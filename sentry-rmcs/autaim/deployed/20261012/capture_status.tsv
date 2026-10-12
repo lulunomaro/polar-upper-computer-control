@@ -1,0 +1,6 @@
+aa_cam:/ws/src	ws/src	captured
+aa_cam:/cfg.yaml	config/executor.yaml	captured
+aa_cam:/ws/src/rmcs_auto_aim_v2/config/config.yaml	config/tracker_source.yaml	captured
+aa_cam:/ws/install/share/rmcs_auto_aim_v2/config.yaml	config/tracker_installed.yaml	captured
+aa_cam:/tmp/autoaim/tracking_mode	runtime/tracking_mode	captured
+sentry-rmcs:/data/autoaim/ballistic_adjust.json	runtime/ballistic_adjust.json	captured

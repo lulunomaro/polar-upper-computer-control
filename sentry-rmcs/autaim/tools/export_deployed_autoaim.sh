@@ -29,7 +29,7 @@ capture "$container:/tmp/autoaim/tracking_mode" runtime/tracking_mode
 capture "sentry-rmcs:/data/autoaim/ballistic_adjust.json" runtime/ballistic_adjust.json
 
 python3 - "$snapshot" <<'PY'
-import datetime, hashlib, json, sys
+import datetime, hashlib, json, os, sys
 from pathlib import Path
 root = Path(sys.argv[1])
 captures = []
@@ -43,7 +43,7 @@ for path in sorted(root.rglob("*")):
     if ".git" in relative.parts or "__pycache__" in relative.parts or path.suffix == ".pyc":
         continue
     if path.is_symlink():
-        symlinks[relative.as_posix()] = str(path.readlink())
+        symlinks[relative.as_posix()] = os.readlink(path)
     elif path.is_file():
         hashes[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
 manifest = {

@@ -1,0 +1,404 @@
+# =============================================================================
+#  哨兵整车参数
+#
+#  迁移说明：
+#    原来这些参数在 StandardRobotpp/application/robot_param_sentineil.h 里，
+#    改一次要重新编译烧录；现在全部在这里，改完 restart 节点即可生效。
+#
+#    数值默认取自实车调好的那份（RMUL2026 + y19zhc fork 的调参结果）。
+#
+#  ⚠️ 本文件是"实际生效值"的唯一出处：节点里 declare_parameter 的默认值只用来
+#    兜底，且有几处**比本文件宽松得多**（见 yaw/pitch_velocity_max_out、
+#    max_gimbal_torque 旁边的注释）。改参数前先读 docs/SAFETY_BRINGUP.md。
+#    pitch 符号/限位的实测记录见 docs/PITCH_SIGN_CALIBRATION.md。
+#
+#  ⚠️ 单位约定（对齐 RMCS 的做法）
+#    PID 的**输出**是转矩 N·m，不是 CAN 原始电流。
+#    设备的 raw ↔ SI 换算全部封在 sentry_bridge 里，控制器不碰 CAN 语义。
+#
+#    从原 C 的"原始电流"增益换算到转矩域：
+#        Kp_torque = Kp_raw * ratio * torque_per_raw
+#        Ki_torque = Ki_raw * ratio * torque_per_raw
+#        Kd_torque = Kd_raw * ratio * torque_per_raw
+#        max_out   = max_out_raw * torque_per_raw
+#    其中 torque_per_raw = ratio * τ_const / i_max_raw * i_rated
+#
+#    各电机 torque_per_raw（输出端）：
+#        M3508 @14:1  2.6699e-4 N·m/raw   τ=0.0156228, 16384↔20A
+#        M3508 @1:1   1.9070e-5 N·m/raw
+#        M2006 @1:1   5.0000e-6 N·m/raw   τ=0.005,     10000↔10A
+#        GM6020 @1:1  7.4100e-5 N·m/raw   τ=0.741,     30000↔3A
+#          （GM6020 走电压帧，30000 是 DJI_GM6020_MAX_VOLTAGE；
+#            这里的"转矩"是等效量纲，只用于让 PID 输出可解释，见 RMCS_ALIGNMENT.md）
+#
+#    输出端最大转矩：
+#        M3508 @14:1  4.374 N·m      M3508 @1:1  0.3125 N·m
+#        M2006 @1:1   0.05  N·m      GM6020      2.223  N·m
+#
+#    下面每个参数后面括号里是原 C 宏的数值，方便对照。
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+#  硬件桥
+# -----------------------------------------------------------------------------
+sentry_bridge:
+  ros__parameters:
+    # 留空 = 自动选第一个 RMCS C 板。
+    # ⚠️ 优先级：docker/.env 里的 SENTRY_BOARD_SERIAL 非空时，launch 文件会用 env
+    #    的值覆盖本行（见 launch/sentry.launch.py）；env 为空时以本行为准。
+    board_serial: ""
+    transmit_rate: 500.0      # 下行 CAN 发送频率 (Hz)
+    motor_publish_rate: 250.0 # 电机/IMU 上报频率 (Hz)
+                              #   控制器跑 500~1000Hz，反馈要跟得上，
+                              #   否则 PID 微分项会变成稀疏尖峰
+    status_rate: 10.0         # 板级连接状态上报频率 (Hz)
+    command_timeout_ms: 100.0 # 指令看门狗：超过这么久没收到控制指令就把电流置 0
+                              #   防止控制节点崩溃后电机保持最后输出
+
+    # 遥控器协议：0 = DBUS(DT7, 18 字节)，1 = SBUS(ET08A / AT9S PRO, 25 字节)
+    # ⚠️ 本机器人 __RC_TYPE == RC_ET08A，必须用 1；填错会解析出乱跳的摇杆值
+    rc_protocol: 1
+
+# -----------------------------------------------------------------------------
+#  姿态解算
+# -----------------------------------------------------------------------------
+imu_ekf:
+  ros__parameters:
+    # BMI088 量程由 C 板固件固定（±6g / ±2000dps），一般不用改
+    accel_lsb_per_g: 5461.333333
+    gyro_lsb_per_dps: 16.384
+
+    accel_noise: 0.5        # 越大越不信加速度计（快速运动时可调大）
+    gyro_noise: 0.005
+    bias_noise: 0.00001
+    accel_gate: 1.0         # 加速度模长门限（g），超出该帧丢弃
+
+    gyro_bias_yaw: -0.000586855   # 实测 yaw 零飘（对应 __GYRO_BIAS_YAW）
+
+# -----------------------------------------------------------------------------
+#  底盘（全向轮）
+# -----------------------------------------------------------------------------
+chassis_controller:
+  ros__parameters:
+    control_rate: 500.0
+    can_bus: 1
+    wheel_ids: [1, 2, 3, 4]
+
+    # 几何
+    wheel_radius: 0.08
+    wheel_center_distance: 0.295
+    reduction_ratio: 14.0
+
+    # 遥控器映射
+    rc_deadband: 20.0        # CHASSIS_RC_DEADLINE
+    rc_max_range: 660.0      # CHASSIS_RC_MAX_RANGE
+    rc_max_speed: 3.0        # CHASSIS_RC_MAX_SPEED  (m/s)
+    rc_max_velocity: 2.0     # CHASSIS_RC_MAX_VELOCITY (rad/s)
+
+    # 单个驱动轮输出端最大转矩 (N·m)，用于下发前限幅
+    max_wheel_torque: 4.374
+
+    # 上游（自瞄/导航/决策）崩溃后的接管超时。
+    # 超过这么久没收到 /sentry/command 就当作"没有接管"，回到遥控器控制。
+    # 不加这条的话，上游一挂底盘会以最后速度一直开下去。
+    command_timeout_sec: 0.3
+
+    # 静止死区 [rad/s]：目标=0 且轮速反馈绝对值低于该值时，PID 积分清零、输出 0。
+    # 用来消除电机静止时由编码器量化噪声引起的嗡嗡抖动；不影响正常行驶。
+    wheel_standstill_deadband: 0.20
+
+    # 轮端力矩变化率上限 [N·m/s]；0.5N·m 约 0.1s 爬到，避免突然窜车。
+    max_wheel_torque_slew_nm_s: 5.0
+
+    # ⚠️ 仅台架自动化：遥控器没电时强制 SC=上档，允许 /sentry/command 驱动底盘。
+    #    交付和实车必须保持 false。它不影响任何射击电机。
+    bench_no_rc: false
+    bench_sw_sc: 1
+
+    # 驱动轮速度环（KP_OMNI_VEL / KI / KD）
+    wheel_vel_kp: 0.74756       # 原 KP_OMNI_VEL 200
+    wheel_vel_ki: 3.7378e-5     # 原 KI 0.01
+    wheel_vel_kd: 3.7378e-4     # 原 KD 0.1
+    wheel_vel_max_out: 4.2718   # 原 MAX_OUT 16000（= M3508@14 最大转矩）
+    wheel_vel_max_iout: 0.26699 # 原 MAX_IOUT 1000
+    wheel_vel_d_cutoff_hz: 100.0
+
+    # 跟随云台角度环（KP_CHASSIS_FOLLOW_GIMBAL / ...）
+    follow_kp: 7.0
+    follow_ki: 0.01
+    follow_kd: 0.3
+    follow_max_out: 15.0
+    follow_max_iout: 0.0
+
+    # 小陀螺
+    spin_velocity: 6.0       # rad/s
+
+    # 功率限制（系数来自 chassis_power_control.c 的实车标定）
+    power_enable: true
+    power_limit: 45.0        # W，正式比赛时改成裁判系统给的值
+    power_k1: 0.295858
+    power_k2: 0.00308219
+    power_no_load: 11.37
+    power_mess: 22.0
+
+# -----------------------------------------------------------------------------
+#  云台（yaw/pitch 直连）
+# -----------------------------------------------------------------------------
+gimbal_controller:
+  ros__parameters:
+    control_rate: 1000.0    # 原车云台 1ms
+    can_bus: 2
+    yaw_motor_id: 1
+    pitch_motor_id: 2
+
+    # 机械中值与限位（GIMBAL_DIRECT_YAW_MID / PITCH_MID / 限位）
+    #
+    # ⚠️ pitch 符号已台架标定（2026-09-21，见 docs/PITCH_SIGN_CALIBRATION.md）：
+    #      正数 = 炮口向下（低头），负数 = 炮口向上（抬头）
+    #      实测：最高点 imu=-0.637 / motor=+1.994(ecd 6696)
+    #            最低点 imu=+0.646 / motor=-3.011(ecd 170)
+    #            行程 1.28 rad(73.5°)，IMU 与电机同号，控制器不需要反转
+    #      这和原车固件完全一致（同一个 SPIN_MATRIX、同一个 asin(2(q0q2-q1q3))）。
+    #      若自瞄算的是"正=抬头"，要在自瞄侧乘 -1，不要在这里翻。
+    #
+    # 限位相对"启动时锁定的零位"：现有值都在机械行程内（抬头余量 4.4°，
+    # 低头余量 17.6°），上电前必须保证俯仰轴能自由转到 pitch_mid。
+    yaw_mid: -0.500
+    pitch_mid: 2.732
+    pitch_upper_limit: 0.24
+    pitch_lower_limit: -0.66
+
+    # ---- 输出力矩变化率限制 / pitch 重力前馈 ----
+    # max_torque_slew_nm_s：输出力矩最大变化率 [N*m/s]。pitch 被炮管重力压死，
+    #   力矩从 0 跳变会在机械止点/静摩擦处出现 攒力-挣脱-砸回 的连续卡顿；
+    #   限速率后任何激励都变成平滑上升。0 = 不限速（只用于诊断）。
+    #   量纲 N·m/s。4.0 = 0.05 N·m 的满量程在 12.5 ms 内达到，足够平滑；
+    #   台架辨识时可临时降到 1.0（见 sentry_tuner/pitch_gravity_id.py --torque-slew）。
+    max_torque_slew_nm_s: 4.0       # pitch 用：缓慢起步防"攒力-挣脱-砸回"
+    yaw_max_torque_slew_nm_s: 20.0  # yaw 用：几乎无摩擦，必须能快速刹车（见 docs/TUNING.md）
+    # yaw 静摩擦补偿：实测脱开力矩 0.27~0.59 N*m（随角度变化，疑似线束拖拽）。
+    # 0.35 = 低于最小脱开值、又不至于让已脱开的轴冲过头。
+    yaw_stiction_nm: 0.35
+    # pitch 重力前馈：tau_ff = cos_coef*cos(theta) + sin_coef*sin(theta)
+    #   theta = 控制坐标 pitch（rad，0 = 启动锁定的零位）。0 = 关闭。
+    #   量纲 N·m。**不要用阶跃辨识**：pitch 被炮管重力压在止点上，力矩阶跃会在
+    #   静摩擦处攒力-挣脱-砸回，出现连续卡顿（2026-09-21 台架两次实测）。
+    #   用 sentry_tuner/pitch_gravity_id.py 的 0.02 rad/s 慢斜坡辨识后填。
+    # ✅ 2026-09-21 台架辨识结果（pitch-id，慢斜坡 + 最小二乘）：
+    #    重力矩 tau_g(theta) = -0.205*cos(theta) - 0.054*sin(theta) [N*m]
+    #    负号 = 向上托。theta 是控制坐标 pitch（0 = INIT 锁定的机械中位）。
+    #    同时实测出**静摩擦脱开力矩约 0.36 N*m**（与重力矩同量级），
+    #    所以 0.05 N*m 顶不动、必须给足力矩才不卡。
+    pitch_gravity_ff_cos: -0.205
+    pitch_gravity_ff_sin: -0.054
+    # 操控灵敏度
+    rc_deadband: 20.0
+    mouse_sensitivity: 200000.0
+    rc_sensitivity: 100000.0
+    rc_reference_max_lead_rad: 0.12  # 手动档参考角最多领先当前角约 7°，避免松杆后继续追旧指令
+    rc_yaw_angle_max_out: 2.2        # 手动档 yaw 速度指令上限 [rad/s]；实机操作反馈平稳
+
+    # ---- 自瞄搜索扫描（丢目标 / 上游超时后）----
+    # search_velocity 是扫描的**峰值角速度** (rad/s)，search_range 是半幅 (rad)。
+    # 旧版把 search_rate 当"相位速率"用（0.015），峰值角速度只有
+    # search_range*0.015 ≈ 0.018 rad/s，10 秒才动 10 度，等于不扫描。
+    # ⚠️ 2026-09-22 语义变更：搜索从"丢失点附近 ±search_range 正弦摆"改成
+    #    **匀速 360° 连续自转**（哨兵丢靶后必须能扫到背后，正弦摆永远扫不到）。
+    #    search_velocity 现在是**自转角速度** [rad/s]：0.3 -> 约 21 秒转一圈。
+    #    search_spin_sign = +1/-1 决定往哪个方向转。
+    search_velocity: 0.3     # rad/s 自转角速度（21s/圈）
+    search_spin_sign: 1.0    # 自转方向（+1 逆时针 / -1 顺时针）
+    search_range: 0.45       # ⚠️ 已不再用于搜索（保留仅为兼容旧参数/回退）
+    search_hold_sec: 1.5     # 丢目标后先原地保持再自转；3.0s 时用户明显感觉"甩头后要愣几秒才继续转"，缩到 1.5s
+    #  ↑ 2026-09-22 实机 25s 闭环录制（build_artifacts/autoaim_live_20260922.csv）：
+    #    原 hold=1.0 / range=0.9 / velocity=0.5 时，一次丢靶后 ref_yaw 在 2.9s 内
+    #    跑出 0.92 rad（52°），相机直接离开目标视野 —— 这就是"丢靶后大幅转动
+    #    云台、完全丢掉目标"。改 hold=3.0 + range=0.45 + velocity=0.3 后，绝大多数
+    #    丢靶（中位 0.69s）根本不会启动扫掠，长丢靶也只在丢失点 ±26° 内慢扫。
+
+    # ---- 自瞄目标安全门（详见 docs/AIM_SAFETY.md）----
+    # 实车那份 C 板 fork 丢目标后云台乱甩，就是缺了这几道门。
+    # 参考角限速率同步压到 2.0（原 6.0）：6.0 时 ref 能瞬间领先 yaw 很远，
+    # 给 2Hz 极限环提供了激励。2.0 仍足够跟随快速目标。
+    aim_max_slew_rad_s: 2.0         # 首轮保守值，仍足以跟随小陀螺（代码默认已对齐 6.0）
+    # ---- 参考角速度前馈（"锁得死"）----
+    # 纯 P 角度环必须"先有误差才有速度"，跟匀速目标时稳态滞后 ≈ ω/Kp。
+    # 2026-09-22 R4 实测 |err| ≈ 0.185*|ω_target|、83% 与 ω 同号 -> 就是这种滞后。
+    # 把参考角实际变化率直接加到速度环目标上，误差只修残差。
+    # 0.0 = 关闭（与改动前完全一致）。台架验证后再决定交付值。
+    # 上游 ff_v 前馈（推荐路径）：桥把 /auto_aim/ff_v（EKF 视线角速度, 世界系 rad/s）
+    # 换算成控制坐标系后经 /sentry/aim_ff 发给控制器。ff_v 天然低噪低延迟，
+    # 不像本地数值微分那样放大视觉抖动 —— 仿真 s1：kp 单改不够，前馈才是正解。
+    # ⚠️ 2026-09-22 台架实测：gain=0.5 反而让"甩出去"从 27~43 帧涨到 98 帧，
+    #    并出现 3 次 0.5s 内参考转 >60°。原因是回归斜率在 35Hz 阶梯命令上会报出
+    #    ~3.5rad/s 的瞬时值（等于给环里注入冲击）。**默认关闭**，要再试需先把
+    #    回归窗口/低通调大并单独验证。上游 ff_v 对装甲板恒为 0（只在大符计算），
+    #    所以"用上游低噪前馈"这条路在装甲板场景不可用。
+    # 新捕获后的"慢速逼近"参考限速 [rad/s]：确认通过后不直接把 ref 跳到目标，
+    # 而是用这个速度爬过去（实测不限制时 ref 能领先 yaw 77°、甩头明显）。
+    aim_reacq_slew_rad_s: 1.0
+    aim_ff_vel_gain: 0.0
+    aim_ff_timeout_sec: 0.20    # /sentry/aim_ff 超过这么久没更新就当 0（防残留前馈）
+    aim_ff_vel_limit: 2.0       # FF 项幅值上限 [rad/s]，防重捕跳变时尖峰
+    aim_ff_deriv_gain: 0.0      # 本地数值微分前馈：默认关（会在靶静止时放大检测抖动）
+    aim_ff_window_sec: 0.02     # 数值微分窗口 [s]
+    aim_max_slew_pitch_rad_s: 3.0   # 参考 pitch 最大变化率（代码默认已对齐 3.0；tuner 注入也走这个限速）
+    aim_yaw_limit_rad: 4.0          # |上游 yaw| 超过就判脏帧（丢帧而非跟随）
+    aim_pitch_limit_rad: 1.40       # |上游 pitch| 超过就判脏帧
+
+    # ---- NUC 闭环上电安全门（默认绝对不出力）----
+    # 第一次上电必须保持 false；先只跑 bridge,imu,gimbal，手动转动云台，
+    # 看日志 [fb] 里 motor/imu 的方向和量级，确认没有正反馈后再显式打开。
+    enable_output: false
+    require_arm_cycle: true
+    bench_no_rc: false             # 仅自动化台架测试设置为 true，正常/交付必须 false
+    feedback_timeout_sec: 0.10
+    max_abs_feedback_vel: 20.0
+    angle_feedback_source: imu      # 必须和 velocity_feedback_source 一致
+    velocity_feedback_source: imu   # imu 或 motor；默认用 BMI088 陀螺角速度
+    init_timeout_sec: 1.5           # INIT 超时直接锁死，不能持续顶机械限位
+    arm_hold_sec: 0.25              # 下档保持这么久后，离开下档才解锁
+    yaw_imu_sign: 1.0
+    pitch_imu_sign: 1.0
+    yaw_output_sign: 1.0
+    pitch_output_sign: 1.0
+    debug_feedback: true
+
+    # ---- 本文件没写、但代码里已声明的 4 个 D 项低通参数（默认 50.0 Hz）----
+    #   yaw_angle_d_cutoff_hz / yaw_velocity_d_cutoff_hz /
+    #   pitch_angle_d_cutoff_hz / pitch_velocity_d_cutoff_hz
+    #   声明处：make_gains(prefix + "_d_cutoff_hz", 50.0)。需要时再显式覆盖。
+    #   同理 chassis_controller.follow_d_cutoff_hz 默认 100.0。
+    #
+    # YAW 角度环（KP_GIMBAL_YAW_ANGLE / ...）
+    yaw_angle_kp: 18.0              # 2026-09-22 实测跟随误差正比于目标角速度(等效Kp仅5.4)，提到18降低约20%跟随滞后；25以上会放大视觉抖动
+    yaw_angle_ki: 0.008
+    yaw_angle_kd: 0.18              # 与 kp 同步提高，保持阻尼比
+    # 2026-09-22 曾观察到约 2Hz 视觉闭环振荡，1.5 rad/s 可抑制振幅。
+    # 2026-09-24 按操作反馈升到 2.2；静止靶跟踪需继续复测。
+    # 这里限制角速度；yaw_velocity_max_out 限制的是力矩 [N·m]。
+    yaw_angle_max_out: 2.2
+    yaw_angle_max_iout: 0.1         # 首轮 anti-windup 上限（代码默认已对齐 0.1）
+
+    # YAW 角速度环
+    yaw_velocity_kp: 1.48200        # 2026-09-21：先回原值（2.5 在"几乎无摩擦"的 yaw 上疑似失稳）；符号已实测自洽
+    yaw_velocity_ki: 1.4820e-4      # 原 KI 2.0
+    yaw_velocity_kd: 0.01           # 2026-09-22 台架扫参：原值(=KD 1.0 raw 换算)阻尼不足，yaw 几乎无摩擦会超调 3.5 倍/发散；0.01 时 step+0.2rad 到位误差 0.0024rad、峰值速度 0.41rad/s。角度环/Kp 保持原值即可
+    # ⚠️ 速度环 max_out 是**力矩的硬限幅**：它会把速度环输出夹在这个值以内，
+    #    所以只放大 max_gimbal_torque 而忘了它，pitch 仍然只有 0.05 N·m 可用
+    #    （台架"力太小抬不起来"的直接原因）。代码默认已对齐 0.05。
+    yaw_velocity_max_out: 1.2       # 2026-09-23 实机测试：用户指定 yaw 速度环力矩上限 1.2 N*m
+    yaw_velocity_max_iout: 0.02     # 首轮 anti-windup 上限（代码默认已对齐 0.02）
+
+    # PITCH 角度环
+    pitch_angle_kp: 20.0          # 2026-09-22：实测靶子上下移动时 pitch 误差中位 1.8~2.6°、p95 5~8.6°（静得住、动起来跟不上）；提到 20 提高刚度
+    pitch_angle_ki: 0.01
+    pitch_angle_kd: 0.3
+    pitch_angle_max_out: 2.0       # 限制 pitch 外环速度指令，防止近距重捕时顶满力矩后点头
+    pitch_angle_max_iout: 0.2       # 首轮 anti-windup 上限（代码默认已对齐 0.2）
+
+    # PITCH 角速度环
+    pitch_velocity_kp: 0.237120     # 原 KP_GIMBAL_PITCH_VELOCITY 3200
+    pitch_velocity_ki: 1.48200e-3   # 原 KI 20.0
+    pitch_velocity_kd: 2.74170e-3   # 原 KD 37.0
+    pitch_velocity_max_out: 0.9   # 原 0.6 是力矩硬限幅；减去重力前馈(~0.2~0.36)后只剩 ~0.24 用于加速 -> 一动就饱和滞后。放到 0.9     # 2026-09-21 辨识后放开：重力 0.2 + 静摩擦脱开 0.36 -> 留 0.6 余量
+    pitch_velocity_max_iout: 0.03   # 首轮 anti-windup 上限（代码默认已对齐 0.03）
+
+    # 云台电机输出端最大转矩 (N·m)
+    # ✅ 代码默认已对齐 0.05（曾经是 0.2223，yaml 丢失就会放大 4.4 倍 —— 已修）。
+    #    enable_output / require_arm_cycle 的安全默认也在代码里是安全的（false / true），
+    #    所以"什么都不出力"这条不会因为 yaml 丢失去失效。
+    #
+    # ✅ 0.05 是**故意的安全默认值**，不是 bug、也不是"云台坏了"：
+    #    * 它是输出端最后一道限幅（clamp(torque, ±max_gimbal_torque)），量纲 N·m；
+    #    * 在最大俯角处 pitch"抬不起来"的**直接原因就是它** —— 炮管压在止点上，
+    #      重力矩 + 静摩擦需要更大力矩才能脱开，0.05 N·m 顶不动属于预期行为；
+    #    * 另外两路速度环 max_out 也压在 0.05（代码默认同为 0.05），三轮限幅同时生效：
+    #      `pitch_velocity_max_out`（速度环输出）+ `max_gimbal_torque`（下发前最终 clamp），
+    #      **要抬 pitch 必须两个一起放大**。
+    #
+    # 放大顺序（不要一上来就加大，否则止点附近会"攒力-挣脱-砸回"连续卡顿）：
+    #    ① 先 .\nuc.ps1 pitch-id 慢斜坡辨识出 pitch_gravity_ff_cos / _sin 填进来；
+    #    ② 用 .\nuc.ps1 pitch-test 复测（max_current 应下降、drift 仍小）；
+    #    ③ 再逐级放大：0.05 -> 0.1 -> 0.2 -> 0.5 -> 1.0 -> 2.223，
+    #       每级都重走下档保持 → 中档流程，确认 INIT 到位且无卡顿。
+    # 详见 docs/SAFETY_BRINGUP.md 第 5 节。
+    max_gimbal_torque: 1.2        # 配合 pitch 力矩上限，给俯仰加速留余量      # 2026-09-21：下发前最终 clamp。yaw 跟踪需要约 1 N*m；pitch 由 pitch_velocity_max_out 限制
+
+    command_timeout_sec: 0.3   # 上游崩溃后不再朝旧目标顶
+
+# -----------------------------------------------------------------------------
+#  射击（摩擦轮 + 拨弹盘）
+# -----------------------------------------------------------------------------
+shoot_controller:
+  ros__parameters:
+    control_rate: 1000.0    # 原车射击 1ms
+    can_bus: 2
+    friction_l_id: 1
+    friction_r_id: 2
+    trigger_id: 3
+
+    # 目标转速 (rad/s，电机侧)
+    friction_l_speed: -655.0
+    friction_r_speed: 655.0
+    trigger_speed: 690.0
+    trigger_speed_reverse: -280.0
+
+    # 防堵转（实车调好的值）
+    block_speed_threshold: 5.0
+    block_time_ms: 170
+    reverse_time_ms: 110
+
+    # 热量
+    heat_per_shot: 10        # 一发消耗的热量（裁判系统口径）
+    heat_reserved: 75        # SHOOT_HEAT_REMAIN_VALUE
+    single_shot_gap_ms: 250
+    command_timeout_sec: 0.3   # 上游崩溃后停止开火
+
+    # 上游开火是否必须同时有 tracking（已锁定）标志。
+    # true（默认，比赛用）= 没锁定就不打。对应官方 SRpp_RMUL2026 的
+    #   if (GetSCcmdtracking())；实车那份 fork 把这道门删了，
+    #   结果自瞄丢目标后只要 fire 还是 1 就继续泼弹。
+    # false（调车/检录用）= 只认 fire 字段。
+    require_tracking_to_fire: true
+
+    # 裁判系统掉线时是否允许开火。
+    # false（默认，比赛用）= 没有裁判数据就不能打，避免串口一断就无限开火。
+    # true（训练用）= 不限热量。
+    allow_no_referee_fire: false
+
+    # 摩擦轮速度环（FRIC_SPEED_PID_KP / ...）
+    friction_kp: 0.012014       # 原 FRIC_SPEED_PID_KP 630
+    friction_ki: 1.52563e-6     # 原 KI 0.08
+    friction_kd: 8.20027e-5     # 原 KD 4.3
+    friction_max_out: 0.305126  # 原 MAX_OUT 16000（= M3508@1 最大转矩）
+    friction_max_iout: 0.0209774 # 原 MAX_IOUT 1100
+    friction_d_cutoff_hz: 100.0
+
+    # 拨弹盘速度环（TRIGGER_SPEED_PID_KP / ...）
+    trigger_kp: 1.6e-3      # 原 TRIGGER_SPEED_PID_KP 320
+    trigger_ki: 1.5e-6      # 原 KI 0.3
+    trigger_kd: 2.5e-6      # 原 KD 0.5
+    trigger_max_out: 0.05   # 原 MAX_OUT 10000（= M2006 最大转矩）
+    trigger_max_iout: 0.005 # 原 MAX_IOUT 1000
+    trigger_d_cutoff_hz: 100.0
+
+# -----------------------------------------------------------------------------
+#  裁判系统
+# -----------------------------------------------------------------------------
+referee:
+  ros__parameters:
+    timeout_sec: 1.0
+
+# -----------------------------------------------------------------------------
+#  选手端 UI
+# -----------------------------------------------------------------------------
+sentry_ui:
+  ros__parameters:
+    robot_id: 7              # 7 = 红方哨兵，107 = 蓝方哨兵
+    sender_id: 257           # 0x0101
+    center_x: 980
+    center_y: 500
+    cross_half_len: 80
+    tick_len: 70
+    draw_static: true

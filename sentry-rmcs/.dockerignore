@@ -8,6 +8,7 @@ rmcs_ws/src/rmcs_bringup
 **/log
 dist
 ws_install
+autaim/deployed
 camera-gimbal/data
 camera-gimbal/records
 *.tar

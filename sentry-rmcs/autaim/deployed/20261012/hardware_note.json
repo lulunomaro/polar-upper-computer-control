@@ -1,0 +1,9 @@
+{
+  "reported_date": "2026-10-12",
+  "nuc_ip": "10.24.5.100",
+  "connected_board_serial": "D4-B14D-9BA6-62BD-82C8-8C87-0F94",
+  "user_report": "C board is mounted upside down",
+  "imu_axis_mapping_validated_for_this_mount": false,
+  "hardware_profile_confirmed": false,
+  "note": "Do not reuse the old camera-rig or sentry IMU mounting transform without checking this mounting. No motor direction changes or actuation tests were performed during export."
+}

@@ -1,0 +1,5 @@
+{
+  "yaw_deg": 0.0,
+  "pitch_deg": 0.0,
+  "mode": "multi_ekf"
+}
