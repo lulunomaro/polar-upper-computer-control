@@ -1,0 +1,39 @@
+{
+  "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+  "variant": "baseline",
+  "elapsed_s": 14.545021215002635,
+  "requests": 2501,
+  "native_fields": 21,
+  "zero_inference": true,
+  "responses_sha256": "ffc3a968e9cc2512f1296fb924841f4f0858dcd3a849d6b1a08a0073470821e3",
+  "events_sha256": "a6423a89882d933ab142f4530b6a594aed6ce44f921dfc3bbe3c00472f2ce143",
+  "binary_sha256": "5532e41d09067b457ff20dd680c7c2b111129e1bfd197f9c9abe023c8081021c",
+  "identities_checked_at_start": {
+    "config_sha256": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+    "actual_score_threshold": 0.7,
+    "actual_float32_score_floor": 0.699999988079071
+  },
+  "summary": {
+    "hashes": {
+      "full": "e9ef38d5daa9a012fb363c43935f7c015119d932441c521cc6f0bd412a9daa31",
+      "causal": "753833382cb48121d23e6dcf4c0ea1fc59d46ac2351b65b630a9a6f2c621104d",
+      "causal_original": "38604a574374acb2d6bab2eb48fb83df80ff6c2f3223d5efd95f1ae9d7da2c2d"
+    },
+    "counts": {
+      "model_initialization": 6,
+      "tracker_frame": 900,
+      "fire_horizon": 2359,
+      "model_prediction": 564,
+      "transaction_decision": 564,
+      "model_correction_trial": 742,
+      "model_association_candidate": 742,
+      "full_model_state": 1128,
+      "model_correction_commit": 564
+    },
+    "whole_commit_exact": true,
+    "t2_copy_commit_exact": true,
+    "truthful_pool_counts": true,
+    "recovery": [],
+    "focused_transactions": []
+  }
+}

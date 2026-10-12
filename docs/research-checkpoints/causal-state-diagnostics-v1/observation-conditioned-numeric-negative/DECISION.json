@@ -1,0 +1,152 @@
+{
+  "status": "REJECTED_ON_FIXED_REGRESSION_NO_RETUNING",
+  "registered_rate_and_coverage_pass": false,
+  "physical_phase_qualification": "BLOCKED_NOT_REPLACED_BY_FIXED_GAUGE_OR_INCREMENT",
+  "closed_loop_hit_qualification": false,
+  "real_hardware_qualification": false,
+  "stream_summary": [
+    {
+      "stream": "development03",
+      "T2_full_own_commit_count": 605,
+      "candidate_full_own_commit_count": 605,
+      "T2_own_commit_omega_rmse": 3.5805193304286975,
+      "candidate_own_commit_omega_rmse": 3.1006076540539405,
+      "common_commit_count": 605,
+      "rate_gate": true,
+      "coverage_gate": false,
+      "fixed_gauge_different_denominator_not_an_improvement": true,
+      "tracking_transitions": {
+        "0->0": 112,
+        "1->1": 2389
+      },
+      "shoot_intent_transitions": {
+        "0->0": 1794,
+        "1->1": 275,
+        "0->1": 238,
+        "1->0": 194
+      },
+      "original_shots_retained": 68
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "T2_full_own_commit_count": 682,
+      "candidate_full_own_commit_count": 682,
+      "T2_own_commit_omega_rmse": 0.2110088405498458,
+      "candidate_own_commit_omega_rmse": 0.2110088405498458,
+      "common_commit_count": 682,
+      "rate_gate": true,
+      "coverage_gate": true,
+      "fixed_gauge_different_denominator_not_an_improvement": false,
+      "tracking_transitions": {
+        "0->0": 60,
+        "1->1": 2441
+      },
+      "shoot_intent_transitions": {
+        "0->0": 2028,
+        "1->1": 473
+      },
+      "original_shots_retained": 63
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "T2_full_own_commit_count": 570,
+      "candidate_full_own_commit_count": 570,
+      "T2_own_commit_omega_rmse": 0.1806869154123252,
+      "candidate_own_commit_omega_rmse": 0.1806869154123252,
+      "common_commit_count": 570,
+      "rate_gate": true,
+      "coverage_gate": true,
+      "fixed_gauge_different_denominator_not_an_improvement": false,
+      "tracking_transitions": {
+        "0->0": 175,
+        "1->1": 2326
+      },
+      "shoot_intent_transitions": {
+        "0->0": 2194,
+        "1->1": 307
+      },
+      "original_shots_retained": 64
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "T2_full_own_commit_count": 653,
+      "candidate_full_own_commit_count": 653,
+      "T2_own_commit_omega_rmse": 0.6655414086481736,
+      "candidate_own_commit_omega_rmse": 0.6655414086481736,
+      "common_commit_count": 653,
+      "rate_gate": true,
+      "coverage_gate": true,
+      "fixed_gauge_different_denominator_not_an_improvement": false,
+      "tracking_transitions": {
+        "0->0": 85,
+        "1->1": 2416
+      },
+      "shoot_intent_transitions": {
+        "0->0": 2000,
+        "1->1": 501
+      },
+      "original_shots_retained": 61
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "T2_full_own_commit_count": 557,
+      "candidate_full_own_commit_count": 557,
+      "T2_own_commit_omega_rmse": 0.7404093130933638,
+      "candidate_own_commit_omega_rmse": 0.7404093130933638,
+      "common_commit_count": 557,
+      "rate_gate": true,
+      "coverage_gate": true,
+      "fixed_gauge_different_denominator_not_an_improvement": false,
+      "tracking_transitions": {
+        "0->0": 146,
+        "1->1": 2355
+      },
+      "shoot_intent_transitions": {
+        "0->0": 1800,
+        "1->1": 701
+      },
+      "original_shots_retained": 83
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "T2_full_own_commit_count": 617,
+      "candidate_full_own_commit_count": 617,
+      "T2_own_commit_omega_rmse": 0.45193507149475165,
+      "candidate_own_commit_omega_rmse": 0.45193507149475165,
+      "common_commit_count": 617,
+      "rate_gate": true,
+      "coverage_gate": true,
+      "fixed_gauge_different_denominator_not_an_improvement": false,
+      "tracking_transitions": {
+        "0->0": 92,
+        "1->1": 2409
+      },
+      "shoot_intent_transitions": {
+        "0->0": 2318,
+        "1->1": 183
+      },
+      "original_shots_retained": 54
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "T2_full_own_commit_count": 564,
+      "candidate_full_own_commit_count": 564,
+      "T2_own_commit_omega_rmse": 0.38474054514541856,
+      "candidate_own_commit_omega_rmse": 0.38474054514541856,
+      "common_commit_count": 564,
+      "rate_gate": true,
+      "coverage_gate": true,
+      "fixed_gauge_different_denominator_not_an_improvement": false,
+      "tracking_transitions": {
+        "0->0": 142,
+        "1->1": 2359
+      },
+      "shoot_intent_transitions": {
+        "0->0": 2186,
+        "1->1": 315
+      },
+      "original_shots_retained": 62
+    }
+  ],
+  "source_evaluation_sha256": "ec38d501fb335ab7a18181063de5e379cb6eb486a96455d7ff6cbbf22cef8277"
+}

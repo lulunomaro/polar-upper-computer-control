@@ -1,0 +1,1 @@
+Decision summary script is a reporting layer only. Acceptance predicates come unchanged from the frozen evaluator and pre-registered mechanism/regression contract; no parameters or performance thresholds are chosen here.

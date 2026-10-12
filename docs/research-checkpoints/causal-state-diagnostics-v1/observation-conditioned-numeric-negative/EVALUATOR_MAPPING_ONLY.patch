@@ -1,0 +1,33 @@
+--- frozen_evaluator/evaluate.py
++++ new_outputs/evaluate_fixed.py
+@@ -5,10 +5,19 @@
+ from dynamic_revision.motion import motion_spec,sample_at_ns
+ sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+ read=lambda p:[json.loads(l)for l in Path(p).open()if l.startswith('{')]
+-inputs=json.loads((R/'INPUTS.json').read_text());runresult=json.loads((R/'REPLAY_RESULT.json').read_text())
++Q=W/'autoaim-angular-continuous-q-candidate-v1'
++if not (R/'CANDIDATE_RUNS_DONE.json').exists():raise RuntimeError('All fixed candidate runs must finish before GT evaluation')
++inputs=json.loads((Q/'INPUTS.json').read_text())
++def source_output(stream,variant):
++ return (Q/'runs'/stream/variant)if variant in('t2','t3b')else(R/'runs'/stream/'candidate')
++runresult={'input_drift':[p for p,h in inputs['files'].items()if sha(p)!=h],'runs':[]}
++for stream in inputs['streams']:
++ for variant in('t2','t3b','candidate'):
++  path=source_output(stream['name'],variant);item=json.loads((path/'RESULT.json').read_text());runresult['runs'].append(dict(item,variant=variant,stream=stream['name']))
++
+ if runresult['input_drift']:raise RuntimeError('Input drift')
+ for x in runresult['runs']:
+- out=R/'runs'/x['stream']/x['variant']
++ out=source_output(x['stream'],x['variant'])
+  if sha(out/'responses.jsonl')!=x['responses_sha256']or sha(out/'events.jsonl')!=x['events_sha256']:raise RuntimeError('Run output drift')
+ def stats(values):
+  a=sorted(values)
+@@ -55,7 +64,7 @@
+ for stream in inputs['streams']:
+  name=stream['name'];out=evaluated/name;out.mkdir();truth=motion_spec(json.loads(Path(stream['case']).read_text()));responses={};data={};events={};request_rows=read(stream['requests'])
+  for variant in('t2','t3b','candidate'):
+-  responses[variant]=read(R/'runs'/name/variant/'responses.jsonl');events[variant]=read(R/'runs'/name/variant/'events.jsonl');data[variant]=model_data(events[variant])
++  responses[variant]=read(source_output(name,variant)/'responses.jsonl');events[variant]=read(source_output(name,variant)/'events.jsonl');data[variant]=model_data(events[variant])
+  gauges,gauge_records=alignment(data,truth);(out/'GAUGES.json').open('x').write(json.dumps(gauge_records,indent=2)+'\n')
+  native=[]
+  for a,b in [('t2','t3b'),('t2','candidate'),('t3b','candidate')]:

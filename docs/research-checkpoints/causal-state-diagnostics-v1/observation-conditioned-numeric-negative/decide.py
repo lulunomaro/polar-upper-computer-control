@@ -1,0 +1,9 @@
+from pathlib import Path
+import json,hashlib
+R=Path(__file__).resolve().parent;r=json.loads((R/'EVALUATION_RESULT.json').read_text());rows=[]
+for s in r['streams']:
+ b=s['exposure']['t2'];c=s['exposure']['candidate'];n=next(x for x in s['native_comparison']if x['a']=='t2'and x['b']=='candidate')
+ rows.append({'stream':s['stream'],'T2_full_own_commit_count':b['own_commit_omega_error_rad_s']['n'],'candidate_full_own_commit_count':c['own_commit_omega_error_rad_s']['n'],'T2_own_commit_omega_rmse':b['own_commit_omega_error_rad_s']['rmse'],'candidate_own_commit_omega_rmse':c['own_commit_omega_error_rad_s']['rmse'],'common_commit_count':c['common_t2_candidate_commit_omega_error_rad_s']['n'],'rate_gate':s['gate']['rate_rmse_required_improve_on_dev_otherwise_no_regression'],'coverage_gate':s['gate']['no_lost_coverage_or_extra_initialization'],'fixed_gauge_different_denominator_not_an_improvement':s['fixed_t2_horizon_forecast']['t2']['fixed_gauge_phase_error_rad'].get('n',0)!=s['fixed_t2_horizon_forecast']['candidate']['fixed_gauge_phase_error_rad'].get('n',0),'tracking_transitions':n['tracking_transitions'],'shoot_intent_transitions':n['shoot_intent_transitions'],'original_shots_retained':s['original_shots_retained']})
+passed=all(x['rate_gate']and x['coverage_gate']for x in rows)
+x={'status':'PASS_REGISTERED_OFFLINE_RATE_AND_COVERAGE_ONLY'if passed else'REJECTED_ON_FIXED_REGRESSION_NO_RETUNING','registered_rate_and_coverage_pass':passed,'physical_phase_qualification':'BLOCKED_NOT_REPLACED_BY_FIXED_GAUGE_OR_INCREMENT','closed_loop_hit_qualification':False,'real_hardware_qualification':False,'stream_summary':rows,'source_evaluation_sha256':hashlib.sha256((R/'EVALUATION_RESULT.json').read_bytes()).hexdigest()}
+(R/'DECISION.json').open('x').write(json.dumps(x,indent=2)+'\n');print(json.dumps(x,indent=2))
