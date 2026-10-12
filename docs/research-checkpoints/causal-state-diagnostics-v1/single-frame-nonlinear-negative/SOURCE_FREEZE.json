@@ -1,0 +1,24 @@
+{
+  "status": "NEGATIVE_SINGLE_FRAME_LOCAL_RESULT_NO_CONTROL_CANDIDATE",
+  "files": {
+    "ANALYSIS_CONTRACT.md": "6a11b34839738fbfb122847eb769d997575fc6409922a1258974e5e2203401da",
+    "INPUT.json": "e89d9d82544898f970fe806c64a90f8ddca11f3b00ef565ab75d63e7981b84fe",
+    "PREREGISTRATION_SEAL.json": "f8796ede6e91029c90dfd14861b5b72cf253ae4a58166735b3925f655df0cc3a",
+    "PRE_RUN_REV02.md": "b86d5116fc1fdec57e6b89d65266cbe1858ce7b50dc1b84dce169afe36409e4e",
+    "RESULT.json": "5722c2d08422554a42db26c7f40a3671c1f52c469db970f97aabaf29115d7247",
+    "RUN.log": "cef0f5a908a7acc484509db72dd49292ffd938fdb737821aa81463185d987947",
+    "SOURCE_BEFORE_RUN.json": "1b613e7b5f2630239fbb80f030559a4d1ed3e4efb566f2ca524698195c749c1d",
+    "SOURCE_BEFORE_RUN_REV02.json": "ec9c409d736f2eee29293608c42f7c275725008e78b48ab120f96c3d2a4f4ada",
+    "THEORY_AND_RESULT.md": "87cef51a61c02594aff4fb70e3e4432c038c0a2b6831fa039c52a5b844f95c54",
+    "VERIFY.log": "e199a24ee08936eca7129ba266f258aaa4fa70520c1a6a9296067f0a3d8272f6",
+    "analyze.py": "f05994c8329a3938c60729e64d674f503b845c465a2de8fcd289fe98fb714665",
+    "analyze_initial.py": "13c4e336abd5709cc76bf77d4ce7cda914f502ff797b49149a116f115cd0269d",
+    "verify_result.py": "00949a34a7d137d37f6936a401df7b7d1041469231dfe24c1c5586ab2c646c4b"
+  },
+  "old_seal_mapping": {
+    "analyze.py_old": "analyze_initial.py"
+  },
+  "no_GT_input": true,
+  "new_covariance_updates": 0,
+  "independent_review": "pending output review"
+}

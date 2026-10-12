@@ -1,0 +1,97 @@
+{
+  "left": {
+    "physical_plate_evaluation_only": "left",
+    "center_world_m": [
+      3.3969163738493138,
+      -2.0386917803771754,
+      0.35
+    ],
+    "xml_outward_normal_world": [
+      -0.3829659106402881,
+      -0.8867636738047369,
+      0.25881904510252074
+    ],
+    "native_model_outward_normal_world": [
+      -0.38296591064028795,
+      -0.8867636738047372,
+      0.25881904510252074
+    ],
+    "normal_difference_max": 3.3306690738754696e-16,
+    "camera_direction_world": [
+      -0.9907848988554518,
+      0.0814136946651175,
+      0.10824552887286917
+    ],
+    "normal_dot_toward_camera": 0.3352581384790605,
+    "facing_angle_3d_deg": 70.41176402817591,
+    "full_under70": false,
+    "front_under90": true,
+    "nominal_points_px": [
+      [
+        972.6104157975931,
+        632.9156559064609
+      ],
+      [
+        979.9916653623271,
+        663.4330017887653
+      ],
+      [
+        996.7384653008016,
+        626.2904627697577
+      ],
+      [
+        1003.8644703086466,
+        655.659498220823
+      ]
+    ],
+    "nominal_depths_m": [
+      3.079291286139948,
+      3.075893850703425,
+      3.1980336265381624,
+      3.1946361911016394
+    ],
+    "nominal_coordinate_rms_px": 1.920653749044883,
+    "luminous_core_axial_extreme_px": [
+      [
+        975.7045799345169,
+        632.2060485604725
+      ],
+      [
+        983.0950809994156,
+        662.7497387420859
+      ],
+      [
+        999.7362158136398,
+        625.6015683687314
+      ],
+      [
+        1006.8708083451875,
+        654.9948975719575
+      ]
+    ],
+    "luminous_core_coordinate_rms_px": 1.9450495733860234,
+    "core_depths_m": [
+      3.076460005327,
+      3.073062569890477,
+      3.195202345725215,
+      3.1918049102886923
+    ],
+    "nominal_lightbar_midpoint_separation_px": 25.056957590044476,
+    "captured_detected_midpoint_separation_px": 22.018534747927767
+  },
+  "source": {
+    "upstream_repository": "Alliance-Algorithm/rmcs_auto_aim_v2",
+    "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+    "full_partial_classification_block_byte_identical_upstream_T2": true,
+    "effective_full_degrees": 70,
+    "effective_partial_degrees": 90,
+    "observable_member_default60_overwritten_by_Config70": true,
+    "full": "incidence angle<70 flags BOTH bars visible",
+    "partial": "70<=incidence angle<90 flags ONE bar via sign of camera direction dot local Y",
+    "back": "incidence angle>=90 flags NEITHER",
+    "angle_is_3d_board_normal_to_camera_ray_not_horizontal_yaw": true,
+    "geometric_occlusion_or_individual_lightbar_surface_normal_tests_in_block": false,
+    "t2_partial_front_alternatives_can_already_accept_current_complete_armor": true
+  },
+  "interpretation": "This exact detector-complete physical plate is70.411764deg, disproving70deg as a necessary physical condition for a complete accepted image observation in this archived simulation frame.70 remains inherited conservative predicted-association heuristic.90 is a planar front/back half-space test, not a proof of actual capsule visibility or image validity."
+}

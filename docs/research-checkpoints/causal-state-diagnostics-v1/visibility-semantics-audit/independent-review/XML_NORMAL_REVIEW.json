@@ -1,0 +1,68 @@
+{
+  "status": "PASS_ONE_FRAME_XML_NORMAL_AND_CURRENT_MEASUREMENT",
+  "exposure_ns": 2337500000,
+  "facing_degrees": 70.41176402817591,
+  "normal_world": [
+    -0.3829659106402881,
+    -0.8867636738047369,
+    0.25881904510252074
+  ],
+  "plate_center_world_m": [
+    3.3969163738493138,
+    -2.0386917803771754,
+    0.35
+  ],
+  "camera_center_world_m": [
+    0.24246084423410647,
+    -1.7794873056022207,
+    0.6946315214367842
+  ],
+  "dot_normal_toward_camera": 0.3352581384790605,
+  "two_luminous_cores": [
+    {
+      "local_endpoints": [
+        [
+          0.006,
+          -0.0675,
+          -0.02735
+        ],
+        [
+          0.006,
+          -0.0675,
+          0.02735
+        ]
+      ],
+      "positive_optical_depths_m": [
+        3.073102004408937,
+        3.07642057080854
+      ]
+    },
+    {
+      "local_endpoints": [
+        [
+          0.006,
+          0.0675,
+          -0.02735
+        ],
+        [
+          0.006,
+          0.0675,
+          0.02735
+        ]
+      ],
+      "positive_optical_depths_m": [
+        3.191844344807152,
+        3.1951629112067548
+      ]
+    }
+  ],
+  "matching_BLUE_nominal_RMS_px": 1.920653749044883,
+  "matching_BLUE_luminous_core_extrema_RMS_px": 1.9450495733860234,
+  "inference": "The hard 70 degree full-board threshold is not a necessary condition for this complete observed board. Angle-only source policy does not perform occlusion testing.",
+  "limits": [
+    "One archived simulation frame, not universal optical visibility or real camera calibration.",
+    "No conclusion that all 70-90 degree or back-facing detections are safe.",
+    "Ground truth pose and plate identity are offline diagnosis only.",
+    "Previously rejected registered rules remain rejected."
+  ]
+}

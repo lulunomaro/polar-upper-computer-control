@@ -1,0 +1,11 @@
+{
+  "status": "Prospective new rule pending independent design review, no implementation or outputs",
+  "files": {
+    "autoaim-observation-conditioned-visibility-v1/PROPOSED_CONTRACT.md": "fced205bbdeb170e5863a9c8850bbdb01e3c368cfb031444c632e5fc7cc781ab",
+    "autoaim-visibility-semantics-audit-v1/SOURCE_FREEZE.json": "722ae2ed7cec68d66ac1642723ad3df31d1c4a7b6a2c610100b721e1a2a43b1c",
+    "autoaim-adjacent-visibility-recovery-v1/SOURCE_FREEZE.json": "a497ddbe700f84554ce08ab4e5958a28c83b4c50942223e131fdef76f934d23f",
+    "autoaim-single-frame-nonlinear-analysis-v1/SOURCE_FREEZE.json": "28ea700d82ba4f811d1567da5ba03e4f1494863ebcf84bc291a12dcf20ab9ee5",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/projection_jacobian.hpp": "65083a47be74f1b9fb2205bd69e2c1d66bc6fe7497b8832d1a72d8f9ca6428e5"
+  }
+}
