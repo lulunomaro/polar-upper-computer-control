@@ -1,0 +1,9 @@
+{
+  "status": "Before implementation/output; complete numerical sign bound and confidence provenance clarification",
+  "files": {
+    "autoaim-observation-conditioned-visibility-v1/PROPOSED_CONTRACT_REV02.md": "d3982ba222e2f0c24473d34a4410debcc08e852988f4b5248d0117daaf1d6534",
+    "autoaim-observation-conditioned-visibility-v1/PROPOSAL_SEAL.json": "168f501fdc10cae69ce742d6e6b9b4740e526fcc8d4b1e37cd33508c63d0b8f2",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/armor_detection.cpp": "7928296d46394354ea500d962e0f749db225c7d55400554ac345ec366748a550",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/tracker.cpp": "2a70d1f9a252a2f1169a916b3da48b13a9058f7bc1e7f76e763bbc764ff66981"
+  }
+}

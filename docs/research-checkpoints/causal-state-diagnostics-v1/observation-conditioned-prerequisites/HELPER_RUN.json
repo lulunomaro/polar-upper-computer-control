@@ -1,0 +1,22 @@
+{
+  "compile": [
+    "/usr/bin/g++",
+    "-std=c++23",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-pedantic",
+    "-I/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/source",
+    "/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/test_visibility.cpp",
+    "-o",
+    "/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/test_visibility"
+  ],
+  "compile_elapsed_s": 1.4075344739976572,
+  "binary_sha256": "e3f65a6b3d1ece4b29410c7d9b94f68f5e4b8417b3c47f988229465bc9eaadb0",
+  "exit": 0,
+  "output_sha256": "478ef5deaa5b6ce10223005fd3a78461a24d901a9df0b642f30b2b2f2228f18d",
+  "read_config_sha256": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+  "read_threshold_decimal": 0.7,
+  "read_float32_threshold": 0.699999988079071
+}

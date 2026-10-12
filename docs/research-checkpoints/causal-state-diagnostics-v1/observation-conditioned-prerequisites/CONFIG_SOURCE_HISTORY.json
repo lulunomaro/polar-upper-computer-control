@@ -1,0 +1,7 @@
+{
+  "explanation": "CONFIG_IDENTITY source_files records the first geometry helper before adding unique two-bar support checks. Configuration value/hash unchanged. HELPER_SOURCE_SEAL is the actual pre-execution helper identity; IMPLEMENTATION_SEAL freezes current model source. Original prototype bytes preserved here, no hidden test/output rewrite.",
+  "preserved_mapping": {
+    "source/module/tracker/observation_visibility.hpp": "history/observation_visibility_before_support.hpp",
+    "test_visibility.cpp": "history/test_visibility_before_support.cpp"
+  }
+}

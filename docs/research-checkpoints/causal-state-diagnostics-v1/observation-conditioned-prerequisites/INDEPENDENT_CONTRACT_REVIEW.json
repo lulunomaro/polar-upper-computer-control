@@ -1,0 +1,19 @@
+{
+  "status": "DESIGN_PASS_FOR_PREREGISTERED_HELPER_AND_IDENTITY_CHECKS",
+  "seal_sha256": "9a29916c3ab87c3076dc58edbd5500c2064f783b2f1ec75836c100599cf042bb",
+  "checked": [
+    "Same original T2 transaction, scoring and whole-state fallback",
+    "ULP intervals use outward double rounding and determinant area units",
+    "Front half-space arithmetic sign bound distinct from pose uncertainty",
+    "Original projection Jacobian minimum depth is inclusive 0.1m",
+    "Detector sigmoid score and NMS threshold provenance, no probability calibration claim"
+  ],
+  "conditions_before_replay": [
+    "Original YAML threshold value and hash checked as runtime/replay identity prerequisite",
+    "Unique exact TL/TR/BR/BL to two accepted model lightbars",
+    "Independent full state/P isolation and original outputs identity",
+    "All preregistered synthetic negatives and T1 reversal protection",
+    "No original failed rule relabeling, no parameter retries"
+  ],
+  "qualification": "No implementation or performance result accepted at design review"
+}

@@ -1,0 +1,7 @@
+{
+  "status": "PASS_ORIGINAL_FROZEN_PACKET_REASSEMBLED",
+  "files": 73,
+  "large_chunked_files": 1,
+  "source_freeze_sha256": "38c85e9c6a2a75b28298f2b7df8d5f1d928a018bb21a259baaa3cf311db7074b",
+  "independent_fresh_directory_hash_comparison": true
+}

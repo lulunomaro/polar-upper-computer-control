@@ -1,0 +1,8 @@
+{
+  "reason": "Initial native link copied old command then wrongly replaced last argument, which was not -o output. Correct all output locations via index(-o)+1; no actor-source change. First candidate object retained, not recompiled.",
+  "initial_script_sha256": "3e9c4ff17e683fb2d50b9fdb7926ec072672cdd3d8906ae1bfc29a437de8f6f5",
+  "retained_candidate_object_sha256": "f9ade28965a62a5a4fa9302709246d565a65b27890d7d0e52c27e969cb6ce4d0",
+  "initial_failure": "candidate_native_link.log",
+  "corrected_fresh_build": "build_native.py",
+  "resume_existing_artifacts": "resume_build.py"
+}
