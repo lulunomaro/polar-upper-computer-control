@@ -1,0 +1,13 @@
+{
+  "scope": "One RobotModel TU, one-line eval only; fixed T3B numeric combination; two links reusing all other objects",
+  "compile_elapsed_s": 18.25626065900724,
+  "candidate_object_sha256": "187e402f2d350ec90720c32a6ea22eb1130c7dfd598f0bfda491df1653bf32b4",
+  "baseline_numeric_binary": {
+    "path": "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/bin/numeric_off",
+    "sha256": "37ccb783b53646aa351d24780953e921cea8f7c77485fa750e81c2dc9e6a9325"
+  },
+  "baseline_lifecycle_binary": {
+    "path": "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/bin/lifecycle_off",
+    "sha256": "387a04c2aca3644a2365b34260b2a7b9c3b9db526e477fe2e04d1b1334ba6ecf"
+  }
+}

@@ -1,0 +1,2 @@
+old_01=1.0000000000000004 old_10=1.0000000000000009 expected=1.0000000000000009 old_asym=4.4408920985006262e-16 fixed_asym=0
+PASS minimal 11x11 self-transpose alias counterexample; eval temporary fixes exact symmetry

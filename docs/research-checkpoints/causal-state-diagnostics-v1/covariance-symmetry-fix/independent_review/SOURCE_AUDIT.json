@@ -1,0 +1,7 @@
+{
+  "only_one_symmetry_assignment_changed": true,
+  "baseline_sha256": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+  "candidate_sha256": "5428253883afde4a9219b911add6669c88aad291e16d6139c69cfe18d38adcd7",
+  "build_input_hash_count": 52,
+  "reviewer_no_build_or_inference": true
+}
