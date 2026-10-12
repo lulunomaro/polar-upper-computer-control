@@ -1,0 +1,31 @@
+--- original_upstream_fixture.yaml
++++ 079a_T2_fixture.yaml
+@@ -41,7 +41,7 @@
+ tracker:
+   fallback_color: BLUE
+   timeout_seconds: 1.5
+-  image_margin: 50
++  image_margin: 10
+   robot:
+     noise_x: 1e-4
+     noise_y: 1e-4
+@@ -49,8 +49,8 @@
+     noise_vx: 2e-1
+     noise_vy: 2e-1
+     noise_vz: 1e-8
+-    noise_rotation_angle: 1e-3
+-    noise_rotation_speed: 1e-0
++    noise_rotation_angle: 1e-4
++    noise_rotation_speed: 2e-1
+     noise_observation: 40.0
+   outpost:
+     process_noise_xy: 1e-6
+@@ -70,7 +70,7 @@
+   publishable: true
+   drawable: true
+   enable_stream: true
+-  framerate: 60
++  framerate: 30
+   monitor_host: 127.0.0.1
+   monitor_port: '5000'
+   stream_type: RTP_H264

@@ -1,0 +1,10 @@
+{
+  "scope": "read-only fairness identity audit and minimum plan; no new actor or detector run",
+  "files": {
+    "FAIR_COMPARISON.md": "fd8bab9b9018700701a773c597baffcc68d6251a5571744590bd78a7c78de585",
+    "verify.log": "e5fbadc596788703ec47ee971f88fbdfc4549fc6a337dd2b7d5be4fac8947c08",
+    "INVENTORY.json": "0453a9f38f85bc6f324dbfe5adf58b12dca446472b03a57585817f91b0110cee",
+    "verify_inventory.py": "12218993fe6499844856f7ec5d73b342e6c65e1b548f91e98f1cc6522da86548",
+    "CONFIG_DIFF.patch": "1b64d0c20f3ff151936245088626022a536f58fbc4542ac13209283806660465"
+  }
+}

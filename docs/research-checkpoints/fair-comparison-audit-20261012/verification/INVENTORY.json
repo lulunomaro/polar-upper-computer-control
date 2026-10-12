@@ -1,0 +1,2730 @@
+{
+  "created_utc": "2026-10-12T19:46:34.631323+00:00",
+  "scope": "read-only hashes and saved stream inventory; no actor executions",
+  "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+  "checks": [
+    {
+      "group": "upstream_files",
+      "count": 204,
+      "all_match": true
+    },
+    {
+      "group": "candidate_files",
+      "count": 262,
+      "all_match": true
+    },
+    {
+      "name": "upstream_binary",
+      "all_match": true
+    },
+    {
+      "name": "upstream_executor_yaml",
+      "all_match": true
+    },
+    {
+      "name": "upstream_autoaim_config",
+      "all_match": true
+    },
+    {
+      "name": "upstream_model",
+      "all_match": true
+    },
+    {
+      "name": "candidate_binary",
+      "all_match": true
+    },
+    {
+      "name": "candidate_executor_yaml",
+      "all_match": true
+    },
+    {
+      "name": "candidate_autoaim_config",
+      "all_match": true
+    },
+    {
+      "name": "candidate_model",
+      "all_match": true
+    },
+    {
+      "name": "T2_formal_candidate",
+      "all_match": true
+    },
+    {
+      "name": "T2_formal_isolation",
+      "all_match": true
+    }
+  ],
+  "all_pass": true,
+  "identities": {
+    "upstream_files": [
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/.clang-format",
+        "sha256": "d9a2cc716786b9716b711d455615d5a615007333ef43366731c1bd993c897b25",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/.gitattributes",
+        "sha256": "a4408dbf1751948a8b038656ecf363e3273afec9058058b2fed0a220a1fce611",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/.github/workflows/gtest.yml",
+        "sha256": "ed336bc640e17bfeb6338d56864d4d55e50f39aa87758b3a49f4d78f860d0a95",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/.gitignore",
+        "sha256": "484e5bccfd17b3c2e992a17ba296207de9f5f4864f05739d9af71483e5dec45f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/AGENTS.md",
+        "sha256": "af52e01f56577dc4261dc98d945cd07592df0e690e1ce1048cb12b39c153f1c6",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/CMakeLists.txt",
+        "sha256": "5ad7f64576aaea6309d6719eb5f94b69e042a5f171334ba2410e0f3cc02f03ce",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/LICENSE",
+        "sha256": "d415250801c46571ba8bb11b1587b46ecb00ac60c826050a2ee6bd19f1bc3ca5",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/README.md",
+        "sha256": "97e99681d6f38c1c925de2f1d66ad644a35f704118f5d8bedb09583a69e53d73",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/config/config.yaml",
+        "sha256": "1e0bde96598a3dda7c6e3fb0409660ec20b5504367d8586e7e92feb6eb379c81",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/config/executor.yaml",
+        "sha256": "12e2e4cf0d7815a85f7a785cc43632c9d2bb2501372f758b37df9ab9f600c4c3",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/doc/rclcpp.md",
+        "sha256": "1e9a8bc4c140550fe6af574867c633855ce3b91401a8d471a42875cc6637e35a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/doc/streaming.md",
+        "sha256": "72c2b93a8d27ed0724ed1b076e8af7043d95fea3974b805301a9faf0450f50be",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/package.xml",
+        "sha256": "853d91d0dc889196e983c10f5368060f2f4f09b560832980a236278a5fee3940",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/plugins.xml",
+        "sha256": "dfe8d9dbfa8444e2443a8f2be548bb201eb45582fe1fdd9062a9a58b37e0c73e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/component.cpp",
+        "sha256": "e3da256dec5307fd3177648a19c0a58c2712312c195464ed2033de212635dce6",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/io/capturer/capturer.cpp",
+        "sha256": "3952b303f0af2bbfc94e64a5905c6eda00e00800a1b808f3866d5d3ba36802f1",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/io/capturer/hikcamera.hpp",
+        "sha256": "f412d53a827851dd523d3f480ba4fe55e5dbf86483744a4e99399b39c6ecd74b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/io/capturer/imu_snapshot_buffer.hpp",
+        "sha256": "c045e80e2be368cebad72cbf75069d3876b294143b053a9f084746a9fe71c697",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/io/capturer/linear_sync_model.hpp",
+        "sha256": "c7a8edf935d38d73f36ad11b4d3085e8a4cb276b789c7ebabd419f785d00ca3e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/io/recorder/player.cpp",
+        "sha256": "57a8b4a7422eb53a6881da41e00c00efda0e057d2584f377b1ae16c619c4c31e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/io/recorder/recorder.cpp",
+        "sha256": "fe0c95225c70605370e3eb7635f83c0b6d9aacab8759452edc6748e63060473f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/io/recorder/video_player.cpp",
+        "sha256": "79d1f1bdee58bf83fa8f3f244dfce2a2b774a8c5c860b2dbcdaf221106399640",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/auto_aim.cpp",
+        "sha256": "20639b056da09f9050bf71dbb7486285b8affc7c06200a5a0300328a597cb0c7",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/auto_aim.hpp",
+        "sha256": "c6fb9092dfa1a3b2957d371a6895fb303681c5ea94771ac02e14e8a5dacfda0a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/common.hpp",
+        "sha256": "faafd03961ebfdd063ec1840140178c01923e7f3e0e76da2ba4f91f3a4fea5c8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/detector.cpp",
+        "sha256": "254e40dd42f4ff9be986023572dec1a2a15f53fc73d069ecd770f890eefb653b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/detector.hpp",
+        "sha256": "870e5e64ee85c6daca00bc4d04151bd324cea9c2faa8075d291554eba25bb4be",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/feishu.hpp",
+        "sha256": "01ecdcad4f04580a812cd7b1cfe41f30b4aca8f79f0203022a6a67c52e0daee2",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/fire_control.cpp",
+        "sha256": "b150057a085b635ff75726e7a3b67dbf26499139ca53b83ae2ae940f4c25d668",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/fire_control.hpp",
+        "sha256": "b598723510de328072cde50fdbe1e9cbbeec00803dd2463fc58412bcd2838362",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/pose_estimator.cpp",
+        "sha256": "e688b450571953f4c3626f85bdac02e0b59c91526ca98229c6eb481a1835e850",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/pose_estimator.hpp",
+        "sha256": "29d499ec84f03e15e821c1aa91af3b1d7301caa9d235289b0b00a401b8e3a665",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/tracker.cpp",
+        "sha256": "2009178e999a0fc42b1f9c5f89e95479a7b311ae2c192495c5b233b19c475429",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/tracker.hpp",
+        "sha256": "3a7858b25a57a8ffdeefd367591a2acb1aacf8833aa08902205fba39736a90df",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/transform_tree.hpp",
+        "sha256": "dd96c01364c4de46dcb4b1a5731188f986ed55c9c80a2ae4b4edc41cbcfb279a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/visualization.cpp",
+        "sha256": "6400a17aa26c1de5ace62d6f7969425fd46a13e5d685863afbd2ce8e892a4e37",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/kernel/visualization.hpp",
+        "sha256": "0a97dce21b0eafde3798a8836ccc06aea4181c61a0ce2e10a320ad615a058dfe",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/debug/action_throttler.hpp",
+        "sha256": "f7c96cc9c9ace4fabd54f61cef563f1f4687192be10dd020066a6e64458f08a8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/debug/visualization/stream_context.cpp",
+        "sha256": "fc3fb89c8e831cb60ff0a1cdef1eabdb0a2d5190edf6a063404d7ebec2d275a3",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/debug/visualization/stream_context.hpp",
+        "sha256": "8d2ce6ac12893de05d5f3cd6fc1fb188bd5945c3be6bbd6bce169fbc0b58d28b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/debug/visualization/stream_session.cpp",
+        "sha256": "81a4637a19298f22cd72bdf2c49b1e38ebff8876d2dc19573a5147b8fd95dcd7",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/debug/visualization/stream_session.hpp",
+        "sha256": "2f185b882fc353b660e010a79964e5767a9d78ed6e646a695169211b624b94e7",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/adjacency_lightbar.cpp",
+        "sha256": "03b3777aea593aea78ddc1783ffcd19156e332ce127c6217dd98d1612df7bb27",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/adjacency_lightbar.hpp",
+        "sha256": "1ecd2bd19120fcf0609f7822da819610e28f851af7fd6b761fa9d8afd6896835",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/armor_detection.cpp",
+        "sha256": "2baa75548ae1236762348ff9b59cea670e73c563cadc9eb0276db8bb5fba2b49",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/armor_detection.hpp",
+        "sha256": "e23bc762b370fe889bc5af809c92701cd8b1db5c981090ceb802b0661eaea14f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/green_light.cpp",
+        "sha256": "0f8cb3686ec2ebb9c4a61227f7386b58c76b55976c114f93a250d34c988a2e14",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/green_light.hpp",
+        "sha256": "7046b0db7883fadacac224b51b088598f48b74395d2f01a56ef7551023a11630",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/lightbar.cpp",
+        "sha256": "611f059ffb68acf6410d5e59a2c1b90e38bd5c5397c0c008ee2c79fc8a44ec5c",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/lightbar.hpp",
+        "sha256": "b423a7ad75c3d720174023af454c5d8e7bd0c03e4171b998ef57085184b18846",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/models/shenzhen.hpp",
+        "sha256": "a4df0e24959f0ef81f862f10d5d3beff619ee875069e035f659edfe246704846",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/models/shenzhen_0526.hpp",
+        "sha256": "cbaa4e569e239f5d1014b0fb4ea185628573a96ca60411592498388659217ae8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/models/shenzhen_0708.hpp",
+        "sha256": "49c1c2eb1c40d5011bfc5e1d7a7014f23085007ae115a32b909d4ffae4a2b20e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/models/tongji_yolov5.hpp",
+        "sha256": "5b3b47540c92572456043ef14b5000026ede600cfddec280e916e520b65e5bb1",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/rune.cpp",
+        "sha256": "0d4efb096b01fe660ae7581b047432e6a1b35d0dec42ffc8125794a61fa69b55",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/detector/rune.hpp",
+        "sha256": "053ca677b7519503d87280a654999704b66d9f8ee4c46a5dafeac359bb0d89e5",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/fire_control/shoot_evaluator.cpp",
+        "sha256": "55d27dd29aa87aa14b664344e9891c44e70f9cecf683e709cca794dd566754c4",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/fire_control/shoot_evaluator.hpp",
+        "sha256": "27311bda538166675ffe2c4f2ce4958de28c45ec5ff7ceb57f27c871c603e130",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/fire_control/trajectory_solution.cpp",
+        "sha256": "404be0098c0fd80a0e6400746b7a89e0bc6ac9352aad5f616818d0497eb7d0fd",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/fire_control/trajectory_solution.hpp",
+        "sha256": "0b5e8bee43aa28b265950efc84077ac4d350697664e6445d838ab010d8ee701e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/perception/rotation_estimator.cpp",
+        "sha256": "9c200eb170338605e637ef975f4bd012abf15f906f2627d08e8b49966209b9e8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/perception/rotation_estimator.hpp",
+        "sha256": "9396857996194e6fe99ddfd9f761524fcd4e9541e39cdf39a76ec56308a28157",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/outpost.cpp",
+        "sha256": "eec936e996bb924080daf3c5a3a37921ecb63485c3bf5e54bb85c764605f43e6",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/outpost.hpp",
+        "sha256": "604b2b7cdb9e3bbeba7bfcbdc3f010456f9b1d246a051aedd298d7baab6997d4",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.cpp",
+        "sha256": "d59478a240b77cf5c293a74b38e6c13f2895a9a300a5d888958c96d843d4315f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.hpp",
+        "sha256": "6a1490e0380779b08c7530a96d88813b4973da02fd0b8e9b3808c08df5b8b05b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/rune.cpp",
+        "sha256": "fc5f37177652a4daf85a26f33f52c5bf2600a53fcf4224be8e53895e9de71f88",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/rune.hpp",
+        "sha256": "fc218675e17deabab6049ef725f279d4653be831782a5b6cb1437282afc8e892",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/rune_energy_fitter.cpp",
+        "sha256": "d0084477589671e12f9d7518c9d043cbda47c0e92cb5dfc8d105778688727260",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/rune_energy_fitter.hpp",
+        "sha256": "96f41309962e31aafad4acceedca69ae84d608531bc1a696b6f538e681f967c0",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/virtual_rune.cpp",
+        "sha256": "c3a1a6fc0cdc714736f342264713a35270bed8503c69d3b09615601cd6c506f8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/virtual_rune.hpp",
+        "sha256": "e10fca00b3755c89ce1f21e896e3edef16ee1b207ce9c0dd6703b2bd26c89452",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/trackable.hpp",
+        "sha256": "59b341a10d94d18588e2ad3d08c0d8c24f0d134f2c8d26c60dd4c4da5c760b74",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/acsii_art.hpp",
+        "sha256": "557084f31f983fcafdf1b95dbaca63b0400d7505ff9a9fda01328ee1447f9087",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/clock.hpp",
+        "sha256": "dfe05f6e1ad248624f20c062331fbda0ec1246c221efd9b78db1b62fff0a54f7",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/coroutine/channel.hpp",
+        "sha256": "396e07ea80a4a6a05680225f5c20f9a923aac8b567258aa73c66eee5cc002845",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/coroutine/common.hpp",
+        "sha256": "6644a6c97eff5d68a98c3404ec8774189f3a79a7a2770fcd6acced526adb224a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/coroutine/context.hpp",
+        "sha256": "e96aaaddf9c39bfa3aac15f0dae2333ae838a616c70bacbfe438301198ee5d4f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/csv/csv_reader.hpp",
+        "sha256": "3f7819d35f223499ca2cdb6062ed9c17fa4117d54cbcea1db4f6857f07e74ecd",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/details.hpp",
+        "sha256": "3fa3aa98139551c0d82e247e65979f59fe33af98e19cdd6b6bcad694f987d984",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/duck_type.hpp",
+        "sha256": "dda83aec088be03a318d5bd2a4009ebb44bfd74337a5ce0a5f58af5254ca8136",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/framerate.hpp",
+        "sha256": "14cfba687a042f87b7009fe8412c1a599c0719edbea4ae0944f0b0932a31ab42",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/drawable.cpp",
+        "sha256": "93e9ac712588a398d6c776497b07792dafd9437d7aefb94086b23f61c025bc10",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/drawable.hpp",
+        "sha256": "c8bca52fe6f585cb551d03b77d0bc5ed8b51010cec8b30a6a9b03993d17bae3d",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/image.hpp",
+        "sha256": "a980afda9e0461036ad1f1c5526e72f340d781afda4e6839c41de17e8f43df04",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/process.cpp",
+        "sha256": "86ab242b882e594a9160ea43e57142a2c7aa2218daf146e6c73aa11650f09155",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/process.hpp",
+        "sha256": "b468fb961d42db2494b3d7483ed72aee526104b97a41c110702fa4dc28458ac8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/recorder.cpp",
+        "sha256": "02dad4c70739c85f2d83dfc9a4e0875e9a6cf0e1f76acda5f3e64afafce00259",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/recorder.hpp",
+        "sha256": "6446d6ff2dbe5dcd33daa3ff72c1085c29b07ece9e6a8f7f2e086aa100fd4ab5",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/text.cpp",
+        "sha256": "bde6329457d681d779d567b7c963c2215dcbf3a24478292a8060aeaf7ac49d7d",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/image/text.hpp",
+        "sha256": "189d551238c350d348e85952ce5cab1e78480278ce49d4e1fe2963fe5fbdc89a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/logging/eigen.hpp",
+        "sha256": "60cd23a2e3a87236c402368c5b144c807cf1f1f3863e3801b0a0468b7a21b01f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/logging/printer.cpp",
+        "sha256": "9f627f46f4435e50b6aad76be13ec8121ebc36def01cd20d4566ae724e2ea7ca",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/logging/printer.hpp",
+        "sha256": "5b720c690d77969bba2dd4538225ad08c4a24b5d1d3c4a9c9f3731b59be94dc2",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/logging_util.hpp",
+        "sha256": "dfe94047e14222d71e098d3b051668ff6f216aef23859464c2063802e0e949be",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/angle.hpp",
+        "sha256": "dd884814591cc1a18b5096d5d5ae5bf724b7b7a10bc869fe00af11b3f7d8c35c",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/camera.cpp",
+        "sha256": "4336b6a40aeef3636b29be84776945a1ea684d8b435fdb2d2fc2f1a884e71189",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/camera.hpp",
+        "sha256": "40d5e489a6dc67f15c093976eda7b6f8421071d6edddcc0a2a999bb0b8d6cd7c",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/conversion.hpp",
+        "sha256": "29260407657ebb13368a9227718516657f426ea49c4145cb54a4d9a487fa2c55",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/corners_optimizor.cpp",
+        "sha256": "d99ca680eef70fdb8ead1511f53c432536a314ecb152b7721c46fbde8de26423",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/corners_optimizor.hpp",
+        "sha256": "f70113440dc4d19678dd344f60beee50ee51d4713fe9489edb470f7f03bed013",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/eigen.hpp",
+        "sha256": "d7212d9e37ade49ae366473e610775937b73ef351c4bedf1d148bf1a309b676f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/hungarian.hpp",
+        "sha256": "01590c586e190539b185028a27b02700e993fe72b77bcea4e54af288dc0cc227",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/kalman_filter/ekf.hpp",
+        "sha256": "655426d322c29eebdac3a2db88f12a548e83f19514ce86da45a1df75da4ad332",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/linear.hpp",
+        "sha256": "d8c6b6d233a9d8717033a1d93581c1a2ab120e6fb65ddc6296170165e33f05a0",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/mahalanobis.hpp",
+        "sha256": "8ab1d50f89b787ede6130f816762dcb0c17bae92ecf6831720a1056ef2f24c60",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/outpost.cpp",
+        "sha256": "dad0c025530db0f5f390a124a6131e568eb1fb51bf5ee1bb47b169a5540eaeb9",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/outpost.hpp",
+        "sha256": "07ea792e083dfb7ea31c7a83eeaae65b5783421a6f95d387f056a57261570458",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/reprojection.cpp",
+        "sha256": "7cc7d56d7fa074c2dd22085ce02b804da3def3e70e6660e37e6744fcd432274a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/reprojection.hpp",
+        "sha256": "44d9bbebd7bd4c19a681d86abd0d0bcfc0ddc23bddff96a789ae22b2f838ae6f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/robot.cpp",
+        "sha256": "9250060582a0215af94b2225b8efefaee05e889683a2e0471352eb4d7b31d75a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/robot.hpp",
+        "sha256": "36ae359153bdd969b224275a0334ef5db22500bfd8bb7ffdb8f8e11ef2558e4d",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/sigmoid.hpp",
+        "sha256": "261c15c9779f984f38ddfd20215db2cb7488148f84218190e3b7f08a46b19d4f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_armors.cpp",
+        "sha256": "f7261eba375c38976b6ebb370c46a7daab490a52a1659625254ea5063fd063d6",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_armors.hpp",
+        "sha256": "2abbe6391c7f40d2dea31b820330a6806601ac32b1331d9c3d22653262c767ed",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_pnp/outpost_distance_optimizer.cpp",
+        "sha256": "54c849ffae31b1b865127dee728dfa75b3d3593047e201cc2e78efe3ff112895",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_pnp/outpost_distance_optimizer.hpp",
+        "sha256": "81edb99f4ea92e0fc7cfa7ceeefc03f8aacfc7b6328c689b8bb62c1eaef14421",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_pnp/pnp_solution.cpp",
+        "sha256": "537f97231dfbaba8c1c51ddbee2b2d1bbf780c2735740d381018b34cfcb05934",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_pnp/pnp_solution.hpp",
+        "sha256": "f60da915e23d2d9b1d3945bf3f68a3dfd5f94fc8fd71d7aaf7d571b3381ce8bf",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_pnp/solve_pnp.hpp",
+        "sha256": "4e94eb61c2bd74ba1df6e82ffda8ba4eaeac8c9472e4e187781232ae8bdafd21",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_pnp/yaw_optimizer.cpp",
+        "sha256": "5e10097ba86c63d9f6ea6eec8cda615a9a817350777558fce7d66b5c5a010aeb",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/solve_pnp/yaw_optimizer.hpp",
+        "sha256": "d2ac3354822d125258f6e527966661c62ad7936a0c9fe34e787e488ba46639b8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/model/armor_detection.hpp",
+        "sha256": "8cd4446cb89ebc1164b0714cf40e2278f6160edd7ed97193aad01470222edb7d",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/model/common_model.hpp",
+        "sha256": "9c9533526afa903cdec1bfb166843c5e4b457b1f2b2e9442f632a392dc79ea0c",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/monostate.hpp",
+        "sha256": "5132f552344ff01a78fba8948b5879917b7705e07124779d06db6725b5e9993b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/panic.cpp",
+        "sha256": "30f161bf49d74d8cab54e78952e6ec87013413bcc11a0548ab81cabf51c76ada",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/panic.hpp",
+        "sha256": "8bb856540ec1827f1c7dd985cf8efe62da34d342e22d97541da8f9ae77461e2a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/pimpl.hpp",
+        "sha256": "9c7dd0569d2ee0a92dbf166392dc627a7d934f64285b055f5025810dd738f900",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/configuration.hpp",
+        "sha256": "eb5fc74e29b7888259bf7db1c5b6a6a5b9f19d053b9d27ad0714d00a1af82a4a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/node.cpp",
+        "sha256": "fc6e952bede1ee44a87473251b9564967f1fc3a647764f14409384e62bada542",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/node.details.hpp",
+        "sha256": "5b48ae9b2b91d3ed663e0bd269852585ebf3bd918580a009b7a3f2fa6e6aa50f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/node.hpp",
+        "sha256": "c5ca10aa4b7aae756020323f32f7b92a7811f2eda7a4b450b0f9e89df9c706f8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/param_adapter.hpp",
+        "sha256": "ad868ae48d98aa2092d30e6dcd999fcf5a730d4408f0d3b3f45fffb596e00847",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/parameters.cpp",
+        "sha256": "ece9030c96c53c9a326af453d1d76a80877f22b2977ce7e025d38dfe61c05f0c",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/parameters.hpp",
+        "sha256": "f4e8b4a04fea5aa6fb01f5068ed12fb2bba87112a4231b0b1c1c80000359cbe2",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/armor.cpp",
+        "sha256": "bc17bba744e9a913f3af3aa3fe2e4ca3130c2935cdfd16652e147f7b0e1d7ca2",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/armor.hpp",
+        "sha256": "7d0d6ef20561886a480ef436338e814162e8be5c04fb9f36add44a9d2acf375c",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/arrow.cpp",
+        "sha256": "a06c8e5ea09871625a0444c1b4acb656b1a9f334e8534d3452bd73c2a449bf5e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/arrow.hpp",
+        "sha256": "24f68bcbe715b377e406953b2f3035572dc4fd426c5c4fa09cbdb16674db788a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/lightbar.cpp",
+        "sha256": "9be262b78afdb1adcd238fddf1b7d604a02cccebb0afd6ea351a26030207e300",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/lightbar.hpp",
+        "sha256": "0e712f5101d009abd7fac60ee4a9980d8b56536c8be6fb12af97b13b4dba2fc1",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/movable.hpp",
+        "sha256": "5d720a58ebe2ab62f5b8d47cd1fd557cad4629192f2133baf4ca77e96c9c342b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/point.cpp",
+        "sha256": "6546684a570758cfa704b0043d2f3d6b9bbf37f6895583c7d7cf19d55311a3f0",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/point.hpp",
+        "sha256": "f227413dd82c5ea4e15bd6a8915e59e226c0c9722bd6853ea49b2fb2def04f7c",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/posture.cpp",
+        "sha256": "49e905a9b78e41a33cf930c23ab6e28f3f818b8c39e02eb022c4a6fd21f2f9ff",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/posture.hpp",
+        "sha256": "7f7300a5448523cf9ada0b1e6849848ed6378b0545242a74fe06d0364335e038",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/scalar.cpp",
+        "sha256": "1d75b5723bebdddb2881c7384d59a7fd768f7edaf15560ed65fbe200d9c8a994",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/scalar.hpp",
+        "sha256": "a558be96761d0e2fabe343ddea44075ce1465de11256ed72bff8900e831488dc",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/transform.cpp",
+        "sha256": "0a6a28cddc117813fb830bc4536fce8248a81e0eaf082ddbcca01c3a513c5f74",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/rclcpp/visual/transform.hpp",
+        "sha256": "057ee4bdc80ef4aa8cace7f3b03f2368433d4e465741fb8ecc10038234f642e9",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/repeat.hpp",
+        "sha256": "7eb2acc07f4fd8fa2123172a52b091a4f6d80418db9d7dc2ba11e2e5e761a04e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/robot/aimpoint.hpp",
+        "sha256": "bb161cc860c855f5e4d0a58f1c571a66eaeeea823a942edcf13f1284071dc43e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/robot/armor.hpp",
+        "sha256": "c0ece052246fddd0a74d040618c13a7a61f1426ce3cb51a19b1be038375241d6",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/robot/color.hpp",
+        "sha256": "1c3b5b4f82e396d394c0c61a921742b845e519e7911033dc268c2655542a5b34",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/robot/constant.hpp",
+        "sha256": "937fe7108f798199ea34e0ba978863ce7c923d601709bf973ce19e9e05a6348b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/robot/id.hpp",
+        "sha256": "179370284a913f24c178bfc1422e00b95d6f3dc1643674f79272836b429a406e",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/robot/priority.hpp",
+        "sha256": "89ec59f4fbb382d3169f4ddc911e81ac00c16d5aef2d047a76d600e401e11733",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/robot/rune.hpp",
+        "sha256": "3cbb968a3a3c465557b035d93cf092907a44599d8060ccc7ffa95dbdb62dfb72",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/serializable.hpp",
+        "sha256": "e17e7c49df2f6e293928dcfe8bdefbf4faa861942d98da03209f0274532d9119",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/service.hpp",
+        "sha256": "143011315bcb4057510ce184d99cc99b2fc29fb9f852263b4d1d67e3fe13ad81",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/shared/interprocess.hpp",
+        "sha256": "984803da02eaeea99cb9e8e385b497005bf75e006c89d7fb0f9846ba200a97c5",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/singleton/running.cpp",
+        "sha256": "edb0300d0f9b13f175fda23b8172973a1d8331cf5c9241cc0a6827187e3ce7d0",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/singleton/running.hpp",
+        "sha256": "14af820fb553837de73ba4dbdad3492c3331d198cc3b1bb021db4020571c1421",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/string.hpp",
+        "sha256": "92b846f8e425af0bad4e96e8b07a188accfca0e10b3aa42867237abac892f71f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/tf/static_tf.hpp",
+        "sha256": "100704f66d846db1b84ede5396ec563badb1e1adffe5e43b24619838ccab6ef3",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/thread/spsc_queue.hpp",
+        "sha256": "ae724502b65c07813b0f0b05388baf8e521dc7e99ca142aa4248fbc06d2e933a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/thread/workers.cpp",
+        "sha256": "f24d707d3aaf9a04ac41df7a27a2cd2b6a4fa37afc69aa07d4141a4a17dad7c8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/thread/workers.hpp",
+        "sha256": "4be7a76046f814561a5883463f5753151c0b7252127d048ad9788f65fa3beb4b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/time.hpp",
+        "sha256": "40265a1272466cbf21bac35cfada2e11f7ab9285bde095e5e6358479669c8ebc",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/times_limit.hpp",
+        "sha256": "bb9d5531c19f4feafdfc97120a5024f04255cf0f362e5a766d3d47ed78a06d02",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/yaml/eigen.hpp",
+        "sha256": "63440d10396debcff3c17ebf47f0cbf03798d9b9f0e50802d60ade2f5a710cc7",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/yaml/tf.hpp",
+        "sha256": "261525850e77e983c3b80989eab5695489c14fbe3476a76d0e47585fa818a85a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/CMakeLists.txt",
+        "sha256": "0cde0e9aa29abded9b759660f223a5b7fb8ebfe25040515e52393586e9bd8c9a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/asset.yml",
+        "sha256": "9fb5df8701291f29c71c7925f91e0f0f7a1c4f722522f08a887a8dc8d0893e47",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/assets_manager.hpp",
+        "sha256": "10b7233e9c402caa3c21cff8e42d4fdfc9eae11edd16d4173716e8177b3189a8",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/device_id.cpp",
+        "sha256": "ae865226280c4ee06fbc58824c4c226c2a106784e4c707e5d94128923febf9d3",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/download_assets.sh",
+        "sha256": "961d3d25f8383f9ba829c959e7c26fa79107bc1dffd32680b622a21dec7794c2",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/duck_type.cpp",
+        "sha256": "8dfa690f16b50c6a6be7e6a1b47bc1f641e1f2d42cc91f1db6982c453e7d0d29",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/interprocess.cpp",
+        "sha256": "83b1a11eb7320dadd926e8114c5e1f0885fffc76e055d041accc8b82b59c8f6f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/model_infer.cpp",
+        "sha256": "4706a3ba0dfc24b7c8ad2aec94c9f2dcd2833d3a4153c438ea6d9003764e2138",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/repeat.cpp",
+        "sha256": "75b3a9eb6079dd193bfd2d292b7ebe240a0cce98da53a7fe3de1e3f4b6fee88c",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/rune.cpp",
+        "sha256": "89ea0e1f4149b06dc35e0970acc0cb3850b7be6073be1299cbb6ff674006a698",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/serializable.cpp",
+        "sha256": "952804852c267f7f0e88c8ecde7e3790191a1904653c26da07b8c7a803f7ac49",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/serializable.yaml",
+        "sha256": "18a98b27ca8274757e6930dbb11e99542f7fefae95bbfa398cfbcccdfcf3647f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/solve_pnp.cpp",
+        "sha256": "69c739f4ddc9d8cd398756bac9b9c0b788a9724cd44675fa7a1f321fb9c89560",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/static_tf.cpp",
+        "sha256": "53f2caf12b5dfce028cdea63393c570911c8518983f6b91f872617920b4753ef",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/test/transform_communication.cpp",
+        "sha256": "09fda63d3e87f4e03d05a869afc287ae2f9bdb40f8d427b08460211c95704950",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/CMakeLists.txt",
+        "sha256": "242e45d7e2823008a39ef28747b659b0439d154cabd9075d39480153e2b143ea",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/hikcamera.cpp",
+        "sha256": "22c7775225a41aaabd14681e8ef4301eb3a285edfe0094663ead7a27db5ee95b",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/hikcamera_test.cpp",
+        "sha256": "fd6f4b8e7b9725c50148c278c38954cf3e435cf06e363d16910826ae459df7bf",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/ov_model_status.cpp",
+        "sha256": "28a04272e8e53bd5dacade5d29649bed0e828c8f272012dcdd8aa6869545af02",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/rotation_estimator.cpp",
+        "sha256": "e83df708576d9c11db668516c61bee8c20cab8c87183c1408458974ab622b8fe",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/see_outpost.cpp",
+        "sha256": "b72753c58eb06e998f38eb56d71de0f3e9830835eec3632040dcc1b5b3d209a7",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/test_outpost_ekf.cpp",
+        "sha256": "f5a0dca675a1e3f55d16f0afbd0902dfab3b885aecc39f6eb3061f6bb7e8f521",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/test_robot_ekf.cpp",
+        "sha256": "682cbbfd5ae360043d08b30b30b47765ddd3f6455f8354271f6210e7a87d1b46",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/util/snapshot.cpp",
+        "sha256": "3b0ce27f1e3b69cbc244f52ace9ca871a1f913adee945d53e7dbd90437d7f98a",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/util/snapshot.hpp",
+        "sha256": "9064b4ccc3322e27b8c4ad4c2937b310adb78e28de0cf41ef5d1ecb4272767b5",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/util/terminal.cpp",
+        "sha256": "0d571fcff3ac4b62d87da0c978f47e317fdc121cb77357a729cf5597f0d3fa88",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/util/terminal.hpp",
+        "sha256": "e479b644936eef43c8da47f0b154355724dbddbf4e15e4e2f19a3db2f17b74a2",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/cxx/visualization.cpp",
+        "sha256": "26efd36bf2c9412fa865edf70165e8c46998ca22930f3588ab26856a546818f5",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/install-server.sh",
+        "sha256": "ac8704b276fede1b44599b6239f73216ab5d6527ddb87ff0872974cd6ded1b11",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/res/mediamtx.yml",
+        "sha256": "fb3bf858981b8cfb13c935d6531f6e5496a1ca5709f18fda5b4e2c7c2b56ba89",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/res/playing.html",
+        "sha256": "cbe0a641aa54e081d9aa053f6d5bb88578961f60dfc1e40702c55e3decf7b20f",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/tool/res/start-streamer",
+        "sha256": "9892c20913741a2bf187492d777c9eb18c4a99cf63cbbcbe876df9b6523dc57d",
+        "sha256_matches": true,
+        "git_blob_matches": true
+      }
+    ],
+    "candidate_files": [
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/.clang-format",
+        "sha256": "d9a2cc716786b9716b711d455615d5a615007333ef43366731c1bd993c897b25",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/.gitattributes",
+        "sha256": "18550145e73be9f1aec1fb36157337f311a04d9fef18c30c489c9fb1f26a2429",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/.github/workflows/gtest.yml",
+        "sha256": "ed336bc640e17bfeb6338d56864d4d55e50f39aa87758b3a49f4d78f860d0a95",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/.gitignore",
+        "sha256": "484e5bccfd17b3c2e992a17ba296207de9f5f4864f05739d9af71483e5dec45f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/AGENTS.md",
+        "sha256": "af52e01f56577dc4261dc98d945cd07592df0e690e1ce1048cb12b39c153f1c6",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/CMakeLists.txt",
+        "sha256": "5ad7f64576aaea6309d6719eb5f94b69e042a5f171334ba2410e0f3cc02f03ce",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/LICENSE",
+        "sha256": "d415250801c46571ba8bb11b1587b46ecb00ac60c826050a2ee6bd19f1bc3ca5",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/README.md",
+        "sha256": "97e99681d6f38c1c925de2f1d66ad644a35f704118f5d8bedb09583a69e53d73",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/config/config.yaml",
+        "sha256": "ba98dcdff57cc79758f5b4c52aae8e3750b657daedad2067e6ac0ab57506d3e9",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/config/executor.yaml",
+        "sha256": "12e2e4cf0d7815a85f7a785cc43632c9d2bb2501372f758b37df9ab9f600c4c3",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/capturer-exposure-midpoint.md",
+        "sha256": "889ed2e85c4aee261b0d011ae665c93f25c383f754d14ab6d27c1d608987758c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/center-waiting-pitch-delivery.md",
+        "sha256": "1b6a28b679ed0c8a1f0c0c62faf50527dfd6df0a1075cc97ba86c87b6fa36722",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/config-integration-review.md",
+        "sha256": "35fc74c2a6ee7855f70f971ff4d68624d01897e0ab840599a10427597db580e4",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/control-output-safety.md",
+        "sha256": "2cc3a5d5cfe40c92899c02bc8965b46df33634460272f8d5722409c431e9fd96",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/cpu-cost-check.md",
+        "sha256": "6729ef69439597167c04fe0c2f7d3eac4fcb60bd94036bf6ed2af2464b6d5110",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/degraded-center-interception.md",
+        "sha256": "9dc6bb81fdc5827c691e47a0726ca3e6706087bb23cd60179afe9f0510f8df72",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/measured-ray-review.md",
+        "sha256": "a130aab2dcf46e1ea63181e754e86e379ea2dac910f18688400f72d692188ec8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/model-observation-contract-matrix.md",
+        "sha256": "b08320effef8e91949f1741410513812d3615d97a96764a393ea3905f73b42b6",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/muzzle-origin-branch-consistency.md",
+        "sha256": "fe194d4adf7934ffa26f593e1851559e7b0e0e80075373442f18aacf491a38b2",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/observation-ordering-proposal.md",
+        "sha256": "f6449f842d06b65d2135ce6c64c86ba205571ade04dd0135d5f40674309de1d0",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/outpost-correction-result-contract.md",
+        "sha256": "e4595a7e22de56f2bf4f36dd007c88de1dee6ee64e5b67e550c91778099cadb6",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/rclcpp.md",
+        "sha256": "1e9a8bc4c140550fe6af574867c633855ce3b91401a8d471a42875cc6637e35a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/robot-correction-result-contract.md",
+        "sha256": "00f69e2b20bfb016ea64a9ff6b7d9b21ea3acd4bb5afae04a08e410ca03809c9",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/streaming.md",
+        "sha256": "72c2b93a8d27ed0724ed1b076e8af7043d95fea3974b805301a9faf0450f50be",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/tracker-continuity-regression.md",
+        "sha256": "fad2bcffc4141e3356218c2c1d7dba4149da3b84f5b8b28093cca77483d6be11",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/doc/tracker_projection_readiness.md",
+        "sha256": "611637db528f8ac86d83bd3030a147abffbf7d96eae911a1cdc40eba9c7afb1e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/package.xml",
+        "sha256": "853d91d0dc889196e983c10f5368060f2f4f09b560832980a236278a5fee3940",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/plugins.xml",
+        "sha256": "dfe8d9dbfa8444e2443a8f2be548bb201eb45582fe1fdd9062a9a58b37e0c73e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/component.cpp",
+        "sha256": "8fe4c7858605826962fd9227d8b13b5e9c2687defda29ef0ca640d36335aa3c4",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/io/capturer/capturer.cpp",
+        "sha256": "60609058b18502fdfc5b725dcbf6de010b88be6210533ccb0fd9bce505357845",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/io/capturer/hikcamera.hpp",
+        "sha256": "f412d53a827851dd523d3f480ba4fe55e5dbf86483744a4e99399b39c6ecd74b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/io/capturer/imu_snapshot_buffer.hpp",
+        "sha256": "c045e80e2be368cebad72cbf75069d3876b294143b053a9f084746a9fe71c697",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/io/capturer/linear_sync_model.hpp",
+        "sha256": "c7a8edf935d38d73f36ad11b4d3085e8a4cb276b789c7ebabd419f785d00ca3e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/io/recorder/player.cpp",
+        "sha256": "57a8b4a7422eb53a6881da41e00c00efda0e057d2584f377b1ae16c619c4c31e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/io/recorder/recorder.cpp",
+        "sha256": "fe0c95225c70605370e3eb7635f83c0b6d9aacab8759452edc6748e63060473f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/io/recorder/video_player.cpp",
+        "sha256": "79d1f1bdee58bf83fa8f3f244dfce2a2b774a8c5c860b2dbcdaf221106399640",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/auto_aim.cpp",
+        "sha256": "c93caa465d4442cf3366d574069f33e29dd86b5a700651a3ce502cb204a66982",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/auto_aim.hpp",
+        "sha256": "ce1064ca3abbdda6005242139b312b64ba9efa2f9ea2e4fdf6d66eb8b0f0c97e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/command_safety.hpp",
+        "sha256": "04e99c83ec3b98f93d9f407493df797f02f521874a91677138cae156bd8348fc",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/common.hpp",
+        "sha256": "faafd03961ebfdd063ec1840140178c01923e7f3e0e76da2ba4f91f3a4fea5c8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/detector.cpp",
+        "sha256": "254e40dd42f4ff9be986023572dec1a2a15f53fc73d069ecd770f890eefb653b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/detector.hpp",
+        "sha256": "870e5e64ee85c6daca00bc4d04151bd324cea9c2faa8075d291554eba25bb4be",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/feishu.hpp",
+        "sha256": "01ecdcad4f04580a812cd7b1cfe41f30b4aca8f79f0203022a6a67c52e0daee2",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/fire_control.cpp",
+        "sha256": "503e3539b08a07835dd9d41294e9ff760a8717bdd411deac38a19a8af5b89265",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/fire_control.hpp",
+        "sha256": "155c5dec84b95ccfec87ac7fbf6de9ebb20f42d6929075382d2dfe3850df8700",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/observation_events.hpp",
+        "sha256": "0f1f4bdfe24e49d1af8af4fa4a9e766d3267b360c950b852e35ccaa94b1228fd",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/pose_estimator.cpp",
+        "sha256": "e688b450571953f4c3626f85bdac02e0b59c91526ca98229c6eb481a1835e850",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/pose_estimator.hpp",
+        "sha256": "29d499ec84f03e15e821c1aa91af3b1d7301caa9d235289b0b00a401b8e3a665",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/tracker.cpp",
+        "sha256": "2a70d1f9a252a2f1169a916b3da48b13a9058f7bc1e7f76e763bbc764ff66981",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/tracker.hpp",
+        "sha256": "1774c7ed5a6275243e5a313d9f526864cf8e3569e50a80db2162fc37345d3bc9",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/transform_tree.hpp",
+        "sha256": "dd96c01364c4de46dcb4b1a5731188f986ed55c9c80a2ae4b4edc41cbcfb279a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/visualization.cpp",
+        "sha256": "c7cd0cdc2247bcca6c7449ee4e96f660106f913892bb86b64e3f2403e6106ad3",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/visualization.hpp",
+        "sha256": "92847d52a1be40c8bd8735ca10e3e8eefb07168a614ecb3f5dae939b71820d9b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/debug/action_throttler.hpp",
+        "sha256": "f7c96cc9c9ace4fabd54f61cef563f1f4687192be10dd020066a6e64458f08a8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/debug/visualization/stream_context.cpp",
+        "sha256": "fc3fb89c8e831cb60ff0a1cdef1eabdb0a2d5190edf6a063404d7ebec2d275a3",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/debug/visualization/stream_context.hpp",
+        "sha256": "8d2ce6ac12893de05d5f3cd6fc1fb188bd5945c3be6bbd6bce169fbc0b58d28b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/debug/visualization/stream_pause.hpp",
+        "sha256": "b09db6127ad2f1c0f88cac974af3202e96a5bece25b17fc0dca1a801e828b26a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/debug/visualization/stream_session.cpp",
+        "sha256": "559870b577b6bbd5ae87a10f34f77d20f21a996b47d2ba12acdb1993a324947c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/debug/visualization/stream_session.hpp",
+        "sha256": "2f185b882fc353b660e010a79964e5767a9d78ed6e646a695169211b624b94e7",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/adjacency_lightbar.cpp",
+        "sha256": "03b3777aea593aea78ddc1783ffcd19156e332ce127c6217dd98d1612df7bb27",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/adjacency_lightbar.hpp",
+        "sha256": "1ecd2bd19120fcf0609f7822da819610e28f851af7fd6b761fa9d8afd6896835",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/armor_detection.cpp",
+        "sha256": "7928296d46394354ea500d962e0f749db225c7d55400554ac345ec366748a550",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/armor_detection.hpp",
+        "sha256": "e23bc762b370fe889bc5af809c92701cd8b1db5c981090ceb802b0661eaea14f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/green_light.cpp",
+        "sha256": "0f8cb3686ec2ebb9c4a61227f7386b58c76b55976c114f93a250d34c988a2e14",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/green_light.hpp",
+        "sha256": "7046b0db7883fadacac224b51b088598f48b74395d2f01a56ef7551023a11630",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/lightbar.cpp",
+        "sha256": "611f059ffb68acf6410d5e59a2c1b90e38bd5c5397c0c008ee2c79fc8a44ec5c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/lightbar.hpp",
+        "sha256": "b423a7ad75c3d720174023af454c5d8e7bd0c03e4171b998ef57085184b18846",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/models/shenzhen.hpp",
+        "sha256": "a4df0e24959f0ef81f862f10d5d3beff619ee875069e035f659edfe246704846",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/models/shenzhen_0526.hpp",
+        "sha256": "cbaa4e569e239f5d1014b0fb4ea185628573a96ca60411592498388659217ae8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/models/shenzhen_0708.hpp",
+        "sha256": "49c1c2eb1c40d5011bfc5e1d7a7014f23085007ae115a32b909d4ffae4a2b20e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/models/tongji_yolov5.hpp",
+        "sha256": "5b3b47540c92572456043ef14b5000026ede600cfddec280e916e520b65e5bb1",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/rune.cpp",
+        "sha256": "0d4efb096b01fe660ae7581b047432e6a1b35d0dec42ffc8125794a61fa69b55",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/rune.hpp",
+        "sha256": "053ca677b7519503d87280a654999704b66d9f8ee4c46a5dafeac359bb0d89e5",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/fire_control/center_intercept.hpp",
+        "sha256": "93a0e02c15cef7bfbb91aa983802c216e50a852c97e47ea2cab8ff83122ef239",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/fire_control/shoot_evaluator.cpp",
+        "sha256": "55d27dd29aa87aa14b664344e9891c44e70f9cecf683e709cca794dd566754c4",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/fire_control/shoot_evaluator.hpp",
+        "sha256": "27311bda538166675ffe2c4f2ce4958de28c45ec5ff7ceb57f27c871c603e130",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/fire_control/trajectory_solution.cpp",
+        "sha256": "4f659f832fc094d3ff6a69427545000eda0ad5fb2e6201ab5d0acfb1286e0b7a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/fire_control/trajectory_solution.hpp",
+        "sha256": "c62d9eb8298a482f2d0fa2c82d4e1fedb2240072af5cb07b82603e332bb5ee0a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/perception/rotation_estimator.cpp",
+        "sha256": "9c200eb170338605e637ef975f4bd012abf15f906f2627d08e8b49966209b9e8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/perception/rotation_estimator.hpp",
+        "sha256": "9396857996194e6fe99ddfd9f761524fcd4e9541e39cdf39a76ec56308a28157",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/outpost.cpp",
+        "sha256": "58ebd7325935773219eb00acc9d0a9acc1a8a2986c386fb29627f5c2ef630956",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/outpost.hpp",
+        "sha256": "061a63a0f65b7d1893c37d13bcd024ea993963ef52b0864a7a205bb6518365ab",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/robot.cpp",
+        "sha256": "c0595484f6a89f1782be66a0b3e6acac29d56684b307355b5cca942dd5f692e3",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/robot.hpp",
+        "sha256": "bef7db80c23bf973f865e4717bcc9220c3ca01f1c5a8b0f671b8d5ff049bc87a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/rune.cpp",
+        "sha256": "fc5f37177652a4daf85a26f33f52c5bf2600a53fcf4224be8e53895e9de71f88",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/rune.hpp",
+        "sha256": "fc218675e17deabab6049ef725f279d4653be831782a5b6cb1437282afc8e892",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/rune_energy_fitter.cpp",
+        "sha256": "d0084477589671e12f9d7518c9d043cbda47c0e92cb5dfc8d105778688727260",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/rune_energy_fitter.hpp",
+        "sha256": "96f41309962e31aafad4acceedca69ae84d608531bc1a696b6f538e681f967c0",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/virtual_rune.cpp",
+        "sha256": "c3a1a6fc0cdc714736f342264713a35270bed8503c69d3b09615601cd6c506f8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/virtual_rune.hpp",
+        "sha256": "e10fca00b3755c89ce1f21e896e3edef16ee1b207ce9c0dd6703b2bd26c89452",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/observation_consistency.hpp",
+        "sha256": "236d9013637570614c285e54229d6b690ffd1efe6223c353b37f13ddab986834",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/observation_guard.hpp",
+        "sha256": "98449bf809c8310ba7809da2dbb7f5901f914d2a541c9836809536c6ddea0ae7",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/trackable.hpp",
+        "sha256": "59b341a10d94d18588e2ad3d08c0d8c24f0d134f2c8d26c60dd4c4da5c760b74",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/acsii_art.hpp",
+        "sha256": "557084f31f983fcafdf1b95dbaca63b0400d7505ff9a9fda01328ee1447f9087",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/clock.hpp",
+        "sha256": "dfe05f6e1ad248624f20c062331fbda0ec1246c221efd9b78db1b62fff0a54f7",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/coroutine/channel.hpp",
+        "sha256": "396e07ea80a4a6a05680225f5c20f9a923aac8b567258aa73c66eee5cc002845",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/coroutine/common.hpp",
+        "sha256": "6644a6c97eff5d68a98c3404ec8774189f3a79a7a2770fcd6acced526adb224a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/coroutine/context.hpp",
+        "sha256": "e96aaaddf9c39bfa3aac15f0dae2333ae838a616c70bacbfe438301198ee5d4f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/csv/csv_reader.hpp",
+        "sha256": "3f7819d35f223499ca2cdb6062ed9c17fa4117d54cbcea1db4f6857f07e74ecd",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/details.hpp",
+        "sha256": "3fa3aa98139551c0d82e247e65979f59fe33af98e19cdd6b6bcad694f987d984",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/duck_type.hpp",
+        "sha256": "dda83aec088be03a318d5bd2a4009ebb44bfd74337a5ce0a5f58af5254ca8136",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/framerate.hpp",
+        "sha256": "14cfba687a042f87b7009fe8412c1a599c0719edbea4ae0944f0b0932a31ab42",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/drawable.cpp",
+        "sha256": "93e9ac712588a398d6c776497b07792dafd9437d7aefb94086b23f61c025bc10",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/drawable.hpp",
+        "sha256": "c8bca52fe6f585cb551d03b77d0bc5ed8b51010cec8b30a6a9b03993d17bae3d",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/image.hpp",
+        "sha256": "a980afda9e0461036ad1f1c5526e72f340d781afda4e6839c41de17e8f43df04",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/process.cpp",
+        "sha256": "86ab242b882e594a9160ea43e57142a2c7aa2218daf146e6c73aa11650f09155",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/process.hpp",
+        "sha256": "b468fb961d42db2494b3d7483ed72aee526104b97a41c110702fa4dc28458ac8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/recorder.cpp",
+        "sha256": "02dad4c70739c85f2d83dfc9a4e0875e9a6cf0e1f76acda5f3e64afafce00259",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/recorder.hpp",
+        "sha256": "6446d6ff2dbe5dcd33daa3ff72c1085c29b07ece9e6a8f7f2e086aa100fd4ab5",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/text.cpp",
+        "sha256": "bde6329457d681d779d567b7c963c2215dcbf3a24478292a8060aeaf7ac49d7d",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/image/text.hpp",
+        "sha256": "189d551238c350d348e85952ce5cab1e78480278ce49d4e1fe2963fe5fbdc89a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/logging/eigen.hpp",
+        "sha256": "60cd23a2e3a87236c402368c5b144c807cf1f1f3863e3801b0a0468b7a21b01f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/logging/printer.cpp",
+        "sha256": "9f627f46f4435e50b6aad76be13ec8121ebc36def01cd20d4566ae724e2ea7ca",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/logging/printer.hpp",
+        "sha256": "5b720c690d77969bba2dd4538225ad08c4a24b5d1d3c4a9c9f3731b59be94dc2",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/logging_util.hpp",
+        "sha256": "dfe94047e14222d71e098d3b051668ff6f216aef23859464c2063802e0e949be",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/angle.hpp",
+        "sha256": "dd884814591cc1a18b5096d5d5ae5bf724b7b7a10bc869fe00af11b3f7d8c35c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/camera.cpp",
+        "sha256": "4336b6a40aeef3636b29be84776945a1ea684d8b435fdb2d2fc2f1a884e71189",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/camera.hpp",
+        "sha256": "40d5e489a6dc67f15c093976eda7b6f8421071d6edddcc0a2a999bb0b8d6cd7c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/conversion.hpp",
+        "sha256": "29260407657ebb13368a9227718516657f426ea49c4145cb54a4d9a487fa2c55",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/corners_optimizor.cpp",
+        "sha256": "d99ca680eef70fdb8ead1511f53c432536a314ecb152b7721c46fbde8de26423",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/corners_optimizor.hpp",
+        "sha256": "f70113440dc4d19678dd344f60beee50ee51d4713fe9489edb470f7f03bed013",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/eigen.hpp",
+        "sha256": "d7212d9e37ade49ae366473e610775937b73ef351c4bedf1d148bf1a309b676f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/hungarian.hpp",
+        "sha256": "01590c586e190539b185028a27b02700e993fe72b77bcea4e54af288dc0cc227",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/kalman_filter/ekf.hpp",
+        "sha256": "655426d322c29eebdac3a2db88f12a548e83f19514ce86da45a1df75da4ad332",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp",
+        "sha256": "d8c6b6d233a9d8717033a1d93581c1a2ab120e6fb65ddc6296170165e33f05a0",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/mahalanobis.hpp",
+        "sha256": "8ab1d50f89b787ede6130f816762dcb0c17bae92ecf6831720a1056ef2f24c60",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/outpost.cpp",
+        "sha256": "dad0c025530db0f5f390a124a6131e568eb1fb51bf5ee1bb47b169a5540eaeb9",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/outpost.hpp",
+        "sha256": "07ea792e083dfb7ea31c7a83eeaae65b5783421a6f95d387f056a57261570458",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/projection_jacobian.hpp",
+        "sha256": "65083a47be74f1b9fb2205bd69e2c1d66bc6fe7497b8832d1a72d8f9ca6428e5",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/reprojection.cpp",
+        "sha256": "7cc7d56d7fa074c2dd22085ce02b804da3def3e70e6660e37e6744fcd432274a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/reprojection.hpp",
+        "sha256": "44d9bbebd7bd4c19a681d86abd0d0bcfc0ddc23bddff96a789ae22b2f838ae6f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/robot.cpp",
+        "sha256": "9250060582a0215af94b2225b8efefaee05e889683a2e0471352eb4d7b31d75a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/robot.hpp",
+        "sha256": "36ae359153bdd969b224275a0334ef5db22500bfd8bb7ffdb8f8e11ef2558e4d",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/sigmoid.hpp",
+        "sha256": "261c15c9779f984f38ddfd20215db2cb7488148f84218190e3b7f08a46b19d4f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_armors.cpp",
+        "sha256": "f7261eba375c38976b6ebb370c46a7daab490a52a1659625254ea5063fd063d6",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_armors.hpp",
+        "sha256": "2abbe6391c7f40d2dea31b820330a6806601ac32b1331d9c3d22653262c767ed",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/outpost_distance_optimizer.cpp",
+        "sha256": "54c849ffae31b1b865127dee728dfa75b3d3593047e201cc2e78efe3ff112895",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/outpost_distance_optimizer.hpp",
+        "sha256": "81edb99f4ea92e0fc7cfa7ceeefc03f8aacfc7b6328c689b8bb62c1eaef14421",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/pnp_solution.cpp",
+        "sha256": "537f97231dfbaba8c1c51ddbee2b2d1bbf780c2735740d381018b34cfcb05934",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/pnp_solution.hpp",
+        "sha256": "f60da915e23d2d9b1d3945bf3f68a3dfd5f94fc8fd71d7aaf7d571b3381ce8bf",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/solve_pnp.hpp",
+        "sha256": "4e94eb61c2bd74ba1df6e82ffda8ba4eaeac8c9472e4e187781232ae8bdafd21",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/yaw_optimizer.cpp",
+        "sha256": "5e10097ba86c63d9f6ea6eec8cda615a9a817350777558fce7d66b5c5a010aeb",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/yaw_optimizer.hpp",
+        "sha256": "d2ac3354822d125258f6e527966661c62ad7936a0c9fe34e787e488ba46639b8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/model/armor_detection.hpp",
+        "sha256": "8cd4446cb89ebc1164b0714cf40e2278f6160edd7ed97193aad01470222edb7d",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/model/common_model.hpp",
+        "sha256": "9c9533526afa903cdec1bfb166843c5e4b457b1f2b2e9442f632a392dc79ea0c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/monostate.hpp",
+        "sha256": "5132f552344ff01a78fba8948b5879917b7705e07124779d06db6725b5e9993b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/panic.cpp",
+        "sha256": "30f161bf49d74d8cab54e78952e6ec87013413bcc11a0548ab81cabf51c76ada",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/panic.hpp",
+        "sha256": "8bb856540ec1827f1c7dd985cf8efe62da34d342e22d97541da8f9ae77461e2a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/pimpl.hpp",
+        "sha256": "9c7dd0569d2ee0a92dbf166392dc627a7d934f64285b055f5025810dd738f900",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/configuration.hpp",
+        "sha256": "eb5fc74e29b7888259bf7db1c5b6a6a5b9f19d053b9d27ad0714d00a1af82a4a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/node.cpp",
+        "sha256": "fc6e952bede1ee44a87473251b9564967f1fc3a647764f14409384e62bada542",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/node.details.hpp",
+        "sha256": "5b48ae9b2b91d3ed663e0bd269852585ebf3bd918580a009b7a3f2fa6e6aa50f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/node.hpp",
+        "sha256": "c5ca10aa4b7aae756020323f32f7b92a7811f2eda7a4b450b0f9e89df9c706f8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/param_adapter.hpp",
+        "sha256": "ad868ae48d98aa2092d30e6dcd999fcf5a730d4408f0d3b3f45fffb596e00847",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/parameters.cpp",
+        "sha256": "ece9030c96c53c9a326af453d1d76a80877f22b2977ce7e025d38dfe61c05f0c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/parameters.hpp",
+        "sha256": "f4e8b4a04fea5aa6fb01f5068ed12fb2bba87112a4231b0b1c1c80000359cbe2",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/armor.cpp",
+        "sha256": "bc17bba744e9a913f3af3aa3fe2e4ca3130c2935cdfd16652e147f7b0e1d7ca2",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/armor.hpp",
+        "sha256": "7d0d6ef20561886a480ef436338e814162e8be5c04fb9f36add44a9d2acf375c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/arrow.cpp",
+        "sha256": "a06c8e5ea09871625a0444c1b4acb656b1a9f334e8534d3452bd73c2a449bf5e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/arrow.hpp",
+        "sha256": "24f68bcbe715b377e406953b2f3035572dc4fd426c5c4fa09cbdb16674db788a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/lightbar.cpp",
+        "sha256": "9be262b78afdb1adcd238fddf1b7d604a02cccebb0afd6ea351a26030207e300",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/lightbar.hpp",
+        "sha256": "0e712f5101d009abd7fac60ee4a9980d8b56536c8be6fb12af97b13b4dba2fc1",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/movable.hpp",
+        "sha256": "5d720a58ebe2ab62f5b8d47cd1fd557cad4629192f2133baf4ca77e96c9c342b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/point.cpp",
+        "sha256": "6546684a570758cfa704b0043d2f3d6b9bbf37f6895583c7d7cf19d55311a3f0",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/point.hpp",
+        "sha256": "f227413dd82c5ea4e15bd6a8915e59e226c0c9722bd6853ea49b2fb2def04f7c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/posture.cpp",
+        "sha256": "49e905a9b78e41a33cf930c23ab6e28f3f818b8c39e02eb022c4a6fd21f2f9ff",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/posture.hpp",
+        "sha256": "7f7300a5448523cf9ada0b1e6849848ed6378b0545242a74fe06d0364335e038",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/scalar.cpp",
+        "sha256": "1d75b5723bebdddb2881c7384d59a7fd768f7edaf15560ed65fbe200d9c8a994",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/scalar.hpp",
+        "sha256": "a558be96761d0e2fabe343ddea44075ce1465de11256ed72bff8900e831488dc",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/transform.cpp",
+        "sha256": "0a6a28cddc117813fb830bc4536fce8248a81e0eaf082ddbcca01c3a513c5f74",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/rclcpp/visual/transform.hpp",
+        "sha256": "057ee4bdc80ef4aa8cace7f3b03f2368433d4e465741fb8ecc10038234f642e9",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/repeat.hpp",
+        "sha256": "7eb2acc07f4fd8fa2123172a52b091a4f6d80418db9d7dc2ba11e2e5e761a04e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/aimpoint.hpp",
+        "sha256": "bb161cc860c855f5e4d0a58f1c571a66eaeeea823a942edcf13f1284071dc43e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/armor.hpp",
+        "sha256": "c0ece052246fddd0a74d040618c13a7a61f1426ce3cb51a19b1be038375241d6",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/color.hpp",
+        "sha256": "1c3b5b4f82e396d394c0c61a921742b845e519e7911033dc268c2655542a5b34",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/constant.hpp",
+        "sha256": "937fe7108f798199ea34e0ba978863ce7c923d601709bf973ce19e9e05a6348b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/id.hpp",
+        "sha256": "179370284a913f24c178bfc1422e00b95d6f3dc1643674f79272836b429a406e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/priority.hpp",
+        "sha256": "89ec59f4fbb382d3169f4ddc911e81ac00c16d5aef2d047a76d600e401e11733",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/rune.hpp",
+        "sha256": "3cbb968a3a3c465557b035d93cf092907a44599d8060ccc7ffa95dbdb62dfb72",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/serializable.hpp",
+        "sha256": "e17e7c49df2f6e293928dcfe8bdefbf4faa861942d98da03209f0274532d9119",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/service.hpp",
+        "sha256": "143011315bcb4057510ce184d99cc99b2fc29fb9f852263b4d1d67e3fe13ad81",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/shared/interprocess.hpp",
+        "sha256": "984803da02eaeea99cb9e8e385b497005bf75e006c89d7fb0f9846ba200a97c5",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/singleton/running.cpp",
+        "sha256": "edb0300d0f9b13f175fda23b8172973a1d8331cf5c9241cc0a6827187e3ce7d0",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/singleton/running.hpp",
+        "sha256": "14af820fb553837de73ba4dbdad3492c3331d198cc3b1bb021db4020571c1421",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/string.hpp",
+        "sha256": "92b846f8e425af0bad4e96e8b07a188accfca0e10b3aa42867237abac892f71f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/tf/static_tf.hpp",
+        "sha256": "100704f66d846db1b84ede5396ec563badb1e1adffe5e43b24619838ccab6ef3",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/thread/spsc_queue.hpp",
+        "sha256": "ae724502b65c07813b0f0b05388baf8e521dc7e99ca142aa4248fbc06d2e933a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/thread/workers.cpp",
+        "sha256": "f24d707d3aaf9a04ac41df7a27a2cd2b6a4fa37afc69aa07d4141a4a17dad7c8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/thread/workers.hpp",
+        "sha256": "4be7a76046f814561a5883463f5753151c0b7252127d048ad9788f65fa3beb4b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/time.hpp",
+        "sha256": "40265a1272466cbf21bac35cfada2e11f7ab9285bde095e5e6358479669c8ebc",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/times_limit.hpp",
+        "sha256": "bb9d5531c19f4feafdfc97120a5024f04255cf0f362e5a766d3d47ed78a06d02",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/yaml/eigen.hpp",
+        "sha256": "63440d10396debcff3c17ebf47f0cbf03798d9b9f0e50802d60ade2f5a710cc7",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/yaml/tf.hpp",
+        "sha256": "261525850e77e983c3b80989eab5695489c14fbe3476a76d0e47585fa818a85a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/CMakeLists.txt",
+        "sha256": "98ab174e8d7dfc80b57a9d00ee14eaf93c6a0b38df9bfa9d75f862df48db0ec3",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/asset.yml",
+        "sha256": "9fb5df8701291f29c71c7925f91e0f0f7a1c4f722522f08a887a8dc8d0893e47",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/assets_manager.hpp",
+        "sha256": "10b7233e9c402caa3c21cff8e42d4fdfc9eae11edd16d4173716e8177b3189a8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/capturer_exposure_midpoint_contract.py",
+        "sha256": "9a975d3d165504fb2d20ecf093c709c3cb8ab283310893ae6528860bb6007132",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_intercept.cmake",
+        "sha256": "592fec796fb55f383a79c735e08a7cbfac2ad677cb3faa684625f7276cb3d876",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_intercept_test.cpp",
+        "sha256": "fc57c8757b1caff98f8a69b97ea8dfd427e89b07620712d901020376337439b4",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_pitch_measured_test.cpp",
+        "sha256": "d61f972511c257f1a5b094b4ab960bf91b176e1fba6bb77cccb0d5e88c6e5506",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_pitch_regression_test.cpp",
+        "sha256": "002db19b51f7883a354c32cb98c859ad86cea83a815fe33383f1b0e493e8b4df",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_pitch_test.cpp",
+        "sha256": "4bc8665069ecde6809a5b85ae6510009be43b7bd399c812088884daaaf020365",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_pitch_unchanged_test.cpp",
+        "sha256": "f17a47265b740db3b27df0732e01a0744846356f0de9ba53d4f0108c5d6eb70f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/config_model_shape.cpp",
+        "sha256": "151c7cf762a21b3a144f8f601ac2d90970c40a3c2efbff6f4a4133ead9b30f88",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/control_safety_test.cpp",
+        "sha256": "fe16de4d6e9f8eb920dc77d594b0199c3a10d3672a500d586ff17c13b8e29e57",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/cpu_cost_benchmark.cpp",
+        "sha256": "b6582f672d48644134f9225eecde65ed66bc691e3dfd0797cb907425acbf9fea",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/degraded_alignment_test.cpp",
+        "sha256": "151ba8ea09ba2b667bd5177242529125dff2c879769809526215657c51da86d8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/device_id.cpp",
+        "sha256": "ae865226280c4ee06fbc58824c4c226c2a106784e4c707e5d94128923febf9d3",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/download_assets.sh",
+        "sha256": "961d3d25f8383f9ba829c959e7c26fa79107bc1dffd32680b622a21dec7794c2",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/duck_type.cpp",
+        "sha256": "8dfa690f16b50c6a6be7e6a1b47bc1f641e1f2d42cc91f1db6982c453e7d0d29",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/interprocess.cpp",
+        "sha256": "83b1a11eb7320dadd926e8114c5e1f0885fffc76e055d041accc8b82b59c8f6f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/measured_ray_gate_test.cpp",
+        "sha256": "3266d8bc5739405a4e213001f8e1b85d80a1654c57ac3ce3bed610102cab75f9",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/model_infer.cpp",
+        "sha256": "4706a3ba0dfc24b7c8ad2aec94c9f2dcd2833d3a4153c438ea6d9003764e2138",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/model_observation_contract_test.cpp",
+        "sha256": "aa353f9f3f771e952bce8d45fcd3605fa9e12a359e552289fbb74a1e37404bdc",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/muzzle_branch_geometry_test.cpp",
+        "sha256": "bfa248b051e77875989d8904befb5b999084d89e9a9b2fb5577cec60d39b13d9",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/muzzle_nontracking_branches_test.cpp",
+        "sha256": "9bb7ad4eefae039c29da56b383ccd6fcf07208bd637a73eb1378249c6f53c1a8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/muzzle_solver_convergence_test.cpp",
+        "sha256": "5b7dbfb151e81a903acc7b54925ca97960d4f825bef8754aa39597a84a031240",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/observation_event_test.cpp",
+        "sha256": "fc863576178ad3dba4bf6b7fccb4d2df71f2c817221d6c977fb46a4dc5beb6b9",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/observation_events/CMakeLists.txt",
+        "sha256": "3790b5832c5b7422c7665bbd66b5c2bad929cee4f6b5d8832b5214a7e143d211",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/outpost_correction_contract_test.cpp",
+        "sha256": "b0cb49615395c713bb65640cd6dd32c494e704662a387a94ac5044da504f7ca8",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/repeat.cpp",
+        "sha256": "75b3a9eb6079dd193bfd2d292b7ebe240a0cce98da53a7fe3de1e3f4b6fee88c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/rune.cpp",
+        "sha256": "89ea0e1f4149b06dc35e0970acc0cb3850b7be6073be1299cbb6ff674006a698",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/serializable.cpp",
+        "sha256": "952804852c267f7f0e88c8ecde7e3790191a1904653c26da07b8c7a803f7ac49",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/serializable.yaml",
+        "sha256": "18a98b27ca8274757e6930dbb11e99542f7fefae95bbfa398cfbcccdfcf3647f",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/solve_pnp.cpp",
+        "sha256": "69c739f4ddc9d8cd398756bac9b9c0b788a9724cd44675fa7a1f321fb9c89560",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/standalone_contracts/CMakeLists.txt",
+        "sha256": "4e7ba04317379aa493625ffc184bfca5cb145d198076dc2a87186fea6ce5e556",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/standalone_contracts/README.md",
+        "sha256": "99c3e0de546f22832ed14a0701be14650f6e62248514aee0f516cb8ba0262ed1",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/standalone_contracts/shims/rclcpp/exceptions/exceptions.hpp",
+        "sha256": "a39db282a412ab90225debdf741d3369ece6298a6c2d1cc7ca4b7c1a4a7400a4",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/standalone_contracts/shims/rclcpp/logger.hpp",
+        "sha256": "01ca7cf0e3ee5ebc3ba11924c8f4fc995c73dac388638317ced29292dbaa08b5",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/standalone_contracts/shims/rclcpp/logging.hpp",
+        "sha256": "65e8bffc3dd4ee2a77a9c854174699b96ff5d830180d15c91d60d8ca48fb735b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/standalone_contracts/shims/rclcpp/utilities.hpp",
+        "sha256": "e2ec59ab8f90ed72af3982543e96e9b0625a9508839181695bbef9b6050bd6f3",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/static_tf.cpp",
+        "sha256": "53f2caf12b5dfce028cdea63393c570911c8518983f6b91f872617920b4753ef",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_failed_correction_test.cpp",
+        "sha256": "5273f785b7180ace1e45d79233bbd7f2e0f8cd7f928570f9b929e91266ba9402",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_model_rotation_test.cpp",
+        "sha256": "0e96fa2019dc91a90dec925a96a25d629911c4a0f3d8dc8a7802b69cb69a0934",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_observation_consistency_test.cpp",
+        "sha256": "964e8a10d58740b5da8c575e3c44c4896ca6c5f603c9ab44b5bff9edcdd834cc",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_observation_test.cpp",
+        "sha256": "0e5c127d411484cb6ece9c2e1703aca41701864bd422c99e4c46c62b48486d94",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_posterior_readiness_test.cpp",
+        "sha256": "7741198f6c542987ca6c46ee9344156339d14dfc6c12dd31b8a6d6093f50c72e",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_projection/CMakeLists.txt",
+        "sha256": "5ecbb53c25c69092fd4e8ff1ec0cf49ff40b7b471240e342264b0cbb0294aa51",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_projection/fixtures/initial_association.json",
+        "sha256": "82ec4c0c187b85d8e8ff383ddde8b67d34b768a50bf085be59561e27dc62c9a7",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_projection/run.py",
+        "sha256": "cdde5f8c9f8dfb88d8d5737e9da5ee0d00b88f866bddd4b6c001444ffae96d2a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_projection/shims/utility/clock.hpp",
+        "sha256": "c926ddec49289699af8b2528125b7c8bad89f7149576b8f84a3ceb3ce4b7255a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_projection_jacobian_test.cpp",
+        "sha256": "7692e602a1f3409111462b38ff0e7e5a2d0322565e816b968d1d91e486c49266",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/tracker_single_observation.cpp",
+        "sha256": "e75befd6bb2e326770321c31f5b0799f72528c4df9a6570df941d39c09d0602c",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/transform_communication.cpp",
+        "sha256": "09fda63d3e87f4e03d05a869afc287ae2f9bdb40f8d427b08460211c95704950",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/zero_muzzle_branch_equivalence_test.cpp",
+        "sha256": "3f1d85a0f865b7bccd04ce5a06cfafc0455d6ec9b393987d755ecb3b15c6e569",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/CMakeLists.txt",
+        "sha256": "242e45d7e2823008a39ef28747b659b0439d154cabd9075d39480153e2b143ea",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/hikcamera.cpp",
+        "sha256": "22c7775225a41aaabd14681e8ef4301eb3a285edfe0094663ead7a27db5ee95b",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/hikcamera_test.cpp",
+        "sha256": "fd6f4b8e7b9725c50148c278c38954cf3e435cf06e363d16910826ae459df7bf",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/ov_model_status.cpp",
+        "sha256": "28a04272e8e53bd5dacade5d29649bed0e828c8f272012dcdd8aa6869545af02",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/rotation_estimator.cpp",
+        "sha256": "e83df708576d9c11db668516c61bee8c20cab8c87183c1408458974ab622b8fe",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/see_outpost.cpp",
+        "sha256": "b72753c58eb06e998f38eb56d71de0f3e9830835eec3632040dcc1b5b3d209a7",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/test_outpost_ekf.cpp",
+        "sha256": "6c153c571bb56d8950a3c320122849f17abc4c5771218ce80326882d58824865",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/test_robot_ekf.cpp",
+        "sha256": "8e7185844cd5615bf1d4932654837feee28e7901c59688ed6194307bc19c2179",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/util/snapshot.cpp",
+        "sha256": "3b0ce27f1e3b69cbc244f52ace9ca871a1f913adee945d53e7dbd90437d7f98a",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/util/snapshot.hpp",
+        "sha256": "9064b4ccc3322e27b8c4ad4c2937b310adb78e28de0cf41ef5d1ecb4272767b5",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/util/terminal.cpp",
+        "sha256": "0d571fcff3ac4b62d87da0c978f47e317fdc121cb77357a729cf5597f0d3fa88",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/util/terminal.hpp",
+        "sha256": "e479b644936eef43c8da47f0b154355724dbddbf4e15e4e2f19a3db2f17b74a2",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/cxx/visualization.cpp",
+        "sha256": "26efd36bf2c9412fa865edf70165e8c46998ca22930f3588ab26856a546818f5",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/install-server.sh",
+        "sha256": "ac8704b276fede1b44599b6239f73216ab5d6527ddb87ff0872974cd6ded1b11",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/res/mediamtx.yml",
+        "sha256": "fcc6e55f60cb0cf8943f18b8143cf0ba216ae55e8923642ed73107a9b00da6fe",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/res/playing.html",
+        "sha256": "0ce2be45c9aea62904e9eab92f641b8c45b64f9479f012043b77d8fb752842ce",
+        "sha256_matches": true
+      },
+      {
+        "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/tool/res/start-streamer",
+        "sha256": "6e83cfc97588fbbd79405534ea3501ce95735daf8119644e011a6d31d678736f",
+        "sha256_matches": true
+      }
+    ],
+    "upstream_binary": {
+      "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/rmcs_rebuild_upstream",
+      "sha256": "2fe33ca84c680a506949312f51a72b2a1ca5be01150455b0ec063426a96774c7",
+      "matches": true
+    },
+    "upstream_executor_yaml": {
+      "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/upstream_executor.yaml",
+      "sha256": "923bc443c443ce0cae21f772d06e5db9db1e9a2eb62cc81d6902d9e58facd763",
+      "matches": true
+    },
+    "upstream_autoaim_config": {
+      "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/upstream.yaml",
+      "sha256": "8796b1538bf2f62b77147127684330adae9c722a5b78b5d57a8300ddd500c0e5",
+      "matches": true
+    },
+    "upstream_model": {
+      "path": "autoaim-benchmark-repro/headless_rebuild/models/shenzhen-0526.onnx",
+      "sha256": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+      "bytes": 4359932,
+      "matches": true
+    },
+    "candidate_binary": {
+      "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/rmcs_rebuild_candidate",
+      "sha256": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+      "matches": true
+    },
+    "candidate_executor_yaml": {
+      "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_executor.yaml",
+      "sha256": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+      "matches": true
+    },
+    "candidate_autoaim_config": {
+      "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml",
+      "sha256": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+      "matches": true
+    },
+    "candidate_model": {
+      "path": "autoaim-benchmark-repro/headless_rebuild/models/shenzhen-0526.onnx",
+      "sha256": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+      "bytes": 4359932,
+      "matches": true
+    },
+    "T2_formal_candidate": {
+      "path": "association-trusted-prior-candidate/formal_actor/rmcs_formal_candidate",
+      "sha256": "e69fbb9eb39bb421458ada703656d7d83446fe0f749fa5bdf28ac612d397e795",
+      "matches": true
+    },
+    "T2_formal_isolation": {
+      "path": "association-trusted-prior-candidate/formal_actor/rmcs_formal_isolation",
+      "sha256": "0df1c9c6b10ab5d8892af249c0c7caa4e69890e03ee242cd24010b9924e9cbf3",
+      "matches": true
+    },
+    "numeric_streams": [
+      {
+        "name": "development03",
+        "path": "autoaim-angular-continuous-q-candidate-v1/inputs/development03.jsonl",
+        "sha256": "6770fbda7f955a8d5dd889c927800bc738c372da7d13c58c6c56bf68bd7fc76a",
+        "requests": 2501,
+        "stored_observations": 901,
+        "source_run": "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071",
+        "classification": "fully_inspected_development"
+      },
+      {
+        "name": "dynamic_stage1_01_constant_3.5m_s131071__old",
+        "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_01_constant_3.5m_s131071__old.jsonl",
+        "sha256": "941e0519c23fb7bacf760f8b63479d55db4e17096ca61612f8486791e5a60938",
+        "requests": 2501,
+        "stored_observations": 901,
+        "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_baseline_40f7",
+        "classification": "round2_unfitted_regression_control_not_globally_unseen"
+      },
+      {
+        "name": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+        "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_01_constant_3.5m_s131071__combined.jsonl",
+        "sha256": "199a5ce5bfe4545ab545f5d691fc8e83c7e973b4cc00cd4e1c54ac94a6afc991",
+        "requests": 2501,
+        "stored_observations": 901,
+        "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_combined_079a",
+        "classification": "round2_unfitted_regression_control_not_globally_unseen"
+      },
+      {
+        "name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+        "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old.jsonl",
+        "sha256": "0bbcbc176de963a865bbfa14265c93c4b7dcf3c98a6ad23f6335dc40ca9276f1",
+        "requests": 2501,
+        "stored_observations": 901,
+        "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_baseline_40f7",
+        "classification": "round2_unfitted_regression_control_not_globally_unseen"
+      },
+      {
+        "name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+        "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined.jsonl",
+        "sha256": "9b59c015a159e5a529d0b9633d0e9cd326c0804ef654bd64b56c13466610fbdd",
+        "requests": 2501,
+        "stored_observations": 901,
+        "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_combined_079a",
+        "classification": "round2_unfitted_regression_control_not_globally_unseen"
+      },
+      {
+        "name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+        "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old.jsonl",
+        "sha256": "30765ce93a50d4c4350f57fd2a22ea27c9fde7a8a498b80a64e3dd11a6acd97b",
+        "requests": 2501,
+        "stored_observations": 901,
+        "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_baseline_40f7",
+        "classification": "round2_unfitted_regression_control_not_globally_unseen"
+      },
+      {
+        "name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+        "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined.jsonl",
+        "sha256": "96b9af321f97874b50730b00cab89af78f29e9b0d51354abcba17990915d6c79",
+        "requests": 2501,
+        "stored_observations": 901,
+        "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_combined_079a",
+        "classification": "round2_unfitted_regression_control_not_globally_unseen"
+      }
+    ],
+    "references": {
+      "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/SOURCE_MANIFEST.json": "c88504e72e7cca7d47cb23cd3c6ee4a2719b8d6e8904ad3212450002a70abb23",
+      "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/BUILD_QUALIFICATION.json": "16fb29e4ef542c5f76a09c5b0340a25410e284ca3759b11012ba12f8bef25e0c",
+      "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/upstream/build_manifest.json": "06bb1a928126f194ff7755fd927e1d029c3454baf6292e163ccea98db95316dc",
+      "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/build/candidate/build_manifest.json": "6e70f08935e65687235bf52aa5f9109cafedc6e8ede1a663c434f3ea5e06c1c5",
+      "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/main.cpp": "f4b27666761c582ea0a568731d0475a7806b48ee34bc5f5e92aa7175886c2b7b",
+      "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream_robot_translation.cpp": "1b3597dc2160995da9ed5aed35d6bb9229da5f3709b5b0a7764d4fceb839c7c5",
+      "autoaim-t2-stage1-regression/actor_qualification/FORMAL_BUILD_MANIFEST.json": "4035491e6311d84684b23e36f8d8c23bbe76590396df33593c16394e936334e1",
+      "autoaim-angular-continuous-q-candidate-v1/BUILD_MANIFEST.json": "a749f3a87a7ae0945502001b82a4c019d4288b2cb03e8270e7e9e48dad0930b0",
+      "autoaim-angular-continuous-q-candidate-v1/INPUTS.json": "b4997e1848a9320bb0b0d3d093bb716dfd5866df5a7bcca0cc2891e3752b53c1",
+      "reversal-tracking-diagnosis/numeric_trace_main.cpp": "52c1044e695ea0f79a6fbad24eb3a5c314c36f58067dfd1c66a812d7018b078e",
+      "upper-refresh-20261012-1932/commit.json": "eca2432636108c42b059471f83c193762f5da777dec693e1af80402e5e41ce85",
+      "upper-refresh-20261012-1932/SMALL_FILE_MANIFEST.json": "65749ed6c0d968bad19e683baa981f0a638617e96a51e71a9c03f339382b4fda",
+      "upper-refresh-20261012-1932/CAMERA80_LOG_RECALC.json": "8c727bf1c9765bd639facc5431f2b61b2d0aedd41d52304fd3c5a00316438d1f"
+    }
+  }
+}

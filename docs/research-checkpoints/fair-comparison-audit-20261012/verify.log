@@ -1,0 +1,120 @@
+{
+  "all_pass": true,
+  "checks": [
+    {
+      "group": "upstream_files",
+      "count": 204,
+      "all_match": true
+    },
+    {
+      "group": "candidate_files",
+      "count": 262,
+      "all_match": true
+    },
+    {
+      "name": "upstream_binary",
+      "all_match": true
+    },
+    {
+      "name": "upstream_executor_yaml",
+      "all_match": true
+    },
+    {
+      "name": "upstream_autoaim_config",
+      "all_match": true
+    },
+    {
+      "name": "upstream_model",
+      "all_match": true
+    },
+    {
+      "name": "candidate_binary",
+      "all_match": true
+    },
+    {
+      "name": "candidate_executor_yaml",
+      "all_match": true
+    },
+    {
+      "name": "candidate_autoaim_config",
+      "all_match": true
+    },
+    {
+      "name": "candidate_model",
+      "all_match": true
+    },
+    {
+      "name": "T2_formal_candidate",
+      "all_match": true
+    },
+    {
+      "name": "T2_formal_isolation",
+      "all_match": true
+    }
+  ],
+  "streams": [
+    {
+      "name": "development03",
+      "path": "autoaim-angular-continuous-q-candidate-v1/inputs/development03.jsonl",
+      "sha256": "6770fbda7f955a8d5dd889c927800bc738c372da7d13c58c6c56bf68bd7fc76a",
+      "requests": 2501,
+      "stored_observations": 901,
+      "source_run": "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "classification": "fully_inspected_development"
+    },
+    {
+      "name": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_01_constant_3.5m_s131071__old.jsonl",
+      "sha256": "941e0519c23fb7bacf760f8b63479d55db4e17096ca61612f8486791e5a60938",
+      "requests": 2501,
+      "stored_observations": 901,
+      "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_baseline_40f7",
+      "classification": "round2_unfitted_regression_control_not_globally_unseen"
+    },
+    {
+      "name": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_01_constant_3.5m_s131071__combined.jsonl",
+      "sha256": "199a5ce5bfe4545ab545f5d691fc8e83c7e973b4cc00cd4e1c54ac94a6afc991",
+      "requests": 2501,
+      "stored_observations": 901,
+      "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_combined_079a",
+      "classification": "round2_unfitted_regression_control_not_globally_unseen"
+    },
+    {
+      "name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old.jsonl",
+      "sha256": "0bbcbc176de963a865bbfa14265c93c4b7dcf3c98a6ad23f6335dc40ca9276f1",
+      "requests": 2501,
+      "stored_observations": 901,
+      "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_baseline_40f7",
+      "classification": "round2_unfitted_regression_control_not_globally_unseen"
+    },
+    {
+      "name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined.jsonl",
+      "sha256": "9b59c015a159e5a529d0b9633d0e9cd326c0804ef654bd64b56c13466610fbdd",
+      "requests": 2501,
+      "stored_observations": 901,
+      "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_combined_079a",
+      "classification": "round2_unfitted_regression_control_not_globally_unseen"
+    },
+    {
+      "name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old.jsonl",
+      "sha256": "30765ce93a50d4c4350f57fd2a22ea27c9fde7a8a498b80a64e3dd11a6acd97b",
+      "requests": 2501,
+      "stored_observations": 901,
+      "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_baseline_40f7",
+      "classification": "round2_unfitted_regression_control_not_globally_unseen"
+    },
+    {
+      "name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined.jsonl",
+      "sha256": "96b9af321f97874b50730b00cab89af78f29e9b0d51354abcba17990915d6c79",
+      "requests": 2501,
+      "stored_observations": 901,
+      "source_run": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_combined_079a",
+      "classification": "round2_unfitted_regression_control_not_globally_unseen"
+    }
+  ]
+}

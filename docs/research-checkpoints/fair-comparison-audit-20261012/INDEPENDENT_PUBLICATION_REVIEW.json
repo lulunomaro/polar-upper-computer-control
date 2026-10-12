@@ -1,0 +1,22 @@
+{
+  "status": "PASS_READONLY_IDENTITY_AUDIT_AND_PUBLICATION_SCOPE",
+  "qualified_scope": "No actor inference, rendering or closed loop. Original NJUST conditional numeric actor remains unqualified. Seven-stream H1/T2 results cannot establish improvement over untouched NJUST.",
+  "source_manifest_sha256": "10b58a8b7a1242c7dfcb8c3bcbd6d78ed2ee7227d342ec65707224bfd5929601",
+  "independent_original_inventory_hash_recheck": {
+    "scope": "Independent read-only local hash recheck; no execution/inference/renderer",
+    "inventory_sha256": "0453a9f38f85bc6f324dbfe5adf58b12dca446472b03a57585817f91b0110cee",
+    "identity_rows": 483,
+    "total_bytes_hashed": 30859834,
+    "missing": [],
+    "hash_mismatches": [],
+    "reference_count": 13,
+    "reference_mismatches": []
+  },
+  "rev02_output_guard_tests": {
+    "count": 2,
+    "exit_code": 0,
+    "log_sha256": "5102fbe16549db79b93716e15fd54b17aaccb701bfa86fc7a6d71f0f6c78a64d"
+  },
+  "fresh_verification": "Actual local read-only rerun exit0; all inventory fields exactly match rev02 after excluding generated created_utc only.",
+  "limits": "Published source and historical inventory require the original complete evidence workspace and local binaries/model for actual byte verification. They are not bundled; synthetic two-test entry checks do not need them. No changes to frozen production code or benchmark outcomes."
+}

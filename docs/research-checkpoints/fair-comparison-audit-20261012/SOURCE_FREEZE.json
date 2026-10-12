@@ -1,0 +1,12 @@
+{
+  "scope": "readonly fairness audit rev02; safe exclusive verification entry and two synthetic negatives; original e1e87 frozen intact",
+  "files": {
+    "entry-negative-tests.log": "65b14b403b9324bc4ac58c9c744bb5c8d2e552a23fc7a23eee506c2c7a23c6ea",
+    "test_verify_inventory.py": "b3fc94f6ed95fc90b65655545a40063ff027397a7684d3c85d9d1632e1987249",
+    "FAIR_COMPARISON.md": "4739ad078b2a88219ab70d9760771a1e7b5fd61b1c636813c845fe32e318d9de",
+    "verify.log": "e5fbadc596788703ec47ee971f88fbdfc4549fc6a337dd2b7d5be4fac8947c08",
+    "verify_inventory.py": "74ef66f2405c26064739e2ae52107aaf26889f1f36e267f3dda24746288fd852",
+    "verification/INVENTORY.json": "7824a2b0b4cedb9df16276dab58e9fc6ef05008571fb5b2f2bd3662a80ddd0eb",
+    "verification/CONFIG_DIFF.patch": "1b64d0c20f3ff151936245088626022a536f58fbc4542ac13209283806660465"
+  }
+}
