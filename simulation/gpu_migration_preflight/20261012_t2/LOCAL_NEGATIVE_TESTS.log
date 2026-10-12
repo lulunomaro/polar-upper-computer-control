@@ -1,0 +1,15 @@
+test_digest (__main__.PreflightTests.test_digest) ... ok
+test_existing_episode_rejected (__main__.PreflightTests.test_existing_episode_rejected) ... ok
+test_failed_egl_rejected (__main__.PreflightTests.test_failed_egl_rejected) ... ok
+test_formal_case_rejected (__main__.PreflightTests.test_formal_case_rejected) ... ok
+test_missing_asset_recorded (__main__.PreflightTests.test_missing_asset_recorded) ... ok
+test_missing_command_recorded (__main__.PreflightTests.test_missing_command_recorded) ... ok
+test_software_gl_rejected (__main__.PreflightTests.test_software_gl_rejected) ... ok
+test_wrong_actor_rejected (__main__.PreflightTests.test_wrong_actor_rejected) ... ok
+test_wrong_model_rejected (__main__.PreflightTests.test_wrong_model_rejected) ... ok
+test_wrong_python_rejected (__main__.PreflightTests.test_wrong_python_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.027s
+
+OK
