@@ -1,0 +1,25 @@
+{
+  "access": "Archives are separately retained; this file grants no public access. Use exact filenames and SHA256.",
+  "archives": [
+    {
+      "file_name": "自瞄40毫秒对齐首配对_完整源码原始日志_29发15有效.zip",
+      "sha256": "ebf68b411ee79e7521c9bf6379b819446d30f8a04882b5319ef73f491af46a39"
+    },
+    {
+      "file_name": "新源码079a7fe首例回归_完整源码与事件_首杀35发15有效.zip",
+      "sha256": "4f6506d07f73992169f27613a67046922d2e8d897c4ce3ef5b329be8d25feed8"
+    },
+    {
+      "file_name": "Portable_reproduction_entry_v2_and_strict_comparator.zip",
+      "sha256": "7e5f7ff035803a862f587063f77d3001f83f9f30811814e15d1dd4ee43fed31b"
+    },
+    {
+      "file_name": "Dynamic_armor_stage1_CPU_qualification_sources_and_evidence.zip",
+      "sha256": "b07da3433cbb6a913de05f102b57ca794ab8ffc56198d29f2674bd0b32bc45c3"
+    },
+    {
+      "file_name": "Dynamic_stage1_pre_native_source_protocol_and_CPU_evidence.zip",
+      "sha256": "dbbc53459871568938dabceb53d864a0819bf312db7756481858915d4c7c310f"
+    }
+  ]
+}
