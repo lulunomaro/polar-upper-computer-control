@@ -1,0 +1,40 @@
+{
+  "scope": "Rejected fixed hypothesis; no implementation or qualification",
+  "files": [
+    {
+      "path": "DECISIONS.json",
+      "sha256": "6d9f2edb5996af220e72e79e760a76a264d3ccfd8199bcba7fd89a2b38835bc1",
+      "bytes": 4763366
+    },
+    {
+      "path": "DISTRIBUTION.json",
+      "sha256": "f7543b47785de44175c0db1db89280f561cbd764426ae878aea21bf66531ae91",
+      "bytes": 6761
+    },
+    {
+      "path": "DISTRIBUTION.log",
+      "sha256": "f7543b47785de44175c0db1db89280f561cbd764426ae878aea21bf66531ae91",
+      "bytes": 6761
+    },
+    {
+      "path": "PRECOUNT_SEAL.json",
+      "sha256": "757382868e527a886484e2402cd6c8459b5ed0f95ccb79ea87c157872c2c8407",
+      "bytes": 130
+    },
+    {
+      "path": "PREREGISTRATION.md",
+      "sha256": "a5e405539fdc3f873813cf9187ad3e01906f6d5557100bda003e281d85f320fb",
+      "bytes": 5122
+    },
+    {
+      "path": "README_zh.md",
+      "sha256": "73f2a2f48dcddb3a6004676e72023e2e28d8ff975258572c6904f2ce44b9fef9",
+      "bytes": 3857
+    },
+    {
+      "path": "count_triggers.py",
+      "sha256": "879770e29fe31709ac9c29eeaeaebb2b0c905ec9266cbf43c4edf6d4bc4ca995",
+      "bytes": 7540
+    }
+  ]
+}

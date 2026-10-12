@@ -1,0 +1,37 @@
+{
+  "status": "PASS_NEGATIVE_RESEARCH_RECORD_NO_ACTIVATION",
+  "cohorts": [
+    {
+      "name": "actual_T3B_case03",
+      "controls_verified": 2389,
+      "strict_successful_allows": 766,
+      "proxy_keeps_changed_output": 0
+    },
+    {
+      "name": "T2_fixed_input_03_sine_reversing",
+      "controls_verified": 2371,
+      "strict_successful_allows": 0,
+      "proxy_keeps_changed_output": 739
+    },
+    {
+      "name": "T2_fixed_input_05_whole_target_vertical_sine",
+      "controls_verified": 2399,
+      "strict_successful_allows": 0,
+      "proxy_keeps_changed_output": 908
+    },
+    {
+      "name": "T2_fixed_input_06_combined",
+      "controls_verified": 2426,
+      "strict_successful_allows": 0,
+      "proxy_keeps_changed_output": 393
+    }
+  ],
+  "all_original_shots": 56,
+  "incoming_shots": 19,
+  "strict_kept_incoming": 16,
+  "no_threshold_sweep": true,
+  "controller_executed": false,
+  "statistical_bound_proven": false,
+  "constant_validation_available": false,
+  "vertical_strict_generation_available": false
+}

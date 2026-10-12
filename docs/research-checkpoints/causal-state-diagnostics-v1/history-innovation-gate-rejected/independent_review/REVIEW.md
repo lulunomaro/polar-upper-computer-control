@@ -1,0 +1,7 @@
+# Independent negative-study review
+
+PASS for preserving a rejected fixed hypothesis, not for activation. Recomputed all9,585 saved control labels from original correction and fire logs using the single registered U(H) formula and unchanged boundary window. Checked7,196 paired response comparisons and incoming success flags directly against their frozen original files. All7 source files and freeze verified. No threshold scan, actor execution, new inference or closed-loop experiment.
+
+Actual reversing T3B trace permits766/986 successful incoming overwrites, including16/19 original incoming shot times; these are labels, not new shot outcomes. Legacy T2 input reversals lack genuine epochs, so strict mode always falls back; its explicitly optimistic proxy retains739 changed T3B responses. Vertical proxy908/939 is not preserved-benefit evidence. Constant/stable matching qualification is unavailable. Actual trace has no same-input T2 paired responses in this study; its report field proxy_keeps_response_different_from_t2=0 is an unavailable-comparator placeholder, not proof of zero changed responses.
+
+The negative activation decision is justified by the study's conservative exact-T2 prerequisite and missing qualification, not proof that all trust gates fail. Keep T2 as the existing research reference/candidate only; this checkpoint does not deploy T2 or change the separately recorded NUC079a production baseline. No control patch, fire suppression or denominator modification is present. Historical author files stay byte-identical.

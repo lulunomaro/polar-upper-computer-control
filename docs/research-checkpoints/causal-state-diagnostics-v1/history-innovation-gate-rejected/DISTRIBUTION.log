@@ -1,0 +1,117 @@
+{
+  "status": "DESIGN_REJECTED_FOR_ACTIVATION_KEEP_T2_DEFAULT",
+  "cohorts": [
+    {
+      "name": "actual_T3B_case03",
+      "scope": "Actual T3B trajectory",
+      "fire_controls": 2389,
+      "eligible_boundary_controls": 989,
+      "successful_incoming_controls": 986,
+      "strict_keep_t3b": 766,
+      "strict_fallback_to_t2": 220,
+      "strict_reason_counts": {
+        "original_maturity_or_consistency": 34,
+        "pass": 766,
+        "historical_correction_envelope": 186
+      },
+      "optimistic_observable_proxy_keep_t3b": 766,
+      "optimistic_proxy_reason_counts": {
+        "original_maturity_or_consistency": 34,
+        "pass": 766,
+        "historical_correction_envelope": 186
+      },
+      "proxy_keeps_response_different_from_t2": 0,
+      "genuine_generation_available": true
+    },
+    {
+      "name": "T2_fixed_input_03_sine_reversing",
+      "scope": "Separate signed T2 fixed-input trajectory; no matching actual T3B per-shot attribution",
+      "fire_controls": 2371,
+      "eligible_boundary_controls": 904,
+      "successful_incoming_controls": 901,
+      "strict_keep_t3b": 0,
+      "strict_fallback_to_t2": 901,
+      "strict_reason_counts": {
+        "original_maturity_or_consistency": 28,
+        "missing_genuine_generation": 873
+      },
+      "optimistic_observable_proxy_keep_t3b": 739,
+      "optimistic_proxy_reason_counts": {
+        "original_maturity_or_consistency": 28,
+        "pass": 739,
+        "historical_correction_envelope": 134
+      },
+      "proxy_keeps_response_different_from_t2": 739,
+      "genuine_generation_available": false
+    },
+    {
+      "name": "T2_fixed_input_05_whole_target_vertical_sine",
+      "scope": "Separate signed T2 fixed-input trajectory; no matching actual T3B per-shot attribution",
+      "fire_controls": 2399,
+      "eligible_boundary_controls": 942,
+      "successful_incoming_controls": 939,
+      "strict_keep_t3b": 0,
+      "strict_fallback_to_t2": 939,
+      "strict_reason_counts": {
+        "missing_genuine_generation": 939
+      },
+      "optimistic_observable_proxy_keep_t3b": 908,
+      "optimistic_proxy_reason_counts": {
+        "pass": 908,
+        "historical_correction_envelope": 31
+      },
+      "proxy_keeps_response_different_from_t2": 908,
+      "genuine_generation_available": false
+    },
+    {
+      "name": "T2_fixed_input_06_combined",
+      "scope": "Separate signed T2 fixed-input trajectory; no matching actual T3B per-shot attribution",
+      "fire_controls": 2426,
+      "eligible_boundary_controls": 455,
+      "successful_incoming_controls": 454,
+      "strict_keep_t3b": 0,
+      "strict_fallback_to_t2": 454,
+      "strict_reason_counts": {
+        "missing_genuine_generation": 416,
+        "original_maturity_or_consistency": 38
+      },
+      "optimistic_observable_proxy_keep_t3b": 393,
+      "optimistic_proxy_reason_counts": {
+        "pass": 393,
+        "historical_correction_envelope": 23,
+        "original_maturity_or_consistency": 38
+      },
+      "proxy_keeps_response_different_from_t2": 393,
+      "genuine_generation_available": false
+    }
+  ],
+  "actual_case03_first_life": {
+    "all_shots_retained": 56,
+    "original_incoming_shots": 19,
+    "incoming_strict_keep_t3b": 16,
+    "incoming_strict_fallback_to_t2": 3
+  },
+  "constant_stable_gate_qualification": "Unavailable: saved constant stream is a different older tracker baseline without corresponding original T2 fire H/window and genuine epochs. No fabricated comparison.",
+  "interpretation": "Historical correction envelope is not a reliable reversal classifier. A nonzero strict-allow set in the actual reversing trajectory plus changed reversal T3B responses retained by the optimistic fixed-input proxy fails the preregistered exact-T2 reversal gate. Missing generation prevents strict vertical qualification; proxy retention is not demonstrated preserved benefit. No parameter scan or adjusted threshold follows.",
+  "closed_loop_claim": false,
+  "GT_used_for_gate": false,
+  "original_shots_or_controls_changed": false,
+  "files": {
+    "autoaim-causal-t3b-diagnostic-replay-v1/capture/events.jsonl": "8cd9bb4066d6222bd72de679a68b886b12d9940a899f0cc4a823b442866a915d",
+    "fire-horizon-consistency-candidate/trace/dynamic_stage1_03_sine_reversing_3.5m_s131071/events.jsonl": "e964fcd23a77c755079fa897945f8a6c64707e4f13266c4043c02881b594a964",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/candidate/events.jsonl": "1e206917cbc6ab3f4acd669f71a74d97f9c5459f2f3d31bd8aabf9e69a42344b",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/baseline/responses.jsonl": "8fee8b46a55ed377354bd4355c403c2121da51019e7f4ca4ac09500e2d75b379",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_03_sine_reversing_3.5m_s131071/candidate/responses.jsonl": "8b16584a9215b37b94df26fad032ba9ebf6180727d16e96e0a98eb0f8ad2025c",
+    "fire-horizon-consistency-candidate/trace/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/events.jsonl": "fb3e95f92c96367358a5f452a88a9cf1a4ce46c9538a794c2b249a10c1c562d1",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/candidate/events.jsonl": "5f93666e29fea87fc0781afbbaacf827326e9fabcba2acd68b81966f00945919",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/baseline/responses.jsonl": "ae0fdbc3af82dd9cec32e65dc14709f55c6d6e230488280bd7d2321dd3b22212",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/candidate/responses.jsonl": "865b6ecca618bc251e83a7d966c0248f10ec6ee20f90c4bcfcc98d2cfd1fd5d8",
+    "fire-horizon-consistency-candidate/trace/dynamic_stage1_06_combined_3.5m_s131071/events.jsonl": "3b0c39931ca5a0c6f9f52943c6a356f72a035d11416ef170cf19c8be686887a5",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/candidate/events.jsonl": "5a2f5634a8cc3184cc1f05d1802a26af67a5132175607fe3b7f8711ce393a05c",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/baseline/responses.jsonl": "764ee4176a842ef88262f3c546cff101e98f7b0068f3c9dd52ae4190bda86ce2",
+    "fire-horizon-consistency-candidate/t3b/replay/dynamic_stage1_06_combined_3.5m_s131071/candidate/responses.jsonl": "9f83290a4535942e99b7e901373d8a13b5ef6b48274bd39cd9fa87359fde657c",
+    "t3b-postformal-diagnosis-v1/ACTUAL_BRANCH_FORECAST.json": "3ca24f8b042518a96b2ac45b6ca301b568ba51bd63f8fe33461a6360e24ad62b",
+    "contract": "a5e405539fdc3f873813cf9187ad3e01906f6d5557100bda003e281d85f320fb",
+    "script": "879770e29fe31709ac9c29eeaeaebb2b0c905ec9266cbf43c4edf6d4bc4ca995"
+  }
+}
