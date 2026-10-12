@@ -1,0 +1,21 @@
+{
+  "scope": "Pre-candidate independent input/control freeze only",
+  "created_utc": "2026-10-12T14:04:00Z",
+  "files": [
+    {
+      "path": "INPUT_INVENTORY.json",
+      "sha256": "c3ea2a561109c22a36f7db363567b59997242a950fa839c494de877ac3834b0a",
+      "bytes": 18981
+    },
+    {
+      "path": "REVIEW_CONTRACT.md",
+      "sha256": "f3d75bfe05935f7666bd77af08b5fe32195bd0a8af7edae8f1f472c75ac9fd1d",
+      "bytes": 5146
+    },
+    {
+      "path": "inventory.py",
+      "sha256": "4302200743c8598d5ff719af1ec7d461a152bbe3560072dcd60d73405f376e09",
+      "bytes": 4341
+    }
+  ]
+}
