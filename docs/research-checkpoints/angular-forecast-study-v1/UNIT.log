@@ -1,0 +1,21 @@
+test_acceleration_recovery (test_causal_phase.Tests.test_acceleration_recovery) ... ok
+test_all_lifecycle_tokens_reset (test_causal_phase.Tests.test_all_lifecycle_tokens_reset) ... ok
+test_conflict_and_late_unchanged (test_causal_phase.Tests.test_conflict_and_late_unchanged) ... ok
+test_constant_wraps (test_causal_phase.Tests.test_constant_wraps) ... ok
+test_duplicate_control_does_not_train (test_causal_phase.Tests.test_duplicate_control_does_not_train) ... ok
+test_exact_horizon_matching (test_causal_phase.Tests.test_exact_horizon_matching) ... ok
+test_future_poison_prefix_invariance (test_causal_phase.Tests.test_future_poison_prefix_invariance) ... ok
+test_gap_clear (test_causal_phase.Tests.test_gap_clear) ... ok
+test_invalid_and_short_history (test_causal_phase.Tests.test_invalid_and_short_history) ... ok
+test_issued_predictions_are_immutable (test_causal_phase.Tests.test_issued_predictions_are_immutable) ... ok
+test_large_timestamps (test_causal_phase.Tests.test_large_timestamps) ... ok
+test_limits (test_causal_phase.Tests.test_limits) ... ok
+test_nonfinite_qr (test_causal_phase.Tests.test_nonfinite_qr) ... ok
+test_observed_validation_only (test_causal_phase.Tests.test_observed_validation_only) ... ok
+test_qr_exact_quadratic (test_causal_phase.Tests.test_qr_exact_quadratic) ... ok
+test_rank_fallback (test_causal_phase.Tests.test_rank_fallback) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.055s
+
+OK

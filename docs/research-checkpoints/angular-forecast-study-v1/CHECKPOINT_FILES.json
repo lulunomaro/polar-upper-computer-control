@@ -1,0 +1,79 @@
+{
+  "status": "UNSUPPORTED_FULL_SCOPE_NOT_INTEGRATED",
+  "files": [
+    {
+      "path": "CONTRACT.md",
+      "sha256": "c64978b1dc4836b547c7660d6b96158c80e8345fe1df8ba5bb8c8a30f45fbe7d",
+      "bytes": 5116,
+      "original_sha256": "c64978b1dc4836b547c7660d6b96158c80e8345fe1df8ba5bb8c8a30f45fbe7d"
+    },
+    {
+      "path": "EVALUATION.log",
+      "sha256": "00c505ffa75f0f4dbd3246210bc2d0568472db019704922f1044bf001f3c37c7",
+      "bytes": 765,
+      "original_sha256": "00c505ffa75f0f4dbd3246210bc2d0568472db019704922f1044bf001f3c37c7"
+    },
+    {
+      "path": "HOLDOUT_RESULTS.json",
+      "sha256": "ca24d59ad4e9b404c408bc86b8864e9c161f537b019ef76a9199a7b00a44ae98",
+      "bytes": 175692,
+      "original_sha256": "ca24d59ad4e9b404c408bc86b8864e9c161f537b019ef76a9199a7b00a44ae98"
+    },
+    {
+      "path": "PREEVALUATION_SEAL.json",
+      "sha256": "bb175dd6ca178a84fbd10b8332518bb6d663f62b8e69dd23255a9a3f880b6eea",
+      "bytes": 612,
+      "original_sha256": "bb175dd6ca178a84fbd10b8332518bb6d663f62b8e69dd23255a9a3f880b6eea"
+    },
+    {
+      "path": "README.md",
+      "sha256": "952baf8a8c147b1c0a50e6f496d9c05e02ae8003b6d222d7cfc0462d3f1f1d3d",
+      "bytes": 2805,
+      "original_sha256": "d2c1e1ec87a98608744540ee78c254aba8a8494bc8f56132ba27bac829ebf3c5"
+    },
+    {
+      "path": "REVERSAL_TRANSIENTS.json",
+      "sha256": "9b164eb700321ba32ac88a9f7f22c65a7928ec88abbb7c246d17f47300e1c156",
+      "bytes": 412583,
+      "original_sha256": "9b164eb700321ba32ac88a9f7f22c65a7928ec88abbb7c246d17f47300e1c156"
+    },
+    {
+      "path": "UNIT.log",
+      "sha256": "bdfbf7b19691c3c3640b8e75456670a969b11599b65af7ceebb10d10c1b6cc14",
+      "bytes": 1475,
+      "original_sha256": "bdfbf7b19691c3c3640b8e75456670a969b11599b65af7ceebb10d10c1b6cc14"
+    },
+    {
+      "path": "causal_phase.py",
+      "sha256": "b3df1c085b3fa774f581072d386f5a96043e2b20fc347edd680ca17901cd876c",
+      "bytes": 5939,
+      "original_sha256": "b3df1c085b3fa774f581072d386f5a96043e2b20fc347edd680ca17901cd876c"
+    },
+    {
+      "path": "evaluate_holdout.py",
+      "sha256": "5796543b27a72b6dfc952fad64d1e7c4c6da307f5547a1674c3046823da0db05",
+      "bytes": 5986,
+      "original_sha256": "5796543b27a72b6dfc952fad64d1e7c4c6da307f5547a1674c3046823da0db05"
+    },
+    {
+      "path": "initial_draft/CONTRACT.md",
+      "sha256": "5f1987c79e6f3f517f9efb4a0c23af1f25107d846b5d6f80977aef910d4c8c0c",
+      "bytes": 4423,
+      "original_sha256": "5f1987c79e6f3f517f9efb4a0c23af1f25107d846b5d6f80977aef910d4c8c0c"
+    },
+    {
+      "path": "initial_draft/causal_phase.py",
+      "sha256": "0bf47dada5c05d380dbbca4f36d07f3896277947f0b96dd81b695d92bd029284",
+      "bytes": 4911,
+      "original_sha256": "0bf47dada5c05d380dbbca4f36d07f3896277947f0b96dd81b695d92bd029284"
+    },
+    {
+      "path": "tests/test_causal_phase.py",
+      "sha256": "c936c37acdd7c59c1a2b210e4452ff9d1caa0bedf99b8b3b66db388c3dbb4f55",
+      "bytes": 4406,
+      "original_sha256": "c936c37acdd7c59c1a2b210e4452ff9d1caa0bedf99b8b3b66db388c3dbb4f55"
+    }
+  ],
+  "original_checkpoint_sha256": "85ee1786b15ab66a6e474890c91086b77a14d8f9664e1b651c2712cb2ed0cd77",
+  "publication_note": "Only README adds a reproduction warning. All sealed code, tests, protocol and numerical evidence unchanged; original and published SHA256 mapped per file."
+}
