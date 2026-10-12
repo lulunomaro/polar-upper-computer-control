@@ -1,0 +1,3558 @@
+{
+  "scope": "All recorded first-life T2 launches from the two prespecified diagnostic cases; no sample exclusion. Offline physical labels explain original runs, not counterfactual candidate scoring.",
+  "time_semantics": "final_fly_time is the pre-intercept fixed-point iteration time; it is not final adopted time when intercept_used is true. Last iteration points use time_in, not time_out.",
+  "inputs": {
+    "autoaim-t2-stage1-analysis/postformal-diagnosis/RECORDED_PATH_CLEARANCE.json": "a6dd5c7074e06f3065b131d551381d45b6577a0a7957f63ed6d6d47de4dcc6ad",
+    "fire-horizon-consistency-candidate/trace/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/events.jsonl": "fb3e95f92c96367358a5f452a88a9cf1a4ce46c9538a794c2b249a10c1c562d1",
+    "fire-horizon-consistency-candidate/trace/dynamic_stage1_06_combined_3.5m_s131071/events.jsonl": "3b0c39931ca5a0c6f9f52943c6a356f72a035d11416ef170cf19c8be686887a5"
+  },
+  "rows": [
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "counts": [
+        {
+          "reason": "armor_debounce",
+          "branch": "direct",
+          "points": 4,
+          "n": 2
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "points": 4,
+          "n": 22
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "points": 4,
+          "n": 4
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "points": 4,
+          "n": 1
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "direct",
+          "points": 4,
+          "n": 14
+        }
+      ],
+      "shots": [
+        {
+          "uid": "0:0",
+          "decision_s": 2.09,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 6.384590092764821,
+          "initial_fly_time": 0.1570566591845446,
+          "pre_intercept_iteration_fly_time": 0.12402469938182406,
+          "iteration_time_delta_ms": -33.03195980272053,
+          "last_iteration_time_in": 0.12415999465946397,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            78.02459177288888,
+            168.02459177288884,
+            -101.97540822711113,
+            -11.97540822711115
+          ],
+          "last_iteration_body_angles_deg": [
+            65.95732814316115,
+            155.95732814316116,
+            -114.04267185683885,
+            -24.042671856838854
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.522626098856667,
+            0.006759040303893267,
+            -0.28040014951304376
+          ],
+          "attack": [
+            3.150522783230013,
+            0.11237202982565112,
+            -0.27241659063240486
+          ],
+          "center": [
+            3.4087620185350316,
+            -0.0031172887537017514,
+            -0.272984574967809
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.00026934782441626927,
+          "actual_recorded_min_physical_armor_gap_m": -2.254757274170599e-07
+        },
+        {
+          "uid": "0:1",
+          "decision_s": 2.28,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.33753826238444,
+          "initial_fly_time": 0.15760432884692088,
+          "pre_intercept_iteration_fly_time": 0.12217917258119591,
+          "iteration_time_delta_ms": -35.42515626572497,
+          "last_iteration_time_in": 0.12222514078988404,
+          "pre_aim_offset": -0.46630803643853763,
+          "initial_body_angles_deg": [
+            145.7126722027291,
+            -124.28732779727093,
+            -34.28732779727092,
+            55.712672202729074
+          ],
+          "last_iteration_body_angles_deg": [
+            132.81071587851125,
+            -137.18928412148873,
+            -47.189284121488754,
+            42.81071587851129
+          ],
+          "model_nearest_center_to_attack_m": 0.11727412952997836,
+          "input_center": [
+            3.534318761869966,
+            -0.0040605956144972415,
+            -0.2887579689756637
+          ],
+          "attack": [
+            3.107673625139835,
+            0.1312603307340015,
+            -0.2830838550892528
+          ],
+          "center": [
+            3.4015982624661256,
+            -0.01871296029719765,
+            -0.2830838550892528
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.06882879148854293,
+          "actual_recorded_min_physical_armor_gap_m": 0.08847523404227743
+        },
+        {
+          "uid": "0:2",
+          "decision_s": 2.39,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 6.383163760770313,
+          "initial_fly_time": 0.15233976339216726,
+          "pre_intercept_iteration_fly_time": 0.11394223313380222,
+          "iteration_time_delta_ms": -38.39753025836504,
+          "last_iteration_time_in": 0.11408569472891754,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -176.45103036571848,
+            -86.45103036571851,
+            3.548969634281524,
+            93.54896963428149
+          ],
+          "last_iteration_body_angles_deg": [
+            169.70468332214483,
+            -100.29531667785521,
+            -10.295316677855173,
+            79.70468332214477
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.4155805719304313,
+            0.018653889567460575,
+            -0.28672184462651057
+          ],
+          "attack": [
+            2.9237500413968833,
+            0.10387354160496359,
+            -0.28153599323049283
+          ],
+          "center": [
+            3.250355844077745,
+            0.049690282747745444,
+            -0.28153599323049283
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0016151395185961155,
+          "actual_recorded_min_physical_armor_gap_m": -1.428735653397073e-08
+        },
+        {
+          "uid": "0:3",
+          "decision_s": 2.46,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 6.537805694776635,
+          "initial_fly_time": 0.15601382016000334,
+          "pre_intercept_iteration_fly_time": 0.12458432142052975,
+          "iteration_time_delta_ms": -31.429498739473594,
+          "last_iteration_time_in": 0.12388707171096615,
+          "pre_aim_offset": -0.4576256306828804,
+          "initial_body_angles_deg": [
+            -146.6165224325543,
+            -56.616522432554284,
+            33.3834775674457,
+            123.38347756744572
+          ],
+          "last_iteration_body_angles_deg": [
+            -158.71156293164978,
+            -68.7115629316498,
+            21.288437068350223,
+            111.2884370683502
+          ],
+          "model_nearest_center_to_attack_m": 0.2034632850321419,
+          "input_center": [
+            3.4977929507738774,
+            0.0051872585867568394,
+            -0.2961427980376968
+          ],
+          "attack": [
+            3.16188071599529,
+            0.11110788495939242,
+            -0.2919653163179111
+          ],
+          "center": [
+            3.4132246263209294,
+            -0.013957413583371903,
+            -0.2918541530219745
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.12069275987934396,
+          "actual_recorded_min_physical_armor_gap_m": 0.09393685577422774
+        },
+        {
+          "uid": "0:4",
+          "decision_s": 2.78,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.502125218018467,
+          "initial_fly_time": 0.15655949633756752,
+          "pre_intercept_iteration_fly_time": 0.1231740620653635,
+          "iteration_time_delta_ms": -33.38543427220403,
+          "last_iteration_time_in": 0.1224557593304944,
+          "pre_aim_offset": -0.4578273105648018,
+          "initial_body_angles_deg": [
+            -35.08074148435691,
+            54.919258515643094,
+            144.9192585156431,
+            -125.0807414843569
+          ],
+          "last_iteration_body_angles_deg": [
+            -47.93191457842454,
+            42.06808542157541,
+            132.06808542157546,
+            -137.9319145784246
+          ],
+          "model_nearest_center_to_attack_m": 0.1266935654828116,
+          "input_center": [
+            3.5082105520197837,
+            -0.012454010111547313,
+            -0.31770196946163254
+          ],
+          "attack": [
+            3.1287378185291503,
+            0.09956429854629723,
+            -0.31672647593241576
+          ],
+          "center": [
+            3.428224507779505,
+            -0.05390457091048107,
+            -0.31672647593241576
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.1159636050684845,
+          "actual_recorded_min_physical_armor_gap_m": 0.1269525859837059
+        },
+        {
+          "uid": "0:5",
+          "decision_s": 2.85,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 6.40527458045307,
+          "initial_fly_time": 0.1542344519110047,
+          "pre_intercept_iteration_fly_time": 0.11852433438379552,
+          "iteration_time_delta_ms": -35.71011752720919,
+          "last_iteration_time_in": 0.11873096366186507,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -12.284332273934501,
+            77.71566772606552,
+            167.7156677260655,
+            -102.2843322739345
+          ],
+          "last_iteration_body_angles_deg": [
+            -25.314926835766844,
+            64.68507316423313,
+            154.68507316423316,
+            -115.31492683576687
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.4556739955732954,
+            -0.010651078487130148,
+            -0.3178262614485625
+          ],
+          "attack": [
+            3.0228912529680345,
+            0.13437072450939133,
+            -0.31685743756165324
+          ],
+          "center": [
+            3.326708311255127,
+            -0.010516926960929306,
+            -0.31685743756165324
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.013191875425540822,
+          "actual_recorded_min_physical_armor_gap_m": -2.0627160536405842e-07
+        },
+        {
+          "uid": "0:6",
+          "decision_s": 2.9,
+          "reason": "armor_debounce",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 6.716409365693494,
+          "initial_fly_time": 0.15311084598866112,
+          "pre_intercept_iteration_fly_time": 0.11636430032894873,
+          "iteration_time_delta_ms": -36.74654565971239,
+          "last_iteration_time_in": 0.11550780294721506,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            11.304483757920972,
+            101.30448375792093,
+            -168.69551624207904,
+            -78.69551624207907
+          ],
+          "last_iteration_body_angles_deg": [
+            -3.0437916183300717,
+            86.95620838166992,
+            176.9562083816699,
+            -93.04379161833008
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.4302523249522134,
+            0.008920511863599451,
+            -0.3182346792161451
+          ],
+          "attack": [
+            2.976792076322715,
+            0.0528381152081385,
+            -0.3173110736846847
+          ],
+          "center": [
+            3.3136933473953554,
+            0.038885862960683776,
+            -0.3173110736846847
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.004243113406093901,
+          "actual_recorded_min_physical_armor_gap_m": -2.1624170005139776e-07
+        },
+        {
+          "uid": "0:7",
+          "decision_s": 2.95,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 6.843404885109251,
+          "initial_fly_time": 0.15545634763571978,
+          "pre_intercept_iteration_fly_time": 0.1283483768433118,
+          "iteration_time_delta_ms": -27.107970792407983,
+          "last_iteration_time_in": 0.12837077163886332,
+          "pre_aim_offset": -0.4473801752533306,
+          "initial_body_angles_deg": [
+            34.804572524936766,
+            124.80457252493682,
+            -145.19542747506324,
+            -55.19542747506319
+          ],
+          "last_iteration_body_angles_deg": [
+            24.141210626236216,
+            114.14121062623617,
+            -155.85878937376378,
+            -65.85878937376383
+          ],
+          "model_nearest_center_to_attack_m": 0.18463682596849385,
+          "input_center": [
+            3.482944618180475,
+            0.006443983384096973,
+            -0.3216131169762409
+          ],
+          "attack": [
+            3.2443440262290832,
+            0.10693721234319051,
+            -0.3226893054069564
+          ],
+          "center": [
+            3.486059996726264,
+            -0.009889632812724473,
+            -0.32107766736942667
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.10339103710042039,
+          "actual_recorded_min_physical_armor_gap_m": 0.07847967602404628
+        },
+        {
+          "uid": "0:8",
+          "decision_s": 3.12,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 6.611642693463434,
+          "initial_fly_time": 0.15302394985921478,
+          "pre_intercept_iteration_fly_time": 0.12204928227099526,
+          "iteration_time_delta_ms": -30.97466758821951,
+          "last_iteration_time_in": 0.12142509634073644,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            92.90206237296617,
+            -177.0979376270338,
+            -87.09793762703384,
+            2.90206237296621
+          ],
+          "last_iteration_body_angles_deg": [
+            81.05148464645885,
+            171.05148464645885,
+            -98.94851535354117,
+            -8.948515353541168
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.4276759242765964,
+            0.04027357529227492,
+            -0.3223855924451641
+          ],
+          "attack": [
+            3.102478297591392,
+            0.1122180309178182,
+            -0.3235694024194895
+          ],
+          "center": [
+            3.368809461759455,
+            0.07645260011510431,
+            -0.32193483723378663
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0018148176961701925,
+          "actual_recorded_min_physical_armor_gap_m": -5.989869335254472e-08
+        },
+        {
+          "uid": "0:9",
+          "decision_s": 3.47,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 6.413417707054364,
+          "initial_fly_time": 0.1613740725602813,
+          "pre_intercept_iteration_fly_time": 0.13877718936462072,
+          "iteration_time_delta_ms": -22.596883195660585,
+          "last_iteration_time_in": 0.13926697919446676,
+          "pre_aim_offset": -0.4756597220877131,
+          "initial_body_angles_deg": [
+            -144.83240385925933,
+            -54.83240385925931,
+            35.16759614074069,
+            125.1675961407407
+          ],
+          "last_iteration_body_angles_deg": [
+            -152.97295232389314,
+            -62.97295232389312,
+            27.02704767610689,
+            117.02704767610689
+          ],
+          "model_nearest_center_to_attack_m": 0.16395882104340379,
+          "input_center": [
+            3.6161062719390307,
+            -0.00994831166886369,
+            -0.3274630575735712
+          ],
+          "attack": [
+            3.4781779011734657,
+            0.10323216488944542,
+            -0.32903890047049683
+          ],
+          "center": [
+            3.7151306241234154,
+            -0.020481374945054427,
+            -0.3274207928577381
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.12811972102224997,
+          "actual_recorded_min_physical_armor_gap_m": 0.09271637984435985
+        },
+        {
+          "uid": "0:10",
+          "decision_s": 3.52,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.484849764054324,
+          "initial_fly_time": 0.1634318812086624,
+          "pre_intercept_iteration_fly_time": 0.14278948637112165,
+          "iteration_time_delta_ms": -20.64239483754074,
+          "last_iteration_time_in": 0.1434139285228115,
+          "pre_aim_offset": -0.47667487630604455,
+          "initial_body_angles_deg": [
+            -124.15605470065206,
+            -34.15605470065207,
+            55.843945299347965,
+            145.84394529934798
+          ],
+          "last_iteration_body_angles_deg": [
+            -131.59844963443837,
+            -41.5984496344384,
+            48.40155036556161,
+            138.4015503655616
+          ],
+          "model_nearest_center_to_attack_m": 0.06643633033353945,
+          "input_center": [
+            3.6625529227878633,
+            -0.008213075324514244,
+            -0.32797241437996566
+          ],
+          "attack": [
+            3.5678929726498447,
+            0.11150612919383213,
+            -0.32961401372525845
+          ],
+          "center": [
+            3.8048586167252947,
+            -0.011792773250927615,
+            -0.3279766427178151
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.07651719444168804,
+          "actual_recorded_min_physical_armor_gap_m": 0.0930358325371843
+        },
+        {
+          "uid": "0:11",
+          "decision_s": 3.8,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.249547453933251,
+          "initial_fly_time": 0.17016373780703883,
+          "pre_intercept_iteration_fly_time": 0.14649566257963315,
+          "iteration_time_delta_ms": -23.668075227405687,
+          "last_iteration_time_in": 0.1471489788246084,
+          "pre_aim_offset": -0.4913771336766264,
+          "initial_body_angles_deg": [
+            -24.958447379560948,
+            65.0415526204391,
+            155.04155262043906,
+            -114.9584473795609
+          ],
+          "last_iteration_body_angles_deg": [
+            -33.207053787265195,
+            56.792946212734826,
+            146.79294621273482,
+            -123.20705378726527
+          ],
+          "model_nearest_center_to_attack_m": 0.030042978410206148,
+          "input_center": [
+            3.814776556877655,
+            0.004999386828069497,
+            -0.3260011807681482
+          ],
+          "attack": [
+            3.649375806463099,
+            0.1608956540895967,
+            -0.32579169122494117
+          ],
+          "center": [
+            3.9498163924686907,
+            0.00012454288333154165,
+            -0.32579169122494117
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.004819489907036586,
+          "actual_recorded_min_physical_armor_gap_m": 0.03109374612039728
+        },
+        {
+          "uid": "0:12",
+          "decision_s": 3.95,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 6.375026193519946,
+          "initial_fly_time": 0.1733890469065481,
+          "pre_intercept_iteration_fly_time": 0.15248584835929813,
+          "iteration_time_delta_ms": -20.90319854724998,
+          "last_iteration_time_in": 0.15310006851025776,
+          "pre_aim_offset": -0.4873699907765127,
+          "initial_body_angles_deg": [
+            34.503685291122174,
+            124.50368529112215,
+            -145.4963147088778,
+            -55.496314708877854
+          ],
+          "last_iteration_body_angles_deg": [
+            27.016351301008935,
+            117.016351301009,
+            -152.98364869899112,
+            -62.98364869899111
+          ],
+          "model_nearest_center_to_attack_m": 0.1590889600887421,
+          "input_center": [
+            3.8878218280340064,
+            -0.019198206047346462,
+            -0.322881039776589
+          ],
+          "attack": [
+            3.786710362768135,
+            0.055056179945011954,
+            -0.3247914255457336
+          ],
+          "center": [
+            4.0177735253335065,
+            -0.07282761813522486,
+            -0.32243863057221106
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.04286662323673397,
+          "actual_recorded_min_physical_armor_gap_m": 0.028900125651239512
+        },
+        {
+          "uid": "0:13",
+          "decision_s": 4.09,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 5.632907963536579,
+          "initial_fly_time": 0.17581839180291453,
+          "pre_intercept_iteration_fly_time": 0.1545876117658321,
+          "iteration_time_delta_ms": -21.230780037082425,
+          "last_iteration_time_in": 0.15447880023163968,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            66.8476019534689,
+            156.84760195346888,
+            -113.15239804653112,
+            -23.152398046531125
+          ],
+          "last_iteration_body_angles_deg": [
+            59.8906474599369,
+            149.89064745993693,
+            -120.10935254006311,
+            -30.10935254006312
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.942525116475781,
+            -0.05682229052144285,
+            -0.3201890838865829
+          ],
+          "attack": [
+            3.8341681891364314,
+            0.03351740848304871,
+            -0.3216769865202239
+          ],
+          "center": [
+            4.060479269842522,
+            -0.10571391947792386,
+            -0.31949082110443683
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.01698431073871442,
+          "actual_recorded_min_physical_armor_gap_m": 0.0037790711404916306
+        },
+        {
+          "uid": "0:14",
+          "decision_s": 4.25,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 5.871182302608394,
+          "initial_fly_time": 0.17399003545761904,
+          "pre_intercept_iteration_fly_time": 0.14457588960560347,
+          "iteration_time_delta_ms": -29.414145852015572,
+          "last_iteration_time_in": 0.14462364186759,
+          "pre_aim_offset": -0.5031436826638352,
+          "initial_body_angles_deg": [
+            134.31806852273272,
+            -135.6819314772672,
+            -45.68193147726722,
+            44.31806852273275
+          ],
+          "last_iteration_body_angles_deg": [
+            124.33342109837508,
+            -145.6665789016249,
+            -55.666578901624874,
+            34.33342109837512
+          ],
+          "model_nearest_center_to_attack_m": 0.15989238403047074,
+          "input_center": [
+            3.9021404695866604,
+            0.0015047132794114189,
+            -0.3142722362293622
+          ],
+          "attack": [
+            3.608477500758962,
+            0.12546338133854298,
+            -0.31319738760786375
+          ],
+          "center": [
+            3.9083795578580296,
+            -0.044029591161373866,
+            -0.31319738760786375
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.1646170561673143,
+          "actual_recorded_min_physical_armor_gap_m": 0.16595073185503476
+        },
+        {
+          "uid": "0:15",
+          "decision_s": 4.3,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 5.904578994846214,
+          "initial_fly_time": 0.17392669292586793,
+          "pre_intercept_iteration_fly_time": 0.14465151640646645,
+          "iteration_time_delta_ms": -29.27517651940148,
+          "last_iteration_time_in": 0.14471340018682224,
+          "pre_aim_offset": -0.5017811950911508,
+          "initial_body_angles_deg": [
+            151.3936840057477,
+            -118.60631599425221,
+            -28.60631599425227,
+            61.393684005747694
+          ],
+          "last_iteration_body_angles_deg": [
+            141.47203080269645,
+            -128.5279691973035,
+            -38.527969197303555,
+            51.4720308026965
+          ],
+          "model_nearest_center_to_attack_m": 0.05874266361154224,
+          "input_center": [
+            3.9007495172043374,
+            0.0025630941543378786,
+            -0.3137825383029997
+          ],
+          "attack": [
+            3.609247361709351,
+            0.15063899830091013,
+            -0.3125419369571271
+          ],
+          "center": [
+            3.910696023207883,
+            -0.016388287333959202,
+            -0.3125419369571271
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.004095914694986541,
+          "actual_recorded_min_physical_armor_gap_m": 0.017980952012025153
+        },
+        {
+          "uid": "0:16",
+          "decision_s": 4.62,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 1,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 6.04266264054827,
+          "initial_fly_time": 0.16731212224831646,
+          "pre_intercept_iteration_fly_time": 0.13498043852051514,
+          "iteration_time_delta_ms": -32.33168372780132,
+          "last_iteration_time_in": 0.13505572147920183,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -97.77493276006055,
+            -7.774932760060566,
+            82.22506723993946,
+            172.22506723993945
+          ],
+          "last_iteration_body_angles_deg": [
+            -108.98032993718986,
+            -18.98032993718989,
+            71.01967006281014,
+            161.01967006281012
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.751806117229467,
+            -0.03142152555484146,
+            -0.3075631417113788
+          ],
+          "attack": [
+            3.3956046767829657,
+            0.04653371821262472,
+            -0.30821411927857334
+          ],
+          "center": [
+            3.647996433924543,
+            -0.04366737814996801,
+            -0.3062217129294539
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.004739545208376494,
+          "actual_recorded_min_physical_armor_gap_m": -2.0752968916785963e-07
+        },
+        {
+          "uid": "0:17",
+          "decision_s": 4.67,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 1,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 6.806376653104269,
+          "initial_fly_time": 0.16669417103887832,
+          "pre_intercept_iteration_fly_time": 0.13545265567899326,
+          "iteration_time_delta_ms": -31.241515359885064,
+          "last_iteration_time_in": 0.13581999519561316,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -64.81279075232773,
+            25.18720924767224,
+            115.18720924767229,
+            -154.81279075232777
+          ],
+          "last_iteration_body_angles_deg": [
+            -76.73650061744918,
+            13.263499382550776,
+            103.26349938255082,
+            -166.73650061744922
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.738052790450684,
+            0.015636627186330146,
+            -0.3063634728196536
+          ],
+          "attack": [
+            3.406670547624247,
+            -0.007466100633470696,
+            -0.3065441750818086
+          ],
+          "center": [
+            3.668478041895848,
+            0.05868401269790054,
+            -0.30493730365498734
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0084,
+          "actual_recorded_min_physical_armor_gap_m": 0.006832222010613948
+        },
+        {
+          "uid": "0:18",
+          "decision_s": 4.87,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 6.59821467061143,
+          "initial_fly_time": 0.1599024355645983,
+          "pre_intercept_iteration_fly_time": 0.12272402772437263,
+          "iteration_time_delta_ms": -37.17840784022567,
+          "last_iteration_time_in": 0.12279670945679867,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            5.16847753388372,
+            95.16847753388373,
+            -174.8315224661163,
+            -84.83152246611627
+          ],
+          "last_iteration_body_angles_deg": [
+            -8.820324923662284,
+            81.17967507633772,
+            171.1796750763377,
+            -98.8203249236623
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.584760935673071,
+            0.017841455546494394,
+            -0.3055652089217321
+          ],
+          "attack": [
+            3.120257265999794,
+            0.07718759449059286,
+            -0.3042680904784668
+          ],
+          "center": [
+            3.457874061228769,
+            0.027550421798471964,
+            -0.3042680904784668
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0084,
+          "actual_recorded_min_physical_armor_gap_m": -2.6982796092617223e-07
+        },
+        {
+          "uid": "0:19",
+          "decision_s": 4.97,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 6.224624931989787,
+          "initial_fly_time": 0.15691530595536943,
+          "pre_intercept_iteration_fly_time": 0.12257604060262182,
+          "iteration_time_delta_ms": -34.3392653527476,
+          "last_iteration_time_in": 0.1226299379229193,
+          "pre_aim_offset": -0.46280959481402956,
+          "initial_body_angles_deg": [
+            32.673239613999584,
+            122.67323961399958,
+            -147.32676038600042,
+            -57.32676038600042
+          ],
+          "last_iteration_body_angles_deg": [
+            20.462581133907218,
+            110.46258113390722,
+            -159.5374188660928,
+            -69.53741886609278
+          ],
+          "model_nearest_center_to_attack_m": 0.19869657095176388,
+          "input_center": [
+            3.517379021344039,
+            0.0077312274535463864,
+            -0.3050930229187158
+          ],
+          "attack": [
+            3.1150007266999595,
+            0.13248537990748593,
+            -0.3052513883740576
+          ],
+          "center": [
+            3.3578926132911695,
+            0.012413133984487484,
+            -0.3037073670898583
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.16867718246874863,
+          "actual_recorded_min_physical_armor_gap_m": 0.1076901015455295
+        },
+        {
+          "uid": "0:20",
+          "decision_s": 5.12,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 6.57278657546546,
+          "initial_fly_time": 0.15341281932137257,
+          "pre_intercept_iteration_fly_time": 0.11967606755789033,
+          "iteration_time_delta_ms": -33.736751763482246,
+          "last_iteration_time_in": 0.11973718826259448,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            92.66900579010077,
+            -177.33099420989927,
+            -87.33099420989923,
+            2.6690057901007367
+          ],
+          "last_iteration_body_angles_deg": [
+            80.1496356161319,
+            170.1496356161319,
+            -99.85036438386811,
+            -9.850364383868108
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.437881368642707,
+            0.04204925361889267,
+            -0.3066707575745029
+          ],
+          "attack": [
+            3.049972266995972,
+            0.12475612701972891,
+            -0.307189159341776
+          ],
+          "center": [
+            3.3172868987340944,
+            0.08539837522795748,
+            -0.3055545559090048
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.0026137367606372704,
+          "actual_recorded_min_physical_armor_gap_m": -1.3707384799964417e-07
+        },
+        {
+          "uid": "0:21",
+          "decision_s": 5.34,
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 5.963470093223673,
+          "initial_fly_time": 0.15205924948567437,
+          "pre_intercept_iteration_fly_time": 0.11698084747538476,
+          "iteration_time_delta_ms": -35.07840201028961,
+          "last_iteration_time_in": 0.11701605610255153,
+          "pre_aim_offset": -0.46974864965623275,
+          "initial_body_angles_deg": [
+            154.0884521271829,
+            -115.91154787281711,
+            -25.911547872817103,
+            64.08845212718289
+          ],
+          "last_iteration_body_angles_deg": [
+            141.89088143188113,
+            -128.10911856811884,
+            -38.10911856811887,
+            51.890881431881176
+          ],
+          "model_nearest_center_to_attack_m": 0.06714993747149352,
+          "input_center": [
+            3.40675393959525,
+            -0.03726030882940809,
+            -0.31330422511494227
+          ],
+          "attack": [
+            2.990640925358542,
+            0.07208210813247398,
+            -0.31261903170057714
+          ],
+          "center": [
+            3.2931036519302888,
+            -0.09227632817266984,
+            -0.31261903170057714
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.007432521727951004,
+          "actual_recorded_min_physical_armor_gap_m": -2.810836741834466e-07
+        },
+        {
+          "uid": "0:22",
+          "decision_s": 5.42,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 6.606474178047453,
+          "initial_fly_time": 0.15117930976053373,
+          "pre_intercept_iteration_fly_time": 0.11545084809964822,
+          "iteration_time_delta_ms": -35.728461660885515,
+          "last_iteration_time_in": 0.11515708491059551,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -165.41963076858337,
+            -75.41963076858336,
+            14.580369231416633,
+            104.58036923141665
+          ],
+          "last_iteration_body_angles_deg": [
+            -178.95017660666363,
+            -88.95017660666362,
+            1.0498233933363803,
+            91.04982339333638
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.3870313965457113,
+            0.004658105785308828,
+            -0.31374092627955025
+          ],
+          "attack": [
+            2.956986911391529,
+            0.021401423382607684,
+            -0.3130726232321405
+          ],
+          "center": [
+            3.3014057985267087,
+            0.030942596366401592,
+            -0.3130726232321405
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0084,
+          "actual_recorded_min_physical_armor_gap_m": 0.00519666229299875
+        },
+        {
+          "uid": "0:23",
+          "decision_s": 5.47,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.776326076208885,
+          "initial_fly_time": 0.15512381241584683,
+          "pre_intercept_iteration_fly_time": 0.12880706262775524,
+          "iteration_time_delta_ms": -26.31674978809159,
+          "last_iteration_time_in": 0.1289458807153832,
+          "pre_aim_offset": -0.4483086786743391,
+          "initial_body_angles_deg": [
+            -139.8701074350125,
+            -49.870107435012514,
+            40.129892564987514,
+            130.1298925649875
+          ],
+          "last_iteration_body_angles_deg": [
+            -150.08249606288845,
+            -60.082496062888474,
+            29.917503937111555,
+            119.91750393711153
+          ],
+          "model_nearest_center_to_attack_m": 0.15989601358434363,
+          "input_center": [
+            3.475741844681562,
+            -0.0005725628676932042,
+            -0.31829722411601424
+          ],
+          "attack": [
+            3.2552203963124597,
+            0.09655508284873845,
+            -0.3193173520656558
+          ],
+          "center": [
+            3.498142199878138,
+            -0.02218609179281292,
+            -0.31782282845905013
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.1356647909142319,
+          "actual_recorded_min_physical_armor_gap_m": 0.12765658020051673
+        },
+        {
+          "uid": "0:24",
+          "decision_s": 5.62,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 1,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 6.62599806034787,
+          "initial_fly_time": 0.15315943717337374,
+          "pre_intercept_iteration_fly_time": 0.12228156051151882,
+          "iteration_time_delta_ms": -30.877876661854916,
+          "last_iteration_time_in": 0.1217594241801795,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -85.7372567769196,
+            4.262743223080419,
+            94.2627432230804,
+            -175.7372567769196
+          ],
+          "last_iteration_body_angles_deg": [
+            -97.49705429891401,
+            -7.497054298914042,
+            82.50294570108599,
+            172.50294570108596
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.4307913242532617,
+            0.050022861366049685,
+            -0.32044739485915097
+          ],
+          "attack": [
+            3.1072805214230366,
+            0.12663900117744267,
+            -0.3219128961032612
+          ],
+          "center": [
+            3.375111160408725,
+            0.09938468451769347,
+            -0.32016548525458305
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.0005812753210685893,
+          "actual_recorded_min_physical_armor_gap_m": -1.1806735145634961e-07
+        },
+        {
+          "uid": "0:25",
+          "decision_s": 5.98,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 6.695611711926408,
+          "initial_fly_time": 0.16144309663406983,
+          "pre_intercept_iteration_fly_time": 0.13926726455366284,
+          "iteration_time_delta_ms": -22.175832080406995,
+          "last_iteration_time_in": 0.1398447560787609,
+          "pre_aim_offset": -0.462236658039998,
+          "initial_body_angles_deg": [
+            43.93850556770289,
+            133.9385055677029,
+            -136.0614944322971,
+            -46.06149443229713
+          ],
+          "last_iteration_body_angles_deg": [
+            35.637945215113824,
+            125.63794521511383,
+            -144.3620547848862,
+            -54.36205478488618
+          ],
+          "model_nearest_center_to_attack_m": 0.12917311458031008,
+          "input_center": [
+            3.6179072090035818,
+            -0.0033864627979867893,
+            -0.32491828722914085
+          ],
+          "attack": [
+            3.4891853852649817,
+            0.10833452252720244,
+            -0.3265244540768931
+          ],
+          "center": [
+            3.728781268880103,
+            -0.012005623243691026,
+            -0.32485954114733756
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.15228847984921398,
+          "actual_recorded_min_physical_armor_gap_m": 0.1122381073225075
+        },
+        {
+          "uid": "0:26",
+          "decision_s": 6.14,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 6.196377908942161,
+          "initial_fly_time": 0.16652285914459744,
+          "pre_intercept_iteration_fly_time": 0.14374140419732218,
+          "iteration_time_delta_ms": -22.781454947275265,
+          "last_iteration_time_in": 0.14445832890553603,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            95.58642307961617,
+            -174.4135769203839,
+            -84.41357692038383,
+            5.586423079616141
+          ],
+          "last_iteration_body_angles_deg": [
+            87.76744985135912,
+            177.7674498513591,
+            -92.2325501486409,
+            -2.2325501486409025
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.7326441984834715,
+            0.0008609090500579161,
+            -0.32497614769330213
+          ],
+          "attack": [
+            3.5911110840471574,
+            0.01927271464130184,
+            -0.3265578323405615
+          ],
+          "center": [
+            3.8590280723350574,
+            0.009487570798029104,
+            -0.32492456188728563
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0016383561630996836,
+          "actual_recorded_min_physical_armor_gap_m": -1.3613010363226763e-07
+        },
+        {
+          "uid": "0:27",
+          "decision_s": 6.48,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 6.0017677526873205,
+          "initial_fly_time": 0.17293434488838097,
+          "pre_intercept_iteration_fly_time": 0.15099180444667404,
+          "iteration_time_delta_ms": -21.94254044170693,
+          "last_iteration_time_in": 0.1515188170774575,
+          "pre_aim_offset": -0.5000601195757811,
+          "initial_body_angles_deg": [
+            -142.13594613274185,
+            -52.13594613274186,
+            37.864053867258136,
+            127.86405386725824
+          ],
+          "last_iteration_body_angles_deg": [
+            -149.6070355013622,
+            -59.60703550136221,
+            30.39296449863784,
+            120.39296449863781
+          ],
+          "model_nearest_center_to_attack_m": 0.14222620814868733,
+          "input_center": [
+            3.8777400792919967,
+            -0.028772241656064592,
+            -0.3199408606471943
+          ],
+          "attack": [
+            3.7536861104371733,
+            0.03374723650295554,
+            -0.32172327614637364
+          ],
+          "center": [
+            3.984258256963999,
+            -0.0998397086890276,
+            -0.31959023885941545
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.08537202436323511,
+          "actual_recorded_min_physical_armor_gap_m": 0.06445485251774907
+        },
+        {
+          "uid": "0:28",
+          "decision_s": 6.56,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 5.773077964309624,
+          "initial_fly_time": 0.17445951912718866,
+          "pre_intercept_iteration_fly_time": 0.15245121523312083,
+          "iteration_time_delta_ms": -22.008303894067826,
+          "last_iteration_time_in": 0.15294796749791403,
+          "pre_aim_offset": -0.5108935893184197,
+          "initial_body_angles_deg": [
+            -120.63335582270489,
+            -30.633355822704893,
+            59.36664417729513,
+            149.36664417729511
+          ],
+          "last_iteration_body_angles_deg": [
+            -127.78448088600474,
+            -37.784480886004744,
+            52.21551911399526,
+            142.2155191139952
+          ],
+          "model_nearest_center_to_attack_m": 0.03963656067534136,
+          "input_center": [
+            3.9122044584042572,
+            -0.036000819988667526,
+            -0.31882267404469744
+          ],
+          "attack": [
+            3.785874030728696,
+            0.07283584199739013,
+            -0.32038642117283145
+          ],
+          "center": [
+            4.0167902651076846,
+            -0.06126901218963407,
+            -0.31839824383155785
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.03752016928796275,
+          "actual_recorded_min_physical_armor_gap_m": 0.06049750453128724
+        },
+        {
+          "uid": "0:29",
+          "decision_s": 6.75,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.002620004714004,
+          "initial_fly_time": 0.1738634012182349,
+          "pre_intercept_iteration_fly_time": 0.14568461258073578,
+          "iteration_time_delta_ms": -28.178788637499117,
+          "last_iteration_time_in": 0.14594551257228014,
+          "pre_aim_offset": -0.49719452782544415,
+          "initial_body_angles_deg": [
+            -43.55646600013991,
+            46.4435339998601,
+            136.4435339998601,
+            -133.5564660001399
+          ],
+          "last_iteration_body_angles_deg": [
+            -53.251893088836795,
+            36.7481069111632,
+            126.74810691116316,
+            -143.25189308883682
+          ],
+          "model_nearest_center_to_attack_m": 0.1494863458588794,
+          "input_center": [
+            3.899344937214111,
+            0.005283081102472565,
+            -0.31344904774626015
+          ],
+          "attack": [
+            3.6331470687505663,
+            0.13112061115622367,
+            -0.3127761394353955
+          ],
+          "center": [
+            3.937881845956781,
+            -0.03808349494516616,
+            -0.3127761394353955
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.16128036860145534,
+          "actual_recorded_min_physical_armor_gap_m": 0.1660505585274013
+        },
+        {
+          "uid": "0:30",
+          "decision_s": 6.8,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.053137093645615,
+          "initial_fly_time": 0.17396031093958564,
+          "pre_intercept_iteration_fly_time": 0.1459656464810951,
+          "iteration_time_delta_ms": -27.994664458490526,
+          "last_iteration_time_in": 0.14621899756526305,
+          "pre_aim_offset": -0.4953062620846109,
+          "initial_body_angles_deg": [
+            -25.828652645915252,
+            64.17134735408477,
+            154.1713473540848,
+            -115.82865264591533
+          ],
+          "last_iteration_body_angles_deg": [
+            -35.47138885028147,
+            54.52861114971857,
+            144.52861114971853,
+            -125.47138885028153
+          ],
+          "model_nearest_center_to_attack_m": 0.04313305412184079,
+          "input_center": [
+            3.9015575649904197,
+            0.007682886989718046,
+            -0.3130864378265563
+          ],
+          "attack": [
+            3.6382107601658786,
+            0.16235497209980554,
+            -0.31231129317215006
+          ],
+          "center": [
+            3.9448254848021014,
+            -0.003652417770014298,
+            -0.31231129317215006
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.00469656769283768,
+          "actual_recorded_min_physical_armor_gap_m": 0.01596055563230983
+        },
+        {
+          "uid": "0:31",
+          "decision_s": 7.0,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 5.958951508768715,
+          "initial_fly_time": 0.17091513360219193,
+          "pre_intercept_iteration_fly_time": 0.14268421719987084,
+          "iteration_time_delta_ms": -28.23091640232109,
+          "last_iteration_time_in": 0.14246360518366408,
+          "pre_aim_offset": -0.4928795224682922,
+          "initial_body_angles_deg": [
+            41.46771574285567,
+            131.4677157428557,
+            -138.53228425714434,
+            -48.532284257144326
+          ],
+          "last_iteration_body_angles_deg": [
+            31.683718476636113,
+            121.68371847663614,
+            -148.31628152336387,
+            -58.31628152336385
+          ],
+          "model_nearest_center_to_attack_m": 0.13849625678236044,
+          "input_center": [
+            3.832987087745932,
+            -0.02466503946207281,
+            -0.31010959549479805
+          ],
+          "attack": [
+            3.567573463508134,
+            0.07565189320666409,
+            -0.3115974924751402
+          ],
+          "center": [
+            3.8008808887609193,
+            -0.053955924390838225,
+            -0.3093205411781573
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.16474469229691907,
+          "actual_recorded_min_physical_armor_gap_m": 0.13536909447660214
+        },
+        {
+          "uid": "0:32",
+          "decision_s": 7.12,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 5.997799439784168,
+          "initial_fly_time": 0.1700258025998455,
+          "pre_intercept_iteration_fly_time": 0.1409632889689928,
+          "iteration_time_delta_ms": -29.062513630852717,
+          "last_iteration_time_in": 0.14027632739552423,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            82.99552602539256,
+            172.99552602539256,
+            -97.00447397460744,
+            -7.004473974607452
+          ],
+          "last_iteration_body_angles_deg": [
+            72.73870469976617,
+            162.73870469976615,
+            -107.26129530023384,
+            -17.26129530023382
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.812931891371801,
+            -0.03006033881478022,
+            -0.30937578660388776
+          ],
+          "attack": [
+            3.5296547228046165,
+            0.03848895379996628,
+            -0.3108450528587632
+          ],
+          "center": [
+            3.7836307760310817,
+            -0.04365222550956484,
+            -0.30855444132245097
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0029025736295485594,
+          "actual_recorded_min_physical_armor_gap_m": -2.3057830500494703e-07
+        },
+        {
+          "uid": "0:33",
+          "decision_s": 7.17,
+          "reason": "armor_debounce",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 5.878119353592557,
+          "initial_fly_time": 0.16817721641178535,
+          "pre_intercept_iteration_fly_time": 0.13653711521858894,
+          "iteration_time_delta_ms": -31.640101193196408,
+          "last_iteration_time_in": 0.1360162880913016,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            96.87282958322064,
+            -173.12717041677936,
+            -83.12717041677936,
+            6.872829583220632
+          ],
+          "last_iteration_body_angles_deg": [
+            86.03738492054455,
+            176.03738492054453,
+            -93.96261507945545,
+            -3.962615079455475
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.7711951343640386,
+            -0.032236742303900674,
+            -0.30920618000450206
+          ],
+          "attack": [
+            3.4306449626490156,
+            -0.012188711960377269,
+            -0.31070506697865546
+          ],
+          "center": [
+            3.696733989612101,
+            -0.03300992447048701,
+            -0.30840554966123473
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 4.4230960314084466e-05,
+          "actual_recorded_min_physical_armor_gap_m": -1.4289022340699398e-07
+        },
+        {
+          "uid": "0:34",
+          "decision_s": 7.46,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 6.427367900161662,
+          "initial_fly_time": 0.15853487337721875,
+          "pre_intercept_iteration_fly_time": 0.12506925233793112,
+          "iteration_time_delta_ms": -33.465621039287626,
+          "last_iteration_time_in": 0.12511432367177786,
+          "pre_aim_offset": -0.45339547520460716,
+          "initial_body_angles_deg": [
+            -148.3983007195365,
+            -58.39830071953651,
+            31.6016992804635,
+            121.60169928046349
+          ],
+          "last_iteration_body_angles_deg": [
+            -160.67418194376452,
+            -70.67418194376455,
+            19.325818056235484,
+            109.32581805623546
+          ],
+          "model_nearest_center_to_attack_m": 0.20346598521140638,
+          "input_center": [
+            3.553656090900076,
+            0.0011017743610922562,
+            -0.30864765517820975
+          ],
+          "attack": [
+            3.1709128975948015,
+            0.12690661889049995,
+            -0.31025009575390755
+          ],
+          "center": [
+            3.4117911813965023,
+            0.010450354821341925,
+            -0.3079096222069358
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.14101274031096384,
+          "actual_recorded_min_physical_armor_gap_m": 0.09290400877818528
+        },
+        {
+          "uid": "0:35",
+          "decision_s": 7.51,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.691640501799113,
+          "initial_fly_time": 0.15926660444631355,
+          "pre_intercept_iteration_fly_time": 0.12990659809283508,
+          "iteration_time_delta_ms": -29.36000635347846,
+          "last_iteration_time_in": 0.12953748725362596,
+          "pre_aim_offset": -0.4483466034240556,
+          "initial_body_angles_deg": [
+            -125.06348065350555,
+            -35.063480653505565,
+            54.93651934649446,
+            144.93651934649446
+          ],
+          "last_iteration_body_angles_deg": [
+            -136.46900631114886,
+            -46.46900631114885,
+            43.53099368885116,
+            133.53099368885114
+          ],
+          "model_nearest_center_to_attack_m": 0.09632797486080867,
+          "input_center": [
+            3.570100870379875,
+            -2.6282542609032226e-05,
+            -0.3095835769634001
+          ],
+          "attack": [
+            3.2799301518680477,
+            0.11325457556673708,
+            -0.3115286004551505
+          ],
+          "center": [
+            3.520501375429397,
+            -0.0026909001284095378,
+            -0.30888381166514056
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.09637302772404914,
+          "actual_recorded_min_physical_armor_gap_m": 0.10931690880486646
+        },
+        {
+          "uid": "0:36",
+          "decision_s": 7.64,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 1,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 6.3464843676928995,
+          "initial_fly_time": 0.15470464486139196,
+          "pre_intercept_iteration_fly_time": 0.12131748767919256,
+          "iteration_time_delta_ms": -33.387157182199395,
+          "last_iteration_time_in": 0.12136379993793177,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -85.20673108945878,
+            4.793268910541251,
+            94.79326891054122,
+            -175.20673108945877
+          ],
+          "last_iteration_body_angles_deg": [
+            -97.18949159635098,
+            -7.1894915963509565,
+            82.81050840364902,
+            172.81050840364904
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.4669408628373373,
+            0.03210599704006633,
+            -0.3092545456788388
+          ],
+          "attack": [
+            3.087547529788328,
+            0.09786560961768241,
+            -0.3112562315168563
+          ],
+          "center": [
+            3.353086998200182,
+            0.06998537518724726,
+            -0.30862602690805085
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.00033078021643402275,
+          "actual_recorded_min_physical_armor_gap_m": -1.2680551517846306e-07
+        },
+        {
+          "uid": "0:37",
+          "decision_s": 7.69,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 1,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 6.417770002081802,
+          "initial_fly_time": 0.1539463159361978,
+          "pre_intercept_iteration_fly_time": 0.11995429937970718,
+          "iteration_time_delta_ms": -33.992016556490604,
+          "last_iteration_time_in": 0.11974961179119656,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -65.99700907370203,
+            24.002990926297986,
+            114.00299092629798,
+            -155.99700907370203
+          ],
+          "last_iteration_body_angles_deg": [
+            -78.42244655382753,
+            11.577553446172487,
+            101.57755344617247,
+            -168.42244655382754
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.4497155495039604,
+            0.0404255540618145,
+            -0.3093285849105184
+          ],
+          "attack": [
+            3.0583748045258483,
+            0.023854648153373535,
+            -0.3112270715306681
+          ],
+          "center": [
+            3.3186227987428834,
+            0.08407543123587577,
+            -0.30861489741649356
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0084,
+          "actual_recorded_min_physical_armor_gap_m": 0.0027296029932296646
+        },
+        {
+          "uid": "0:38",
+          "decision_s": 8.0,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 7.394976972445601,
+          "initial_fly_time": 0.1563399220932766,
+          "pre_intercept_iteration_fly_time": 0.12825611478531296,
+          "iteration_time_delta_ms": -28.083807307963642,
+          "last_iteration_time_in": 0.1281527767260592,
+          "pre_aim_offset": -0.4192464673622709,
+          "initial_body_angles_deg": [
+            57.239066960036375,
+            147.23906696003638,
+            -122.76093303996365,
+            -32.76093303996363
+          ],
+          "last_iteration_body_angles_deg": [
+            45.287498198812905,
+            135.28749819881295,
+            -134.7125018011871,
+            -44.71250180118707
+          ],
+          "model_nearest_center_to_attack_m": 0.09712103311782928,
+          "input_center": [
+            3.5029475060220236,
+            0.0008574282353454744,
+            -0.3212588134007033
+          ],
+          "attack": [
+            3.2421870121696323,
+            0.10796036555421434,
+            -0.3233652660786432
+          ],
+          "center": [
+            3.489098022771087,
+            -0.0022730927245777142,
+            -0.32117817338570337
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.13871296122453078,
+          "actual_recorded_min_physical_armor_gap_m": 0.14836956429171141
+        },
+        {
+          "uid": "0:39",
+          "decision_s": 8.14,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 5.849996669961289,
+          "initial_fly_time": 0.15624534229786424,
+          "pre_intercept_iteration_fly_time": 0.12724517649155428,
+          "iteration_time_delta_ms": -29.00016580630996,
+          "last_iteration_time_in": 0.1266737916291421,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            84.48673438199664,
+            174.48673438199665,
+            -95.51326561800337,
+            -5.51326561800335
+          ],
+          "last_iteration_body_angles_deg": [
+            74.55404224793244,
+            164.55404224793241,
+            -105.44595775206756,
+            -15.445957752067605
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.5006579067345784,
+            -0.014305649138316934,
+            -0.32260170023404683
+          ],
+          "attack": [
+            3.2207520353305945,
+            0.05181667563019372,
+            -0.32482278072707854
+          ],
+          "center": [
+            3.4796163082498532,
+            -0.021428676541389566,
+            -0.32259128848407537
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.00019925375035103124,
+          "actual_recorded_min_physical_armor_gap_m": -2.2911551388581086e-07
+        },
+        {
+          "uid": "0:40",
+          "decision_s": 8.2,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 5.952159507692913,
+          "initial_fly_time": 0.15628997970650474,
+          "pre_intercept_iteration_fly_time": 0.1271532942929599,
+          "iteration_time_delta_ms": -29.136685413544832,
+          "last_iteration_time_in": 0.12745074658927266,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            105.7214978009529,
+            -164.27850219904713,
+            -74.2785021990471,
+            15.721497800952882
+          ],
+          "last_iteration_body_angles_deg": [
+            95.98532700939215,
+            -174.01467299060783,
+            -84.01467299060786,
+            5.985327009392162
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.5016588634218033,
+            0.0037883055060800603,
+            -0.32297943784375865
+          ],
+          "attack": [
+            3.219066097644397,
+            0.007575111182684287,
+            -0.3252186670547256
+          ],
+          "center": [
+            3.486089780535729,
+            0.03856087366548517,
+            -0.3229837448153649
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.003026631362742052,
+          "actual_recorded_min_physical_armor_gap_m": -1.9853070647515847e-07
+        },
+        {
+          "uid": "0:41",
+          "decision_s": 8.37,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 6.1123954627630965,
+          "initial_fly_time": 0.15845280251426597,
+          "pre_intercept_iteration_fly_time": 0.1297595955792096,
+          "iteration_time_delta_ms": -28.693206935056363,
+          "last_iteration_time_in": 0.1293417726573898,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            170.03641183199775,
+            -99.9635881680022,
+            -9.963588168002243,
+            80.03641183199781
+          ],
+          "last_iteration_body_angles_deg": [
+            159.8079453146252,
+            -110.19205468537488,
+            -20.19205468537484,
+            69.80794531462513
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.550315268510285,
+            -0.02937686151334707,
+            -0.3239820564580063
+          ],
+          "attack": [
+            3.2767014201094646,
+            0.08084584125626618,
+            -0.32403254213755983
+          ],
+          "center": [
+            3.6008256984909957,
+            -0.04274483895932824,
+            -0.32403254213755983
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.00638344189680631,
+          "actual_recorded_min_physical_armor_gap_m": -1.409754162018384e-07
+        },
+        {
+          "uid": "0:42",
+          "decision_s": 8.48,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 6.660336848982286,
+          "initial_fly_time": 0.1620827439621939,
+          "pre_intercept_iteration_fly_time": 0.13829458251949417,
+          "iteration_time_delta_ms": -23.78816144269974,
+          "last_iteration_time_in": 0.1387286591866351,
+          "pre_aim_offset": -0.4618111032614132,
+          "initial_body_angles_deg": [
+            -139.52704875999888,
+            -49.527048759998834,
+            40.47295124000114,
+            130.47295124000118
+          ],
+          "last_iteration_body_angles_deg": [
+            -148.50025264396507,
+            -58.50025264396506,
+            31.499747356034934,
+            121.49974735603494
+          ],
+          "model_nearest_center_to_attack_m": 0.14913562666960178,
+          "input_center": [
+            3.632169721877659,
+            -0.025052796242470105,
+            -0.32606136438884875
+          ],
+          "attack": [
+            3.4682915623614012,
+            0.06670583720815781,
+            -0.3283182179084677
+          ],
+          "center": [
+            3.708291176662289,
+            -0.057415958785603724,
+            -0.32621302892856974
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.11722056580582944,
+          "actual_recorded_min_physical_armor_gap_m": 0.08435831604583596
+        }
+      ]
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "counts": [
+        {
+          "reason": "armor_debounce",
+          "branch": "direct",
+          "points": 4,
+          "n": 1
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "points": 4,
+          "n": 2
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "points": 1,
+          "n": 3
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "points": 4,
+          "n": 11
+        },
+        {
+          "reason": "normal_speed_below_strict_threshold",
+          "branch": "direct",
+          "points": 1,
+          "n": 1
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "points": 4,
+          "n": 4
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "direct",
+          "points": 1,
+          "n": 3
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "direct",
+          "points": 4,
+          "n": 8
+        }
+      ],
+      "shots": [
+        {
+          "uid": "0:0",
+          "decision_s": 2.0,
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.62108133410361,
+          "initial_fly_time": 0.16328329645500236,
+          "pre_intercept_iteration_fly_time": 0.13200821435625337,
+          "iteration_time_delta_ms": -31.275082098748992,
+          "last_iteration_time_in": 0.13126730594354497,
+          "pre_aim_offset": -0.4624137788190654,
+          "initial_body_angles_deg": [
+            -153.75303901252198,
+            -63.75303901252203,
+            26.246960987478012,
+            116.24696098747796
+          ],
+          "last_iteration_body_angles_deg": [
+            -165.82605527045587,
+            -75.82605527045583,
+            14.173944729544152,
+            104.17394472954419
+          ],
+          "model_nearest_center_to_attack_m": 0.22478559322263958,
+          "input_center": [
+            3.6644557601263474,
+            0.007789488613983342,
+            -0.2627826567386745
+          ],
+          "attack": [
+            3.3255872479094353,
+            0.153272083560275,
+            -0.31037448566447734
+          ],
+          "center": [
+            3.576046714830899,
+            0.03113945368671467,
+            -0.25628394120427306
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0011585588707581605,
+          "actual_recorded_min_physical_armor_gap_m": 2.5003211686844273e-08
+        },
+        {
+          "uid": "0:1",
+          "decision_s": 2.05,
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 6.245427488413324,
+          "initial_fly_time": 0.1630925095441446,
+          "pre_intercept_iteration_fly_time": 0.13023819698398376,
+          "iteration_time_delta_ms": -32.85431256016083,
+          "last_iteration_time_in": 0.12926105617525058,
+          "pre_aim_offset": -0.4755408659617055,
+          "initial_body_angles_deg": [
+            -142.88956443430888,
+            -52.88956443430884,
+            37.11043556569113,
+            127.11043556569116
+          ],
+          "last_iteration_body_angles_deg": [
+            -154.86634947143668,
+            -64.86634947143662,
+            25.13365052856332,
+            115.13365052856338
+          ],
+          "model_nearest_center_to_attack_m": 0.1796835425230046,
+          "input_center": [
+            3.6600803184562736,
+            0.0075073291566698395,
+            -0.26378746908296463
+          ],
+          "attack": [
+            3.284702101490664,
+            0.17518806730632203,
+            -0.3108805126811917
+          ],
+          "center": [
+            3.5342482029773383,
+            0.051224858622231154,
+            -0.2566540673352399
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.002410998284088188,
+          "actual_recorded_min_physical_armor_gap_m": 3.937173792892268e-08
+        },
+        {
+          "uid": "0:2",
+          "decision_s": 2.1,
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 5.380354872472211,
+          "initial_fly_time": 0.16139602966165312,
+          "pre_intercept_iteration_fly_time": 0.127400792120727,
+          "iteration_time_delta_ms": -33.99523754092612,
+          "last_iteration_time_in": 0.12745388298425794,
+          "pre_aim_offset": -0.508650960902075,
+          "initial_body_angles_deg": [
+            -142.05089705316266,
+            -52.05089705316266,
+            37.94910294683733,
+            127.94910294683736
+          ],
+          "last_iteration_body_angles_deg": [
+            -152.35846799067681,
+            -62.35846799067688,
+            27.641532009323186,
+            117.64153200932313
+          ],
+          "model_nearest_center_to_attack_m": 0.15855326204373937,
+          "input_center": [
+            3.62183081708874,
+            0.015509171926498682,
+            -0.26314337002093935
+          ],
+          "attack": [
+            3.219954380436219,
+            0.19294096694692714,
+            -0.3112138817032772
+          ],
+          "center": [
+            3.464598903516283,
+            0.06223350334889584,
+            -0.2567634793536966
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.01786247653991202,
+          "actual_recorded_min_physical_armor_gap_m": 3.1780653411001e-08
+        },
+        {
+          "uid": "0:3",
+          "decision_s": 2.95,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": -8.587303710148213,
+          "initial_fly_time": 0.14593058034669312,
+          "pre_intercept_iteration_fly_time": 0.11878470834498926,
+          "iteration_time_delta_ms": -27.14587200170386,
+          "last_iteration_time_in": 0.11863059923751601,
+          "pre_aim_offset": 0.5171099822423538,
+          "initial_body_angles_deg": [
+            37.28260830691026,
+            127.28260830691028,
+            -142.71739169308975,
+            -52.71739169308974
+          ],
+          "last_iteration_body_angles_deg": [
+            51.05784814721394,
+            141.05784814721397,
+            -128.94215185278608,
+            -38.94215185278602
+          ],
+          "model_nearest_center_to_attack_m": 0.09289856645683432,
+          "input_center": [
+            3.266897567196465,
+            0.177000275089612,
+            -0.2775187695947189
+          ],
+          "attack": [
+            3.03121976559693,
+            0.14547397814253754,
+            -0.2763021044137264
+          ],
+          "center": [
+            3.236598388128506,
+            0.28772934696512564,
+            -0.2763021044137264
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.15695299059405746,
+          "actual_recorded_min_physical_armor_gap_m": 0.1284055786349536
+        },
+        {
+          "uid": "0:4",
+          "decision_s": 3.0,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": -8.153560400607395,
+          "initial_fly_time": 0.14756745982814132,
+          "pre_intercept_iteration_fly_time": 0.12327162534204852,
+          "iteration_time_delta_ms": -24.295834486092794,
+          "last_iteration_time_in": 0.12244037615332101,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            20.182003529651954,
+            110.18200352965196,
+            -159.81799647034805,
+            -69.81799647034804
+          ],
+          "last_iteration_body_angles_deg": [
+            31.999355250091266,
+            121.99935525009123,
+            -148.00064474990876,
+            -58.00064474990877
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.3035237430965383,
+            0.1829155618819599,
+            -0.27830081941077195
+          ],
+          "attack": [
+            3.1345874835434215,
+            0.0687721862686049,
+            -0.27711808321595915
+          ],
+          "center": [
+            3.338242420802742,
+            0.2150320382147529,
+            -0.27711808321595915
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0074378637628741435,
+          "actual_recorded_min_physical_armor_gap_m": -5.689382058197273e-07
+        },
+        {
+          "uid": "0:5",
+          "decision_s": 3.25,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": -10.42960214426501,
+          "initial_fly_time": 0.1497039762342252,
+          "pre_intercept_iteration_fly_time": 0.12543609236242098,
+          "iteration_time_delta_ms": -24.26788387180423,
+          "last_iteration_time_in": 0.12475903238061764,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -168.36987801978134,
+            -78.36987801978134,
+            11.63012198021867,
+            101.63012198021866
+          ],
+          "last_iteration_body_angles_deg": [
+            -153.47457509058955,
+            -63.47457509058956,
+            26.525424909410457,
+            116.52542490941046
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.355978181517584,
+            0.024587481669716006,
+            -0.28725712213784116
+          ],
+          "attack": [
+            3.1818863935846196,
+            -0.09428773630645876,
+            -0.2868133842813679
+          ],
+          "center": [
+            3.408495910803042,
+            0.020531402061414388,
+            -0.2868133842813679
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.1201948347491859,
+          "actual_recorded_min_physical_armor_gap_m": 0.10443007004909764
+        },
+        {
+          "uid": "0:6",
+          "decision_s": 3.39,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": -8.366107814487025,
+          "initial_fly_time": 0.1544445654442526,
+          "pre_intercept_iteration_fly_time": 0.12956836285582976,
+          "iteration_time_delta_ms": -24.876202588422853,
+          "last_iteration_time_in": 0.1296214936135947,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            152.89658168183186,
+            -117.10341831816814,
+            -27.103418318168135,
+            62.896581681831876
+          ],
+          "last_iteration_body_angles_deg": [
+            164.38963699666027,
+            -105.61036300333971,
+            -15.610363003339712,
+            74.3896369966603
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.461403208827239,
+            -0.10062053571375179,
+            -0.290184863605234
+          ],
+          "attack": [
+            3.2702210348914384,
+            -0.19054567589567817,
+            -0.28997628763660704
+          ],
+          "center": [
+            3.5092994652397786,
+            -0.278242809366696,
+            -0.28997628763660704
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.02004379545297924,
+          "actual_recorded_min_physical_armor_gap_m": 2.7748507569827496e-08
+        },
+        {
+          "uid": "0:7",
+          "decision_s": 3.45,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": -6.755467186079025,
+          "initial_fly_time": 0.1552257818760087,
+          "pre_intercept_iteration_fly_time": 0.12862663002548347,
+          "iteration_time_delta_ms": -26.59915185052522,
+          "last_iteration_time_in": 0.1294663284660575,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            155.50483824849587,
+            -114.49516175150414,
+            -24.495161751504135,
+            65.50483824849587
+          ],
+          "last_iteration_body_angles_deg": [
+            165.18734192698048,
+            -104.8126580730195,
+            -14.812658073019524,
+            75.18734192698051
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.4790100048921655,
+            -0.10013435221730517,
+            -0.2908233103951798
+          ],
+          "attack": [
+            3.2517256180884218,
+            -0.13684178844923145,
+            -0.2906692337473875
+          ],
+          "center": [
+            3.493380229209674,
+            -0.217082053278315,
+            -0.2906692337473875
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0084,
+          "actual_recorded_min_physical_armor_gap_m": 3.6271234897522486e-08
+        },
+        {
+          "uid": "0:8",
+          "decision_s": 3.59,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": -3.6135592104259606,
+          "initial_fly_time": 0.1598838702760619,
+          "pre_intercept_iteration_fly_time": 0.13683959628798134,
+          "iteration_time_delta_ms": -23.044273988080565,
+          "last_iteration_time_in": 0.13760724382621295,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            166.83546378371204,
+            -103.16453621628796,
+            -13.164536216287964,
+            76.83546378371204
+          ],
+          "last_iteration_body_angles_deg": [
+            171.39698051872162,
+            -98.60301948127837,
+            -8.60301948127838,
+            81.39698051872163
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.5846966425093423,
+            -0.0729988181684436,
+            -0.2929419153943101
+          ],
+          "attack": [
+            3.43809631843085,
+            -0.057179024945725465,
+            -0.2929333163037799
+          ],
+          "center": [
+            3.6896529848172,
+            -0.10240902154640241,
+            -0.2929333163037799
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.05712708225971524,
+          "actual_recorded_min_physical_armor_gap_m": 0.02909098125504781
+        },
+        {
+          "uid": "0:9",
+          "decision_s": 3.64,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": -2.501931671446125,
+          "initial_fly_time": 0.1612273015966736,
+          "pre_intercept_iteration_fly_time": 0.13698354165054927,
+          "iteration_time_delta_ms": -24.24375994612432,
+          "last_iteration_time_in": 0.1374913463111353,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            176.35039671660817,
+            -93.64960328339185,
+            -3.6496032833918433,
+            86.35039671660815
+          ],
+          "last_iteration_body_angles_deg": [
+            179.71475358801382,
+            -90.2852464119862,
+            -0.2852464119862046,
+            89.71475358801382
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.6150704401555824,
+            -0.06810915382368828,
+            -0.29361924890412266
+          ],
+          "attack": [
+            3.4407917400265906,
+            -0.0813995056874786,
+            -0.29367351148437004
+          ],
+          "center": [
+            3.696655315574782,
+            -0.08882202440215026,
+            -0.29367351148437004
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.06937162461934046,
+          "actual_recorded_min_physical_armor_gap_m": 0.06782883661529118
+        },
+        {
+          "uid": "0:10",
+          "decision_s": 3.69,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": -1.8537575135889959,
+          "initial_fly_time": 0.16211746351016826,
+          "pre_intercept_iteration_fly_time": 0.13831281327577322,
+          "iteration_time_delta_ms": -23.80465023439504,
+          "last_iteration_time_in": 0.13875118225884095,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -178.63339236451833,
+            -88.6333923645183,
+            1.366607635481687,
+            91.36660763548169
+          ],
+          "last_iteration_body_angles_deg": [
+            -176.17820316079107,
+            -86.17820316079106,
+            3.821796839208941,
+            93.82179683920894
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.6352256330227237,
+            -0.06296237128400081,
+            -0.294056583238276
+          ],
+          "attack": [
+            3.47029177031693,
+            -0.09181322575157425,
+            -0.2941688216255358
+          ],
+          "center": [
+            3.7262554350559376,
+            -0.08024302255795829,
+            -0.2941688216255358
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.1177904727856968,
+          "actual_recorded_min_physical_armor_gap_m": 0.11470625599651814
+        },
+        {
+          "uid": "0:11",
+          "decision_s": 3.89,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 1,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 2.2516609139888137,
+          "initial_fly_time": 0.16529121979006514,
+          "pre_intercept_iteration_fly_time": 0.13771925302509944,
+          "iteration_time_delta_ms": -27.571966764965705,
+          "last_iteration_time_in": 0.13789226662103396,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -101.74514565947108,
+            -11.745145659471067,
+            78.25485434052894,
+            168.25485434052896
+          ],
+          "last_iteration_body_angles_deg": [
+            -105.45453293660466,
+            -15.45453293660469,
+            74.54546706339535,
+            164.5454670633953
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.7069604920007735,
+            -0.0736623349687466,
+            -0.2904631850496555
+          ],
+          "attack": [
+            3.4552084488367387,
+            -0.052642574120603025,
+            -0.3344601193644786
+          ],
+          "center": [
+            3.764890617061569,
+            -0.15185797241667462,
+            -0.2901525239767222
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0016328433612394881,
+          "actual_recorded_min_physical_armor_gap_m": -1.3612575597114762e-07
+        },
+        {
+          "uid": "0:12",
+          "decision_s": 4.09,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 1,
+          "selected": 0,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 0,
+          "initial_fly_time": 0.16682696296624627,
+          "pre_intercept_iteration_fly_time": 0.15032377109945502,
+          "iteration_time_delta_ms": -16.50319186679125,
+          "last_iteration_time_in": 0.15032377109945502,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -0.0
+          ],
+          "last_iteration_body_angles_deg": [
+            -0.0
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.733046430714441,
+            -0.17405252663470444,
+            -0.3516149494849243
+          ],
+          "attack": [
+            3.733046430714441,
+            -0.17405252663470444,
+            -0.3516149494849243
+          ],
+          "center": [
+            3.733046430714441,
+            -0.17405252663470444,
+            -0.3516149494849243
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0084,
+          "actual_recorded_min_physical_armor_gap_m": -6.474762443264143e-07
+        },
+        {
+          "uid": "0:13",
+          "decision_s": 4.36,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 2,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 8.667518889843285,
+          "initial_fly_time": 0.1695674049502545,
+          "pre_intercept_iteration_fly_time": 0.14129087716719074,
+          "iteration_time_delta_ms": -28.27652778306375,
+          "last_iteration_time_in": 0.14087200285956386,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -179.7132674315763,
+            -89.71326743157631,
+            0.28673256842372236,
+            90.28673256842369
+          ],
+          "last_iteration_body_angles_deg": [
+            166.0663547312255,
+            -103.9336452687745,
+            -13.933645268774514,
+            76.0663547312255
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.8047052193878503,
+            -0.034240558475947896,
+            -0.2816116006748881
+          ],
+          "attack": [
+            3.538622848986261,
+            0.04585415346023916,
+            -0.28048895595912615
+          ],
+          "center": [
+            3.7984329549733666,
+            -0.020062952058846062,
+            -0.28048895595912615
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.00915135079431203,
+          "actual_recorded_min_physical_armor_gap_m": -5.203540485894387e-07
+        },
+        {
+          "uid": "0:14",
+          "decision_s": 4.66,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 8.617723985833095,
+          "initial_fly_time": 0.1642995219288455,
+          "pre_intercept_iteration_fly_time": 0.1348571456288301,
+          "iteration_time_delta_ms": -29.442376300015393,
+          "last_iteration_time_in": 0.1350543676365024,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -22.074060928935747,
+            67.92593907106422,
+            157.92593907106425,
+            -112.07406092893578
+          ],
+          "last_iteration_body_angles_deg": [
+            -36.65108245225778,
+            53.34891754774221,
+            143.34891754774225,
+            -126.6510824522578
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.686031302427873,
+            -0.040156242494666046,
+            -0.278283573710305
+          ],
+          "attack": [
+            3.3942872198257352,
+            0.07183383296594957,
+            -0.2770252607207913
+          ],
+          "center": [
+            3.607976773319626,
+            -0.09619214222236584,
+            -0.2770252607207913
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.11682299689518345,
+          "actual_recorded_min_physical_armor_gap_m": 0.13307170830503062
+        },
+        {
+          "uid": "0:15",
+          "decision_s": 4.75,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 7.797758568397444,
+          "initial_fly_time": 0.16183822706988193,
+          "pre_intercept_iteration_fly_time": 0.13028362645519995,
+          "iteration_time_delta_ms": -31.554600614681988,
+          "last_iteration_time_in": 0.1293032890672729,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            0.6332329950990041,
+            90.633232995099,
+            -179.36676700490102,
+            -89.36676700490102
+          ],
+          "last_iteration_body_angles_deg": [
+            -13.546151807924407,
+            76.45384819207561,
+            166.4538481920756,
+            -103.5461518079244
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.630764223265634,
+            0.010364097199271389,
+            -0.27739355523675935
+          ],
+          "attack": [
+            3.2878464435672115,
+            0.1771996943354272,
+            -0.27630331148733217
+          ],
+          "center": [
+            3.5547850352709043,
+            0.12254191995957772,
+            -0.27630331148733217
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.001020292768358676,
+          "actual_recorded_min_physical_armor_gap_m": 0.0036184608106153565
+        },
+        {
+          "uid": "0:16",
+          "decision_s": 4.8,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 7.629368653753657,
+          "initial_fly_time": 0.1608066589202586,
+          "pre_intercept_iteration_fly_time": 0.12731866490504806,
+          "iteration_time_delta_ms": -33.487994015210546,
+          "last_iteration_time_in": 0.12713544490150494,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            18.667618690257353,
+            108.66761869025733,
+            -161.33238130974266,
+            -71.33238130974269
+          ],
+          "last_iteration_body_angles_deg": [
+            4.311423026904517,
+            94.31142302690448,
+            -175.6885769730955,
+            -85.68857697309552
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.6074451544456942,
+            0.020731838472090387,
+            -0.2773406024996952
+          ],
+          "attack": [
+            3.224276095315644,
+            0.11038813913590052,
+            -0.27610880396810195
+          ],
+          "center": [
+            3.494916475515911,
+            0.14187486696020526,
+            -0.27610880396810195
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.006195432847935008,
+          "actual_recorded_min_physical_armor_gap_m": 2.8714688663292187e-08
+        },
+        {
+          "uid": "0:17",
+          "decision_s": 4.85,
+          "reason": "armor_debounce",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 7.064330137134566,
+          "initial_fly_time": 0.1586185583727479,
+          "pre_intercept_iteration_fly_time": 0.12475391004864085,
+          "iteration_time_delta_ms": -33.86464832410706,
+          "last_iteration_time_in": 0.12476311542994324,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            26.9655696429482,
+            116.96556964294822,
+            -153.03443035705183,
+            -63.03443035705179
+          ],
+          "last_iteration_body_angles_deg": [
+            13.672965821623686,
+            103.67296582162365,
+            -166.32703417837632,
+            -76.32703417837637
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.5578297658227935,
+            0.047122156024678126,
+            -0.27712710817941116
+          ],
+          "attack": [
+            3.1673405356767383,
+            0.09149910287674555,
+            -0.2759999196909985
+          ],
+          "center": [
+            3.428545175797514,
+            0.168832331614931,
+            -0.2759999196909985
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.007404100680604826,
+          "actual_recorded_min_physical_armor_gap_m": 5.714511531508537e-08
+        },
+        {
+          "uid": "0:18",
+          "decision_s": 6.12,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 1,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": -9.805213154709545,
+          "initial_fly_time": 0.169449551438344,
+          "pre_intercept_iteration_fly_time": 0.1464032164549539,
+          "iteration_time_delta_ms": -23.046334983390093,
+          "last_iteration_time_in": 0.14718666224503826,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -95.04210510062109,
+            -5.0421051006210575,
+            84.95789489937891,
+            174.95789489937897
+          ],
+          "last_iteration_body_angles_deg": [
+            -82.46004066309507,
+            7.539959336904886,
+            97.53995933690494,
+            -172.4600406630951
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.7996329422910713,
+            -0.012952998058417577,
+            -0.31409259071552575
+          ],
+          "attack": [
+            3.650198451616524,
+            -0.010711592389832804,
+            -0.3362027291360693
+          ],
+          "center": [
+            3.967213509848203,
+            0.03401830583796912,
+            -0.3150169732934559
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.07974189527596708,
+          "actual_recorded_min_physical_armor_gap_m": 0.09438538603699821
+        },
+        {
+          "uid": "0:19",
+          "decision_s": 6.5,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 1,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 0,
+          "initial_fly_time": 0.1652958670026499,
+          "pre_intercept_iteration_fly_time": 0.1488485369101391,
+          "iteration_time_delta_ms": -16.447330092510786,
+          "last_iteration_time_in": 0.1488485369101391,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -0.0
+          ],
+          "last_iteration_body_angles_deg": [
+            -0.0
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.7020756972758275,
+            -0.193449738787103,
+            -0.29890061405547774
+          ],
+          "attack": [
+            3.7028084378696873,
+            -0.1788768912916115,
+            -0.29890061405547774
+          ],
+          "center": [
+            3.7028084378696873,
+            -0.1788768912916115,
+            -0.29890061405547774
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.0084,
+          "actual_recorded_min_physical_armor_gap_m": 0.016129278430323857
+        },
+        {
+          "uid": "0:20",
+          "decision_s": 6.56,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 1,
+          "selected": 0,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 0,
+          "initial_fly_time": 0.16731698985017113,
+          "pre_intercept_iteration_fly_time": 0.1508861260905629,
+          "iteration_time_delta_ms": -16.43086375960823,
+          "last_iteration_time_in": 0.1508861260905629,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -0.0
+          ],
+          "last_iteration_body_angles_deg": [
+            -0.0
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.747755027720834,
+            -0.18914937511643412,
+            -0.3016801396772317
+          ],
+          "attack": [
+            3.747755027720834,
+            -0.18914937511643412,
+            -0.3016801396772317
+          ],
+          "center": [
+            3.747755027720834,
+            -0.18914937511643412,
+            -0.3016801396772317
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.05949774758188269,
+          "actual_recorded_min_physical_armor_gap_m": 0.07498065976557375
+        },
+        {
+          "uid": "0:21",
+          "decision_s": 6.62,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 1,
+          "selected": 0,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": 0,
+          "initial_fly_time": 0.17651632693657207,
+          "pre_intercept_iteration_fly_time": 0.16014503832660332,
+          "iteration_time_delta_ms": -16.371288609968754,
+          "last_iteration_time_in": 0.16014503832660332,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -0.0
+          ],
+          "last_iteration_body_angles_deg": [
+            -0.0
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.952566138939478,
+            -0.22003729944696393,
+            -0.32023261423599614
+          ],
+          "attack": [
+            3.952566138939478,
+            -0.22003729944696393,
+            -0.32023261423599614
+          ],
+          "center": [
+            3.952566138939478,
+            -0.22003729944696393,
+            -0.32023261423599614
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.15524562604895434,
+          "actual_recorded_min_physical_armor_gap_m": 0.10027520775427173
+        },
+        {
+          "uid": "0:22",
+          "decision_s": 6.95,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 1,
+          "selected": 0,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": 0,
+          "initial_fly_time": 0.16592887329374012,
+          "pre_intercept_iteration_fly_time": 0.14942449690609538,
+          "iteration_time_delta_ms": -16.504376387644736,
+          "last_iteration_time_in": 0.14942449690609538,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -0.0
+          ],
+          "last_iteration_body_angles_deg": [
+            -0.0
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.712735074148164,
+            -0.1831216506000042,
+            -0.3468972041396467
+          ],
+          "attack": [
+            3.712735074148164,
+            -0.1831216506000042,
+            -0.3468972041396467
+          ],
+          "center": [
+            3.712735074148164,
+            -0.1831216506000042,
+            -0.3468972041396467
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.006885956497234367,
+          "actual_recorded_min_physical_armor_gap_m": -5.573906494832359e-07
+        },
+        {
+          "uid": "0:23",
+          "decision_s": 7.14,
+          "reason": "normal_speed_below_strict_threshold",
+          "branch": "direct",
+          "point_count": 1,
+          "selected": 0,
+          "last_idx_before": 2,
+          "intercept_used": false,
+          "omega": 0,
+          "initial_fly_time": 0.15839458259940958,
+          "pre_intercept_iteration_fly_time": 0.14189990642480116,
+          "iteration_time_delta_ms": -16.494676174608426,
+          "last_iteration_time_in": 0.14189990642480116,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -0.0
+          ],
+          "last_iteration_body_angles_deg": [
+            -0.0
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.5457072067322883,
+            -0.21254963751233663,
+            -0.2898451791404182
+          ],
+          "attack": [
+            3.5457072067322883,
+            -0.21254963751233663,
+            -0.2898451791404182
+          ],
+          "center": [
+            3.5457072067322883,
+            -0.21254963751233663,
+            -0.2898451791404182
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.001518419466956935,
+          "actual_recorded_min_physical_armor_gap_m": 2.215407409952852e-08
+        },
+        {
+          "uid": "0:24",
+          "decision_s": 7.92,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 3.5699479305065034,
+          "initial_fly_time": 0.16130708467253643,
+          "pre_intercept_iteration_fly_time": 0.1396598491741996,
+          "iteration_time_delta_ms": -21.64723549833683,
+          "last_iteration_time_in": 0.13974090424506277,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            115.94082447330057,
+            -154.05917552669942,
+            -64.05917552669943,
+            25.940824473300538
+          ],
+          "last_iteration_body_angles_deg": [
+            111.70589193307374,
+            -158.29410806692624,
+            -68.29410806692626,
+            21.705891933073765
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.6152032247835812,
+            0.02472789449876472,
+            -0.31985434936730184
+          ],
+          "attack": [
+            3.500446428071192,
+            0.0051516669249631886,
+            -0.31422958543245694
+          ],
+          "center": [
+            3.7911512102235196,
+            0.1328388101868634,
+            -0.3205610981252864
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.06437651693659888,
+          "actual_recorded_min_physical_armor_gap_m": 0.05472536230178953
+        },
+        {
+          "uid": "0:25",
+          "decision_s": 7.97,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": 3.143699869386995,
+          "initial_fly_time": 0.1611022594800834,
+          "pre_intercept_iteration_fly_time": 0.1360024128019864,
+          "iteration_time_delta_ms": -25.099846678096977,
+          "last_iteration_time_in": 0.13604351030717737,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            116.72182771610724,
+            -153.27817228389273,
+            -63.27817228389276,
+            26.721827716107278
+          ],
+          "last_iteration_body_angles_deg": [
+            112.46349151146416,
+            -157.53650848853584,
+            -67.53650848853586,
+            22.463491511464163
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.6104092482296894,
+            0.040372460000562785,
+            -0.32015034300312173
+          ],
+          "attack": [
+            3.418199929454233,
+            0.03972287328880486,
+            -0.31457180036198484
+          ],
+          "center": [
+            3.705649828194809,
+            0.1747638017878595,
+            -0.32089668139751015
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.08294625763849196,
+          "actual_recorded_min_physical_armor_gap_m": 0.08726771213551907
+        },
+        {
+          "uid": "0:26",
+          "decision_s": 8.39,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 1,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 0,
+          "initial_fly_time": 0.16931991277638384,
+          "pre_intercept_iteration_fly_time": 0.1527614406562813,
+          "iteration_time_delta_ms": -16.55847212010253,
+          "last_iteration_time_in": 0.1527614406562813,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            180.0
+          ],
+          "last_iteration_body_angles_deg": [
+            180.0
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.785181189976327,
+            0.14289030914865036,
+            -0.4071668641886037
+          ],
+          "attack": [
+            3.785181189976327,
+            0.14289030914865036,
+            -0.4071668641886037
+          ],
+          "center": [
+            3.785181189976327,
+            0.14289030914865036,
+            -0.4071668641886037
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.007156424038384908,
+          "actual_recorded_min_physical_armor_gap_m": -1.6421739092338516e-07
+        },
+        {
+          "uid": "0:27",
+          "decision_s": 8.67,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 3,
+          "last_idx_before": 3,
+          "intercept_used": false,
+          "omega": -10.266540079782734,
+          "initial_fly_time": 0.1596398882331035,
+          "pre_intercept_iteration_fly_time": 0.12394242754117016,
+          "iteration_time_delta_ms": -35.69746069193333,
+          "last_iteration_time_in": 0.12428543990385238,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            65.63853911771994,
+            155.63853911771997,
+            -114.36146088228006,
+            -24.361460882280035
+          ],
+          "last_iteration_body_angles_deg": [
+            86.2466118602327,
+            176.24661186023272,
+            -93.7533881397673,
+            -3.753388139767277
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.576364444787093,
+            -0.03670137963700795,
+            -0.33165933019224764
+          ],
+          "attack": [
+            3.146837952609325,
+            -0.059833294033870076,
+            -0.3190782534297924
+          ],
+          "center": [
+            3.4645630912206773,
+            -0.08887645027290635,
+            -0.33262109271234575
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -2.2153846867094262e-05,
+          "actual_recorded_min_physical_armor_gap_m": -3.883075881099679e-07
+        },
+        {
+          "uid": "0:28",
+          "decision_s": 8.75,
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": -9.616523438196824,
+          "initial_fly_time": 0.159882135458626,
+          "pre_intercept_iteration_fly_time": 0.1322873723330102,
+          "iteration_time_delta_ms": -27.594763125615817,
+          "last_iteration_time_in": 0.13215071688048144,
+          "pre_aim_offset": 0.4947302750358819,
+          "initial_body_angles_deg": [
+            30.989527344202813,
+            120.98952734420286,
+            -149.0104726557972,
+            -59.01047265579716
+          ],
+          "last_iteration_body_angles_deg": [
+            46.28540166104394,
+            136.285401661044,
+            -133.71459833895608,
+            -43.71459833895602
+          ],
+          "model_nearest_center_to_attack_m": 0.08198440301259514,
+          "input_center": [
+            3.5819458008812712,
+            -0.01772879485710593,
+            -0.33205864923192
+          ],
+          "attack": [
+            3.3310419428139357,
+            -0.1354928233966141,
+            -0.33302027147795893
+          ],
+          "center": [
+            3.5628335276109637,
+            -0.011402024437468756,
+            -0.33302027147795893
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.1778333071907701,
+          "actual_recorded_min_physical_armor_gap_m": 0.14500460177382402
+        },
+        {
+          "uid": "0:29",
+          "decision_s": 9.05,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 1,
+          "last_idx_before": 1,
+          "intercept_used": false,
+          "omega": -8.983148078823428,
+          "initial_fly_time": 0.16807855567411628,
+          "pre_intercept_iteration_fly_time": 0.13657041089147473,
+          "iteration_time_delta_ms": -31.50814478264155,
+          "last_iteration_time_in": 0.13734778908258485,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -109.99096352788831,
+            -19.99096352788834,
+            70.00903647211169,
+            160.0090364721117
+          ],
+          "last_iteration_body_angles_deg": [
+            -94.4213214841823,
+            -4.421321484182297,
+            85.57867851581771,
+            175.5786785158177
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.7672544854527703,
+            -0.04383804492571077,
+            -0.32808125805344995
+          ],
+          "attack": [
+            3.429468962259444,
+            -0.11233420491023582,
+            -0.31236069718168963
+          ],
+          "center": [
+            3.746373157344587,
+            -0.149607622690178,
+            -0.32884803058127526
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.12749250989307745,
+          "actual_recorded_min_physical_armor_gap_m": 0.14390481624340423
+        },
+        {
+          "uid": "0:30",
+          "decision_s": 9.14,
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "point_count": 4,
+          "selected": -128,
+          "last_idx_before": -1,
+          "intercept_used": false,
+          "omega": -7.1966108900307315,
+          "initial_fly_time": 0.1678044420298484,
+          "pre_intercept_iteration_fly_time": 0.14101816990336025,
+          "iteration_time_delta_ms": -26.786272126488154,
+          "last_iteration_time_in": 0.14094154220376867,
+          "pre_aim_offset": 0.5667964523436909,
+          "initial_body_angles_deg": [
+            -118.88005245883075,
+            -28.880052458830736,
+            61.11994754116926,
+            151.11994754116927
+          ],
+          "last_iteration_body_angles_deg": [
+            -107.85460738043052,
+            -17.854607380430533,
+            72.14539261956948,
+            162.14539261956946
+          ],
+          "model_nearest_center_to_attack_m": 0.17882800684012964,
+          "input_center": [
+            3.761123824943904,
+            -0.03677742724308928,
+            -0.32825286600428266
+          ],
+          "attack": [
+            3.5244478275956945,
+            -0.197352517890627,
+            -0.3289429123823701
+          ],
+          "center": [
+            3.748967758185363,
+            -0.0594037922217813,
+            -0.3289429123823701
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.013346051025968484,
+          "actual_recorded_min_physical_armor_gap_m": -1.4874620968274854e-07
+        },
+        {
+          "uid": "0:31",
+          "decision_s": 9.61,
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 1.9003910282090162,
+          "initial_fly_time": 0.1631316738049082,
+          "pre_intercept_iteration_fly_time": 0.1284059876859755,
+          "iteration_time_delta_ms": -34.7256861189327,
+          "last_iteration_time_in": 0.12846534196260245,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -9.279164326635659,
+            80.72083567336433,
+            170.72083567336435,
+            -99.27916432663568
+          ],
+          "last_iteration_body_angles_deg": [
+            -13.248536358289524,
+            76.75146364171044,
+            166.75146364171047,
+            -103.24853635828956
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.657090159998577,
+            0.0022140693211302152,
+            -0.31302204790406674
+          ],
+          "attack": [
+            3.2481818695398426,
+            0.004952648641305499,
+            -0.3127737620495409
+          ],
+          "center": [
+            3.5054981433486643,
+            -0.0603227224032241,
+            -0.3127737620495409
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": 0.03833725509942934,
+          "actual_recorded_min_physical_armor_gap_m": 0.005545108486757967
+        },
+        {
+          "uid": "0:32",
+          "decision_s": 10.2,
+          "reason": "valid_damage",
+          "branch": "direct",
+          "point_count": 4,
+          "selected": 0,
+          "last_idx_before": 0,
+          "intercept_used": false,
+          "omega": 10.181236400924034,
+          "initial_fly_time": 0.15265379265877094,
+          "pre_intercept_iteration_fly_time": 0.12622447815119772,
+          "iteration_time_delta_ms": -26.429314507573213,
+          "last_iteration_time_in": 0.12567129851703343,
+          "pre_aim_offset": 0,
+          "initial_body_angles_deg": [
+            -4.80082675090303,
+            85.19917324909699,
+            175.199173249097,
+            -94.80082675090301
+          ],
+          "last_iteration_body_angles_deg": [
+            -20.50328091874957,
+            69.49671908125043,
+            159.49671908125043,
+            -110.50328091874958
+          ],
+          "model_nearest_center_to_attack_m": 0.0,
+          "input_center": [
+            3.419468794642022,
+            0.020854684796105135,
+            -0.322541979790117
+          ],
+          "attack": [
+            3.195858667454318,
+            0.12748033694816516,
+            -0.32271175829941734
+          ],
+          "center": [
+            3.4508051102330635,
+            0.03508663755656196,
+            -0.32271175829941734
+          ],
+          "recorded_command_axis_min_physical_armor_gap_m": -0.006239897456027911,
+          "actual_recorded_min_physical_armor_gap_m": -3.5560637573484044e-07
+        }
+      ]
+    }
+  ],
+  "script_sha256": "be7b89b716200628a33a62a7f04b617461cc704ccb4dfa55198f1886a8971649"
+}

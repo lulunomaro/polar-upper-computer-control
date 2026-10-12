@@ -1,0 +1,11 @@
+{
+  "created_utc": "2026-10-12T10:07:37.123831+00:00",
+  "files": {
+    "fire-horizon-consistency-candidate/T3B_CONTRACT.md": "e4cb6ef78aefb0f5af8f459ffd7247a3186aebeb8af1271a6156021c67ea0ea5",
+    "fire-horizon-consistency-candidate/t3a/MECHANISM_PRETEST_SEAL.json": "8d125efb71c938b64e4b26661a0b8b6b1f5f2452fa58b41f2caf32d758ded5ca",
+    "fire-horizon-consistency-candidate/t3a/test_build/baseline_result.log": "8b4e116a1cfa300b836951c6032dc635f310648bd950086126ff4b64abb63acc",
+    "fire-horizon-consistency-candidate/t3a/failure_diagnosis/result.log": "656ad340b7d883e64f9af51439c1d72652b1aec67a13dd65c920b3afa5b0833c",
+    "fire-horizon-consistency-candidate/t3a/failure_diagnosis/CROSSING_DIAGNOSIS.json": "5adfba3ada83275840106a9ac875fedb760a5669edb30a2379f81ea72207a4bf",
+    "fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp": "d2362fcb68b163b054845bca7549b2464c0b5c128dcc2747385fff9f6225fae0"
+  }
+}

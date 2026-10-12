@@ -1,0 +1,75 @@
+In file included from @WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:2:
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_intercept_test.cpp:14:20: error: static assertion failed
+   14 | static_assert(std::same_as<Clock, std::chrono::steady_clock>);
+      |               ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_intercept_test.cpp:14:20: note: constraints not satisfied
+In file included from /usr/include/c++/14/bits/chrono.h:43,
+                 from /usr/include/c++/14/chrono:41,
+                 from @WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/shims/utility/clock.hpp:2,
+                 from @WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/trackable.hpp:3,
+                 from @WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/fire_control.hpp:2,
+                 from @WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/command_safety.hpp:3,
+                 from @WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/test/center_intercept_test.cpp:1:
+/usr/include/c++/14/concepts:57:15:   required for the satisfaction of ‘__same_as<_Tp, _Up>’ [with _Tp = rmcs::Clock; _Up = std::chrono::_V2::steady_clock]
+/usr/include/c++/14/concepts:57:32: note: the expression ‘is_same_v<_Tp, _Up> [with _Tp = rmcs::Clock; _Up = std::chrono::_V2::steady_clock]’ evaluated to ‘false’
+   57 |       concept __same_as = std::is_same_v<_Tp, _Up>;
+      |                           ~~~~~^~~~~~~~~~~~~~~~~~~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp: In function ‘int main(int, char**)’:
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:42:30: error: converting to ‘rmcs::Scalar3d’ from initializer list would use explicit constructor ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’
+   42 |   Target m;m.center={d,0.,-.3};m.radius=radius;m.phase=2*std::numbers::pi*k/24.;m.omega=omega;
+      |                              ^
+In file included from @WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/trackable.hpp:4:
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:176:24: note: ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’ declared here
+  176 |     constexpr explicit Scalar3d(double x, double y, double z) noexcept
+      |                        ^~~~~~~~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:44:3: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   44 |   if(velocity==1)m.velocity.x=2.;if(velocity==2)m.velocity.x=-2.;
+      |   ^~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:44:34: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   44 |   if(velocity==1)m.velocity.x=2.;if(velocity==2)m.velocity.x=-2.;
+      |                                  ^~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:45:3: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   45 |   if(velocity==3)m.velocity.y=2.;if(velocity==4)m.velocity.y=-2.;
+      |   ^~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:45:34: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   45 |   if(velocity==3)m.velocity.y=2.;if(velocity==4)m.velocity.y=-2.;
+      |                                  ^~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:46:3: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   46 |   if(velocity==5)m.velocity.z=2.;if(velocity==6)m.velocity.z=-2.;
+      |   ^~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:46:34: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   46 |   if(velocity==5)m.velocity.z=2.;if(velocity==6)m.velocity.z=-2.;
+      |                                  ^~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:53:34: error: no match for ‘operator==’ (operand types are ‘rmcs::Point3d’ {aka ‘rmcs::Scalar3d’} and ‘const rmcs::Scalar3d’)
+   53 |   require(target->get_direction()==before,"pure trial retains direction");
+      |           ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+      |                                |   |
+      |                                |   const rmcs::Scalar3d
+      |                                rmcs::Point3d {aka rmcs::Scalar3d}
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:54:100: error: no match for ‘operator==’ (operand types are ‘const __gnu_cxx::__alloc_traits<std::allocator<rmcs::AimPoint>, rmcs::AimPoint>::value_type’ {aka ‘const rmcs::AimPoint’} and ‘const __gnu_cxx::__alloc_traits<std::allocator<rmcs::AimPoint>, rmcs::AimPoint>::value_type’ {aka ‘const rmcs::AimPoint’})
+   54 |   const auto after=target->get_aimpoints();for(std::size_t j=0;j<points.size();++j)require(after[j]==points[j],"pure trial retains points");
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:57:38: error: converting to ‘rmcs::Point3d’ {aka ‘rmcs::Scalar3d’} from initializer list would use explicit constructor ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’
+   57 |    auto hits=hit_oracle(m,.04,samples(c.bullet_speed,x->launch.yaw,x->launch.pitch,{.38,0.,0.},1.));
+      |                               ~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:176:24: note: ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’ declared here
+  176 |     constexpr explicit Scalar3d(double x, double y, double z) noexcept
+      |                        ^~~~~~~~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:70:32: error: converting to ‘rmcs::Scalar3d’ from initializer list would use explicit constructor ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’
+   70 |   Target m;m.center={3.5,0.,-.3};m.omega=sign*2*std::numbers::pi;double yaw=0.,pitch=0.;
+      |                                ^
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:176:24: note: ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’ declared here
+  176 |     constexpr explicit Scalar3d(double x, double y, double z) noexcept
+      |                        ^~~~~~~~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:80:151: error: converting to ‘rmcs::Point3d’ {aka ‘rmcs::Scalar3d’} from initializer list would use explicit constructor ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’
+   80 |  for(double v:{-1.,0.,std::numeric_limits<double>::infinity(),std::numeric_limits<double>::quiet_NaN()})require(!solve_incoming_intercept(*t,.04,input(c,{3.,0.,0.}),-.4,v),"invalid seed rejected");
+      |                                                                                                                                                  ~~~~~^~~~~~~~~~~~~~
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:176:24: note: ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’ declared here
+  176 |     constexpr explicit Scalar3d(double x, double y, double z) noexcept
+      |                        ^~~~~~~~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:81:111: error: converting to ‘rmcs::Point3d’ {aka ‘rmcs::Scalar3d’} from initializer list would use explicit constructor ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’
+   81 |  auto single=make_trackable(now,OnePoint{},DeviceId::HERO);require(!solve_incoming_intercept(*single,.04,input(c,{3.,0.,0.}),-.4,.1),"nonfour rejects");
+      |                                                                                                          ~~~~~^~~~~~~~~~~~~~
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:176:24: note: ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’ declared here
+  176 |     constexpr explicit Scalar3d(double x, double y, double z) noexcept
+      |                        ^~~~~~~~
+cc1plus: all warnings being treated as errors

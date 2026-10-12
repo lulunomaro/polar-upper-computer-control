@@ -1,0 +1,2 @@
+{"assertions":96664,"attempts":14112,"success":11984,"rejected":2128,"accepted_oracle_miss":234,"max_selected_lateral_m":1000000000,"max_selected_vertical_m":1000000000,"total_helper_us":506514}
+FAIL: all committed solutions meet existing predicted-board geometric bounds

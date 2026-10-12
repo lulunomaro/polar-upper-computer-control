@@ -1,0 +1,19 @@
+{
+  "status": "INDEPENDENT_READ_ONLY_T3A_ORACLE_DIAGNOSTIC",
+  "created_utc": "2026-10-12T10:06:33.721151+00:00",
+  "new_actor_or_render_runs": 0,
+  "input_log_sha256": "656ad340b7d883e64f9af51439c1d72652b1aec67a13dd65c920b3afa5b0833c",
+  "script_sha256": "648f9fa59e5d10d47cf216b051aac44a6aa001e71512aeacc90899909e0740d9",
+  "counts": {
+    "no_dense_entry_root_in_original_matching_window": 134,
+    "original_5ms_oracle_missed_passing_root": 80,
+    "dense_matching_root_outside_existing_geometric_tolerances": 20
+  },
+  "method": "Reconstruct original 5 ms semi-implicit drag/gravity path. First independently reproduce all archived selected-plate oracle roots, then use <=10 us samples ONLY on its piecewise-linear interpolant and bisect positive-to-nonpositive moving tilted-plane roots. Same outward front side, 10 ms matching window and 0.07/0.04 m tolerances as frozen test. No trajectory reintegration at a different step.",
+  "limits": [
+    "Dense numerical root search is diagnostic, not certified interval root isolation. A no-root result is not a proof against an arbitrarily narrow tangent pair.",
+    "The frame is the synthetic estimated robot and unchanged solver drag model, not physical benchmark ground truth or a scored counterfactual.",
+    "Only the original234 reported helper failures are examined; cannot infer whole-grid candidate performance or qualify direct branches."
+  ]
+}
+sha256 ffa4a9488c255d2c34b7098c1759e80a3eac83e175828feb34bf9281314b3385

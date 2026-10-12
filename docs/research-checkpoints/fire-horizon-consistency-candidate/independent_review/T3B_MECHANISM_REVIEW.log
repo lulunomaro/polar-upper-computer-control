@@ -1,0 +1,43 @@
+{
+  "decision": "PASS_BOUNDED_MECHANICAL_SOURCE_REVIEW_ELIGIBLE_FOR_THREE_ARCHIVED_INPUT_REPLAYS",
+  "created_utc": "2026-10-12T10:15:14.637788+00:00",
+  "new_native_or_render_runs_by_reviewer": 0,
+  "old_trajectory_function_text_unchanged": true,
+  "t3a_controller_nontrace_logic_unchanged": true,
+  "original_14112_case_test_source_byte_identical": true,
+  "position_tests": 309,
+  "full_controller_snapshots": 16526,
+  "baseline_preserve_original_exact": true,
+  "all_failed_and_unattempted_trials_equal_original": true,
+  "changed_successful_boundary_snapshots": 5272,
+  "statuses": {
+    "not_attempted": 10794,
+    "success": 5272,
+    "back_facing": 342,
+    "unbracketed_entry": 96,
+    "identity_changed": 22
+  },
+  "mechanism_result": {
+    "assertions": 96288,
+    "attempts": 14112,
+    "success": 11608,
+    "rejected": 2504,
+    "accepted_oracle_miss": 0,
+    "max_selected_lateral_m": 0.04085370820932441,
+    "max_selected_vertical_m": 0.0028499364257924173
+  },
+  "conservative_acceptance_change_vs_T3A": {
+    "helper_successes": -376,
+    "original_t3a_helper_failures_retained": 234
+  },
+  "limits": [
+    "Pure helper grid and controller snapshot grid have different seeds; do not equate their acceptance counts.",
+    "Forward entry bracket guarantees a sign crossing for the continuous predicted plane model. It does not alone certify finite armor contact, physical damage, occlusion or score.",
+    "Original forward oracle remains unchanged. It may conservatively miss double roots; T3B intentionally rejects same-sign integration-cell endpoints.",
+    "Full direct/degraded/center-hold/single-point and failed-trial isolation checked on all prespecified mechanical snapshots, not every possible input.",
+    "Three frozen native stream comparisons, raw trace/state isolation and timing-tail analysis remain required. No rendered feedback, performance advantage or deployment is signed here.",
+    "ASAN/UBSan mechanical timing is not production latency."
+  ],
+  "review_script_sha256": "41890c02f8ce31daa27c77ae8df59af4f20528e787a7fd48570d0b930096e909"
+}
+sha256 454275278647d7581550a376d65da9ffed94b8028429dbafea308fc94e635aa4

@@ -1,0 +1,260 @@
+{
+  "status": "PASS_OBSERVATIONAL_TRACE_WITH_EXPLICIT_SEMANTIC_LIMITS",
+  "created_utc": "2026-10-12T09:57:10.682804+00:00",
+  "native_runs_or_rendering_in_this_review": 0,
+  "pngs_hashed": 2703,
+  "native_ticks_compared": 7503,
+  "source_macro_stripped_nonblank_lines_equal_original": true,
+  "selection_call_count_unchanged": true,
+  "inputs_no_ground_truth_keys": true,
+  "rows": [
+    {
+      "case": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "ticks": 2501,
+      "exact_typed_native_fields": 21,
+      "pngs_hashed": 901,
+      "counts": {
+        "fire_events": 2371,
+        "direct": 1462,
+        "single_point": 153,
+        "boundary": 904,
+        "four_points": 2218,
+        "degraded": 5,
+        "intercept_used": 5
+      },
+      "iteration_checks": 5077,
+      "raw_fire_suppressed_by_observation_gate": 224,
+      "focus_examples": [
+        {
+          "control_ns": 6750000000,
+          "branch": "direct",
+          "point_count": 4,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": -30.02600274322961,
+          "selection_half_window_rad": 0.7096530675537278,
+          "initial_angles_rad": [
+            0.42802021054669254,
+            1.9988165373415896,
+            -2.7135724430431,
+            -1.1427761162482037
+          ],
+          "last_iteration_angles_rad": [
+            0.46503238202262875,
+            2.035828708817526,
+            -2.6765602715671646,
+            -1.1057639447722674
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": false
+        },
+        {
+          "control_ns": 7000000000,
+          "branch": "direct",
+          "point_count": 1,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": -16.515442269568137,
+          "selection_half_window_rad": 1.0471975511965976,
+          "initial_angles_rad": [
+            0.0
+          ],
+          "last_iteration_angles_rad": [
+            0.0
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": false
+        },
+        {
+          "control_ns": 8750000000,
+          "branch": "boundary",
+          "point_count": 4,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": -25.538245935879445,
+          "selection_half_window_rad": 0.4470512131463486,
+          "initial_angles_rad": [
+            0.8092313085226467,
+            2.3800276353175445,
+            -2.3323613450671465,
+            -0.7615650182722489
+          ],
+          "last_iteration_angles_rad": [
+            1.0384882606025216,
+            2.609284587397418,
+            -2.1031043929872717,
+            -0.5323080661923748
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": true
+        }
+      ]
+    },
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "ticks": 2501,
+      "exact_typed_native_fields": 21,
+      "pngs_hashed": 901,
+      "counts": {
+        "fire_events": 2399,
+        "direct": 1457,
+        "single_point": 30,
+        "four_points": 2369,
+        "boundary": 942
+      },
+      "iteration_checks": 5327,
+      "raw_fire_suppressed_by_observation_gate": 355,
+      "focus_examples": [
+        {
+          "control_ns": 6750000000,
+          "branch": "boundary",
+          "point_count": 4,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": -28.178788637499117,
+          "selection_half_window_rad": 0.49719452782544415,
+          "initial_angles_rad": [
+            -0.7602037422354064,
+            0.8105925845594903,
+            2.381388911354387,
+            -2.3310000690303028
+          ],
+          "last_iteration_angles_rad": [
+            -0.9294208673202152,
+            0.6413754594746811,
+            2.212171786269577,
+            -2.500217194115112
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": true
+        },
+        {
+          "control_ns": 7000000000,
+          "branch": "boundary",
+          "point_count": 4,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": -28.23091640232109,
+          "selection_half_window_rad": 0.4928795224682922,
+          "initial_angles_rad": [
+            0.7237481729939176,
+            2.2945444997888145,
+            -2.4178444805958756,
+            -0.8470481538009788
+          ],
+          "last_iteration_angles_rad": [
+            0.5529852066922623,
+            2.1237815334871595,
+            -2.5886074468975306,
+            -1.0178111201026336
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": true
+        },
+        {
+          "control_ns": 8750000000,
+          "branch": "boundary",
+          "point_count": 4,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": -24.777547815503258,
+          "selection_half_window_rad": 0.47151164406558,
+          "initial_angles_rad": [
+            -0.6552805091932115,
+            0.9155158176016857,
+            2.486312144396581,
+            -2.226076835988109
+          ],
+          "last_iteration_angles_rad": [
+            -0.8150678281552114,
+            0.7557284986396857,
+            2.326524825434582,
+            -2.3858641549501085
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": true
+        }
+      ]
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "ticks": 2501,
+      "exact_typed_native_fields": 21,
+      "pngs_hashed": 901,
+      "counts": {
+        "fire_events": 2426,
+        "direct": 1968,
+        "single_point": 342,
+        "four_points": 2084,
+        "boundary": 455,
+        "degraded": 3,
+        "intercept_used": 3
+      },
+      "iteration_checks": 5731,
+      "raw_fire_suppressed_by_observation_gate": 143,
+      "focus_examples": [
+        {
+          "control_ns": 6750000000,
+          "branch": "direct",
+          "point_count": 4,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": 7.128704465143993,
+          "selection_half_window_rad": 0.754585928720276,
+          "initial_angles_rad": [
+            -0.31700234944602396,
+            1.253793977348873,
+            2.8245903041437694,
+            -1.8877986762409202
+          ],
+          "last_iteration_angles_rad": [
+            -0.30920845519407947,
+            1.2615878716008162,
+            2.832384198395714,
+            -1.880004781988977
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": false
+        },
+        {
+          "control_ns": 7000000000,
+          "branch": "direct",
+          "point_count": 4,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": -8.225653398043931,
+          "selection_half_window_rad": 0.636302515899568,
+          "initial_angles_rad": [
+            1.9327799849524034,
+            -2.7796089954322856,
+            -1.20881266863739,
+            0.3619836581575076
+          ],
+          "last_iteration_angles_rad": [
+            1.8947476561958467,
+            -2.817641324188844,
+            -1.2468449973939464,
+            0.3239513294009494
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": false
+        },
+        {
+          "control_ns": 8750000000,
+          "branch": "boundary",
+          "point_count": 4,
+          "intercept_used": false,
+          "coarse_to_iteration_delta_ms": -27.594763125615817,
+          "selection_half_window_rad": 0.4947302750358819,
+          "initial_angles_rad": [
+            0.5408692857931532,
+            2.1116656125880504,
+            -2.60072336779664,
+            -1.029927041001743
+          ],
+          "last_iteration_angles_rad": [
+            0.8078326545932691,
+            2.3786289813881667,
+            -2.3337599989965243,
+            -0.7629636722016268
+          ],
+          "no_point_in_original_selection_enter_window_at_last_iteration": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "The instrumented final_fly_time field is the ordinary fixed-point loop time. With intercept_used=true it is NOT the adopted intercept flight time, which is not logged.",
+    "Last iteration points are predicted at time_in + increment, not time_out + increment.",
+    "Trace shoot precedes the unchanged observation_shoot_allowed AND guard; it is not necessarily final should_shoot.",
+    "One-point fallback input_center is the single tracked aimpoint, not a four-plate robot center.",
+    "Full typed equality covers these three fixed archived streams, not production overhead, other streams or arbitrary platforms.",
+    "The trace does not log runtime loader resolution. This review binds saved build inputs and reference streams; it does not claim a complete new-host runtime freeze.",
+    "No candidate policy change, counterfactual damage score, improved performance or deployment is qualified by this observational review."
+  ],
+  "review_script_sha256": "8213bcf329d5d7aaa8d5608ee3e2e721d975729ba035361223d16d2a942b2ea7"
+}

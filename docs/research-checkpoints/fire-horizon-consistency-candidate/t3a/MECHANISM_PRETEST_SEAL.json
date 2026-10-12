@@ -1,0 +1,18 @@
+{
+  "created_utc": "2026-10-12T10:01:18.760548+00:00",
+  "files": {
+    "fire-horizon-consistency-candidate/T3A_CONTRACT.md": "2eb3f0d611b6b9ab77b74f73c2dafadde236768027eb9ba3c12130c4afa158c4",
+    "fire-horizon-consistency-candidate/T3A_PREREGISTRATION.json": "c6903dad61093ab4a184cecc8a9912676cdbf8706869b3e431edb28367d954db",
+    "fire-horizon-consistency-candidate/T3A_GEOMETRY_TRACE_AMENDMENT.md": "d1bdd30ad9b8bcd364e8c9a88489befafcd0032db4f9df7ac4ca00ff36d9653a",
+    "fire-horizon-consistency-candidate/t3a/build_tests.py": "f5e2514c5e3a8847081c1d8ecac151be130655b1a2419a75a51c964e1be7e31b",
+    "fire-horizon-consistency-candidate/t3a/source/kernel/fire_control.cpp": "a669266a868720572659432510f666b32e63bce721a6d953fadce5703fbc0779",
+    "fire-horizon-consistency-candidate/t3a/source/module/fire_control/incoming_intercept.hpp": "3ab558dc5aba3d4e033af9a940c9d2143ee560f17d70ab2eff9732291680ef6c",
+    "fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp": "d2362fcb68b163b054845bca7549b2464c0b5c128dcc2747385fff9f6225fae0",
+    "fire-horizon-consistency-candidate/t3a/test_build/test.o": "8346b52a71d2a2e7a6e7a9cc7defc606c09abad6bc3ccd666d524b6dc6278b73",
+    "fire-horizon-consistency-candidate/t3a/test_build/baseline.o": "f00e6e6d6f9dd28e24388bd05fb71b5f6f4e874d78f59326d5d48801c1aa298d",
+    "fire-horizon-consistency-candidate/t3a/test_build/candidate.o": "ec3a4c431bfb0cf6bfe190372b535e9e5c8a2ef70860c512716df497176b742d",
+    "fire-horizon-consistency-candidate/t3a/test_build/baseline": "0ea0499e642535bb8ca20e8ee99c01e822b4c3da3fafc6323b128fd515e01fa3",
+    "fire-horizon-consistency-candidate/t3a/test_build/candidate": "ede827b809fbf1e4fa7fdb46b2ca0894162f67a8563a53f71fe83389746d0b06",
+    "fire-horizon-consistency-candidate/t3a/test_build/commands.json": "caa1ea66092bd7c73776b486dfaad2eab3f8836ea9cdac8318ae59e986af6794"
+  }
+}

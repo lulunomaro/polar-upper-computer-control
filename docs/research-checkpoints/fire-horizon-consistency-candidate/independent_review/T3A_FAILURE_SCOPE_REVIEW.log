@@ -1,0 +1,53 @@
+{
+  "decision": "T3A_GENERIC_HELPER_MECHANISM_TEST_FAILED_REQUIRES_SEPARATE_REVISION",
+  "created_utc": "2026-10-12T10:11:09.187467+00:00",
+  "counts": [
+    {
+      "original_controller_boundary_branch": false,
+      "diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "n": 16
+    },
+    {
+      "original_controller_boundary_branch": false,
+      "diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "n": 94
+    },
+    {
+      "original_controller_boundary_branch": false,
+      "diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "n": 56
+    },
+    {
+      "original_controller_boundary_branch": true,
+      "diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "n": 4
+    },
+    {
+      "original_controller_boundary_branch": true,
+      "diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "n": 40
+    },
+    {
+      "original_controller_boundary_branch": true,
+      "diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "n": 24
+    }
+  ],
+  "limits": [
+    "The grid directly tests helper(seed=d/22.5, offset=+/-0.4). This is not the complete T3A controller which seeds from its original boundary iteration.",
+    "68 of the234 failed helper test inputs have original-controller boundary selection;24 are coarse-oracle omissions and44 retain dense numerical failure. These are NOT44 proven actual-candidate controller failures.",
+    "The omega-zero translating example diagnoses a missing moving-surface relative-entry condition in the generic helper but original120-degree selection is direct at that state.",
+    "Both original234 and refined80/154 result are retained; no original test tolerances, matching interval, controller source or reported score were changed.",
+    "The dense search is diagnostic numerical evidence, not certified interval exclusion of every possible tangent root."
+  ],
+  "files": {
+    "independent_review/T3A_FAILURE_ROOT_DIAGNOSTIC.json": "ffa4a9488c255d2c34b7098c1759e80a3eac83e175828feb34bf9281314b3385",
+    "t3a/failure_diagnosis/baseline_snapshots.tsv": "563e8c47e078aac4062a7161bffc2b6cbb9fdb8111d2754c97544f5f6ec5660a",
+    "t3a/MECHANISM_PRETEST_SEAL.json": "8d125efb71c938b64e4b26661a0b8b6b1f5f2452fa58b41f2caf32d758ded5ca",
+    "t3a/test_build/baseline_result.log": "8b4e116a1cfa300b836951c6032dc635f310648bd950086126ff4b64abb63acc",
+    "t3a/failure_diagnosis/result.log": "656ad340b7d883e64f9af51439c1d72652b1aec67a13dd65c920b3afa5b0833c",
+    "t3a/failure_diagnosis/CROSSING_DIAGNOSIS.json": "5adfba3ada83275840106a9ac875fedb760a5669edb30a2379f81ea72207a4bf"
+  },
+  "script_sha256": "60938bc2c0e5027973ffab6088f15a8bdb3512af28e1ca0503eef3232c78f7c8"
+}
+sha256 be118c712520abbe6b6eb914d7d1b84cc700d965432d443e1ed59c5326b81c3b
