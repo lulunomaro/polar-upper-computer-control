@@ -1,0 +1,19 @@
+scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.298273 one_plate=361 two_plate=0
+scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.284241 one_plate=187 two_plate=174
+scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.315217 one_plate=186 two_plate=175
+scenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.806917 one_plate=361 two_plate=0
+scenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.499565 one_plate=187 two_plate=174
+scenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.522389 one_plate=186 two_plate=175
+scenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.64517 one_plate=361 two_plate=0
+scenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.66022 one_plate=187 two_plate=174
+scenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.6326 one_plate=186 two_plate=175
+scenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.297605 one_plate=361 two_plate=0
+scenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.283551 one_plate=187 two_plate=174
+scenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.313581 one_plate=186 two_plate=175
+scenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.805491 one_plate=361 two_plate=0
+scenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.496096 one_plate=187 two_plate=174
+scenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.521038 one_plate=186 two_plate=175
+scenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.63995 one_plate=361 two_plate=0
+scenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.65043 one_plate=187 two_plate=174
+scenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.62848 one_plate=186 two_plate=175
+DIAGNOSTIC completed checks=23880 accuracy_assertion_failures=1405 readiness_false=2

@@ -1,0 +1,12 @@
+dynamic_stage1_03_sine_reversing_3.5m_s131071__combined subs 16 reset 2 0 full 519 581 paired omega MAE 2.55597 1.76274
+dynamic_stage1_01_constant_3.5m_s131071__old subs 1 reset 0 0 full 669 673 paired omega MAE 0.29233 0.12429
+dynamic_stage1_01_constant_3.5m_s131071__combined subs 2 reset 0 0 full 551 561 paired omega MAE 0.33891 0.09277
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old subs 1 reset 1 0 full 605 635 paired omega MAE 1.67372 0.58448
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined subs 0 reset 0 0 full 548 548 paired omega MAE 0.6298 0.6298
+dynamic_stage1_03_sine_reversing_3.5m_s131071__old subs 3 reset 0 0 full 518 526 paired omega MAE 1.76443 1.48823
+dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old subs 0 reset 0 0 full 606 606 paired omega MAE 0.09036 0.09036
+dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined subs 0 reset 0 0 full 555 555 paired omega MAE 0.11863 0.11863
+dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old subs 3 reset 2 0 full 614 637 paired omega MAE 0.36971 0.35774
+dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined subs 5 reset 3 0 full 547 587 paired omega MAE 0.55671 0.31732
+dynamic_stage1_06_combined_3.5m_s131071__old subs 14 reset 4 0 full 449 571 paired omega MAE 3.57408 2.33384
+dynamic_stage1_06_combined_3.5m_s131071__combined subs 10 reset 2 0 full 476 520 paired omega MAE 3.61699 2.50508

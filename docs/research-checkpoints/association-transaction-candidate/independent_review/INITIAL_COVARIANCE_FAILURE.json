@@ -1,0 +1,9 @@
+{
+  "observed_helper_sha256": "f6f74ba86df1038da5ee4d4dfbb01565a9071896e11bfb707cf8150cc3d90e8c",
+  "probe_binary_sha256": "8cc0d8ea67d2d73d6c368519eade8391cf175b31c6efab5059fd9edfeeacfb1b",
+  "input": "P=1e-20 I except P[0,1]=1e-16, P[1,0]=-1e-16; prior=zeros(11), posterior=ones(11)",
+  "observed_motion": 1.1e+21,
+  "expected": "ineligible: covariance grossly asymmetric relative to scale",
+  "status": "FAILED_PRE_EVALUATION_NUMERIC_TEST",
+  "log": "HELPER_MATH_INITIAL.log"
+}

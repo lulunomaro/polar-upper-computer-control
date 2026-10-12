@@ -1,0 +1,24 @@
+dynamic_stage1_01_constant_3.5m_s131071__combined candidate {'transactions': 570, 'trials': 772, 'whole_state_covariance_continuations': 569, 'eligible_scores': 762, 'suggested_substitutions': 2, 'actual_substitutions': 2}
+dynamic_stage1_01_constant_3.5m_s131071__combined isolation {'transactions': 570, 'trials': 770, 'whole_state_covariance_continuations': 569, 'eligible_scores': 757, 'suggested_substitutions': 3}
+dynamic_stage1_01_constant_3.5m_s131071__old candidate {'transactions': 682, 'trials': 972, 'whole_state_covariance_continuations': 681, 'eligible_scores': 962, 'suggested_substitutions': 1, 'actual_substitutions': 1}
+dynamic_stage1_01_constant_3.5m_s131071__old isolation {'transactions': 682, 'trials': 963, 'whole_state_covariance_continuations': 681, 'eligible_scores': 953, 'suggested_substitutions': 1}
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined candidate {'transactions': 557, 'trials': 732, 'whole_state_covariance_continuations': 556, 'eligible_scores': 722}
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined isolation {'transactions': 557, 'trials': 732, 'whole_state_covariance_continuations': 556, 'eligible_scores': 722}
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old candidate {'transactions': 653, 'trials': 893, 'whole_state_covariance_continuations': 651, 'eligible_scores': 873, 'suggested_substitutions': 1, 'actual_substitutions': 1}
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old isolation {'transactions': 653, 'trials': 886, 'whole_state_covariance_continuations': 650, 'eligible_scores': 853, 'suggested_substitutions': 6}
+dynamic_stage1_03_sine_reversing_3.5m_s131071__combined candidate {'transactions': 604, 'trials': 816, 'whole_state_covariance_continuations': 603, 'eligible_scores': 805, 'suggested_substitutions': 16, 'actual_substitutions': 16}
+dynamic_stage1_03_sine_reversing_3.5m_s131071__combined isolation {'transactions': 604, 'trials': 822, 'whole_state_covariance_continuations': 601, 'eligible_scores': 783, 'suggested_substitutions': 16}
+dynamic_stage1_03_sine_reversing_3.5m_s131071__old candidate {'transactions': 541, 'trials': 737, 'whole_state_covariance_continuations': 538, 'eligible_scores': 726, 'suggested_substitutions': 3, 'actual_substitutions': 3}
+dynamic_stage1_03_sine_reversing_3.5m_s131071__old isolation {'transactions': 541, 'trials': 743, 'whole_state_covariance_continuations': 538, 'eligible_scores': 731, 'suggested_substitutions': 3}
+dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined candidate {'transactions': 564, 'trials': 742, 'whole_state_covariance_continuations': 563, 'eligible_scores': 732}
+dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined isolation {'transactions': 564, 'trials': 742, 'whole_state_covariance_continuations': 563, 'eligible_scores': 732}
+dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old candidate {'transactions': 617, 'trials': 830, 'whole_state_covariance_continuations': 616, 'eligible_scores': 820}
+dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old isolation {'transactions': 617, 'trials': 830, 'whole_state_covariance_continuations': 616, 'eligible_scores': 820}
+dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined candidate {'transactions': 596, 'trials': 818, 'whole_state_covariance_continuations': 595, 'eligible_scores': 808, 'suggested_substitutions': 5, 'actual_substitutions': 5}
+dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined isolation {'transactions': 596, 'trials': 808, 'whole_state_covariance_continuations': 592, 'eligible_scores': 764, 'suggested_substitutions': 5}
+dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old candidate {'transactions': 649, 'trials': 906, 'whole_state_covariance_continuations': 648, 'eligible_scores': 896, 'suggested_substitutions': 3, 'actual_substitutions': 3}
+dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old isolation {'transactions': 649, 'trials': 887, 'whole_state_covariance_continuations': 646, 'eligible_scores': 855, 'suggested_substitutions': 3}
+dynamic_stage1_06_combined_3.5m_s131071__combined candidate {'transactions': 653, 'trials': 839, 'whole_state_covariance_continuations': 652, 'eligible_scores': 825, 'suggested_substitutions': 10, 'actual_substitutions': 10}
+dynamic_stage1_06_combined_3.5m_s131071__combined isolation {'transactions': 653, 'trials': 830, 'whole_state_covariance_continuations': 650, 'eligible_scores': 788, 'suggested_substitutions': 12}
+dynamic_stage1_06_combined_3.5m_s131071__old candidate {'transactions': 669, 'trials': 896, 'whole_state_covariance_continuations': 668, 'eligible_scores': 880, 'suggested_substitutions': 14, 'actual_substitutions': 14}
+dynamic_stage1_06_combined_3.5m_s131071__old isolation {'transactions': 669, 'trials': 869, 'whole_state_covariance_continuations': 664, 'eligible_scores': 807, 'suggested_substitutions': 14}

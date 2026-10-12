@@ -1,0 +1,24 @@
+[
+  {
+    "onset_ns": 4950000000,
+    "prior_count": 121,
+    "previous_actual_posterior": {
+      "event": "shadow_post",
+      "control_ns": 4920000000,
+      "genre": 4,
+      "accepted": 2,
+      "max_residual": 0.1184512222185731
+    }
+  },
+  {
+    "onset_ns": 6590000000,
+    "prior_count": 32,
+    "previous_actual_posterior": {
+      "event": "shadow_post",
+      "control_ns": 6560000000,
+      "genre": 4,
+      "accepted": 2,
+      "max_residual": 0.5895870311185718
+    }
+  }
+]

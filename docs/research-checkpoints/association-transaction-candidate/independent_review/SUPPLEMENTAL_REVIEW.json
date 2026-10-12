@@ -1,0 +1,19 @@
+{
+  "status": "PASS_READONLY_SUPPLEMENTS_AND_INMEMORY_SOURCE_REPRO",
+  "transient_records_verified": 12,
+  "prior_validity_raw_records_verified": 36,
+  "known_previous_posterior_records_verified": 2,
+  "construction_scripts_reproduce_exact_robot_cpp": true,
+  "supplement_hashes": {
+    "README.md": "7b5ebac14f69690e8803b87c60be8027693368dd6e489ddceb19639a65fb5fbe",
+    "LEGAL_REVERSAL_TRANSIENT.json": "5a53965d4d8d64b316376f1f7fa4016b5d7d0d3372a3974e2eca5943b6439682",
+    "LEGAL_REVERSAL_PRIOR_VALIDITY.json": "eca0c58bdec1176c01aedba75744fe40ec1070ce209a5bb42f5d9d758c9588bd",
+    "KNOWN_ONSET_PREVIOUS_POSTERIOR.json": "26e332f7ef0d51e2252a1dcccec0f0ce32eaeee6fbcb045857212cdc619b43a7",
+    "CAUSAL_NEXT_OBSERVATION.json": "7db8df95a7cbf7f10a8bb2f391b8ff12ed72ddb78ed975638ac0d8eaa3d76539",
+    "causal_next_observation.py": "9ab8c67ec701024bd06d092bb8c26144cfb6fb08c5e2bf9bbd5a1f74c14c7602"
+  },
+  "limits": [
+    "CAUSAL_NEXT_OBSERVATION is exploratory unrestricted-pixel-distance analysis (board pairs grouped in sorted-bar order), not a validated temporal selector. Hash retained, not counted as independent T2 qualification.",
+    "Previous-posterior consistency is an existing proxy, not probability calibration or ground-truth identity."
+  ]
+}

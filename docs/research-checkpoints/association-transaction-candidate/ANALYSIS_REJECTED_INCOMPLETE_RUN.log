@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "@WORKSPACE@/association-transaction-candidate/analyze_dynamic.py", line 16, in <module>
+    p=r/'runs'/stream['name'];assert all((p/v/'check.json').exists() for v in ('baseline','isolation','candidate'))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

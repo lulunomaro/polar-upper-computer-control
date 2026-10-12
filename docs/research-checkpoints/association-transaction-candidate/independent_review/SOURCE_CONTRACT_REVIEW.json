@@ -1,0 +1,40 @@
+{
+  "status": "PASS_STATIC_SOURCE_CONTRACT",
+  "source_sha256": "48ee47e5ce1d9e69a115f34a2832c4eb27c73a957d4b6fab6576358237a21959",
+  "baseline_source_sha256": "c0595484f6a89f1782be66a0b3e6acac29d56684b307355b5cca942dd5f692e3",
+  "byte_identical_function_blocks": {
+    "init": {
+      "bytes": 2834,
+      "sha256": "a212e20e95d2dc1c7f8665d654f65a960c22bcd00173870206f90d7f7558892f"
+    },
+    "predict": {
+      "bytes": 1899,
+      "sha256": "68a36546a27e82638489b22f0e0bdd88c3f24cc0091a6156a6358b1c27374fb5"
+    },
+    "sequential_EKF_update": {
+      "bytes": 5001,
+      "sha256": "0e26a9c40f44e49cd2716fc6718dedf77a6e22443823b8e284aba6531e094168"
+    },
+    "readiness_output_guard": {
+      "bytes": 533,
+      "sha256": "ce94fe0c5e413f7b51140e085e2bb6bc8838b8155ffeaa8236e226f1a6178317"
+    },
+    "divergence": {
+      "bytes": 1243,
+      "sha256": "85a3ca7572c7996a22aeedf8a37b11e78fe4818beea0213b09bb45b392dfc9e5"
+    }
+  },
+  "reviewed_new_logic": [
+    "Impl value copies include camera, observable geometry, full Context state/covariance/noise, init timestamp, update count, consistency/readiness, armor genre/color and Addition. No shared mutable model pointers in copied Impl.",
+    "correct_trial preserves original observation collection/order, lightbar assignment, sequential update, all-rejected/no-anchor init, count and output readiness logic. The forced anchor override is the only observation-association alteration.",
+    "Alternative starts from the same untouched prior, is partial/front-facing only, uses original minimum eight-coordinate observation choice and identical accepted observation indices; max four total trial boards follows from at least one original full-visible board.",
+    "Unique strict improvements of fit and full prior-P quadratic movement choose one entire Impl; all ties/tradeoffs/numeric invalidity/maturity failures retain original.",
+    "New projection flags only affect score eligibility. They do not change original projection arrays, update gates, visibility flags, init or output thresholds.",
+    "No GT, future observations, score feedback, scenario IDs, physical identity labels, or old shadow z thresholds enter actual algorithm."
+  ],
+  "limits": [
+    "T1 is a novel association policy, not a posterior guard bugfix or calibrated probability test.",
+    "Full covariance metric on shortest-wrapped angle follows contract; no claim of a globally optimized periodic-manifold probability.",
+    "Repeated same-frame hypotheses and diagnostics incur extra work; no hard realtime production qualification."
+  ]
+}
