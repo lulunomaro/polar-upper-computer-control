@@ -1,0 +1,26 @@
+{
+  "schema": "dynamic-pre-run-collision-model-scope-amendment-v1",
+  "registered_utc": "2026-10-12T03:43:35.050912+00:00",
+  "original_plan_sha256": "5c7922c402bfe0970f64a374bff399768abe237b2f3087eb3133e69a11dfc674",
+  "closed_loop_episodes_executed": 0,
+  "case_values_changed": false,
+  "source_or_hit_rules_changed": false,
+  "preserved_engine": "0.5ms endpoint-interpolated moving OBB collision and surface normal speed; referee normal-speed threshold remains12m/s.",
+  "qualification": {
+    "full_duration_final_file": "qualification.json",
+    "full_duration_final_sha256": "0c846e5ccfd710b2d8c8d804a487e29f1a166f7620d5e1ab255f8f2e9ebe7bb2",
+    "contact_oracle_file": "contact_oracles.json",
+    "contact_oracle_sha256": "e246fd34e08a7d650293930823b9e607b3cfb2534fffda9365c1000d4fec55b6",
+    "bounds_file": "CONTACT_VELOCITY_ERROR_BOUNDS.json",
+    "bounds_sha256": "6b9f320fb67d2601b2d479efa2a7d87c8ea5cc3f2bf829a55fc04be7831537f0",
+    "tested_contacts": 120,
+    "max_discrete_endpoint_toi_error_s": 3.815506125024598e-12,
+    "max_discrete_endpoint_normal_speed_error_m_s": 9.876544027065393e-13,
+    "max_continuous_contact_toi_error_s": 2.5720148233432383e-08,
+    "max_continuous_normal_speed_error_m_s": 0.003107421096810725
+  },
+  "registered_audit_rule": "Keep original simulator scores. For every armor contact, flag abs(normal_speed-12)<=the case-specific analytic bound and verify launch-speed-norm + g*flight_time <=250m/s. If bound assumptions fail, stop and preserve rather than silently changing them.",
+  "limitation": "Bound compares endpoint/interpolated versus continuous velocity at the same near-face sample. It does not prove continuous contact existence or universal timing for grazing/edge contacts. These diagnostics validate declared discrete simulator behavior, not exact real-world impact physics.",
+  "target_dof_contract": "Target base_x/base_y and gimbal yaw/pitch are externally fixed at zero relative positions and velocities; target yaw/z prescribed. Own shooter dynamics, camera, feed delay, judge and source inputs remain unchanged.",
+  "failed_attempts_retained": "Initial finite-difference tolerance and initial arbitrary contact-speed tolerance failures remain in CPU evidence and CHANGELOG; corrected mathematical tolerances/bounds do not change plant, source, judge or registered trajectory."
+}

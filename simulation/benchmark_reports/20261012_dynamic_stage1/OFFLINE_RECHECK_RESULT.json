@@ -1,0 +1,10 @@
+{
+  "status": "all_six_pairs_restored_and_all_result_fields_equal",
+  "pairs": 6,
+  "runs": 12,
+  "original_png_count": 10812,
+  "result_sha256": "d2e355e88039e141ee4d4102214a187e2ce7d3ab5cfbaf45a0c1e8d629ec7042",
+  "restored_result_sha256": "d2e355e88039e141ee4d4102214a187e2ce7d3ab5cfbaf45a0c1e8d629ec7042",
+  "restore_report_sha256": "1a672e0c2340a614d1f2676bfd1f3b4cabcc32fdeb7ac6384d31c7573b5221c6",
+  "scope": "Fresh directory offline ZIP byte restoration and saved-record reaggregation only; no model, renderer, simulation, cross-hardware reproduction or physical validation."
+}

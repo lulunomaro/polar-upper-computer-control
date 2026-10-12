@@ -1,0 +1,614 @@
+[
+  {
+    "case": "dynamic_stage1_01_constant_3.5m_s131071",
+    "role": "baseline_40f7",
+    "summary_sha256": "db5b2ad9d0ec578be8e9d8bf752a9a476c1269183223f6900138a1d7e096ace0",
+    "audit_sha256": "d4e26509e1137923fb11be0ab9408a76867bb81e4c1f300f0d5bbb0e7cd88b42",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1959,
+        "source_fire_ticks": 274,
+        "applied_fire_ticks": 274,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "provenance_sha256": "629da28ed7c50b9fea540c4674c806a826c39a3e7a102c02bffefc94591f4d63"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 5480,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "7c502a1783d98e53bcf286f95695ae1ecdab746be538170fde10cf1b04c1d312",
+      "scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "launches.json.gz": "fa5567a389080f90662324cbaae0fcea0d837ec0e890852285c3f086bacf0b09",
+      "resolutions.json.gz": "48e92de1ac051c4443a837b10b369552cc60c7c56d77dbf2a02744fb95b8305f",
+      "contacts.json.gz": "aedd3aef53f81fd5163aab19d67666aff5759fe8ea057889af4772ac759dbbe0",
+      "referee_events.json.gz": "e8e8aa80dc4a10fdb4482f71a7e8fd0916b432351631b8e9595f35cf7eb799ff",
+      "environment.jsonl.gz": "370aa82629a7f9373f8392e74ef3388a8708a4363db7b9f9979e675f6908439b",
+      "actor.jsonl.gz": "b58effb35d66cfdb48200a15ba70cb036ad690b88ff15207e77231e8ad1fef4a",
+      "fire_attempts.json.gz": "3b0cc3b96fefb9123b35c26f2175db566145fca0baaf4c06b18e41aa5ab57e6b",
+      "fire_transport.json.gz": "7fe1ef439130103632b5177c9a674acdb3a448b152cb49f2dc0cf0452e7bba33",
+      "summary.json": "db5b2ad9d0ec578be8e9d8bf752a9a476c1269183223f6900138a1d7e096ace0",
+      "provenance.json": "629da28ed7c50b9fea540c4674c806a826c39a3e7a102c02bffefc94591f4d63"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.755097860805137
+  },
+  {
+    "case": "dynamic_stage1_01_constant_3.5m_s131071",
+    "role": "combined_079a",
+    "summary_sha256": "c0e32d85606d742c1785a67a6e7b3a5f474f04206131439b381ba7230fbd5c10",
+    "audit_sha256": "c69a31652aee5fa880e01b286995eae0ff915d453edd286dbf4e092d067ede49",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1861,
+        "source_fire_ticks": 236,
+        "applied_fire_ticks": 235,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "provenance_sha256": "ac58c63581389913eeb17b891fb9f0649bffc1d9a5063df42accc8fad77cf7dc"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 4700,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "7c502a1783d98e53bcf286f95695ae1ecdab746be538170fde10cf1b04c1d312",
+      "scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "launches.json.gz": "f4956dcc1a79d58a7d705a5548b99e5af695f2e4d859061160385df354b5743b",
+      "resolutions.json.gz": "a094f80cee7e6f9e7d32316dd5bec22446b150c46071ff16b033266bcb6d5268",
+      "contacts.json.gz": "c6da81344c0206ec366cf345099962d9ed419a0899f6b178aa7360e3d1343ac0",
+      "referee_events.json.gz": "ff2953f09b6cd96e92f0098d0db2c1e36b27dc54de9da51dd60093f1c561c07f",
+      "environment.jsonl.gz": "5932e0c2c1580478bbdd6eb06b0d62b03d498906c40ae06fe05bb9df51e5ed86",
+      "actor.jsonl.gz": "6f1c34e628a47ccf7c2556ef29003fb6ee8b806ae3d3d88382041cf077206353",
+      "fire_attempts.json.gz": "1e5d1b009369e6ae67d6fbccb892fd07621ed0566fbbf5b93dbfe18c336c6189",
+      "fire_transport.json.gz": "81a247883b1d58a7a469960731af10e29905fd97d54cdcaaa959b83873f010a7",
+      "summary.json": "c0e32d85606d742c1785a67a6e7b3a5f474f04206131439b381ba7230fbd5c10",
+      "provenance.json": "ac58c63581389913eeb17b891fb9f0649bffc1d9a5063df42accc8fad77cf7dc"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.759865285864077
+  },
+  {
+    "case": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071",
+    "role": "baseline_40f7",
+    "summary_sha256": "ee556d208a71085392c0cbb4b7240d844d7d8617b408e534be891f0569ef7f91",
+    "audit_sha256": "670df5c2bb5ed3b3b617e7b6fce194324439ddb9646d7034cb0550ddb2be98ad",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1936,
+        "source_fire_ticks": 373,
+        "applied_fire_ticks": 373,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 5.551115123125783e-16,
+        "velocity_m_s": 2.886579864025407e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "provenance_sha256": "8a7177c186669e50d9dc5ecaa642548cce2c1240569e8fe79b5b0b20239a46b6"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 7460,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "5665334f6a8df7e6f7fc3f78162aa9b3d16ad8a5c614ea0700fcb0b78b448d33",
+      "scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "launches.json.gz": "10a8598d1e59ae8b8a7bfa46c436fb6e729bcb36fbe54b7836b741ac01c0cbf8",
+      "resolutions.json.gz": "6a1a1d05dfb372d9875f89f1f7b9227763c567ff4a24b0453acbbff4065f4a0e",
+      "contacts.json.gz": "55f8bb5c4fa193af88c2c0683d78bb5282533a0f865f5754fbef67ff88369915",
+      "referee_events.json.gz": "86c07bec769c48964a1b26165241fa527520802c079b82a3d33d48d32c81c652",
+      "environment.jsonl.gz": "639b4003daa9c4f89661b711b03f9afa9d409992a35b78435cdc8cd2b60bf210",
+      "actor.jsonl.gz": "b6fa4d6008a2d4217e6371f6918bba0c6f7ada7969cddc20e86de0942daa075b",
+      "fire_attempts.json.gz": "567747e7d701e36623a7084d9846a7c8a9f0c574038bb2ebe4e8d858acc02d5d",
+      "fire_transport.json.gz": "e7a85773f27edf84b8678fdf64d8deded91efead344c76076aa7736ca4c17ab4",
+      "summary.json": "ee556d208a71085392c0cbb4b7240d844d7d8617b408e534be891f0569ef7f91",
+      "provenance.json": "8a7177c186669e50d9dc5ecaa642548cce2c1240569e8fe79b5b0b20239a46b6"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.76186848294258
+  },
+  {
+    "case": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071",
+    "role": "combined_079a",
+    "summary_sha256": "59497812bf0961870860f5296236001d636fb96ba79871d39646ec9a73be59ad",
+    "audit_sha256": "a42fd26e9b2d5b19dd0b9bf9c16a2a358d175f9a700a512c862d106b1b39e30a",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1879,
+        "source_fire_ticks": 547,
+        "applied_fire_ticks": 547,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 5.551115123125783e-16,
+        "velocity_m_s": 2.886579864025407e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "provenance_sha256": "d781f6f8217ccdbd6858e120004fccd403eba4cd580ac69017368cd11e6b7d7b"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 10940,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "5665334f6a8df7e6f7fc3f78162aa9b3d16ad8a5c614ea0700fcb0b78b448d33",
+      "scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "launches.json.gz": "99cfdffd5b3387f0e7bee27c8e871921a02f0493b5a996a35d4a17d86fa52541",
+      "resolutions.json.gz": "92011615c084a170346bb3331d8c24f44684941df0e911cdf4152e73e16329a7",
+      "contacts.json.gz": "5b4b41826e51083a267b3cc66dffe196a097d4b8602465d62657890fcd307130",
+      "referee_events.json.gz": "2a1dfb09377fb396501e3b3422d18303f424c0e848f4900ab7c7d6ebc9d6f7af",
+      "environment.jsonl.gz": "175158db403004aa5d6b93f836853e96df81e355f6aa37f7fc23bbdcbe94d14e",
+      "actor.jsonl.gz": "5becbb7c57a2466f9ca48d3b01ae988a2b46e2ae953f2eb8d633bf2602a4be17",
+      "fire_attempts.json.gz": "2380bebc86d16f54190c138f60ce919ffbc1c3f0266b5e97a2a214768662e4f9",
+      "fire_transport.json.gz": "8372fb1d79dd30cc89d4bf30803ecc6ceb75a4de916851948146b58d6714cc2b",
+      "summary.json": "59497812bf0961870860f5296236001d636fb96ba79871d39646ec9a73be59ad",
+      "provenance.json": "d781f6f8217ccdbd6858e120004fccd403eba4cd580ac69017368cd11e6b7d7b"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.766872686113825
+  },
+  {
+    "case": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+    "role": "baseline_40f7",
+    "summary_sha256": "f1b4fce6e5c8663580ab9d390f60f9f615cc47c0e6f9b6c566015904f952fd39",
+    "audit_sha256": "94c76e82f7890a4015b0bfc109eeae0ec653281793ace0ab4f6b0642194fe421",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1723,
+        "source_fire_ticks": 467,
+        "applied_fire_ticks": 467,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 3.1086244689504383e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "provenance_sha256": "f488fafa4ff7c2f7a49c3f87001ba65d7be92d50cb293ea407ff2c0c4c81e367"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 9340,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "586c3fc08c38913cf94631206f2e14600d8673935187327d768821049a52950a",
+      "scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "launches.json.gz": "a25a760aa0c032a9cf29966005d6d8ce6374a77ac1d079b66d18d69468de8699",
+      "resolutions.json.gz": "216359f7a0cd9b7c43fe74f7ff7568ed566b940debf1db1db7f307e17df4df74",
+      "contacts.json.gz": "005fe421527a0ec5404daf84575b8cfe820206bf6a246a5132213ab626eb97d9",
+      "referee_events.json.gz": "d303edd0cd2703cf5f3fecb287915270c53cc2ec1e747f442d97f819d82dffbd",
+      "environment.jsonl.gz": "6ec551c033641b7a376a93f84531b3d36173f9b26c109f46ba620c51dec90bb3",
+      "actor.jsonl.gz": "d3e6113f34a3a10e8c032a1c9c03c856e5de0e27b5c5c9b4365da2919a13bcfb",
+      "fire_attempts.json.gz": "ee544c8a39a6777f5a8433980240293c9f7e2c4f3de90cb2d7bc2a514bfe8e74",
+      "fire_transport.json.gz": "8b895a4805ab6d14c0a64878bc51cee10f962f3d95214f2d3b1ee57bc8b8ca48",
+      "summary.json": "f1b4fce6e5c8663580ab9d390f60f9f615cc47c0e6f9b6c566015904f952fd39",
+      "provenance.json": "f488fafa4ff7c2f7a49c3f87001ba65d7be92d50cb293ea407ff2c0c4c81e367"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.787010658757087
+  },
+  {
+    "case": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+    "role": "combined_079a",
+    "summary_sha256": "e0966c1650d7987dac9e904085c83ff0d442bd8cdd4abc530a268a92b3b512b0",
+    "audit_sha256": "f381ddf05c41c381e8d3d8a9c2f02f789fdcc9f1e67542b13d1f99dd83a613a7",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1941,
+        "source_fire_ticks": 377,
+        "applied_fire_ticks": 377,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 3.1086244689504383e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "provenance_sha256": "08529ef13261d1d2cd504bc3393b4cbf5bc32d46c673c96749a80cf88e981866"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 7540,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "586c3fc08c38913cf94631206f2e14600d8673935187327d768821049a52950a",
+      "scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "launches.json.gz": "dbd5dcdb6f00eda5995aa1673b3698bd807a1613e70a4d866a31289cb18181f9",
+      "resolutions.json.gz": "378190ca71590cc537a1a16c3e03787e4af4de6ba75ee4025da518ed24f7b5d8",
+      "contacts.json.gz": "3c2ad2f9098d5ce912bf81769ac7b0e8b145a609acf6b49a02bac4d4dc6ab3a7",
+      "referee_events.json.gz": "bfcbe6b8d76b6b24345c75b41f81da4564489ac9417283546b16d661eb1c9211",
+      "environment.jsonl.gz": "db63f45446463b99042a7ab7224c1a9cd8f06c5660748361ff9ebeff182f5268",
+      "actor.jsonl.gz": "4c7201f6b84317d4ea59b84bdf05d92e6b6992f5dfa37bed4cc5603b7c77f7a3",
+      "fire_attempts.json.gz": "5bbb3212e84dad48911c8d1056f1cab596db4b08d90adf2c94b0db0b5be2b774",
+      "fire_transport.json.gz": "3eddba3ae85a0fec01509c9e95e23d33cbb898299d960ad292446f04d17ce30a",
+      "summary.json": "e0966c1650d7987dac9e904085c83ff0d442bd8cdd4abc530a268a92b3b512b0",
+      "provenance.json": "08529ef13261d1d2cd504bc3393b4cbf5bc32d46c673c96749a80cf88e981866"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.76275579257571
+  },
+  {
+    "case": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071",
+    "role": "baseline_40f7",
+    "summary_sha256": "333bf3bacb154b89b0c0728a8caf164e55e44b84bb09c5e2d699844dbaf018bb",
+    "audit_sha256": "147f64f746e5610aee729f3ab70d5fe402e6dbca172bb7093e78aeffe886fc1c",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1927,
+        "source_fire_ticks": 120,
+        "applied_fire_ticks": 120,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "provenance_sha256": "22e4454f5c9c6510449c26a20865e41672b3b3006d507e4fbbb00138916c7f0d"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 2400,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "629978d6b22f2450db2dcf420bd96bf1eb14a90a63229175f84b458b186b72b3",
+      "scene.xml": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "launches.json.gz": "7e8f784de78ff7de9c767a2b70fb2517a62db303ecf08c39c82e185250538b70",
+      "resolutions.json.gz": "c016fdf4b19e0d994f1ab1be4e239054b2d58a927594238be6faaac2442460d8",
+      "contacts.json.gz": "611446c5ea13dce0954673cfb2faa7ac4fbfe3c0d7e3d8520134d42121621092",
+      "referee_events.json.gz": "38ae7fda8ab1ef250c0492f6fd0748b111de4318c077dcf0e400e3e10c4671d4",
+      "environment.jsonl.gz": "53a7ab46330d402f9ab23531a7bbf6d51b5c4134a4390c532867a2366230c118",
+      "actor.jsonl.gz": "48b9a4c20afbb3ee293bf624d6900520556ef76aeaf7c32f0594c13328075518",
+      "fire_attempts.json.gz": "66713549347e5a5b5d7d89507540f46d8c54f6b9c1ff4e6ab4f793e504e0f761",
+      "fire_transport.json.gz": "52ba02cc42b66a651d5446fad18a1bdbdd21c9520bbc1517814e54725f26cd3c",
+      "summary.json": "333bf3bacb154b89b0c0728a8caf164e55e44b84bb09c5e2d699844dbaf018bb",
+      "provenance.json": "22e4454f5c9c6510449c26a20865e41672b3b3006d507e4fbbb00138916c7f0d"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.755353748886083
+  },
+  {
+    "case": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071",
+    "role": "combined_079a",
+    "summary_sha256": "723e9c5c5ef4b1dbdd1a200e42d904487c8b98c05080aa40f3a5f77d79b0a6d0",
+    "audit_sha256": "60744d8a49ca46873f948f24bd16488a6afef48e72923abae19d6faf2a03f27c",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1901,
+        "source_fire_ticks": 263,
+        "applied_fire_ticks": 263,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "provenance_sha256": "f666ee526b075801f03e343a57766ba7f7f6a60d27074eb7755943b7aba4130d"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 5260,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "629978d6b22f2450db2dcf420bd96bf1eb14a90a63229175f84b458b186b72b3",
+      "scene.xml": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "launches.json.gz": "edffb77d2c87026e53f45b7d14188d406d8252a21339af5c96e27d2f6e655da7",
+      "resolutions.json.gz": "d8da3735a13332c95b47782b1fb8e45fb6bcf86704a9d364ddb7fe6c888c3fc6",
+      "contacts.json.gz": "53989b5023526e80fa23dae5386546004bbb31a0d991244bff7a9d403bf1f586",
+      "referee_events.json.gz": "10abe55acadf514a342d062d20fc728963b73b1f5d7d196aba01510be5887dca",
+      "environment.jsonl.gz": "a0e38699d1620981d4a13e5b3038cb43a3a24ce07f15ee207c1744f38a599515",
+      "actor.jsonl.gz": "6e8eeee6007d9e394cd1838c9348404c5523674c99758093daac37898faea293",
+      "fire_attempts.json.gz": "fadc94c8b879bbc22444f4a619a97a9aec67ce6b56c108b515094ab498483e55",
+      "fire_transport.json.gz": "acf68bff30d7cfb4b7eaef9c50bd14df28ce91d36d6f327af1e0b8b8b102710f",
+      "summary.json": "723e9c5c5ef4b1dbdd1a200e42d904487c8b98c05080aa40f3a5f77d79b0a6d0",
+      "provenance.json": "f666ee526b075801f03e343a57766ba7f7f6a60d27074eb7755943b7aba4130d"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.754580657654127
+  },
+  {
+    "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+    "role": "baseline_40f7",
+    "summary_sha256": "1f72162cc311bd20f58bb0475eb91a8e15ef70858adf8e1926c33a3ae0e5da4e",
+    "audit_sha256": "435307596cd3739aa8ae52354ead4ac8b81beb4ed2c262acf36e25c677bfa753",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1944,
+        "source_fire_ticks": 316,
+        "applied_fire_ticks": 316,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "provenance_sha256": "4c4a9ee2282f752f212dc993fe7423bf8e30722303da4c995498ad1eb332e1e5"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 6320,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "c0289ea358343bd72f27aed42c076b91f6d9599ff199a31390796bd8850826fe",
+      "scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "launches.json.gz": "791f48da81025b41ce801894a43f715d49e0e0cc0ca80bc9956446fe847405b9",
+      "resolutions.json.gz": "deb8a3cfe4f6c1cc709fbc1cef7ce78a5f5c36bc5df33f6f09c6e29220543a5e",
+      "contacts.json.gz": "b78b1b39bd3718adc65886432e8dd4b9d66a589fc02214e8a0e76c8d7a6bd001",
+      "referee_events.json.gz": "d3eba22bab22af0e466e12f9deb9733ea931c1b5a5a354ce44fedf5c5005d090",
+      "environment.jsonl.gz": "e73c7e32a1fe8318f8d4d0bc92b8079663306a9bd774e5d65e41eb9d4045f231",
+      "actor.jsonl.gz": "a90fa63d5bc006f6f45b08f80185ec421f640e9740f595e09771252725ef6126",
+      "fire_attempts.json.gz": "4cccc957a973da76d386023cf575435f3bdf86e2f702089d5bc4177b94b17222",
+      "fire_transport.json.gz": "8f31c73ce1bcd0d9a679235a86e90f34df7b72d00c0a959b747f206a1ff0b55c",
+      "summary.json": "1f72162cc311bd20f58bb0475eb91a8e15ef70858adf8e1926c33a3ae0e5da4e",
+      "provenance.json": "4c4a9ee2282f752f212dc993fe7423bf8e30722303da4c995498ad1eb332e1e5"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.756072897069465
+  },
+  {
+    "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+    "role": "combined_079a",
+    "summary_sha256": "7fc06cb0f9f04d3467d07c45c2b8de12a7e9f21814450a34c50592a6afe475da",
+    "audit_sha256": "97e8bab80ac2be81061eb504d09290fb57b39b28b484230b31e89784c51ec8eb",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1903,
+        "source_fire_ticks": 332,
+        "applied_fire_ticks": 332,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "provenance_sha256": "d086acb73e3f123ccd293818d18fc0f5fb5d16ac48864808b84fe0c626b9d2d4"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 6640,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "c0289ea358343bd72f27aed42c076b91f6d9599ff199a31390796bd8850826fe",
+      "scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "launches.json.gz": "a5233e2948590ba7aa9393f39101f1d7d2868085c4d99709fc000b991529c97a",
+      "resolutions.json.gz": "b5fd238327a9d02814afc3dcaa4469ef72f765708482a19096ea1e71f1c53168",
+      "contacts.json.gz": "f1c22d676946223772fd8364ec31d5775693b4b991abe39fcdfc1da6087bd641",
+      "referee_events.json.gz": "1a97bbf9ff7a687a6448f354601f3ca043568d2052286cbf214d162e87502abe",
+      "environment.jsonl.gz": "b860613408f520a0319cfb4a671007c6526f88bdcc5259d7986e83441f79ec47",
+      "actor.jsonl.gz": "c30f8d564fda647193556dd852724661ccd48b1ff6911722bd0fe093f6265b75",
+      "fire_attempts.json.gz": "93c7233f1e3a932c0e9dcfc04cbf08c59ec58e114530e655cdca2a91aa740e41",
+      "fire_transport.json.gz": "ce10d8236e0f84763c2edac1d02056775429d02bef842f90377aedb4ba56731a",
+      "summary.json": "7fc06cb0f9f04d3467d07c45c2b8de12a7e9f21814450a34c50592a6afe475da",
+      "provenance.json": "d086acb73e3f123ccd293818d18fc0f5fb5d16ac48864808b84fe0c626b9d2d4"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.76084052758847
+  },
+  {
+    "case": "dynamic_stage1_06_combined_3.5m_s131071",
+    "role": "baseline_40f7",
+    "summary_sha256": "15fa92fe3317b32e4c4fd63501c6b7b6b01cac2af59cd3c82ac496bccf536506",
+    "audit_sha256": "79dcd04b224289031b5453ad51c2da451f0c263682ef074dbaf021008fda6cf1",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1954,
+        "source_fire_ticks": 213,
+        "applied_fire_ticks": 213,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 3.1086244689504383e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "provenance_sha256": "250c81e5143d40cf8b0731723578fb52ae6791252bb2f062699b0b9b8faede01"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 4260,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "3e78664978e3788fdb924dbc85833383a02bf0050147552cd6d695f39a92cf73",
+      "scene.xml": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "launches.json.gz": "06adaa66467b85599e31a402f934676db7b2d749f1d32f0bf26d067c26fe36fc",
+      "resolutions.json.gz": "4f41627fd677098472daf713c05e18659b51a15cbb3a3ec576f22c842655d6de",
+      "contacts.json.gz": "8dd7f1480860e922730a68150b3bba5bb02239324355f07aca8ab596c682674c",
+      "referee_events.json.gz": "7ca14b1bf3ee1774f3ce9ff5eac15aef55b0ed3f723b8d89981a4aa996066c0f",
+      "environment.jsonl.gz": "425a8b5d77aca4018ddefd7ae54a001a58d133181ca7e481192eda00bf9c6e2c",
+      "actor.jsonl.gz": "729febadea67b8ff970faac977a0a9da9023121258b801882f30fd046ef04734",
+      "fire_attempts.json.gz": "3ace001a6e1cf037ffbc9f094980e24853268638e8b3f3a7b5d4952c6c526371",
+      "fire_transport.json.gz": "b303cb82fa31906c4c97413b8eed93c8714937daacf2e5f807df1b3f5738bac4",
+      "summary.json": "15fa92fe3317b32e4c4fd63501c6b7b6b01cac2af59cd3c82ac496bccf536506",
+      "provenance.json": "250c81e5143d40cf8b0731723578fb52ae6791252bb2f062699b0b9b8faede01"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.79385690836428
+  },
+  {
+    "case": "dynamic_stage1_06_combined_3.5m_s131071",
+    "role": "combined_079a",
+    "summary_sha256": "0e7bc47d886c08eb77d05665974a261fa256e2e8d9b99849f051cb1bd8c58ef0",
+    "audit_sha256": "f8267c9f18b05cbd4b7016a16cd73be63aafd5b16e9a55c0cbcee5d88633be8d",
+    "record_integrity": {
+      "decoded_and_hashed_input_frames": 901,
+      "validated_control_ticks": 2501,
+      "recomputed_counts": {
+        "delivered_frames": 901,
+        "scoring_delivered_frames": 720,
+        "detector_calls": 900,
+        "scoring_detector_calls": 720,
+        "scoring_ticks": 2000,
+        "tracking_ticks": 1947,
+        "source_fire_ticks": 206,
+        "applied_fire_ticks": 206,
+        "fire_without_tracking": 0,
+        "fire_with_stale_target": 0
+      },
+      "maximum_dynamic_residual": {
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 3.1086244689504383e-15,
+        "angular_velocity_rad_s": 0,
+        "visual_collider_center_m": 0
+      },
+      "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "provenance_sha256": "2877159e7b0d3db985a3e1e53145ca844dd3f4e76c06ea839eb47fcf8c3ccf90"
+    },
+    "complete_fire_status": "complete_declared_fire_archive_checks_passed",
+    "physics_steps_replayed": 50020,
+    "fire_attempt_rows_verified": 4120,
+    "independent_uid_status": "independent_saved_record_checks_passed",
+    "raw_file_sha256": {
+      "case.json": "3e78664978e3788fdb924dbc85833383a02bf0050147552cd6d695f39a92cf73",
+      "scene.xml": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "launches.json.gz": "e80d217d74b71a06bf592dc39a938310a51d8d3fd134c05e1a68eee4ff008a45",
+      "resolutions.json.gz": "032c870e9ccf190e3e2afbe5811c46f3a05d758bb9aed03b72e29566afad8590",
+      "contacts.json.gz": "7403aad4a348055b5f25987c16089d80a698fcc2d461335742cdf9121e2aac66",
+      "referee_events.json.gz": "9ec8a09013d4a223a2dc1766f325c91fd226873335574bcf98d01bb40f64d07c",
+      "environment.jsonl.gz": "8f9623352c47b73cae5d2b6b69d33e035f82662322c15e39a5b28f371bbc5256",
+      "actor.jsonl.gz": "1dd4807cbce812473d1ea433aab83f6feaa9cee32c7dd6b92df3b940cbcd73b3",
+      "fire_attempts.json.gz": "c0a7dcc8fcb20af4fe5dd292ebc6529c2a2ddc74d252ef3f9c5828859b80dd74",
+      "fire_transport.json.gz": "c30530a5b5b3ae4fa7f82b246f1a1ba736414bd7e5833a7bdd2b668614b0c91a",
+      "summary.json": "0e7bc47d886c08eb77d05665974a261fa256e2e8d9b99849f051cb1bd8c58ef0",
+      "provenance.json": "2877159e7b0d3db985a3e1e53145ca844dd3f4e76c06ea839eb47fcf8c3ccf90"
+    },
+    "contact_threshold_sensitive_count": 0,
+    "max_conservative_projectile_speed_m_s": 23.796282852519212
+  }
+]

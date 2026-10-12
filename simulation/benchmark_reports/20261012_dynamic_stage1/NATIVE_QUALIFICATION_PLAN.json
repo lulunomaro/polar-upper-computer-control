@@ -1,0 +1,87 @@
+{
+  "schema": "dynamic-native-qualification-plan-v1",
+  "registered_utc": "2026-10-12T03:45:18.052293+00:00",
+  "status": "registered_before_native_execution",
+  "formal_plan_sha256": "5c7922c402bfe0970f64a374bff399768abe237b2f3087eb3133e69a11dfc674",
+  "case": {
+    "pair_id": "dynamic_stage1_06_combined_3.5m_s131071_native_qualification",
+    "block": "dynamic_stage1",
+    "mechanism": "combined",
+    "distance_m": 3.5,
+    "seed": 131071,
+    "initial_target_yaw_rad": -0.49652976545891203,
+    "dynamic_phase_rad": 4.484057189754965,
+    "motion": "analytic_dynamic_v1",
+    "dr_label": "none",
+    "dr": {
+      "brightness": 1.0,
+      "noise_sigma": 0.0,
+      "blur_sigma": 0.0,
+      "latency_ms": 0.0,
+      "drop_probability": 0.0,
+      "focal_scale": 1.0,
+      "servo_scale": 1.0,
+      "speed_mps": 22.5
+    },
+    "warmup_s": 0.5,
+    "scoring_end_s": 3.0,
+    "settlement_end_s": 6.01,
+    "trajectory": {
+      "clock_unit": "integer_nanoseconds",
+      "time_origin_ns": 0,
+      "rotation_rate_bias_rad_s": 0.0,
+      "rotation_rate_amplitude_rad_s": 9.42477796076938,
+      "rotation_frequency_hz": 0.35,
+      "rotation_phase_rad": 4.484057189754965,
+      "vertical_amplitude_m": 0.03,
+      "vertical_frequency_hz": 0.4,
+      "vertical_phase_rad": 3.383282693075992,
+      "plate_height_offsets_m": [
+        0.025,
+        -0.025,
+        0.025,
+        -0.025
+      ]
+    },
+    "variant_order": [
+      "combined_079a",
+      "baseline_40f7"
+    ],
+    "parent_case_sha256": "39d3ea501aae9adba7d8c3e920432798c8b847d38232ef4a495f0d2613bc213f",
+    "qualification_only": true,
+    "case_sha256": "0abb92ba6b571d49f49f54da94c0ef5a7fb02350c7ba9e05dfda6895603c1929"
+  },
+  "execution_order": [
+    {
+      "role": "baseline_40f7",
+      "repeat": 1
+    },
+    {
+      "role": "combined_079a",
+      "repeat": 1
+    },
+    {
+      "role": "combined_079a",
+      "repeat": 2
+    },
+    {
+      "role": "baseline_40f7",
+      "repeat": 2
+    }
+  ],
+  "expected_source_calls": 601,
+  "expected_delivered_inputs": 217,
+  "expected_scoring_detector_calls": 90,
+  "gates": [
+    "All source statuses/integer clock/asset identities valid",
+    "All raw archive streams present and original inputs kept",
+    "No source fire without tracking or with stale target",
+    "Independent UID and actual dynamic geometry residual audit",
+    "Same-source repeats match all eight functional event streams excluding only local paths and wall-clock cost"
+  ],
+  "not_a_gate": [
+    "No minimum hit count, kill or favorable score requirement",
+    "Image-domain realism remains unqualified"
+  ],
+  "resource_gate": "Do not start while the complete-match worker owns rendering."
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "dynamic-stage1-public-identity-v1",
+  "protocol_id": "portable-rmcs-dynamic-kinematic-stage1-v1",
+  "source_commits": {
+    "baseline_40f7": "40f7af130d076bcabab98613bd66745f81c7f643",
+    "combined_079a": "079a7fe29966fe467630f0c4ab8c3ed075edaad9"
+  },
+  "source_snapshot_sha256": "290e94a897d79a16bdc9533fa601544c28f6209057358ba8c0bbd22bcc654758",
+  "qualified_execution_lock_sha256": "6e9bbac573bc3b2b7f26ccc1e60d9e11e7fab7fe415ea98f08eb9e6243900ff7",
+  "native_evidence_manifest_sha256": "4d3137e4d777bbc09a1bd9e95bfb0abd836ac07d60a8e0f13887c2e317b3b014",
+  "native_qualification_plan_sha256": "3aa54c92ced3252bef940df1e2a1f176d00b864cc7d71428f2a1c0df0d741dca",
+  "native_exact_repeat_sha256": {
+    "baseline_40f7": "f466d62c416b2f320023c37ea819fb61a8a0c2a925153cb8c2e7c4d3e8c83af1",
+    "combined_079a": "49ef358595c1c77378b1babdf071ba83e400f56e5e2fa0beaf061414697dcb53"
+  },
+  "source_entry_repository_commit": "42524b971b3f89ab4554c961cf4cf96a066d0ac4",
+  "runtime_module_sha256": {
+    "benchmark/runner.py": "92c8aecfbec73aecfabcded097e95a1dc3c916cf54a43799179118b572fd044d",
+    "benchmark/plant.py": "6ef1383ce9cdcb9419f54c685c2eb2a22bdf5f3ea90a8a85248f603a58891ebb",
+    "benchmark/fire_transport.py": "67acf6df87331aa9956aeb978c3a46d53b2297a8f342928029ae4d0ae623e985",
+    "benchmark/scoring.py": "42f6f16a395bcf43809d36a189a5348db45c6c0127963113f80aeb7820f0513e",
+    "timing_revision/fire_level_delay.py": "4d041ff41169c95065343b2d9c2903f0cf410ceb01af53d342797186970d0ac6",
+    "dynamic_revision/motion.py": "29605055b1c3d7155847a1450736344e65e1cddefe70b0f369f53b8a17948601",
+    "dynamic_revision/scene.py": "371fe8858631f4716e11bc9f21bf6e2a6477f023c461ea4f86b5ea3b704d633b",
+    "dynamic_revision/plant.py": "5904ad244cc5d12272808dbc2606ac33b85838220cc59a5ecef41d9cc1d4aa8e"
+  },
+  "source_assets": {
+    "dynamic_combined_079a": {
+      "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+      "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+      "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+      "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+      "spec": "2d2a387da57f52817afff9cdf62fbc2d840981d514dbc12506a96f8b97fcc128"
+    },
+    "dynamic_baseline_40f7": {
+      "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+      "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+      "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+      "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+      "spec": "d24dab8c984e66efdcd12d5b0cd898350148fca929d29ff6b6aea5225e3bbb16"
+    }
+  },
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "python_packages": [
+    {
+      "name": "absl-py",
+      "version": "2.5.1"
+    },
+    {
+      "name": "etils",
+      "version": "1.14.0"
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0"
+    },
+    {
+      "name": "glfw",
+      "version": "2.10.2"
+    },
+    {
+      "name": "mujoco",
+      "version": "3.15.0"
+    },
+    {
+      "name": "numpy",
+      "version": "2.2.6"
+    },
+    {
+      "name": "opencv-python-headless",
+      "version": "4.10.0.84"
+    },
+    {
+      "name": "pillow",
+      "version": "12.3.0"
+    },
+    {
+      "name": "pip",
+      "version": "25.0.1"
+    },
+    {
+      "name": "PyOpenGL",
+      "version": "3.1.10"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.2"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "name": "websockets",
+      "version": "17.2"
+    },
+    {
+      "name": "zipp",
+      "version": "4.1.1"
+    }
+  ],
+  "scope": "Hashes identify the original local run. Machine-local absolute paths are omitted; another host rebuilds and records its own identity."
+}
