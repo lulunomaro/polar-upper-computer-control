@@ -1,0 +1,75 @@
+sentry_bridge:
+  ros__parameters:
+    board_serial: D4-B14D-9BA6-62BD-82C8-8C87-0F94
+    motor_layout: camera_gimbal
+    gimbal_can_bus: 1
+    gimbal_yaw_motor_id: 1
+    gimbal_pitch_motor_id: 2
+    motor_command_torque_limit: 0.06
+    command_timeout_ms: 50.0
+    transmit_rate: 250.0
+    motor_publish_rate: 250.0
+    status_rate: 10.0
+    camera_exposure_gpio: -1
+imu_ekf:
+  ros__parameters:
+    gyro_bias_yaw: 0.0
+    imu_axis_map:
+    - 1
+    - 2
+    - 3
+gimbal_controller:
+  ros__parameters:
+    can_bus: 1
+    yaw_motor_id: 1
+    pitch_motor_id: 2
+    control_rate: 250.0
+    enable_output: false
+    require_arm_cycle: true
+    bench_no_rc: false
+    bench_init_at_current_position: true
+    yaw_output_sign: 0.0
+    pitch_output_sign: 0.0
+    angle_feedback_source: motor
+    velocity_feedback_source: motor
+    motor_velocity_filter_sec: 0.02
+    yaw_mid: -2.127631425857544
+    pitch_mid: -1.1972720623016357
+    yaw_travel_limit_enabled: true
+    yaw_lower_limit: -0.7526050629986486
+    yaw_upper_limit: 0.7564400149683627
+    pitch_lower_limit: -0.767944870877505
+    pitch_upper_limit: 0.7618089477259624
+    max_gimbal_torque: 0.06
+    max_torque_slew_nm_s: 0.08
+    yaw_max_torque_slew_nm_s: 0.08
+    yaw_stiction_nm: 0.0
+    pitch_gravity_ff_cos: 0.0
+    pitch_gravity_ff_sin: 0.0
+    search_velocity: 0.0
+    aim_ff_vel_gain: 0.0
+    aim_ff_deriv_gain: 0.0
+    rc_yaw_angle_max_out: 0.1
+    rc_reference_max_lead_rad: 0.02
+    max_abs_feedback_vel: 0.5
+    feedback_timeout_sec: 0.1
+    yaw_angle_kp: 2.0
+    yaw_angle_ki: 0.0
+    yaw_angle_kd: 0.0
+    yaw_angle_max_out: 0.1
+    yaw_angle_max_iout: 0.0
+    pitch_angle_kp: 2.0
+    pitch_angle_ki: 0.0
+    pitch_angle_kd: 0.0
+    pitch_angle_max_out: 0.1
+    pitch_angle_max_iout: 0.0
+    yaw_velocity_kp: 0.05
+    yaw_velocity_ki: 0.0
+    yaw_velocity_kd: 0.0
+    yaw_velocity_max_out: 0.06
+    yaw_velocity_max_iout: 0.0
+    pitch_velocity_kp: 0.05
+    pitch_velocity_ki: 0.0
+    pitch_velocity_kd: 0.0
+    pitch_velocity_max_out: 0.06
+    pitch_velocity_max_iout: 0.0
