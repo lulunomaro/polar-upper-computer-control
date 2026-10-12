@@ -1,0 +1,110 @@
+{
+  "scope": "Observed own pose only, no target GT. Each forecast holds the origin recorded for its model exposure; future ego origin is never supplied.",
+  "streams": [
+    {
+      "stream": "development03",
+      "request_frames": 901,
+      "minimum_m": [
+        -5.7265343767641095e-08,
+        -1.8000017965258022,
+        0.65
+      ],
+      "maximum_m": [
+        8.614818747880037e-07,
+        -1.7999977392439588,
+        0.65
+      ],
+      "max_component_span_m": 4.05728184338372e-06
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "request_frames": 901,
+      "minimum_m": [
+        -2.4458203901175262e-08,
+        -1.8000018873566404,
+        0.65
+      ],
+      "maximum_m": [
+        4.936718154626136e-07,
+        -1.7999979509648716,
+        0.65
+      ],
+      "max_component_span_m": 3.936391768766256e-06
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "request_frames": 901,
+      "minimum_m": [
+        -1.1356300441058222e-08,
+        -1.8000010618994107,
+        0.65
+      ],
+      "maximum_m": [
+        9.587372365916002e-08,
+        -1.7999993750457157,
+        0.65
+      ],
+      "max_component_span_m": 1.6868536949488089e-06
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "request_frames": 901,
+      "minimum_m": [
+        -2.5888994410688913e-08,
+        -1.8000025698659827,
+        0.65
+      ],
+      "maximum_m": [
+        1.3192399884368441e-06,
+        -1.799996940253254,
+        0.65
+      ],
+      "max_component_span_m": 5.629612728652589e-06
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "request_frames": 901,
+      "minimum_m": [
+        -5.2999290082185034e-09,
+        -1.800000454524067,
+        0.65
+      ],
+      "maximum_m": [
+        3.434429530521218e-08,
+        -1.7999997428326497,
+        0.65
+      ],
+      "max_component_span_m": 7.116914173543876e-07
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "request_frames": 901,
+      "minimum_m": [
+        -1.5309413197727919e-09,
+        -1.8000006215565034,
+        0.65
+      ],
+      "maximum_m": [
+        4.35000823329335e-08,
+        -1.7999997683575761,
+        0.65
+      ],
+      "max_component_span_m": 8.531989272864138e-07
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "request_frames": 901,
+      "minimum_m": [
+        -9.820233515855952e-09,
+        -1.800000683640585,
+        0.65
+      ],
+      "maximum_m": [
+        4.107193512014547e-08,
+        -1.7999995059492064,
+        0.65
+      ],
+      "max_component_span_m": 1.177691378639878e-06
+    }
+  ]
+}

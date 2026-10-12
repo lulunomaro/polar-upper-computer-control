@@ -1,0 +1,446 @@
+{
+  "all_pass": true,
+  "streams": [
+    {
+      "stream": "development03",
+      "variants": {
+        "t2": {
+          "input_rows": 2254,
+          "iteration_rows": 4812,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 2.5077777082760853,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        },
+        "candidate": {
+          "input_rows": 2225,
+          "iteration_rows": 4757,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 2.5077777082760853,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": [
+              {
+                "event": "model_correction_commit",
+                "control_ns": 8530000000,
+                "instance_epoch": 1,
+                "basis_epoch": 2,
+                "reason": "reinit_zero_accepted_corrections",
+                "update_count": 0,
+                "theta_before": -0.023782439204319217,
+                "theta_after": 3.013051775291935,
+                "omega_before": -1.6685532664385114,
+                "omega_after": 0,
+                "previous_basis": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "variants": {
+        "t2": {
+          "input_rows": 2398,
+          "iteration_rows": 5079,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 170000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": -2.9578801232882364,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        },
+        "candidate": {
+          "input_rows": 2398,
+          "iteration_rows": 5079,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 170000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": -2.9578801232882364,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        }
+      }
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "variants": {
+        "t2": {
+          "input_rows": 2293,
+          "iteration_rows": 4881,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 170000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": -2.9578801232882364,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        },
+        "candidate": {
+          "input_rows": 2293,
+          "iteration_rows": 4881,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 170000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": -2.9578801232882364,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        }
+      }
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "variants": {
+        "t2": {
+          "input_rows": 2345,
+          "iteration_rows": 5108,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 2.9344020059876,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": [
+              {
+                "event": "model_initialization",
+                "control_ns": 9140000000,
+                "instance_epoch": 1,
+                "basis_epoch": 2,
+                "reason": "external_reinitialization",
+                "update_count": 0,
+                "theta_before": 0.9009987674589534,
+                "theta_after": 3.0341214502473286,
+                "omega_before": 3.400657777212055,
+                "omega_after": 0,
+                "previous_basis": 1
+              }
+            ]
+          }
+        },
+        "candidate": {
+          "input_rows": 2345,
+          "iteration_rows": 5108,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 2.9344020059876,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": [
+              {
+                "event": "model_initialization",
+                "control_ns": 9140000000,
+                "instance_epoch": 1,
+                "basis_epoch": 2,
+                "reason": "external_reinitialization",
+                "update_count": 0,
+                "theta_before": 0.9009987674589534,
+                "theta_after": 3.0341214502473286,
+                "omega_before": 3.400657777212055,
+                "omega_after": 0,
+                "previous_basis": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "variants": {
+        "t2": {
+          "input_rows": 2314,
+          "iteration_rows": 4869,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 2.9344020059876,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        },
+        "candidate": {
+          "input_rows": 2314,
+          "iteration_rows": 4869,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 2.9344020059876,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        }
+      }
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "variants": {
+        "t2": {
+          "input_rows": 2367,
+          "iteration_rows": 5054,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 3.02528693804141,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        },
+        "candidate": {
+          "input_rows": 2367,
+          "iteration_rows": 5054,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 3.02528693804141,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        }
+      }
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "variants": {
+        "t2": {
+          "input_rows": 2320,
+          "iteration_rows": 4927,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 3.02528693804141,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        },
+        "candidate": {
+          "input_rows": 2320,
+          "iteration_rows": 4927,
+          "missing_state_controls": [],
+          "max_input_component_m": 8.881784197001252e-16,
+          "max_input_center_component_m": 0.0,
+          "max_iteration_component_m": 8.881784197001252e-16,
+          "pass": true,
+          "lifecycle": {
+            "first_instances": [
+              {
+                "event": "model_initialization",
+                "control_ns": 30000000,
+                "instance_epoch": 1,
+                "basis_epoch": 1,
+                "reason": "new_model_init",
+                "update_count": 0,
+                "theta_before": 0,
+                "theta_after": 3.02528693804141,
+                "omega_before": 0,
+                "omega_after": 0
+              }
+            ],
+            "authoritative_reinitializations": []
+          }
+        }
+      }
+    }
+  ]
+}

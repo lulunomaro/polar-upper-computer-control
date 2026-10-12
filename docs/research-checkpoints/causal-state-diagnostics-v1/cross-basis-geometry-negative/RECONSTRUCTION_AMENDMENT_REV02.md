@@ -1,0 +1,5 @@
+# Evaluator-only correction before any geometry aggregate
+
+The first reconstruction attempt stopped before any source/GT error calculation because the evaluator added an exact-stationary-origin assertion not required by the contract. Original recorded ego yaw origins vary by micrometres under simulated recoil (development03 x approximately -5.73e-8..8.61e-7m, y -1.80000180..-1.79999774m, z=.65m). The original script, seal and failure log remain unchanged.
+
+Revision02 removes that unsupported assertion. It uses each actual committed model's recorded exposure-frame yaw origin as prescribed, and holds that observed origin when evaluating its forecast. No future ego pose is inserted into a prediction and no translation is fitted to target truth. It records the full observed origin range separately. Source reconstruction in odometry remains subject to exactly the same 1e-9m tolerance; this correction neither changes the candidate nor its trajectory/state metrics. Any unmodeled ego-origin motion over the horizon is an explicit diagnostic limitation.

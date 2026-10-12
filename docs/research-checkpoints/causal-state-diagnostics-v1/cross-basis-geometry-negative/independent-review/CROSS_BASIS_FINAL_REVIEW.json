@@ -1,0 +1,13 @@
+{
+ "status":"PASS_LIMITED_NEW_OFFLINE_GEOMETRY_DIAGNOSTIC_CANDIDATE_REMAINS_REJECTED",
+ "final_manifest_sha256":"40ba13032fc3c2cbf36e657881769710a33c3eb0bb2b29dba551c324cf47ec3b",
+ "final_core_files_verified":25,
+ "final_derived_rows_files_verified":42,
+ "final_hash_mismatches":0,
+ "prerun_sealed_files_verified":81,
+ "independent_checks":["Seven streams full four-board distance RMS and maximum arithmetic","Complete paired exposure and fixed-horizon denominators","Same-time pre/post8.53s reset row counts and RMSE","Additive MSE contribution sums","Development fallback stratum82 rows and nonfallback2172 rows"],
+ "development_fixed_horizon":{"n":2254,"t2_rmse_m":0.3714851972434693,"candidate_rmse_m":0.4017292342498708},
+ "candidate_fallback_same_controls":{"n":82,"t2_rmse_m":0.40366104884041837,"candidate_rmse_m":0.8796831004966358},
+ "candidate_four_point_same_controls":{"n":2172,"t2_rmse_m":0.3702156790249466,"candidate_rmse_m":0.3718389309553569},
+ "limits":["Original fixed-phase gate remains failed","No new physical firing/hit rate/closed-loop test","Full-set matching is intentionally unlabeled, not recovered permanent plate identity","Within-basis fixed-anchor diagnostics cannot bridge an internal reset","Author source reconstruction reviewed; no native replay or inference by reviewer","Generic missing-anchor summary branch known unqualified; no missing anchors in this recorded batch","Post-result strata and algebra explain recorded errors, not a unique causal intervention"]
+}

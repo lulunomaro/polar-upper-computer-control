@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "@WORKSPACE@/autoaim-cross-basis-geometry-evaluation-v1/evaluate.py", line 126, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "@WORKSPACE@/autoaim-cross-basis-geometry-evaluation-v1/evaluate.py", line 121, in main
+    data,origins=load_stream(stream)
+                 ^^^^^^^^^^^^^^^^^^^
+  File "@WORKSPACE@/autoaim-cross-basis-geometry-evaluation-v1/evaluate.py", line 31, in load_stream
+    if not origins or any(not np.array_equal(x,next(iter(origins.values()))) for x in origins.values()):raise RuntimeError('Current contract requires recorded stationary yaw origin')
+                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Current contract requires recorded stationary yaw origin

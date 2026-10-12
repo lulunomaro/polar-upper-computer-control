@@ -1,0 +1,32 @@
+{
+  "stream": "development03",
+  "full_denominator": 2254,
+  "groups": {
+    "candidate_four_point": {
+      "rows": 2172,
+      "t2": {
+        "n": 2172,
+        "rmse_m": 0.3702156790249466,
+        "max_m": 1.753767790314542
+      },
+      "candidate": {
+        "n": 2172,
+        "rmse_m": 0.3718389309553569,
+        "max_m": 1.0718957194222631
+      }
+    },
+    "candidate_one_point_fallback": {
+      "rows": 82,
+      "t2": {
+        "n": 82,
+        "rmse_m": 0.40366104884041837,
+        "max_m": 1.0590565823155427
+      },
+      "candidate": {
+        "n": 82,
+        "rmse_m": 0.8796831004966358,
+        "max_m": 2.064750211204885
+      }
+    }
+  }
+}
