@@ -1,0 +1,93 @@
+{
+  "access": "Archive filenames and SHA256 only; archives are not included or publicly hosted by this report.",
+  "archives": [
+    {
+      "file_name": "自瞄40毫秒对齐首配对_完整源码原始日志_29发15有效.zip",
+      "sha256": "ebf68b411ee79e7521c9bf6379b819446d30f8a04882b5319ef73f491af46a39"
+    },
+    {
+      "file_name": "新源码079a7fe首例回归_完整源码与事件_首杀35发15有效.zip",
+      "sha256": "4f6506d07f73992169f27613a67046922d2e8d897c4ce3ef5b329be8d25feed8"
+    },
+    {
+      "file_name": "nominal_5m_p2pi_none_s8191_paired_raw_logs.zip",
+      "sha256": "fd8415f00ddeb6ef6eb123febeefb14048465f042761afc28a2f6af08668ad22"
+    },
+    {
+      "file_name": "Ablation_frozen_sources_and_native_qualification_before_runs.zip",
+      "sha256": "c50e6d34a5fe1ceb32e57b0a45d23b3c80330ee55795cb73bb42c1a5d794843e"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_factorial_new_variants_raw_logs.zip",
+      "sha256": "2b72b9f74c9f201d5b1cae7840e25659f87abf61c54e63b1675aa1879f048638"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_muzzle_only_raw_inputs_part01.zip",
+      "sha256": "6c43c593b64aabdb35005069ace9b79d8567150f079af98af923e19c45e9c197"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_muzzle_only_raw_inputs_part02.zip",
+      "sha256": "c752e21bf618cfd584064aa4bb9cdc8211779492e3337b32f571333cf7737bbf"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_muzzle_only_raw_inputs_part03.zip",
+      "sha256": "afff4314a1e55e0acba7aaca17f009b70d037265a33b47fa57710eca0af5eb33"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_muzzle_only_raw_inputs_part04.zip",
+      "sha256": "c683ae9b4c9f044fd8297a0a7df8ccbbc1a41237387fd5e1a81d6eb1e22a60eb"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_muzzle_only_raw_inputs_part05.zip",
+      "sha256": "952c6049b2e57ca8b61c0694cb85869648ffa7ce7d8a331e2ed2d3d60060421d"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_guarded_only_raw_inputs_part01.zip",
+      "sha256": "b13f17c32ace269fb021e2e56414f758b59e6d44a74a4e79a1da33e5e6a740a9"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_guarded_only_raw_inputs_part02.zip",
+      "sha256": "8871ccb1043a7785111971004fb66b32c67fbe83cc72772ff3472f9369f134ea"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_guarded_only_raw_inputs_part03.zip",
+      "sha256": "42bd287d4059d00f8e54aac341bb40a0b505ffd43f378f450bad980e6686d5c7"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_guarded_only_raw_inputs_part04.zip",
+      "sha256": "19c134178ba54e73b6f9f967520d05371a21855a00dc13e45530c667b210a7f6"
+    },
+    {
+      "file_name": "nominal_2.5m_p4pi_none_s1729_guarded_only_raw_inputs_part05.zip",
+      "sha256": "bb4ff2a731777bc4ad430ce7911a1f443e1e347cefb48ed1bb03f6935d85a1e7"
+    },
+    {
+      "file_name": "nominal_5m_p2pi_none_s8191_factorial_new_variants_raw_logs.zip",
+      "sha256": "6ca2caa23211b7af7e4b2da058a00d71e865762117f5947e12a04dacc36833bc"
+    },
+    {
+      "file_name": "nominal_5m_p2pi_none_s8191_muzzle_only_raw_inputs_part01.zip",
+      "sha256": "4f45f4e6a32ac30c8ac18159f487cd00991b9e2931e60d49f056fba0aff2c64f"
+    },
+    {
+      "file_name": "nominal_5m_p2pi_none_s8191_muzzle_only_raw_inputs_part02.zip",
+      "sha256": "07a3205f4ebbe1b5f88fefade1fd89e39ae488dd3c3d49db1690044caa3de832"
+    },
+    {
+      "file_name": "nominal_5m_p2pi_none_s8191_muzzle_only_raw_inputs_part03.zip",
+      "sha256": "02890ac44d01467755dce930b7a23b294e5caafd1240948239b178158abee5f5"
+    },
+    {
+      "file_name": "nominal_5m_p2pi_none_s8191_guarded_only_raw_inputs_part01.zip",
+      "sha256": "f3025b47532a04e1d1a6b48fce98d9fd4b57364c8518f904b84fa1df7407ed51"
+    },
+    {
+      "file_name": "nominal_5m_p2pi_none_s8191_guarded_only_raw_inputs_part02.zip",
+      "sha256": "85b67e294c26761f02fc44f8ff0733f9b476f8c70219f3fc99cbb1b50a887f37"
+    },
+    {
+      "file_name": "nominal_5m_p2pi_none_s8191_guarded_only_raw_inputs_part03.zip",
+      "sha256": "b7b738c2f2172c68eabcc1e1462b568774e24ad08ea83592c298320ba6da5425"
+    }
+  ]
+}

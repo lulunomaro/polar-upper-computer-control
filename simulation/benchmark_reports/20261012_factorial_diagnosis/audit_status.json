@@ -1,0 +1,62 @@
+{
+  "records": [
+    {
+      "case_id": "nominal_2.5m_p4pi_none_s1729",
+      "role": "baseline",
+      "uid_audit_passed": true,
+      "summary_sha256": "0262d797a0b8a1c5bf63fbd6195f2142688643b5e1e6ecb388150570c553bd67",
+      "auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27"
+    },
+    {
+      "case_id": "nominal_2.5m_p4pi_none_s1729",
+      "role": "muzzle_only",
+      "uid_audit_passed": true,
+      "summary_sha256": "af8219ac369c92a0e38dde27989b4b82a536f157d888a039747f8759461cd6e5",
+      "auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27"
+    },
+    {
+      "case_id": "nominal_2.5m_p4pi_none_s1729",
+      "role": "guarded_only",
+      "uid_audit_passed": true,
+      "summary_sha256": "43e9c1b78dd48557d97cd5c27ae0fcc64dba6f7866b0b00a76931fb22bcd7e79",
+      "auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27"
+    },
+    {
+      "case_id": "nominal_2.5m_p4pi_none_s1729",
+      "role": "combined",
+      "uid_audit_passed": true,
+      "summary_sha256": "8bc424edd434dd6d25f345b65e5a4175dc35d581842a2d553463453622a925f0",
+      "auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27"
+    },
+    {
+      "case_id": "nominal_5m_p2pi_none_s8191",
+      "role": "baseline",
+      "uid_audit_passed": true,
+      "summary_sha256": "51102019bcd6db8dccb61fa13503ee2bb785e9914fbdac6bf3144e5b52e0e8ff",
+      "auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27"
+    },
+    {
+      "case_id": "nominal_5m_p2pi_none_s8191",
+      "role": "muzzle_only",
+      "uid_audit_passed": true,
+      "summary_sha256": "a8c858d03c26bb4adb326065c4cd269cc7f28579011b024aa7f38a005f924ca6",
+      "auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27"
+    },
+    {
+      "case_id": "nominal_5m_p2pi_none_s8191",
+      "role": "guarded_only",
+      "uid_audit_passed": true,
+      "summary_sha256": "e1bfb9cf791527c233749c5a83aa6eef5e6bf488407ff703f6822823eb5758e4",
+      "auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27"
+    },
+    {
+      "case_id": "nominal_5m_p2pi_none_s8191",
+      "role": "combined",
+      "uid_audit_passed": true,
+      "summary_sha256": "b0cf83ed26ab87a3dde136d5bc19a79e732d1ba66164f6089d4f71a8e6a8410a",
+      "auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27"
+    }
+  ],
+  "uid_auditor_sha256": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27",
+  "checks": "UID, first-life and full-window cohorts, first-kill times, preserved reference hashes and scene identity checked from raw records. Does not certify image-domain realism."
+}
