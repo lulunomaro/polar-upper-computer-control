@@ -1,0 +1,128 @@
+{
+  "status": "PASS_INDEPENDENT_REPLICATION_OF_FAILED_FIXED_Q_HYPOTHESIS",
+  "runs": 21,
+  "requests_per_run": 2501,
+  "native_fields": 21,
+  "detector_calls": 0,
+  "input_hashes": 6336,
+  "development_t3b_byte_exact": true,
+  "forecast_values_recomputed": 48712,
+  "results": [
+    {
+      "stream": "development03",
+      "common_commits": 605,
+      "omega_rmse": {
+        "t2": 3.5805193304286975,
+        "t3b": 3.5805193304286975,
+        "candidate": 7.029463193999967
+      },
+      "rate_gate": false,
+      "coverage_gate": false,
+      "phase_n": {
+        "t2": 2254,
+        "t3b": 2254,
+        "candidate": 219
+      }
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "common_commits": 682,
+      "omega_rmse": {
+        "t2": 0.2110088405498458,
+        "t3b": 0.2110088405498458,
+        "candidate": 0.2345140797800141
+      },
+      "rate_gate": false,
+      "coverage_gate": true,
+      "phase_n": {
+        "t2": 2398,
+        "t3b": 2398,
+        "candidate": 2398
+      }
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "common_commits": 570,
+      "omega_rmse": {
+        "t2": 0.1806869154123252,
+        "t3b": 0.1806869154123252,
+        "candidate": 0.20487403825640854
+      },
+      "rate_gate": false,
+      "coverage_gate": true,
+      "phase_n": {
+        "t2": 2293,
+        "t3b": 2293,
+        "candidate": 2293
+      }
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "common_commits": 653,
+      "omega_rmse": {
+        "t2": 0.6655414086481736,
+        "t3b": 0.6655414086481736,
+        "candidate": 0.5991996320715719
+      },
+      "rate_gate": true,
+      "coverage_gate": true,
+      "phase_n": {
+        "t2": 2345,
+        "t3b": 2345,
+        "candidate": 2345
+      }
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "common_commits": 557,
+      "omega_rmse": {
+        "t2": 0.7404093130933638,
+        "t3b": 0.7404093130933638,
+        "candidate": 0.6364827803685272
+      },
+      "rate_gate": true,
+      "coverage_gate": true,
+      "phase_n": {
+        "t2": 2314,
+        "t3b": 2314,
+        "candidate": 2314
+      }
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "common_commits": 617,
+      "omega_rmse": {
+        "t2": 0.45193507149475165,
+        "t3b": 0.45193507149475165,
+        "candidate": 0.45979322270806877
+      },
+      "rate_gate": false,
+      "coverage_gate": true,
+      "phase_n": {
+        "t2": 2367,
+        "t3b": 2367,
+        "candidate": 2367
+      }
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "common_commits": 564,
+      "omega_rmse": {
+        "t2": 0.38474054514541856,
+        "t3b": 0.38474054514541856,
+        "candidate": 0.40295519966083576
+      },
+      "rate_gate": false,
+      "coverage_gate": true,
+      "phase_n": {
+        "t2": 2320,
+        "t3b": 2320,
+        "candidate": 2320
+      }
+    }
+  ],
+  "new_hit_rate_established": false,
+  "phase_subsets_not_comparable_when_coverage_differs": true,
+  "promotion_allowed": false,
+  "initialization_gauge_records_independently_verified": 24
+}

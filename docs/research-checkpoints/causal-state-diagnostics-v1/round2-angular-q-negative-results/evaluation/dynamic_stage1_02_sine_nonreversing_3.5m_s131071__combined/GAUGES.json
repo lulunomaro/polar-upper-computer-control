@@ -1,0 +1,51 @@
+[
+  {
+    "variant": "t2",
+    "token": [
+      1,
+      1
+    ],
+    "initial_control_ns": 30000000,
+    "initial_exposure_ns": 25000000,
+    "distance_to_discrete_offsets_rad": [
+      2.9323817903061777,
+      1.780007190078512,
+      0.20921086328361538,
+      1.3615854635112812
+    ],
+    "k": 2,
+    "physical_plate_identity_certified": false
+  },
+  {
+    "variant": "t3b",
+    "token": [
+      1,
+      1
+    ],
+    "initial_control_ns": 30000000,
+    "initial_exposure_ns": 25000000,
+    "matched_t2_token": [
+      1,
+      1
+    ],
+    "k": 2,
+    "unavailable_reason": null,
+    "physical_plate_identity_certified": false
+  },
+  {
+    "variant": "candidate",
+    "token": [
+      1,
+      1
+    ],
+    "initial_control_ns": 30000000,
+    "initial_exposure_ns": 25000000,
+    "matched_t2_token": [
+      1,
+      1
+    ],
+    "k": 2,
+    "unavailable_reason": null,
+    "physical_plate_identity_certified": false
+  }
+]

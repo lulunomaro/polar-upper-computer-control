@@ -1,0 +1,24 @@
+{
+  "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+  "variant": "candidate",
+  "requests": 2501,
+  "native_fields": 21,
+  "zero_detector_inference": true,
+  "exit_code": 0,
+  "elapsed_s": 13.519603009001003,
+  "tracking_outputs": 2416,
+  "shoot_intent_outputs": 513,
+  "event_counts": {
+    "model_initialization": 7,
+    "tracker_frame": 900,
+    "fire_horizon": 2416,
+    "model_prediction": 653,
+    "model_correction_trial": 897,
+    "model_association_candidate": 897,
+    "model_correction_commit": 653
+  },
+  "binary_sha256": "0270274c54b1c9f5d4b954eddbb76e7515bccf7b3a223c7480eb0f783e93693c",
+  "responses_sha256": "bf0b8beafe6eb4f14f642095e9f6d1a4d29da8269c22e257924f2470231028f3",
+  "events_sha256": "dfd54292ba1edda35dc17b83c205b1026955293ff54594700bc5480ba95057a8",
+  "development_t3b_full21_exact_gate": false
+}

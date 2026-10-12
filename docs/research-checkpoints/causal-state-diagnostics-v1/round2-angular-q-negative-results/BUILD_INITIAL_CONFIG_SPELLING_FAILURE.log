@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/build_and_units.py", line 14, in <module>
+    if 'noise_rotation_angle: 1.0e-4'not in text and 'noise_rotation_angle: 0.0001'not in text:raise RuntimeError('Angle reference not found')
+                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Angle reference not found

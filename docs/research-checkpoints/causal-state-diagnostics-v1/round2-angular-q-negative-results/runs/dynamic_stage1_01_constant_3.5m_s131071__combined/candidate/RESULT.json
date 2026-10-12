@@ -1,0 +1,24 @@
+{
+  "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+  "variant": "candidate",
+  "requests": 2501,
+  "native_fields": 21,
+  "zero_detector_inference": true,
+  "exit_code": 0,
+  "elapsed_s": 12.770422266999958,
+  "tracking_outputs": 2326,
+  "shoot_intent_outputs": 307,
+  "event_counts": {
+    "tracker_frame": 900,
+    "model_initialization": 4,
+    "fire_horizon": 2326,
+    "model_prediction": 570,
+    "model_correction_trial": 772,
+    "model_association_candidate": 772,
+    "model_correction_commit": 570
+  },
+  "binary_sha256": "0270274c54b1c9f5d4b954eddbb76e7515bccf7b3a223c7480eb0f783e93693c",
+  "responses_sha256": "64763fad89e7c3f097de1ebb651f8eb3afd0b1656b29efe565a5b50da91694b7",
+  "events_sha256": "c8bd6c78a44e25ee1650c93602b88e5957da8fb5ffb8c0ccaf5656aa3ddb2f33",
+  "development_t3b_full21_exact_gate": false
+}

@@ -1,0 +1,24 @@
+{
+  "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+  "variant": "t2",
+  "requests": 2501,
+  "native_fields": 21,
+  "zero_detector_inference": true,
+  "exit_code": 0,
+  "elapsed_s": 13.038053961005062,
+  "tracking_outputs": 2326,
+  "shoot_intent_outputs": 307,
+  "event_counts": {
+    "tracker_frame": 900,
+    "model_initialization": 4,
+    "fire_horizon": 2326,
+    "model_prediction": 570,
+    "model_correction_trial": 772,
+    "model_association_candidate": 772,
+    "model_correction_commit": 570
+  },
+  "binary_sha256": "94246296459c2952a12ffa5d79fe0158e4a86be9e8febd0cf59011f5d908d100",
+  "responses_sha256": "f779ef22bb19cdd0166fcdee7fac7e12534bc51cfc247743ca7062295d6a21b5",
+  "events_sha256": "cdbe93dca313b094b77c453f908e02cd8036c66053fc03d5ae4e4ca6b3feb416",
+  "development_t3b_full21_exact_gate": false
+}

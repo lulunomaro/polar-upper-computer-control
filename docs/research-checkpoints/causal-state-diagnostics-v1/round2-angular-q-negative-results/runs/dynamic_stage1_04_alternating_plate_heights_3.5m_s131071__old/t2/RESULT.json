@@ -1,0 +1,24 @@
+{
+  "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+  "variant": "t2",
+  "requests": 2501,
+  "native_fields": 21,
+  "zero_detector_inference": true,
+  "exit_code": 0,
+  "elapsed_s": 12.769851837001625,
+  "tracking_outputs": 2409,
+  "shoot_intent_outputs": 183,
+  "event_counts": {
+    "model_initialization": 7,
+    "tracker_frame": 900,
+    "fire_horizon": 2409,
+    "model_prediction": 617,
+    "model_correction_trial": 830,
+    "model_association_candidate": 830,
+    "model_correction_commit": 617
+  },
+  "binary_sha256": "94246296459c2952a12ffa5d79fe0158e4a86be9e8febd0cf59011f5d908d100",
+  "responses_sha256": "7098d7830820962c60083a05f0e0b441e8e871e7db53f11f50029f5d8373ab22",
+  "events_sha256": "4b3f56cef7e30bcdb1ffa371e186c72fc0538f9ef253be2ed4d32ec917dfe3b6",
+  "development_t3b_full21_exact_gate": false
+}

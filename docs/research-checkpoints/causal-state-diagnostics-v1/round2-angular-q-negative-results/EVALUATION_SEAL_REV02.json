@@ -1,0 +1,9 @@
+{
+  "status": "Final pre-performance evaluator contract; cross-variant gauge inherited from T2, no independent remapping",
+  "supersedes_semantics": "EVALUATION_CONTRACT.md retained unchanged as initial draft; use REV02",
+  "files": {
+    "EVALUATION_CONTRACT_REV02.md": "5b4d47587f53a128d4daa7478b51a8fb7a6d5725c79d2bb2be61674c9546998d",
+    "EVALUATION_SEAL.json": "ff1344f94998e773e81825a5277e5724a8deb9cbb167a1142a2ad0911c50241a",
+    "PREREGISTRATION_SEAL.json": "0a61c0daf3f5ba388a1c00c03fb12ffd73af975d8d881a5db819a685af9345e9"
+  }
+}

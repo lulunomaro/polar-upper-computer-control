@@ -1,0 +1,9 @@
+{
+  "status": "Pre-first-evaluation implementation correction: reject wrong genre4 identity from fire joins; preserve failed committed states; count basis changes. Original semantics unchanged; no evaluator results yet.",
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/evaluate.py": "c90e78a5399db17bb011362206fdc403d37ad6fa9ba8b32d6a8efc4fcb781e59",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/evaluate_initial.py": "e7cf1e47e23bd648c0192774df13dc87ad4608b8be208286e74fdb2ebc3a0f79",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/EVALUATOR_IMPLEMENTATION_SEAL.json": "2553e1ba3dafd28cc9216e7f921f2993783d2a57dec0b012379a17ae9a633135",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/EVALUATION_SEAL_REV02.json": "a40195200d8aad070266b59fbd58dfe77a93a7827bc86d261b90466b68589be1"
+  }
+}
