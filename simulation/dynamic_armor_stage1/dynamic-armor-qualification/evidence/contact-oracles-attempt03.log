@@ -1,0 +1,1 @@
+{"status": "PASS", "contact_count": 120, "max_time_error_s": 2.5720148233432383e-08, "max_relative_normal_speed_error_m_s": 0.003107421096810725, "max_discrete_endpoint_time_error_s": 3.815506125024598e-12, "max_discrete_endpoint_normal_speed_error_m_s": 9.876544027065393e-13}

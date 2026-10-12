@@ -1,0 +1,63 @@
+{
+  "schema": "dynamic-qualification-implementation-history-v1",
+  "changes": [
+    {
+      "stage": "initial implementation",
+      "description": "New external kinematic target fixture, common to all six registered cases; frozen v4 scene/plant are imported read-only."
+    },
+    {
+      "stage": "registration schema alignment before execution",
+      "description": "Read exact case.trajectory values, mechanism names and independent vertical phase from the preregistered plan; allow zero frequency only for zero sinusoid amplitude. No registered numeric parameter changed."
+    },
+    {
+      "stage": "unit attempt 1",
+      "result": "14 passed, one derivative-test failure",
+      "description": "Centered finite difference of angular rate differed from analytic acceleration by 4.834056710478762e-9, exceeding the first 4e-9 numerical tolerance. Original failed log retained."
+    },
+    {
+      "stage": "unit attempt 2",
+      "result": "15 passed",
+      "description": "Conservative documented finite-difference tolerance 2e-8 for theta/rate/plate velocity, 2e-10 and 3e-10 for vertical derivatives. No trajectory, geometry, source code, controller or result scoring changed."
+    },
+    {
+      "stage": "contact oracle attempt1",
+      "result": "failed tolerance gate, retained",
+      "description": "Continuous instantaneous surface normal speed versus preserved endpoint chord velocity differed by0.003102760769397861m/s, exceeding an initial fixed0.002m/s check. This is expected O(acceleration * physics_dt) time-discretization error; no engine change made."
+    },
+    {
+      "stage": "contact oracle attempt2",
+      "result": "120 contacts passed",
+      "description": "Replaced arbitrary speed tolerance with conservative registered maximum center/angular acceleration times half step, plus0.0002m/s orientation/numerical allowance. All contacts/time/HP and unchanged referee threshold retained. Maximum time error25.720148233432383ns; maximum relative normal-speed error0.003107421096810725m/s. Near-threshold/grazing limitations disclosed."
+    },
+    {
+      "stage": "full-duration qualification",
+      "result": "six cases,300126 physical state endpoints passed",
+      "description": "Exact integer-step target qpos/qvel and actual geometry/Jacobian velocities checked; maximum residual3.1086244689504383e-15. No renderer or native actor execution."
+    },
+    {
+      "stage": "XML inheritance boundary",
+      "result": "six cases passed",
+      "description": "After removing only new target lift joint and restoring registered plate mount z offsets, each new complete XML equals its baseline XML. No visual asset, material, source optics, collider size or common actuator parameter changed."
+    },
+    {
+      "stage": "contact oracle attempt3",
+      "result": "120 passed against both discrete and continuous oracles",
+      "description": "Independent closed-form yaw interpolation/chord oracle matches existing engine within3.815506125024598e-12s and9.876544027065393e-13m/s. Continuous trajectory comparisons remain separate."
+    },
+    {
+      "stage": "target degrees-of-freedom disclosure",
+      "result": "metadata/documentation-only correction",
+      "description": "Explicitly disclosed that target base_x/base_y/gimbal_yaw/gimbal_pitch positions and velocities are locked at zero, while yaw/z follow analytic motion. Own red_sentry dynamics unchanged. Previous plant/scene source bytes preserved in history and verified against original hashes."
+    },
+    {
+      "stage": "full-duration attempt2",
+      "result": "six cases passed with exact replay",
+      "description": "All6 XML and all6 compressed actual-state trajectory archives byte-equal to attempt1. All300126 integer-time endpoint checks and15 unit tests repeated after final metadata change."
+    },
+    {
+      "stage": "native boundary AST audit",
+      "result": "static pass, native not executed",
+      "description": "Integrated dynamic runner source hash92c8aecfbec73aecfabcded097e95a1dc3c916cf54a43799179118b572fd044d has frame/packet constructor AST equal to frozen baseline. Dynamic snapshot appears only in truthlog. A later runner edit requires re-audit."
+    }
+  ]
+}

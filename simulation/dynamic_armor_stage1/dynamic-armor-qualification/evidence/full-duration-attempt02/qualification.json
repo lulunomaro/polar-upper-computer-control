@@ -1,0 +1,525 @@
+{
+  "base_dependencies_sha256": {
+    "benchmark/fire_transport.py": "67acf6df87331aa9956aeb978c3a46d53b2297a8f342928029ae4d0ae623e985",
+    "benchmark/plant.py": "6ef1383ce9cdcb9419f54c685c2eb2a22bdf5f3ea90a8a85248f603a58891ebb",
+    "benchmark/scene.py": "db14c62e8ca607ce78c244a9b0c846da858b406f75190a87520d44200e90297d",
+    "geometry_revision/nominal_armor.py": "985d6e583d2366cc4b51af54662ddb4ebf36dd5241689ae0c29d1c349ff46f68",
+    "vendor/rm_match/match_engine.py": "673bf075d96c830cd6b4ae23521841edf8c92bd05a736dc784913950fd396a40"
+  },
+  "cases": [
+    {
+      "angular_rate_range_rad_s": [
+        6.283185307179586,
+        6.283185307179586
+      ],
+      "case_sha256": "3f066a4d52b2794a673d2dc86a705ab63f59dd680ad9f7ed05ce319a82d51272",
+      "exact_target_endpoints": 50021,
+      "inherited_noncolliding_cover_overlap": [
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "front",
+          "mesh": "blue_infantry__visual_front_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "left",
+          "mesh": "blue_infantry__visual_left_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "back",
+          "mesh": "blue_infantry__visual_back_cover_mesh",
+          "radial_support_gap_m": -0.0037224118708212295,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "right",
+          "mesh": "blue_infantry__visual_right_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821285,
+          "vertices_strictly_inside_chassis": 4
+        }
+      ],
+      "lift_range_m": [
+        -0.0,
+        -0.0
+      ],
+      "max_theta_step_rad": 0.003141592653605585,
+      "maximum_adjacent_lift_step_m": 0.0,
+      "maximum_snapshot_residual": {
+        "angular_velocity_rad_s": 0.0,
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "visual_collider_center_m": 0.0
+      },
+      "minimum_target_chassis_floor_clearance_m": 0.04999999999999999,
+      "pair_id": "dynamic_stage1_01_constant_3.5m_s131071",
+      "physical_plate_chassis_clearance_m": [
+        {
+          "clearance_m": 0.012374920941658762,
+          "label": "front"
+        },
+        {
+          "clearance_m": 0.012374920941658707,
+          "label": "left"
+        },
+        {
+          "clearance_m": 0.012374920941658651,
+          "label": "back"
+        },
+        {
+          "clearance_m": 0.012374920941658735,
+          "label": "right"
+        }
+      ],
+      "reversal_sign_changes": 0,
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "snapshot_sha256": "6f7ee62aa768cfe1190541ae85f4e8091822a253427410b31ae61fdaca9f8524",
+      "status": "CPU_TRAJECTORY_AND_ACTUAL_GEOMETRY_PASS",
+      "steps": 50020,
+      "wall_seconds": 14.937030090004555
+    },
+    {
+      "angular_rate_range_rad_s": [
+        3.1415926596270163,
+        9.424777954732157
+      ],
+      "case_sha256": "0d2f0a4424c32f407f4698b1efe580dacfb10c459bd97c91c9a6facebbdbf210",
+      "exact_target_endpoints": 50021,
+      "inherited_noncolliding_cover_overlap": [
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "front",
+          "mesh": "blue_infantry__visual_front_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "left",
+          "mesh": "blue_infantry__visual_left_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "back",
+          "mesh": "blue_infantry__visual_back_cover_mesh",
+          "radial_support_gap_m": -0.0037224118708212295,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "right",
+          "mesh": "blue_infantry__visual_right_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821285,
+          "vertices_strictly_inside_chassis": 4
+        }
+      ],
+      "lift_range_m": [
+        -0.0,
+        -0.0
+      ],
+      "max_theta_step_rad": 0.004712388901040754,
+      "maximum_adjacent_lift_step_m": 0.0,
+      "maximum_snapshot_residual": {
+        "angular_velocity_rad_s": 0.0,
+        "center_m": 4.440892098500626e-16,
+        "rotation": 5.551115123125783e-16,
+        "velocity_m_s": 2.886579864025407e-15,
+        "visual_collider_center_m": 0.0
+      },
+      "minimum_target_chassis_floor_clearance_m": 0.04999999999999999,
+      "pair_id": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071",
+      "physical_plate_chassis_clearance_m": [
+        {
+          "clearance_m": 0.012374920941658762,
+          "label": "front"
+        },
+        {
+          "clearance_m": 0.012374920941658707,
+          "label": "left"
+        },
+        {
+          "clearance_m": 0.012374920941658651,
+          "label": "back"
+        },
+        {
+          "clearance_m": 0.012374920941658735,
+          "label": "right"
+        }
+      ],
+      "reversal_sign_changes": 0,
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "snapshot_sha256": "0d5b153d49b384f091ca460b64373fd572a201596de07518d300eb7840de9b6b",
+      "status": "CPU_TRAJECTORY_AND_ACTUAL_GEOMETRY_PASS",
+      "steps": 50020,
+      "wall_seconds": 15.716883153989329
+    },
+    {
+      "angular_rate_range_rad_s": [
+        -9.42477794265771,
+        9.42477794265771
+      ],
+      "case_sha256": "c0e41aa781e97c39a73e0ff26dfb7f860dca3dd79c09c50203705323012eab68",
+      "exact_target_endpoints": 50021,
+      "inherited_noncolliding_cover_overlap": [
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "front",
+          "mesh": "blue_infantry__visual_front_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "left",
+          "mesh": "blue_infantry__visual_left_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "back",
+          "mesh": "blue_infantry__visual_back_cover_mesh",
+          "radial_support_gap_m": -0.0037224118708212295,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "right",
+          "mesh": "blue_infantry__visual_right_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821285,
+          "vertices_strictly_inside_chassis": 4
+        }
+      ],
+      "lift_range_m": [
+        -0.0,
+        -0.0
+      ],
+      "max_theta_step_rad": 0.0047123887423443644,
+      "maximum_adjacent_lift_step_m": 0.0,
+      "maximum_snapshot_residual": {
+        "angular_velocity_rad_s": 0.0,
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 3.1086244689504383e-15,
+        "visual_collider_center_m": 0.0
+      },
+      "minimum_target_chassis_floor_clearance_m": 0.04999999999999999,
+      "pair_id": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "physical_plate_chassis_clearance_m": [
+        {
+          "clearance_m": 0.012374920941658762,
+          "label": "front"
+        },
+        {
+          "clearance_m": 0.012374920941658707,
+          "label": "left"
+        },
+        {
+          "clearance_m": 0.012374920941658651,
+          "label": "back"
+        },
+        {
+          "clearance_m": 0.012374920941658735,
+          "label": "right"
+        }
+      ],
+      "reversal_sign_changes": 17,
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "snapshot_sha256": "569b1c9e1fbca192e527629a38462cda6dd046025a270b11fd8343ade5fdf658",
+      "status": "CPU_TRAJECTORY_AND_ACTUAL_GEOMETRY_PASS",
+      "steps": 50020,
+      "wall_seconds": 15.263384521007538
+    },
+    {
+      "angular_rate_range_rad_s": [
+        6.283185307179586,
+        6.283185307179586
+      ],
+      "case_sha256": "599e3c6f643dca99e6e042d091d49c10b86d554a48c13cc9680a7c632ed12d89",
+      "exact_target_endpoints": 50021,
+      "inherited_noncolliding_cover_overlap": [
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "front",
+          "mesh": "blue_infantry__visual_front_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "left",
+          "mesh": "blue_infantry__visual_left_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "back",
+          "mesh": "blue_infantry__visual_back_cover_mesh",
+          "radial_support_gap_m": -0.0037224118708212295,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "right",
+          "mesh": "blue_infantry__visual_right_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821285,
+          "vertices_strictly_inside_chassis": 4
+        }
+      ],
+      "lift_range_m": [
+        -0.0,
+        -0.0
+      ],
+      "max_theta_step_rad": 0.003141592653605585,
+      "maximum_adjacent_lift_step_m": 0.0,
+      "maximum_snapshot_residual": {
+        "angular_velocity_rad_s": 0.0,
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "visual_collider_center_m": 0.0
+      },
+      "minimum_target_chassis_floor_clearance_m": 0.04999999999999999,
+      "pair_id": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071",
+      "physical_plate_chassis_clearance_m": [
+        {
+          "clearance_m": 0.012374920941658762,
+          "label": "front"
+        },
+        {
+          "clearance_m": 0.012374920941658707,
+          "label": "left"
+        },
+        {
+          "clearance_m": 0.012374920941658651,
+          "label": "back"
+        },
+        {
+          "clearance_m": 0.012374920941658735,
+          "label": "right"
+        }
+      ],
+      "reversal_sign_changes": 0,
+      "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "snapshot_sha256": "912e88b121c24e2ca081fd2deea84189f38a2306e9f643cd25e19766ba49149e",
+      "status": "CPU_TRAJECTORY_AND_ACTUAL_GEOMETRY_PASS",
+      "steps": 50020,
+      "wall_seconds": 15.71176189900143
+    },
+    {
+      "angular_rate_range_rad_s": [
+        6.283185307179586,
+        6.283185307179586
+      ],
+      "case_sha256": "2c300710c7988b6e7b140c60eefe323eca636fc030b132388ce6b0812c1dec08",
+      "exact_target_endpoints": 50021,
+      "inherited_noncolliding_cover_overlap": [
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "front",
+          "mesh": "blue_infantry__visual_front_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "left",
+          "mesh": "blue_infantry__visual_left_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "back",
+          "mesh": "blue_infantry__visual_back_cover_mesh",
+          "radial_support_gap_m": -0.0037224118708212295,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "right",
+          "mesh": "blue_infantry__visual_right_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821285,
+          "vertices_strictly_inside_chassis": 4
+        }
+      ],
+      "lift_range_m": [
+        -0.029999997407607237,
+        0.029999997407607237
+      ],
+      "max_theta_step_rad": 0.003141592653605585,
+      "maximum_adjacent_lift_step_m": 3.7699108510701895e-05,
+      "maximum_snapshot_residual": {
+        "angular_velocity_rad_s": 0.0,
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 1.9984014443252818e-15,
+        "visual_collider_center_m": 0.0
+      },
+      "minimum_target_chassis_floor_clearance_m": 0.020000002592392763,
+      "pair_id": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "physical_plate_chassis_clearance_m": [
+        {
+          "clearance_m": 0.012374920941658762,
+          "label": "front"
+        },
+        {
+          "clearance_m": 0.012374920941658707,
+          "label": "left"
+        },
+        {
+          "clearance_m": 0.012374920941658651,
+          "label": "back"
+        },
+        {
+          "clearance_m": 0.012374920941658735,
+          "label": "right"
+        }
+      ],
+      "reversal_sign_changes": 0,
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "snapshot_sha256": "3ee53a522bc98c1a8b8724063a747e99b8c01f2891e3c0dc8a42f6f52db97234",
+      "status": "CPU_TRAJECTORY_AND_ACTUAL_GEOMETRY_PASS",
+      "steps": 50020,
+      "wall_seconds": 14.988779136998346
+    },
+    {
+      "angular_rate_range_rad_s": [
+        -9.42477794265771,
+        9.42477794265771
+      ],
+      "case_sha256": "39d3ea501aae9adba7d8c3e920432798c8b847d38232ef4a495f0d2613bc213f",
+      "exact_target_endpoints": 50021,
+      "inherited_noncolliding_cover_overlap": [
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "front",
+          "mesh": "blue_infantry__visual_front_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "left",
+          "mesh": "blue_infantry__visual_left_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821174,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "back",
+          "mesh": "blue_infantry__visual_back_cover_mesh",
+          "radial_support_gap_m": -0.0037224118708212295,
+          "vertices_strictly_inside_chassis": 4
+        },
+        {
+          "conaffinity": 0,
+          "contype": 0,
+          "label": "right",
+          "mesh": "blue_infantry__visual_right_cover_mesh",
+          "radial_support_gap_m": -0.003722411870821285,
+          "vertices_strictly_inside_chassis": 4
+        }
+      ],
+      "lift_range_m": [
+        -0.029999997407607237,
+        0.029999997407607237
+      ],
+      "max_theta_step_rad": 0.0047123887423443644,
+      "maximum_adjacent_lift_step_m": 3.7699108510701895e-05,
+      "maximum_snapshot_residual": {
+        "angular_velocity_rad_s": 0.0,
+        "center_m": 4.440892098500626e-16,
+        "rotation": 6.661338147750939e-16,
+        "velocity_m_s": 3.1086244689504383e-15,
+        "visual_collider_center_m": 0.0
+      },
+      "minimum_target_chassis_floor_clearance_m": 0.020000002592392763,
+      "pair_id": "dynamic_stage1_06_combined_3.5m_s131071",
+      "physical_plate_chassis_clearance_m": [
+        {
+          "clearance_m": 0.012374920941658762,
+          "label": "front"
+        },
+        {
+          "clearance_m": 0.012374920941658707,
+          "label": "left"
+        },
+        {
+          "clearance_m": 0.012374920941658651,
+          "label": "back"
+        },
+        {
+          "clearance_m": 0.012374920941658735,
+          "label": "right"
+        }
+      ],
+      "reversal_sign_changes": 17,
+      "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "snapshot_sha256": "de9d053dc9783a6a7eb03c7303e74b3983a66e097936b7b92852f03ef218c751",
+      "status": "CPU_TRAJECTORY_AND_ACTUAL_GEOMETRY_PASS",
+      "steps": 50020,
+      "wall_seconds": 15.231180354996468
+    }
+  ],
+  "libraries": {
+    "mujoco": "3.15.0",
+    "numpy": "2.2.6"
+  },
+  "limitations": [
+    "No renderer, native actor, detector/PnP or scored closed-loop episode ran in this CPU qualification.",
+    "Motion is externally prescribed, including target death/respawn, not torque/drive/terrain dynamics or hardware.",
+    "Original noncolliding rear cover mesh has a small visual overlap with the chassis; plate collision boxes remain separated. This inherited v4 geometry was not changed to improve recognition.",
+    "Preserved swept collision uses endpoint linear center interpolation and rotation interpolation, not an exact continuous sinusoidal collision root; bounded step approximation is retained.",
+    "Only this six-case one-seed first-stage matrix is covered; no uncertainty or generalized performance claim.",
+    "Actor packet structure and image-only target information must additionally be audited in the integrated runner."
+  ],
+  "native_actor_runs": 0,
+  "physics_step_ns": 500000,
+  "plan_sha256": "5c7922c402bfe0970f64a374bff399768abe237b2f3087eb3133e69a11dfc674",
+  "qualification_source_sha256": {
+    "dynamic_revision/__init__.py": "f729f7e62c3689f6cf98746a6d014d2de0e8b89cb773a249308567204f90a3b8",
+    "dynamic_revision/motion.py": "29605055b1c3d7155847a1450736344e65e1cddefe70b0f369f53b8a17948601",
+    "dynamic_revision/plant.py": "5904ad244cc5d12272808dbc2606ac33b85838220cc59a5ecef41d9cc1d4aa8e",
+    "dynamic_revision/scene.py": "371fe8858631f4716e11bc9f21bf6e2a6477f023c461ea4f86b5ea3b704d633b",
+    "qualify_dynamic.py": "94a74b53889a83be19ca450c3bfdcfdc34bed23e7e8e717988e6183070d45cce",
+    "tests/_paths.py": "91f6019b53d043a44491f76f461f40a34c1f4809ad830bd521ba87624e069289",
+    "tests/test_dynamic_motion.py": "484b78a481a40ab53036d4b74b21e00925f7e5393704922948d081667fbf698c",
+    "tests/test_dynamic_plant.py": "499a8b7ed8673bd74e655a4f80ec7364d635b64284ed18c7656fcba2b53a623d"
+  },
+  "rendered_frames": 0,
+  "schema": "rmcs-dynamic-cpu-qualification-v1",
+  "status": "PASS_WITH_INHERITED_VISUAL_COVER_LIMITATION"
+}

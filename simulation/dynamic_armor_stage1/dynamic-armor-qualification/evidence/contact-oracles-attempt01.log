@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "dynamic-armor-qualification/qualify_contacts.py", line 97, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "dynamic-armor-qualification/qualify_contacts.py", line 76, in main
+    assert row['normal_speed_error_m_s']<.002,row
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'pair_id': 'dynamic_stage1_02_sine_nonreversing_3.5m_s131071', 'setup_time_ns': 1532500000, 't0_ns': 1532500000, 'label': 'front', 'uid': 'contact_oracle:sine_nonreversing:1532500000:0', 'oracle_contact_time_ns': 1532633343, 'actual_contact_time_s': np.float64(1.532633368660939), 'time_error_s': np.float64(2.56609389293061e-08), 'oracle_relative_normal_speed_m_s': 22.49688474027749, 'actual_relative_normal_speed_m_s': 22.493781979508093, 'normal_speed_error_m_s': 0.003102760769397861, 'contact_geom': 'blue_infantry__armor_front', 'hp_removed': 20}

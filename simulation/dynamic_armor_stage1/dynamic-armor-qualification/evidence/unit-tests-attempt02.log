@@ -1,0 +1,20 @@
+test_bad_frequency_or_conflicting_phase_fails_closed (test_dynamic_motion.AnalyticMotionTests.test_bad_frequency_or_conflicting_phase_fails_closed) ... ok
+test_derivatives_and_plate_velocity_forward_backward (test_dynamic_motion.AnalyticMotionTests.test_derivatives_and_plate_velocity_forward_backward) ... ok
+test_exact_nanosecond_input (test_dynamic_motion.AnalyticMotionTests.test_exact_nanosecond_input) ... ok
+test_independent_simpson_integration (test_dynamic_motion.AnalyticMotionTests.test_independent_simpson_integration) ... ok
+test_period_phase_zero_crossing_and_wrap_continuity (test_dynamic_motion.AnalyticMotionTests.test_period_phase_zero_crossing_and_wrap_continuity) ... ok
+test_positive_and_reversing_ranges (test_dynamic_motion.AnalyticMotionTests.test_positive_and_reversing_ranges) ... ok
+test_six_registered_recipes_consumed_without_changes (test_dynamic_motion.AnalyticMotionTests.test_six_registered_recipes_consumed_without_changes) ... ok
+test_zero_amplitude_equivalence_inside_new_protocol (test_dynamic_motion.AnalyticMotionTests.test_zero_amplitude_equivalence_inside_new_protocol) ... ok
+test_actual_geometry_velocity_reset_and_pause (test_dynamic_plant.DynamicPlantTests.test_actual_geometry_velocity_reset_and_pause) ... ok
+test_armor_projectile_oracle_and_static_floor_no_damage (test_dynamic_plant.DynamicPlantTests.test_armor_projectile_oracle_and_static_floor_no_damage) ... ok
+test_collision_before_after_are_exact_target_endpoints (test_dynamic_plant.DynamicPlantTests.test_collision_before_after_are_exact_target_endpoints) ... ok
+test_complete_render_and_collision_body_move_together (test_dynamic_plant.DynamicPlantTests.test_complete_render_and_collision_body_move_together) ... ok
+test_original_40ms_fire_transport_and_unique_uid (test_dynamic_plant.DynamicPlantTests.test_original_40ms_fire_transport_and_unique_uid) ... ok
+test_own_state_contains_no_target_trajectory (test_dynamic_plant.DynamicPlantTests.test_own_state_contains_no_target_trajectory) ... ok
+test_target_dead_still_continuous_but_judge_rejects_damage (test_dynamic_plant.DynamicPlantTests.test_target_dead_still_continuous_but_judge_rejects_damage) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 3.490s
+
+OK

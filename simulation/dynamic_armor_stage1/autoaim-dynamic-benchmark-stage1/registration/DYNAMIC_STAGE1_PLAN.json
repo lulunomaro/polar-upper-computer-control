@@ -1,0 +1,324 @@
+{
+  "schema": "dynamic-six-mechanism-development-plan-v1",
+  "registered_utc": "2026-10-12T03:26:23.891902+00:00",
+  "status": "registered_before_implementation_and_closed_loop_runs",
+  "purpose": "Bounded mechanism coverage under a new explicitly kinematic target protocol; source regression diagnostics, not hardware qualification or ranking.",
+  "protocol_id": "portable-rmcs-dynamic-kinematic-stage1-v1",
+  "source_commits": {
+    "baseline_40f7": "40f7af130d076bcabab98613bd66745f81c7f643",
+    "combined_079a": "079a7fe29966fe467630f0c4ab8c3ed075edaad9"
+  },
+  "base_environment": "portable-rmcs-distance-dr-timing-v4",
+  "base_protocol_sha256": "210dac8f92242cc16a3dff13becfc4ae833ec4ac161561219eabab2d9fed410c",
+  "seed_derivation": "SHA256 UTF8 dynamic-stage1/131071/<theta|rotation|height>; first 8 bytes unsigned big-endian /2^64*2*pi; theta subtracts pi",
+  "phases": {
+    "initial_target_yaw_rad": -0.49652976545891203,
+    "rotation_phase_rad": 4.484057189754965,
+    "vertical_phase_rad": 3.383282693075992
+  },
+  "cases": [
+    {
+      "pair_id": "dynamic_stage1_01_constant_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "constant",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 6.283185307179586,
+        "rotation_rate_amplitude_rad_s": 0.0,
+        "rotation_frequency_hz": 0.0,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.0,
+        "vertical_frequency_hz": 0.0,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "variant_order": [
+        "baseline_40f7",
+        "combined_079a"
+      ],
+      "case_sha256": "3f066a4d52b2794a673d2dc86a705ab63f59dd680ad9f7ed05ce319a82d51272"
+    },
+    {
+      "pair_id": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "sine_nonreversing",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 6.283185307179586,
+        "rotation_rate_amplitude_rad_s": 3.141592653589793,
+        "rotation_frequency_hz": 0.35,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.0,
+        "vertical_frequency_hz": 0.0,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "variant_order": [
+        "combined_079a",
+        "baseline_40f7"
+      ],
+      "case_sha256": "0d2f0a4424c32f407f4698b1efe580dacfb10c459bd97c91c9a6facebbdbf210"
+    },
+    {
+      "pair_id": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "sine_reversing",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 0.0,
+        "rotation_rate_amplitude_rad_s": 9.42477796076938,
+        "rotation_frequency_hz": 0.35,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.0,
+        "vertical_frequency_hz": 0.0,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "variant_order": [
+        "baseline_40f7",
+        "combined_079a"
+      ],
+      "case_sha256": "c0e41aa781e97c39a73e0ff26dfb7f860dca3dd79c09c50203705323012eab68"
+    },
+    {
+      "pair_id": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "alternating_plate_heights",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 6.283185307179586,
+        "rotation_rate_amplitude_rad_s": 0.0,
+        "rotation_frequency_hz": 0.0,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.0,
+        "vertical_frequency_hz": 0.0,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.025,
+          -0.025,
+          0.025,
+          -0.025
+        ]
+      },
+      "variant_order": [
+        "combined_079a",
+        "baseline_40f7"
+      ],
+      "case_sha256": "599e3c6f643dca99e6e042d091d49c10b86d554a48c13cc9680a7c632ed12d89"
+    },
+    {
+      "pair_id": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "whole_target_vertical_sine",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 6.283185307179586,
+        "rotation_rate_amplitude_rad_s": 0.0,
+        "rotation_frequency_hz": 0.0,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.03,
+        "vertical_frequency_hz": 0.4,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "variant_order": [
+        "baseline_40f7",
+        "combined_079a"
+      ],
+      "case_sha256": "2c300710c7988b6e7b140c60eefe323eca636fc030b132388ce6b0812c1dec08"
+    },
+    {
+      "pair_id": "dynamic_stage1_06_combined_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "combined",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 0.0,
+        "rotation_rate_amplitude_rad_s": 9.42477796076938,
+        "rotation_frequency_hz": 0.35,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.03,
+        "vertical_frequency_hz": 0.4,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.025,
+          -0.025,
+          0.025,
+          -0.025
+        ]
+      },
+      "variant_order": [
+        "combined_079a",
+        "baseline_40f7"
+      ],
+      "case_sha256": "39d3ea501aae9adba7d8c3e920432798c8b847d38232ef4a495f0d2613bc213f"
+    }
+  ],
+  "planned_pairs": 6,
+  "planned_source_episodes": 12,
+  "repetitions_per_mechanism": 1,
+  "source_inputs": "Rendered images plus the same own-state/capture-pose protocol only. Target pose/velocity/identity are validation/logging data and never actor inputs.",
+  "trajectory_semantics": "Exogenous kinematic target. Set analytic target yaw and vertical displacement with analytic velocities at physics-step boundaries; collision sweeps and rendering consume the same actual geometry. This is not the previous torque-servo demand protocol. Alternating heights move complete plate visual and collision bodies.",
+  "registration_change_rule": "No change from output scores. Any implementation-driven geometry or schema correction must preserve this plan and write an explicit pre-run amendment; no silent overwrite.",
+  "qualification_gates": [
+    "Independent analytic theta/dtheta and plate position/velocity against actual MuJoCo geometry",
+    "No discontinuous pose teleport, wrong angular sign, plate-ID reorder, visual/collider mismatch or unintended penetration",
+    "Reset and zero-amplitude equivalence inside this new protocol",
+    "Rotating and vertically moving plate projectile UID contact/time/HP oracle and static-surface non-damage",
+    "Integer exposure/control/40ms queue and no target truth in source packet",
+    "Frozen source/model/config/runner hashes before closed-loop qualification"
+  ],
+  "execution_resource_order": "Full-match simulation has render priority. Only CPU trajectory/registration qualification may run concurrently; ask the match worker before renderer qualification and record the allocation.",
+  "statistics": "Report each registered pair including failures and censoring. First-kill time measured from scoring t=2s; censored at20s; launch/armor/valid HP counts kept separate; full and first-life UID cohorts; detector/tracking coverage and safety flags. One seed per mechanism cannot estimate variability or general superiority.",
+  "not_covered": [
+    "Other distances in this dynamic protocol",
+    "Multiple random seeds per mechanism or statistical uncertainty",
+    "Other rotation amplitudes/frequencies and asymmetric reversal waveforms",
+    "Vertical amplitudes/frequencies beyond the fixed cases",
+    "Independent time-varying per-plate actuator motion beyond fixed offsets",
+    "Image photometry/noise/blur/delay/drop/intrinsic DR combinations",
+    "Official CAD/sticker revision or calibrated real-camera RAW input",
+    "Actual hardware dynamics, safety or real-time performance"
+  ],
+  "stop": "Complete exactly12 registered episodes and paired audits, or pause for any source/identity/geometry/timing/safety qualification blocker. No threshold or seed search."
+}
