@@ -1,0 +1,94 @@
+{
+  "reason": "Original test named INFANTRY_4 has raw enum8; now exact archived genre4. Same small geometry before, but exact category fidelity required. No actor source change or performance run.",
+  "sources": {
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_main.cpp": "c9ba972fb0eacbda86faaaac926fa9493282e59243eb7a0ed203f023ca867305",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_main_rev02.cpp": "42e19deaffc31f0c0bdc95263ec3c9510103a6ae782bd496a5182baccd38aa5a",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_identity_rev02.py": "6d3fc5e47aba647adfc0aa2b8bc18e4a2fbfc656212619bd69c08fc7235c2874",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/BUILD_MANIFEST_REV02.json": "0688eee072b36a38a3903f3a300b54c92de5e60d4862b91f22a59c36d99d4006"
+  },
+  "commands": [
+    [
+      "focus_compile_rev02",
+      [
+        "/usr/bin/g++",
+        "-std=c++23",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I@WORKSPACE/autoaim-horizontal-init-candidate-v1/source",
+        "-I@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/shims",
+        "-I@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src",
+        "-I@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include/opencv4",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/openvino_cpp/runtime/include",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include/eigen3",
+        "-c",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_main_rev02.cpp",
+        "-o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_main_rev02.o"
+      ]
+    ],
+    [
+      "focus_rev02_baseline_link",
+      [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_main_rev02.o",
+        "@WORKSPACE/autoaim-adjacent-visibility-recovery-v1/baseline.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/focus_rev02_baseline"
+      ]
+    ],
+    [
+      "focus_rev02_isolation_link",
+      [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_main_rev02.o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/isolation.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/focus_rev02_isolation"
+      ]
+    ],
+    [
+      "focus_rev02_candidate_link",
+      [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_main_rev02.o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/candidate.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/focus_rev02_candidate"
+      ]
+    ]
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "scope": "Original recorded fixture failed its historical-bad-trajectory precondition; no override. Run only remaining preregistered lifecycle and motion diagnostics, with original failed record retained. No actor/threshold/test changes.",
+  "files": {
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/run_remaining_fixtures.py": "c09241bcbb985a8fadc1672345878dc51ac12876d5d04a836b0dfd0246e10343",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/REMAINING_FIXTURE_SCOPE.patch": "5457b47ad5643aaaa6d28d948f9d98b2c521d43c6c7a6d04f4c4a5d1407502c6",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/FIXTURE_RUN.log": "b21ee911afa4ab4853dbcba6c6ab31e1d51defea7bbc1d25c49680e7252042ad",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/fixtures/recorded_candidate/RESULT.json": "1a280f53c5054045daac34ac18ff529d0231b8b4fc7827ad603080b43d665c25",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/EVALUATION_PRE_RUN_SEAL.json": "927913485dfda9638cd6b50195f6696f0336963389701feb351351ef425b4d25"
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "verdict": "PASS_RETAINED_SAFETY_LIFECYCLE_WITH_ORIGINAL_RECORDED_FAILURE_AND_MOTION_LIMITATIONS",
+  "supplemental_diff_exactly_one_historical_precondition": true,
+  "supplemental": [
+    {
+      "variant": "baseline",
+      "16_remaining_assertions_pass": true,
+      "historical_precondition": [
+        {
+          "event": "historical_wrong_trajectory_precondition",
+          "expected_omega_below_minus10": true,
+          "actual_omega": -16.4486
+        }
+      ],
+      "internal_resets": [
+        {
+          "instance": 1,
+          "ns": 450000000,
+          "reason": "reinit_zero_accepted_corrections",
+          "basis": 2
+        },
+        {
+          "instance": 2,
+          "ns": 450000000,
+          "reason": "reinit_zero_accepted_corrections",
+          "basis": 2
+        }
+      ],
+      "explicit_initializations": [
+        {
+          "instance": 1,
+          "ns": 30000000,
+          "reason": "new_model_init",
+          "basis": 1
+        },
+        {
+          "instance": 2,
+          "ns": 30000000,
+          "reason": "new_model_init",
+          "basis": 1
+        },
+        {
+          "instance": 1,
+          "ns": 1100000000,
+          "reason": "external_reinitialization",
+          "basis": 3
+        }
+      ],
+      "stderr_sha256": "9f86f9da568805b49322122d63c1715302a48fd2ed18830bf2d6f866b35e0506"
+    },
+    {
+      "variant": "isolation",
+      "16_remaining_assertions_pass": true,
+      "historical_precondition": [
+        {
+          "event": "historical_wrong_trajectory_precondition",
+          "expected_omega_below_minus10": true,
+          "actual_omega": -16.4486
+        }
+      ],
+      "internal_resets": [
+        {
+          "instance": 1,
+          "ns": 450000000,
+          "reason": "reinit_zero_accepted_corrections",
+          "basis": 2
+        },
+        {
+          "instance": 2,
+          "ns": 450000000,
+          "reason": "reinit_zero_accepted_corrections",
+          "basis": 2
+        }
+      ],
+      "explicit_initializations": [
+        {
+          "instance": 1,
+          "ns": 30000000,
+          "reason": "new_model_init",
+          "basis": 1
+        },
+        {
+          "instance": 2,
+          "ns": 30000000,
+          "reason": "new_model_init",
+          "basis": 1
+        },
+        {
+          "instance": 1,
+          "ns": 1100000000,
+          "reason": "external_reinitialization",
+          "basis": 3
+        }
+      ],
+      "stderr_sha256": "eb1ed43f3ca5bd9211ccacaff506e7d5d2c09d22129018fd81340be92a9e9e20"
+    },
+    {
+      "variant": "candidate",
+      "16_remaining_assertions_pass": true,
+      "historical_precondition": [
+        {
+          "event": "historical_wrong_trajectory_precondition",
+          "expected_omega_below_minus10": false,
+          "actual_omega": 12.2156
+        }
+      ],
+      "internal_resets": [
+        {
+          "instance": 1,
+          "ns": 170000000,
+          "reason": "reinit_zero_accepted_corrections",
+          "basis": 2
+        },
+        {
+          "instance": 2,
+          "ns": 170000000,
+          "reason": "reinit_zero_accepted_corrections",
+          "basis": 2
+        }
+      ],
+      "explicit_initializations": [
+        {
+          "instance": 1,
+          "ns": 30000000,
+          "reason": "new_model_init",
+          "basis": 1
+        },
+        {
+          "instance": 2,
+          "ns": 30000000,
+          "reason": "new_model_init",
+          "basis": 1
+        },
+        {
+          "instance": 1,
+          "ns": 1100000000,
+          "reason": "external_reinitialization",
+          "basis": 3
+        }
+      ],
+      "stderr_sha256": "cc481536a948eeea15d821f3c405455d37bb2b912897a08561daaea3c43d15eb"
+    }
+  ],
+  "fixtures": [
+    {
+      "fixture": "recorded",
+      "isolation_all_original_event_bytes_equal": true,
+      "candidate_exit": 1,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "fixture": "lifecycle",
+      "isolation_all_original_event_bytes_equal": true,
+      "candidate_exit": 0,
+      "stdout_sha256": "567875c929fbd12e26ce778cb2ba83ee1f5f0724833e2caa3eebd30cd7b67760",
+      "candidate_checks": 90
+    },
+    {
+      "fixture": "motion",
+      "isolation_all_original_event_bytes_equal": true,
+      "candidate_exit": 0,
+      "stdout_sha256": "34df82dcae69015ad5c7824215ab57628eb8c835424c810a0edee045310f05f1",
+      "scenarios": 18,
+      "candidate_counts": [
+        "23880",
+        "1406",
+        "4"
+      ],
+      "baseline_counts": [
+        "23880",
+        "1406",
+        "2"
+      ],
+      "scope": "diagnostic: inherited1406 failed accuracy assertions; candidate readiness_false4 vs baseline2, never call all-pass"
+    }
+  ],
+  "source_checks": 7,
+  "original_recorded_pass": false,
+  "scope": "Independent read of sealed output and source; no extra native replay. Candidate not promoted."
+}

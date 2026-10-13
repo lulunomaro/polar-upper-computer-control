@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "@WORKSPACE/autoaim-horizontal-init-candidate-v1/build.py", line 6, in <module>
+    if sha(p)!=h:raise RuntimeError('Baseline file changed: '+p)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Baseline file changed: @WORKSPACE/autoaim-adjacent-visibility-recovery-v1/micro_main.cpp

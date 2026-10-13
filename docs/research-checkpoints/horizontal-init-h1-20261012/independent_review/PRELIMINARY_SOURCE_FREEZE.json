@@ -1,0 +1,15 @@
+{
+  "scope": "source/single-frame/isolation only; performance pending; original recorded failure retained",
+  "files": {
+    "isolation-review.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "SOURCE_FOCUS_REVIEW.json": "459f0fa6653648342f631d3b1e45ea2b996c7e74e19bf0ee74088d30f3b0091b",
+    "ISOLATION_REVIEW.json": "3a98c7f23066dce5440733cf2a9471d1842b8112900d7fb84954616a4a1d6190",
+    "REVIEW_SCOPE.md": "4dfba27beffbffd0647b6a0192b9076ee954d3462905f5f08e775052ce23a3ca",
+    "source-focus.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review_source_focus_initial.py": "548c2b17fd394c4d3d4c3bda5ed2dab52ad39f2f123d0ef59a8dcea7dfd3f062",
+    "source-focus.log": "459f0fa6653648342f631d3b1e45ea2b996c7e74e19bf0ee74088d30f3b0091b",
+    "isolation-review.log": "3a98c7f23066dce5440733cf2a9471d1842b8112900d7fb84954616a4a1d6190",
+    "review_source_focus.py": "088ff9f0fe474c51f28d8e4ee0dd670ab8ec39d7cc6f6b70528a3f1731df4879",
+    "review_isolation.py": "112e2c43473b6fba98b964602786ca3443949cb5a598882d06e4272df205b3d1"
+  }
+}

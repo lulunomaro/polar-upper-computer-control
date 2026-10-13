@@ -1,0 +1,14 @@
+{
+  "scope": "Exact stored genre4 micro-fixture completed before first behavior replay. Original source/filter/evaluation unchanged; first same-small-geometry fixture retained.",
+  "files": {
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/EVALUATION_PRE_RUN_SEAL.json": "927913485dfda9638cd6b50195f6696f0336963389701feb351351ef425b4d25",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_identity_rev02.py": "6d3fc5e47aba647adfc0aa2b8bc18e4a2fbfc656212619bd69c08fc7235c2874",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/focus_main_rev02.cpp": "42e19deaffc31f0c0bdc95263ec3c9510103a6ae782bd496a5182baccd38aa5a",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/FOCUS_REV02_PRECOMPILE_SEAL.json": "3f791c07802cd6308fbed000c29453663b21f7bf08fdbe0f57ffb7e477a6c943",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/FOCUS_RESULT_REV02.json": "3115f7f05cf6cd28fbc94f910946f34fc9ee5e4f0d2fd63ca2548241a23dc1f6",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/execute_stage.py": "cb8f71ae078338bbed43086547ab21cba2b76416befaba966c63ab082aa7c413",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/focus_rev02_baseline": "49012ee692f9e7f85eb85a68ccbdd79e550d8d3a06f67073b6b7d89d871ad36a",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/focus_rev02_isolation": "26f595daf5d5b0771f1b9fcdcdb6c80800acc48e30d5388ff98a72dea51dd079",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/focus_rev02_candidate": "00d7b261f6badb3e42f9279b35ce1d25d424c36d20af6e994329553040bf6b94"
+  }
+}

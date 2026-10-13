@@ -1,0 +1,85 @@
+{
+  "scope": "Publication identity, result arithmetic and reproduction-entry check; not another native replay",
+  "manifest_sha256": "71bd0dedc9de7cf7269e0454b08a0a794c314788eedd274f7a5585271c5c1a58",
+  "payloads_verified": 135,
+  "changed_only_workspace_prefix": 13,
+  "private_marker_scan_hits": 0,
+  "rows": [
+    {
+      "stream": "development03",
+      "denominator": 2254,
+      "available_t2": 2254,
+      "available_h1": 2254,
+      "t2_rmse_m": 0.3714851972434693,
+      "h1_rmse_m": 0.3713897008137619,
+      "delta_m": -9.549642970740901e-05
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "denominator": 2398,
+      "available_t2": 2398,
+      "available_h1": 2398,
+      "t2_rmse_m": 0.2309562446505968,
+      "h1_rmse_m": 0.22995353931261217,
+      "delta_m": -0.001002705337984633
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "denominator": 2293,
+      "available_t2": 2293,
+      "available_h1": 2293,
+      "t2_rmse_m": 0.20339268672855687,
+      "h1_rmse_m": 0.1980961490185851,
+      "delta_m": -0.005296537709971766
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "denominator": 2345,
+      "available_t2": 2345,
+      "available_h1": 2345,
+      "t2_rmse_m": 0.26509186012893077,
+      "h1_rmse_m": 0.2644039413989826,
+      "delta_m": -0.000687918729948167
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "denominator": 2314,
+      "available_t2": 2314,
+      "available_h1": 2314,
+      "t2_rmse_m": 0.2623949148503485,
+      "h1_rmse_m": 0.26203638955664754,
+      "delta_m": -0.0003585252937009509
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "denominator": 2367,
+      "available_t2": 2367,
+      "available_h1": 2367,
+      "t2_rmse_m": 0.22434145385445245,
+      "h1_rmse_m": 0.22581424203371603,
+      "delta_m": 0.0014727881792635789
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "denominator": 2320,
+      "available_t2": 2320,
+      "available_h1": 2320,
+      "t2_rmse_m": 0.19989037310425756,
+      "h1_rmse_m": 0.19392986813924204,
+      "delta_m": -0.005960504965015517
+    }
+  ],
+  "original_shots": 455,
+  "publication_v1_missing_helper_repaired_by_additive_v2": true,
+  "original_134_payloads_unchanged": true,
+  "helper_actual_publisher_rebuild": {
+    "compiler": "g++ -std=c++23 -O1 -fsanitize=address,undefined",
+    "dependencies": "Eigen include parent and published source; no new installation",
+    "result": "2293 helper checks passed",
+    "exit_code": 0,
+    "sanitizer_reports": false,
+    "initial_publisher_include_path_error": "First command named eigen3 directory instead of its parent; corrected include path only, source unchanged"
+  },
+  "production_replacement": false,
+  "closed_loop_or_inference_executed": false
+}

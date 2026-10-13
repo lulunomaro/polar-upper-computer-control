@@ -1,0 +1,11 @@
+--- original_recorded_fixture
++++ supplement_historical_precondition_as_data
+@@ -81,7 +81,7 @@
+             last = exposure;
+             if (exposure_ns == 412500000) {
+                 check(a && b, "bad-association fixture keeps model available for further correction");
+-                check(a->state().rotation_speed < -10, "recorded wrong-direction model actually reproduced");
++                std::cerr << "{\"event\":\"historical_wrong_trajectory_precondition\",\"expected_omega_below_minus10\":" << (a->state().rotation_speed < -10 ? "true" : "false") << ",\"actual_omega\":" << a->state().rotation_speed << "}\n";
+                 check(!a->converge() && !b->converge(), "bad posterior cannot become output-ready on its tenth correction");
+                 saw_bad = true;
+             }

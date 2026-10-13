@@ -1,0 +1,8 @@
+{
+  "status": "PASS_FINAL_AUTHOR_IDENTITIES_ONLY",
+  "author_freeze_sha256": "15def8926403d0181f896a3b9fdc5db213a2ec1c79118e300e70c1802e5a8035",
+  "count": 271,
+  "drift": [],
+  "performance_decision": "REJECT_H1_FIXED_CPU_PROMOTION",
+  "additional_author_post_evaluation_diagnosis": "Final hash preserved; independent primary arithmetic/lifecycle verified separately, not another performance trial."
+}

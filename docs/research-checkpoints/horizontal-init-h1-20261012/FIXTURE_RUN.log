@@ -1,0 +1,7 @@
+recorded isolation 0 True
+recorded candidate 1 False
+Traceback (most recent call last):
+  File "@WORKSPACE/autoaim-horizontal-init-candidate-v1/run_fixed.py", line 51, in <module>
+    if p.returncode or (v=='isolation' and not same):raise RuntimeError('Fixture process or isolation failure; stop')
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Fixture process or isolation failure; stop

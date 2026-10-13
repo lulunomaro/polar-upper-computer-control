@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "@WORKSPACE/autoaim-horizontal-init-candidate-v1/run_focus.py", line 7, in <module>
+    if sha(p)!=h:raise RuntimeError('identity drift: '+p)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: identity drift: @WORKSPACE/autoaim-horizontal-init-candidate-v1/BUILD.log

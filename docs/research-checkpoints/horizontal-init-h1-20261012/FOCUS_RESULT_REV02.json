@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "actual_recorded_genre": 4,
+  "same_numerical_geometry_as_initial_fixture": true,
+  "checks": {
+    "baseline_isolation_exact": true,
+    "all_actual_PnP_match_recorded": true,
+    "candidate_four_set_contains_PnP_center": true,
+    "baseline_z_matches_recorded_reset": true,
+    "yaw_unchanged": true
+  },
+  "results": {
+    "baseline": {
+      "actual_pnp_position_difference": 0,
+      "actual_pnp_quaternion_difference": 0,
+      "model_center": [
+        3.560793048627696,
+        -0.003083864382901244,
+        -0.3923715376045652
+      ],
+      "yaw": 3.013051775291935,
+      "min_four_board_center_gap_m": 0.06847895667046391,
+      "nearest_model_board_index_not_physical_id": 0,
+      "four_corner_pixel_sse": 5652.95556640625,
+      "corner_vector_rms_px": 37.593069728363
+    },
+    "isolation": {
+      "actual_pnp_position_difference": 0,
+      "actual_pnp_quaternion_difference": 0,
+      "model_center": [
+        3.560793048627696,
+        -0.003083864382901244,
+        -0.3923715376045652
+      ],
+      "yaw": 3.013051775291935,
+      "min_four_board_center_gap_m": 0.06847895667046391,
+      "nearest_model_board_index_not_physical_id": 0,
+      "four_corner_pixel_sse": 5652.95556640625,
+      "corner_vector_rms_px": 37.593069728363
+    },
+    "candidate": {
+      "actual_pnp_position_difference": 0,
+      "actual_pnp_quaternion_difference": 0,
+      "model_center": [
+        3.572419749073534,
+        -0.004586656558116589,
+        -0.3249035529074058
+      ],
+      "yaw": 3.013051775291935,
+      "min_four_board_center_gap_m": 2.7755575615628914e-17,
+      "nearest_model_board_index_not_physical_id": 0,
+      "four_corner_pixel_sse": 12.261558532714844,
+      "corner_vector_rms_px": 1.7508254148197389
+    }
+  },
+  "binary_hashes": {
+    "baseline": "49012ee692f9e7f85eb85a68ccbdd79e550d8d3a06f67073b6b7d89d871ad36a",
+    "isolation": "26f595daf5d5b0771f1b9fcdcdb6c80800acc48e30d5388ff98a72dea51dd079",
+    "candidate": "00d7b261f6badb3e42f9279b35ce1d25d424c36d20af6e994329553040bf6b94"
+  }
+}

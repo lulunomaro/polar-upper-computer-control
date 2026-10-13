@@ -1,0 +1,99 @@
+{
+  "scope": "Root-approved separate diagnostic. Exactly one old-bad-trajectory identity assertion becomes logging; every other assertion unmodified. Original17 fixture remains failed.",
+  "files": {
+    "@WORKSPACE/tracking-prediction-review/guarded_source/test/tracker_posterior_readiness_test.cpp": "7741198f6c542987ca6c46ee9344156339d14dfc6c12dd31b8a6d6093f50c72e",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/recorded_supplement.cpp": "818c4cfec1e284cead54d08436c6586836f6fc1950bc039e893205a4adfc3367",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/RECORDED_SUPPLEMENT_ONLY.patch": "0466c90324814b8dfc8eda602693e1845a2bc7a71dc6bf214e876b087ce3182f",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/build_recorded_supplement.py": "0abcbf8fc93acf81bf0f291a1bda743169ec056e9ecd38bf6a5428673698e598",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/BUILD_MANIFEST_REV02.json": "0688eee072b36a38a3903f3a300b54c92de5e60d4862b91f22a59c36d99d4006",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/FOCUS_IDENTITY_AMENDMENT.json": "75fd2531653d8e3b6ceeaadbadc258dc226dc737c17d69dfabf52d150d6d8952",
+    "@WORKSPACE/tracking-prediction-review/guarded_source/test/tracker_projection/fixtures/initial_association.json": "82ec4c0c187b85d8e8ff383ddde8b67d34b768a50bf085be59561e27dc62c9a7"
+  },
+  "commands": [
+    [
+      "recorded_supplement_compile",
+      [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-std=c++23",
+        "-O1",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I@WORKSPACE/autoaim-horizontal-init-candidate-v1/source",
+        "-I@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/shims",
+        "-I@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src",
+        "-I@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include/opencv4",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/openvino_cpp/runtime/include",
+        "-isystem",
+        "@WORKSPACE/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include/eigen3",
+        "-c",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/recorded_supplement.cpp",
+        "-o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/recorded_supplement.o"
+      ]
+    ],
+    [
+      "recorded_supplement_baseline_link",
+      [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/recorded_supplement.o",
+        "@WORKSPACE/autoaim-adjacent-visibility-recovery-v1/baseline.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/recorded_supplement_baseline"
+      ]
+    ],
+    [
+      "recorded_supplement_isolation_link",
+      [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/recorded_supplement.o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/isolation.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/recorded_supplement_isolation"
+      ]
+    ],
+    [
+      "recorded_supplement_candidate_link",
+      [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/recorded_supplement.o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/candidate.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "@WORKSPACE/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "@WORKSPACE/autoaim-horizontal-init-candidate-v1/bin/recorded_supplement_candidate"
+      ]
+    ]
+  ]
+}
