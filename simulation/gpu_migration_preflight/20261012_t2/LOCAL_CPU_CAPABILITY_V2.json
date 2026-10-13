@@ -1,0 +1,38 @@
+{
+  "schema": "gpu-migration-capability-probe-v1",
+  "probe_script_sha256": "67d3f561423dd10737017aabd31178717117a82462799039123388ceb47958fa",
+  "utc": "2026-10-12T09:46:16.264054+00:00",
+  "scope": "Capability only. Not benchmark qualification, equivalence, speed or score. No SSH/network/install performed.",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "machine": "x86_64",
+  "system": "Linux",
+  "packages": {
+    "mujoco": "3.15.0",
+    "numpy": "2.2.6",
+    "Pillow": "12.3.0",
+    "opencv-python": null,
+    "opencv-python-headless": "4.10.0.84",
+    "PyOpenGL": "3.1.10",
+    "onnxruntime": null,
+    "onnxruntime-gpu": null,
+    "openvino": null
+  },
+  "original_actor_backend": "OpenVINO C++ infer_device CPU, unchanged in renderer-only migration",
+  "remote_equivalence_established": false,
+  "nvidia_smi": {
+    "error": "nvidia-smi not on PATH"
+  },
+  "onnxruntime": {
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'onnxruntime'"
+  },
+  "openvino_python_optional": {
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'openvino'"
+  },
+  "egl_smoke": {
+    "status": "not_requested"
+  }
+}

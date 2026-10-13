@@ -1,0 +1,110 @@
+{
+  "status": "PASS_HARD_VISIBILITY_EXCLUDES_CLOSER_MODEL_HYPOTHESIS_ON_ONE_FRAME",
+  "variants": [
+    {
+      "variant": "t2",
+      "boards": [
+        {
+          "board": 0,
+          "facing_deg": 153.87356791187864,
+          "complete_prior_visible": false,
+          "partial_prior_visible": false,
+          "squared_pixel_error": 342949.03671166324
+        },
+        {
+          "board": 1,
+          "facing_deg": 75.58987060013635,
+          "complete_prior_visible": false,
+          "partial_prior_visible": true,
+          "squared_pixel_error": 572077.6977752284
+        },
+        {
+          "board": 2,
+          "facing_deg": 20.96989905731996,
+          "complete_prior_visible": true,
+          "partial_prior_visible": false,
+          "squared_pixel_error": 147380.3566633177
+        },
+        {
+          "board": 3,
+          "facing_deg": 109.53460282104572,
+          "complete_prior_visible": false,
+          "partial_prior_visible": false,
+          "squared_pixel_error": 55962.09194444782
+        }
+      ],
+      "selected_complete_board": 2,
+      "closest_pixel_hypothesis": 3,
+      "closest_rejected_by_backface": true,
+      "logged_sequential_innovations": [
+        [
+          211.29010009765625,
+          -8.533447265625,
+          215.339111328125,
+          -10.150634765625
+        ],
+        [
+          6.7708740234375,
+          -4.03875732421875,
+          8.67181396484375,
+          -4.6494140625
+        ]
+      ]
+    },
+    {
+      "variant": "candidate",
+      "boards": [
+        {
+          "board": 0,
+          "facing_deg": 157.1148908846241,
+          "complete_prior_visible": false,
+          "partial_prior_visible": false,
+          "squared_pixel_error": 266187.4225583522
+        },
+        {
+          "board": 1,
+          "facing_deg": 82.04034932426384,
+          "complete_prior_visible": false,
+          "partial_prior_visible": true,
+          "squared_pixel_error": 522461.0302687644
+        },
+        {
+          "board": 2,
+          "facing_deg": 14.722985328565318,
+          "complete_prior_visible": true,
+          "partial_prior_visible": false,
+          "squared_pixel_error": 148042.28186012877
+        },
+        {
+          "board": 3,
+          "facing_deg": 103.40340208282475,
+          "complete_prior_visible": false,
+          "partial_prior_visible": false,
+          "squared_pixel_error": 35691.52573055045
+        }
+      ],
+      "selected_complete_board": 2,
+      "closest_pixel_hypothesis": 3,
+      "closest_rejected_by_backface": true,
+      "logged_sequential_innovations": [
+        [
+          212.4896240234375,
+          -8.21710205078125,
+          217.4815673828125,
+          -9.95428466796875
+        ],
+        [
+          13.06378173828125,
+          -2.351806640625,
+          14.2562255859375,
+          -2.9073486328125
+        ]
+      ]
+    }
+  ],
+  "source_policy": "complete requires both visible; partial-view alternate requires XOR; >=90 degrees has neither and is excluded",
+  "limits": [
+    "Closest projection is a counterfactual model hypothesis, not proven physical correspondence or repaired performance.",
+    "Large first sequential residual is verified, not an aggregate error for all image observations."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "status": "PASS_FROZEN_PREREQUISITES",
+  "frozen_files": 73,
+  "gzip_logical_equivalence_count": 8,
+  "checks": {
+    "micro": {
+      "committed_snapshots": 105,
+      "isolation_independent_baseline_full_exact": true,
+      "isolation_whole_T2_copy_exact": true,
+      "candidate_atomic_commit": true,
+      "baseline_isolation_stdout_exact": true
+    },
+    "recorded": {
+      "committed_snapshots": 55,
+      "isolation_independent_baseline_full_exact": true,
+      "isolation_whole_T2_copy_exact": true,
+      "candidate_atomic_commit": true,
+      "baseline_isolation_stdout_exact": true
+    },
+    "lifecycle": {
+      "committed_snapshots": 76,
+      "isolation_independent_baseline_full_exact": true,
+      "isolation_whole_T2_copy_exact": true,
+      "candidate_atomic_commit": true,
+      "baseline_isolation_stdout_exact": true
+    }
+  },
+  "limits": [
+    "Full observed-stream native identity/mechanism gate not yet run",
+    "No native performance improvement or hit-rate claim"
+  ]
+}

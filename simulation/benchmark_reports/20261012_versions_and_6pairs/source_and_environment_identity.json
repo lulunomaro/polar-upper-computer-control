@@ -1,0 +1,107 @@
+{
+  "candidate_baseline": {
+    "repository": "https://github.com/lulunomaro/polar-upper-computer-control",
+    "commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+    "preserved_branch": "baseline-fixed-40f7af1"
+  },
+  "candidate_latest": {
+    "repository": "https://github.com/lulunomaro/polar-upper-computer-control",
+    "commit": "079a7fe29966fe467630f0c4ab8c3ed075edaad9",
+    "preserved_branch": "guarded-fixed-079a7fe",
+    "headless_changes": "muzzle-origin/numerical fallback plus guarded tracking; native exposure fix excluded from headless translation units"
+  },
+  "upstream": {
+    "repository": "https://github.com/Alliance-Algorithm/rmcs_auto_aim_v2",
+    "commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd"
+  },
+  "source_subdirectory": "sentry-rmcs/rmcs_ws/src/rmcs_auto_aim_v2",
+  "model_sha256": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+  "baseline_execution_lock_sha256": "cf84e30087c54568cfd7fc3bb58e4bd9b6583e3b0e072719210fd46a11204873",
+  "latest_execution_lock_sha256": "03912540acb941fd62d0ddb9a24716d8df19dba4316cfb3e325db5fc58e73d95",
+  "common_protocol_byte_equality_sha256": "ccabebf904f27c49faaa6f03044f737496da672c5c15703ed5f868e29cf89aa8",
+  "six_pair_bridge_sha256": "d94c892e3dde9d205dbe3857faf6a249e0e33f0ffe195752e01667cd8cb49c4d",
+  "tested_build_platform": "Linux x86_64,Debian13,GCC14,OpenCV4.10,yaml-cpp0.8;exact dependency sources/hashes below;no second-computer execution claim",
+  "official_dependency_downloads": [
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-calib3d-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-calib3d-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "9db0e8b4f57d7e48fcc85d2f1afbe3ea33e3b85648eb9dbf2b7fbaa19e781eaa"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-contrib-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-contrib-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "bd005f08f09d1c620c1834f8f76314b910ed130abaca1710d8613a4575014d33"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-core-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-core-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "06ecdfca0a8ce36c1120f5467d64ad258e128b03419c90dec90e863529d11927"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-dnn-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-dnn-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "b6644bbf9e1929c75d6404715878b7b87aeb784422d23b1b6d8d9aceaf661b08"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-features2d-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-features2d-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "351404fb3d68b38ad5cbf2a0928b51896ab15cd14058461442db19f5b4436d37"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-flann-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-flann-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "f212723891375714b6354645df54d86d361f9aaf47240f0fd9afc0cc9d2dede1"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-highgui-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-highgui-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "6022c1ff90daae7c919b8137327758d7aa0e14a711ba38d744ccc7e34f2f5fa2"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-imgcodecs-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-imgcodecs-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "c4af24bbe24e588de336e241ef45b49354186a84f091fd011fbb2ce250d09a46"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-imgproc-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-imgproc-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "7fca2f9b4298240100978ddbfd6f1c72954d4cbd0c847d2809658ffe1c4472fb"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/y/yaml-cpp/libyaml-cpp-dev_0.8.0+dfsg-7_amd64.deb",
+      "filename": "libyaml-cpp-dev_0.8.0+dfsg-7_amd64.deb",
+      "sha256": "0103d77ce1535dea4499ab5ad970ab6a343ef63dd93f2a9fdbbf529249719ce0"
+    },
+    {
+      "url": "https://storage.openvinotoolkit.org/repositories/openvino/packages/2025.4/linux/openvino_toolkit_ubuntu24_2025.4.0.20398.8fdad55727d_x86_64.tgz",
+      "filename": "openvino_cpp.tgz",
+      "sha256": "c57bc759a04bf316d66dc42d644433cf3bd590ad640933630a0616efb380a630"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Alliance-Algorithm/rmcs_auto_aim_v2/4f4340956a989b0d3ecd4fbd94b1e72a301293cd/models/shenzhen-0526.onnx",
+      "filename": "shenzhen-0526.onnx",
+      "sha256": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/e/eigen3/libeigen3-dev_3.4.0-4_all.deb",
+      "filename": "libeigen3-dev_3.4.0-4_all.deb",
+      "sha256": "1a167bb381acb90c1d8450a8f3e66a09d216dbc64b33ac8a082a0912513ef939"
+    },
+    {
+      "url": "https://deb.debian.org/debian/pool/main/o/opencv/libopencv-videoio-dev_4.10.0+dfsg-5_amd64.deb",
+      "filename": "libopencv-videoio-dev_4.10.0+dfsg-5_amd64.deb",
+      "sha256": "09470833e78d514d9ddc306c71c69750ed37364c87f52e645f2955823e388c34"
+    }
+  ],
+  "python_dependency_lock_sha256": "cabd4020c87d0c72b721641c66f7e803c3438010407f1114d7ad1534fe2ce48e",
+  "python_dependency_lock_text": "numpy==2.2.6 \\\n  --hash=sha256:fc7b73d02efb0e18c000e9ad8b83480dfcd5dfd11065997ed4c6747470ae8915 \\\n  --hash=sha256:ba10f8411898fc418a521833e014a77d3ca01c15b0c6cdcce6a0d2897e6dbbdf \\\n  --hash=sha256:fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249 \\\n  --hash=sha256:1bc23a79bfabc5d056d106f9befb8d50c31ced2fbc70eedb8155aec74a45798f \\\n  --hash=sha256:f447e6acb680fd307f40d3da4852208af94afdfab89cf850986c3ca00562f4fa \\\n  --hash=sha256:ce47521a4754c8f4593837384bd3424880629f718d87c5d44f8ed763edd63543\nopencv-python-headless==4.10.0.84 \\\n  --hash=sha256:377d08a7e48a1405b5e84afcbe4798464ce7ee17081c1c23619c8b398ff18295\nPyYAML==6.0.2 \\\n  --hash=sha256:ec031d5d2feb36d1d1a24380e4db6d43695f3748343d99434e6f5f9156aaa2ed \\\n  --hash=sha256:3ad2a3decf9aaba3d29c8f537ac4b243e36bef957511b4766cb0057d32b0be85 \\\n  --hash=sha256:80bab7bfc629882493af4aa31a4cfa43a4c57c83813253626916b8c7ada83476 \\\n  --hash=sha256:70b189594dbe54f75ab3a1acec5f1e3faa7e8cf2f1e08d9b561cb41b845f69d5 \\\n  --hash=sha256:9056c1ecd25795207ad294bcf39f2db3d845767be0ea6e6a34d856f006006083 \\\n  --hash=sha256:3b1fdb9dc17f5a7677423d508ab4f243a726dea51fa5e70992e59a7411c89d19\nmujoco==3.15.0 \\\n  --hash=sha256:277774ddfabaf2b08df6f7c6946f22bddd0cbe7e92b1cf968864335f40673081 \\\n  --hash=sha256:afbfbefc5d9f41d1800e2f140cc65357eebb03482c36a783ddf1f626c6479963 \\\n  --hash=sha256:7d88a16eeabdd6f24a48d50f3154b9cacd790248c29a362543b952a8e07b7df4 \\\n  --hash=sha256:042b6bb165e822b32008e382eaaacd0fe8357d58b82a897c60dec438637dd7cb \\\n  --hash=sha256:1df8a3ef13a9f96efdb98c3be02c4f1670f1166da53c75569223b582827cf2e5 \\\n  --hash=sha256:539e2eb067756bfde704fa9747d2ab7fcbf30cc4c4f51c589566ae4421ddb67c \\\n  --hash=sha256:6ee03d4c1734fd3807e7c09e538aa0a9905641abc530b65ef1220052a7889d20 \\\n  --hash=sha256:ae18642ac4ff2e3b796c6b9bef55a3dd49ee2f94a79f066dfc1b3714afc44625\nPillow==12.3.0 \\\n  --hash=sha256:f0606c8bf2cdefea14a43530f7657cbbb7ecf1c4222512492ef4a4434a9501ec \\\n  --hash=sha256:23d27a3e0307ec2244cc51e7287b919aa68d097504ebe19df4e76a98a3eea5bd \\\n  --hash=sha256:78cb2c6865a35ab8ff8b75fd122f6033b92a62c82801110e48ddd6c936a45d91 \\\n  --hash=sha256:0847a763afefb695bc912d7c131e7e0632d4edc1d8698f58ddabec8e46b8b6d3 \\\n  --hash=sha256:251bf95b67017e27b13d82f5b326234ca62d70f9cf4c2b9032de2358a3b12c7b \\\n  --hash=sha256:bf16ba1b4d0b6b7c8e534936632270cf70eb00dbe09005bc345b2677b726855c \\\n  --hash=sha256:6b02afb9b97f65fbca5f31db6a2a3ba21aa93030225f150fa3f249717e938fb4 \\\n  --hash=sha256:cf1845d02ad822a369a49f2bb9345b1614744267682e7a03527dc3bf6eea1777 \\\n  --hash=sha256:e7e480451b9fa137494bccd3a7d69adbe8ac65a87d97be61e11f1b1050a5bac3\nPyOpenGL==3.1.10 \\\n  --hash=sha256:794a943daced39300879e4e47bd94525280685f42dbb5a998d336cfff151d74f\nglfw==2.10.2 \\\n  --hash=sha256:0ffe2b48b51f37b05e8f027f57c0b8cd213affaf22fc83401bd9621692d4c6c8 \\\n  --hash=sha256:82daf1f87b2a48815637dc6f6720d4a55a57ba1d3683322dc20dc28065754f97 \\\n  --hash=sha256:7604425ec95665cc6a25c3ed7d07e9660d394a34472ceffaec0843c844e7b649 \\\n  --hash=sha256:b860de3ca0686182483f98f3ddd12e660acf25b3e0d521450ec9a3f999f72a65\netils[epath]==1.14.0 \\\n  --hash=sha256:b5df7341f54dbe1405a4450b2741207b4a8c279780402b45f87202b94dfc52b4\nabsl-py==2.5.1 \\\n  --hash=sha256:721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8\nfsspec==2026.9.0 \\\n  --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f\ntyping-extensions==4.16.0 \\\n  --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8\nzipp==4.1.1 \\\n  --hash=sha256:8979f52d874162f485ff2981e3891f3a3317b7a3dd43ff1e1775b9304f307a9c\nwebsockets==17.2 \\\n  --hash=sha256:376a693697ddb695ea282ead76060f4847f90e564b12b4389f2c7589e6fadb9e \\\n  --hash=sha256:6627b913b8586b1c06db9516b31dd0dfbc621de3bb9312616d92a7e44f268a5b \\\n  --hash=sha256:d87091c4347daadbcc0833b65812ff38d7350c67339625d4e4a512cf38e3e8ef \\\n  --hash=sha256:42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8 \\\n  --hash=sha256:983bcdc898662f6ba9d6a025c30d29946ff0986d9ad60d400af0da3671f7cbf3 \\\n  --hash=sha256:2901bdf24f20bc884124b3e88c61f7ece260c20c81e610f2196007395264a4aa \\\n  --hash=sha256:4497e87c34a2d21cbec1227858fec3af8e514dd70c47625557a122fcebc081dc \\\n  --hash=sha256:214da56dba368f61b3d745c77630b2d03c61c02da7b42fe80ef6efba079d3077 \\\n  --hash=sha256:6aa59f0ef92e796b2db6f5f26550c4713c0e4036899fadf02f55e2ed4db0b7ae\n",
+  "six_pair_metadata_contract": {
+    "actual_roles": [
+      "40f7af130d076bcabab98613bd66745f81c7f643",
+      "079a7fe29966fe467630f0c4ab8c3ed075edaad9"
+    ],
+    "legacy_variant_order": "Original copied case field still includes upstream label; bridge uses explicit alternating baseline/latest order instead; no upstream was run in this six-pair stage.",
+    "summary_execution_lock_sha256": null,
+    "binding": "External EXECUTION_BRIDGE fixes two root execution-lock hashes; bridge validates all source/runtime/assets before and after every diagnostic episode. Summary asset/provenance hashes bind each result; summary alone is not the full lock."
+  }
+}

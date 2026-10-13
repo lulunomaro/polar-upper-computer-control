@@ -1,0 +1,36 @@
+test_absolute_rejected (test_portable_replay.TestPortable.test_absolute_rejected) ... ok
+test_archive_whitelist_import (test_portable_replay.TestPortable.test_archive_whitelist_import) ... ok
+test_backslash_rejected (test_portable_replay.TestPortable.test_backslash_rejected) ... ok
+test_both_profiles (test_portable_replay.TestPortable.test_both_profiles) ... ok
+test_cli_dry_run_never_spawns (test_portable_replay.TestPortable.test_cli_dry_run_never_spawns) ... ok
+test_duplicate_asset_id (test_portable_replay.TestPortable.test_duplicate_asset_id) ... ok
+test_duplicate_path (test_portable_replay.TestPortable.test_duplicate_path) ... ok
+test_existing_output_refused (test_portable_replay.TestPortable.test_existing_output_refused) ... usage: python -m unittest [-h] [--manifest MANIFEST]
+                          [--archives-root ARCHIVES_ROOT] --workspace-root
+                          WORKSPACE_ROOT --runtime-root RUNTIME_ROOT
+                          [--profile {t2,t3b}] --output OUTPUT
+                          (--dry-run | --run-replay)
+python -m unittest: error: Output already exists; use a new directory to preserve every result
+ok
+test_existing_wrong_input_never_overwritten (test_portable_replay.TestPortable.test_existing_wrong_input_never_overwritten) ... ok
+test_invalid_hash (test_portable_replay.TestPortable.test_invalid_hash) ... ok
+test_legacy_unexpanded_token_rejected (test_portable_replay.TestPortable.test_legacy_unexpanded_token_rejected) ... ok
+test_mismatched_member_rejected (test_portable_replay.TestPortable.test_mismatched_member_rejected) ... ok
+test_missing_file (test_portable_replay.TestPortable.test_missing_file) ... ok
+test_missing_profile_asset (test_portable_replay.TestPortable.test_missing_profile_asset) ... ok
+test_nonfinite_json (test_portable_replay.TestPortable.test_nonfinite_json) ... ok
+test_numeric_injection_rejected (test_portable_replay.TestPortable.test_numeric_injection_rejected) ... ok
+test_original_request_is_not_mutated (test_portable_replay.TestPortable.test_original_request_is_not_mutated) ... ok
+test_relative_roots (test_portable_replay.TestPortable.test_relative_roots) ... ok
+test_same_length_wrong_bytes (test_portable_replay.TestPortable.test_same_length_wrong_bytes) ... ok
+test_symlink_escape (test_portable_replay.TestPortable.test_symlink_escape) ... ok
+test_traversal_rejected (test_portable_replay.TestPortable.test_traversal_rejected) ... ok
+test_unknown_token_rejected (test_portable_replay.TestPortable.test_unknown_token_rejected) ... ok
+test_wrong_archive_rejected_before_write (test_portable_replay.TestPortable.test_wrong_archive_rejected_before_write) ... ok
+test_wrong_size (test_portable_replay.TestPortable.test_wrong_size) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 1.353s
+
+OK
+{"status": "PASS_RELOCATION_DRY_RUN", "profile": "t3b", "assets_verified": 11, "bytes_verified": 49243, "cases": [{"case": "case0", "ticks": 2501, "unique_pngs": 901}, {"case": "case1", "ticks": 2501, "unique_pngs": 901}, {"case": "case2", "ticks": 2501, "unique_pngs": 901}], "actor_executed": false, "renderer_executed": false, "network_used": false, "limits": ["Hash/path verification only; no new-host ABI, inference equivalence, closed-loop qualification or score is asserted.", "Runtime closure is the exact archived host reference. Missing/different files block rather than silently substituting versions."], "manifest_sha256": "7ef56399e33e36c7626f80f49e53c55af79c667d29076812f2f40829f88947c8", "entry_sha256": "d1fcfc6ff8e14534ba13e0f7a2256eb502f67b73a0f85a9eb1112274c1ea8aae"}

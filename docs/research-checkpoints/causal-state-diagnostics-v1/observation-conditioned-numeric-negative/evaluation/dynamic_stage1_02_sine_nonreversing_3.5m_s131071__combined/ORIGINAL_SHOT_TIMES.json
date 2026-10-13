@@ -1,0 +1,5397 @@
+[
+  {
+    "uid": "0:0",
+    "launch_ns": 2100000000,
+    "decision_ns": 2060000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2060000000,
+      "baseline_model_ns": 2050000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2050000000,
+          "horizon_to_same_future_s": 0.185495403,
+          "omega_rad_s": 8.372361400264808,
+          "rotation_increment_error_rad": 0.2564021795998237,
+          "rotation_increment_wrapped_error_rad": 0.2564021795998237,
+          "fixed_gauge_phase_error_rad": 0.2801111367390945,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2050000000,
+          "horizon_to_same_future_s": 0.185495403,
+          "omega_rad_s": 8.372361400264808,
+          "rotation_increment_error_rad": 0.2564021795998237,
+          "rotation_increment_wrapped_error_rad": 0.2564021795998237,
+          "fixed_gauge_phase_error_rad": 0.2801111367390945,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2050000000,
+          "horizon_to_same_future_s": 0.185495403,
+          "omega_rad_s": 8.372361400264808,
+          "rotation_increment_error_rad": 0.2564021795998237,
+          "rotation_increment_wrapped_error_rad": 0.2564021795998237,
+          "fixed_gauge_phase_error_rad": 0.2801111367390945,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2235495403,
+      "baseline_horizon_s": 0.1854954029103857,
+      "baseline_age_s": 0.01,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13549540291038567
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:1",
+    "launch_ns": 2150000000,
+    "decision_ns": 2110000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2110000000,
+      "baseline_model_ns": 2087500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2087500000,
+          "horizon_to_same_future_s": 0.199001132,
+          "omega_rad_s": 8.145333196102039,
+          "rotation_increment_error_rad": 0.289398051445529,
+          "rotation_increment_wrapped_error_rad": 0.289398051445529,
+          "fixed_gauge_phase_error_rad": 0.3183776074276885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2087500000,
+          "horizon_to_same_future_s": 0.199001132,
+          "omega_rad_s": 8.145333196102039,
+          "rotation_increment_error_rad": 0.289398051445529,
+          "rotation_increment_wrapped_error_rad": 0.289398051445529,
+          "fixed_gauge_phase_error_rad": 0.3183776074276885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2087500000,
+          "horizon_to_same_future_s": 0.199001132,
+          "omega_rad_s": 8.145333196102039,
+          "rotation_increment_error_rad": 0.289398051445529,
+          "rotation_increment_wrapped_error_rad": 0.289398051445529,
+          "fixed_gauge_phase_error_rad": 0.3183776074276885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2286501132,
+      "baseline_horizon_s": 0.19900113154574298,
+      "baseline_age_s": 0.0225,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13650113154574298
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:2",
+    "launch_ns": 2200000000,
+    "decision_ns": 2160000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2160000000,
+      "baseline_model_ns": 2137500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2137500000,
+          "horizon_to_same_future_s": 0.196929397,
+          "omega_rad_s": 8.115320101662595,
+          "rotation_increment_error_rad": 0.34632947554412885,
+          "rotation_increment_wrapped_error_rad": 0.34632947554412885,
+          "fixed_gauge_phase_error_rad": 0.42079362682649446,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2137500000,
+          "horizon_to_same_future_s": 0.196929397,
+          "omega_rad_s": 8.115320101662595,
+          "rotation_increment_error_rad": 0.34632947554412885,
+          "rotation_increment_wrapped_error_rad": 0.34632947554412885,
+          "fixed_gauge_phase_error_rad": 0.42079362682649446,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2137500000,
+          "horizon_to_same_future_s": 0.196929397,
+          "omega_rad_s": 8.115320101662595,
+          "rotation_increment_error_rad": 0.34632947554412885,
+          "rotation_increment_wrapped_error_rad": 0.34632947554412885,
+          "fixed_gauge_phase_error_rad": 0.42079362682649446,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2334429397,
+      "baseline_horizon_s": 0.1969293972176761,
+      "baseline_age_s": 0.0225,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1344293972176761
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:3",
+    "launch_ns": 2270000000,
+    "decision_ns": 2230000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2230000000,
+      "baseline_model_ns": 2225000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2225000000,
+          "horizon_to_same_future_s": 0.183465155,
+          "omega_rad_s": 7.5114077167631494,
+          "rotation_increment_error_rad": 0.3131713391265385,
+          "rotation_increment_wrapped_error_rad": 0.3131713391265385,
+          "fixed_gauge_phase_error_rad": 0.4096553613413647,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2225000000,
+          "horizon_to_same_future_s": 0.183465155,
+          "omega_rad_s": 7.5114077167631494,
+          "rotation_increment_error_rad": 0.3131713391265385,
+          "rotation_increment_wrapped_error_rad": 0.3131713391265385,
+          "fixed_gauge_phase_error_rad": 0.4096553613413647,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2225000000,
+          "horizon_to_same_future_s": 0.183465155,
+          "omega_rad_s": 7.5114077167631494,
+          "rotation_increment_error_rad": 0.3131713391265385,
+          "rotation_increment_wrapped_error_rad": 0.3131713391265385,
+          "fixed_gauge_phase_error_rad": 0.4096553613413647,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2408465155,
+      "baseline_horizon_s": 0.18346515526821133,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13846515526821132
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:4",
+    "launch_ns": 2320000000,
+    "decision_ns": 2280000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2280000000,
+      "baseline_model_ns": 2275000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2275000000,
+          "horizon_to_same_future_s": 0.183179687,
+          "omega_rad_s": 6.874603400444704,
+          "rotation_increment_error_rad": 0.2573141050459975,
+          "rotation_increment_wrapped_error_rad": 0.2573141050459975,
+          "fixed_gauge_phase_error_rad": 0.29726284977284934,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2275000000,
+          "horizon_to_same_future_s": 0.183179687,
+          "omega_rad_s": 6.874603400444704,
+          "rotation_increment_error_rad": 0.2573141050459975,
+          "rotation_increment_wrapped_error_rad": 0.2573141050459975,
+          "fixed_gauge_phase_error_rad": 0.29726284977284934,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2275000000,
+          "horizon_to_same_future_s": 0.183179687,
+          "omega_rad_s": 6.874603400444704,
+          "rotation_increment_error_rad": 0.2573141050459975,
+          "rotation_increment_wrapped_error_rad": 0.2573141050459975,
+          "fixed_gauge_phase_error_rad": 0.29726284977284934,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2458179687,
+      "baseline_horizon_s": 0.1831796872532665,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13817968725326651
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:5",
+    "launch_ns": 2370000000,
+    "decision_ns": 2330000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2330000000,
+      "baseline_model_ns": 2300000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2300000000,
+          "horizon_to_same_future_s": 0.209537055,
+          "omega_rad_s": 6.782612973111271,
+          "rotation_increment_error_rad": 0.32693344950553715,
+          "rotation_increment_wrapped_error_rad": 0.32693344950553715,
+          "fixed_gauge_phase_error_rad": 0.3794021939755652,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2300000000,
+          "horizon_to_same_future_s": 0.209537055,
+          "omega_rad_s": 6.782612973111271,
+          "rotation_increment_error_rad": 0.32693344950553715,
+          "rotation_increment_wrapped_error_rad": 0.32693344950553715,
+          "fixed_gauge_phase_error_rad": 0.3794021939755652,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2300000000,
+          "horizon_to_same_future_s": 0.209537055,
+          "omega_rad_s": 6.782612973111271,
+          "rotation_increment_error_rad": 0.32693344950553715,
+          "rotation_increment_wrapped_error_rad": 0.32693344950553715,
+          "fixed_gauge_phase_error_rad": 0.3794021939755652,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2509537055,
+      "baseline_horizon_s": 0.2095370554429827,
+      "baseline_age_s": 0.03,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.1395370554429827
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:6",
+    "launch_ns": 2420000000,
+    "decision_ns": 2380000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2380000000,
+      "baseline_model_ns": 2362500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2362500000,
+          "horizon_to_same_future_s": 0.201099821,
+          "omega_rad_s": 6.335853402745492,
+          "rotation_increment_error_rad": 0.2976278275163089,
+          "rotation_increment_wrapped_error_rad": 0.2976278275163089,
+          "fixed_gauge_phase_error_rad": 0.3587004858311502,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2362500000,
+          "horizon_to_same_future_s": 0.201099821,
+          "omega_rad_s": 6.335853402745492,
+          "rotation_increment_error_rad": 0.2976278275163089,
+          "rotation_increment_wrapped_error_rad": 0.2976278275163089,
+          "fixed_gauge_phase_error_rad": 0.3587004858311502,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2362500000,
+          "horizon_to_same_future_s": 0.201099821,
+          "omega_rad_s": 6.335853402745492,
+          "rotation_increment_error_rad": 0.2976278275163089,
+          "rotation_increment_wrapped_error_rad": 0.2976278275163089,
+          "fixed_gauge_phase_error_rad": 0.3587004858311502,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2563599821,
+      "baseline_horizon_s": 0.20109982138381463,
+      "baseline_age_s": 0.0175,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.14359982138381464
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:7",
+    "launch_ns": 2520000000,
+    "decision_ns": 2480000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2480000000,
+      "baseline_model_ns": 2475000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2475000000,
+          "horizon_to_same_future_s": 0.181533929,
+          "omega_rad_s": 5.380431532870833,
+          "rotation_increment_error_rad": 0.20181981732584053,
+          "rotation_increment_wrapped_error_rad": 0.20181981732584053,
+          "fixed_gauge_phase_error_rad": 0.21298267519337344,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2475000000,
+          "horizon_to_same_future_s": 0.181533929,
+          "omega_rad_s": 5.380431532870833,
+          "rotation_increment_error_rad": 0.20181981732584053,
+          "rotation_increment_wrapped_error_rad": 0.20181981732584053,
+          "fixed_gauge_phase_error_rad": 0.21298267519337344,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2475000000,
+          "horizon_to_same_future_s": 0.181533929,
+          "omega_rad_s": 5.380431532870833,
+          "rotation_increment_error_rad": 0.20181981732584053,
+          "rotation_increment_wrapped_error_rad": 0.20181981732584053,
+          "fixed_gauge_phase_error_rad": 0.21298267519337344,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2656533929,
+      "baseline_horizon_s": 0.1815339292939646,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1365339292939646
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:8",
+    "launch_ns": 2570000000,
+    "decision_ns": 2530000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2530000000,
+      "baseline_model_ns": 2525000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2525000000,
+          "horizon_to_same_future_s": 0.183330843,
+          "omega_rad_s": 4.966590294214415,
+          "rotation_increment_error_rad": 0.17438973677505742,
+          "rotation_increment_wrapped_error_rad": 0.17438973677505742,
+          "fixed_gauge_phase_error_rad": 0.1317145594509661,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2525000000,
+          "horizon_to_same_future_s": 0.183330843,
+          "omega_rad_s": 4.966590294214415,
+          "rotation_increment_error_rad": 0.17438973677505742,
+          "rotation_increment_wrapped_error_rad": 0.17438973677505742,
+          "fixed_gauge_phase_error_rad": 0.1317145594509661,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2525000000,
+          "horizon_to_same_future_s": 0.183330843,
+          "omega_rad_s": 4.966590294214415,
+          "rotation_increment_error_rad": 0.17438973677505742,
+          "rotation_increment_wrapped_error_rad": 0.17438973677505742,
+          "fixed_gauge_phase_error_rad": 0.1317145594509661,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 2708330843,
+      "baseline_horizon_s": 0.18333084250772952,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13833084250772953
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:9",
+    "launch_ns": 2920000000,
+    "decision_ns": 2880000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2880000000,
+      "baseline_model_ns": 2862500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2862500000,
+          "horizon_to_same_future_s": 0.195580046,
+          "omega_rad_s": 3.651260380545852,
+          "rotation_increment_error_rad": 0.09495513067816208,
+          "rotation_increment_wrapped_error_rad": 0.09495513067816208,
+          "fixed_gauge_phase_error_rad": 0.1391250593732991,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2862500000,
+          "horizon_to_same_future_s": 0.195580046,
+          "omega_rad_s": 3.651260380545852,
+          "rotation_increment_error_rad": 0.09495513067816208,
+          "rotation_increment_wrapped_error_rad": 0.09495513067816208,
+          "fixed_gauge_phase_error_rad": 0.1391250593732991,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2862500000,
+          "horizon_to_same_future_s": 0.195580046,
+          "omega_rad_s": 3.651260380545852,
+          "rotation_increment_error_rad": 0.09495513067816208,
+          "rotation_increment_wrapped_error_rad": 0.09495513067816208,
+          "fixed_gauge_phase_error_rad": 0.1391250593732991,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 3058080046,
+      "baseline_horizon_s": 0.1955800459868457,
+      "baseline_age_s": 0.0175,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1380800459868457
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:10",
+    "launch_ns": 2970000000,
+    "decision_ns": 2930000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2930000000,
+      "baseline_model_ns": 2912500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2912500000,
+          "horizon_to_same_future_s": 0.194463319,
+          "omega_rad_s": 3.242537461572136,
+          "rotation_increment_error_rad": 0.011503243868114521,
+          "rotation_increment_wrapped_error_rad": 0.011503243868114521,
+          "fixed_gauge_phase_error_rad": -0.024057758678729613,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2912500000,
+          "horizon_to_same_future_s": 0.194463319,
+          "omega_rad_s": 3.242537461572136,
+          "rotation_increment_error_rad": 0.011503243868114521,
+          "rotation_increment_wrapped_error_rad": 0.011503243868114521,
+          "fixed_gauge_phase_error_rad": -0.024057758678729613,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2912500000,
+          "horizon_to_same_future_s": 0.194463319,
+          "omega_rad_s": 3.242537461572136,
+          "rotation_increment_error_rad": 0.011503243868114521,
+          "rotation_increment_wrapped_error_rad": 0.011503243868114521,
+          "fixed_gauge_phase_error_rad": -0.024057758678729613,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 3106963319,
+      "baseline_horizon_s": 0.19446331941862416,
+      "baseline_age_s": 0.0175,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13696331941862416
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:11",
+    "launch_ns": 3020000000,
+    "decision_ns": 2980000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 2980000000,
+      "baseline_model_ns": 2975000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 2975000000,
+          "horizon_to_same_future_s": 0.184182375,
+          "omega_rad_s": 3.175382961578303,
+          "rotation_increment_error_rad": -0.013301496012977365,
+          "rotation_increment_wrapped_error_rad": -0.013301496012977365,
+          "fixed_gauge_phase_error_rad": -0.06213320785516885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 2975000000,
+          "horizon_to_same_future_s": 0.184182375,
+          "omega_rad_s": 3.175382961578303,
+          "rotation_increment_error_rad": -0.013301496012977365,
+          "rotation_increment_wrapped_error_rad": -0.013301496012977365,
+          "fixed_gauge_phase_error_rad": -0.06213320785516885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 2975000000,
+          "horizon_to_same_future_s": 0.184182375,
+          "omega_rad_s": 3.175382961578303,
+          "rotation_increment_error_rad": -0.013301496012977365,
+          "rotation_increment_wrapped_error_rad": -0.013301496012977365,
+          "fixed_gauge_phase_error_rad": -0.06213320785516885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 3159182375,
+      "baseline_horizon_s": 0.18418237469871468,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13918237469871467
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:12",
+    "launch_ns": 3460000000,
+    "decision_ns": 3420000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 3420000000,
+      "baseline_model_ns": 3412500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 3412500000,
+          "horizon_to_same_future_s": 0.183206097,
+          "omega_rad_s": 3.998153547135723,
+          "rotation_increment_error_rad": -0.20850490975836988,
+          "rotation_increment_wrapped_error_rad": -0.20850490975836988,
+          "fixed_gauge_phase_error_rad": -0.22661169323754393,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 3412500000,
+          "horizon_to_same_future_s": 0.183206097,
+          "omega_rad_s": 3.998153547135723,
+          "rotation_increment_error_rad": -0.20850490975836988,
+          "rotation_increment_wrapped_error_rad": -0.20850490975836988,
+          "fixed_gauge_phase_error_rad": -0.22661169323754393,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 3412500000,
+          "horizon_to_same_future_s": 0.183206097,
+          "omega_rad_s": 3.998153547135723,
+          "rotation_increment_error_rad": -0.20850490975836988,
+          "rotation_increment_wrapped_error_rad": -0.20850490975836988,
+          "fixed_gauge_phase_error_rad": -0.22661169323754393,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 3595706097,
+      "baseline_horizon_s": 0.18320609668298554,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13570609668298556
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:13",
+    "launch_ns": 3510000000,
+    "decision_ns": 3470000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 3470000000,
+      "baseline_model_ns": 3450000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 3450000000,
+          "horizon_to_same_future_s": 0.197189934,
+          "omega_rad_s": 4.153383808401489,
+          "rotation_increment_error_rad": -0.2509733416151163,
+          "rotation_increment_wrapped_error_rad": -0.2509733416151163,
+          "fixed_gauge_phase_error_rad": -0.279807752876561,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 3450000000,
+          "horizon_to_same_future_s": 0.197189934,
+          "omega_rad_s": 4.153383808401489,
+          "rotation_increment_error_rad": -0.2509733416151163,
+          "rotation_increment_wrapped_error_rad": -0.2509733416151163,
+          "fixed_gauge_phase_error_rad": -0.279807752876561,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 3450000000,
+          "horizon_to_same_future_s": 0.197189934,
+          "omega_rad_s": 4.153383808401489,
+          "rotation_increment_error_rad": -0.2509733416151163,
+          "rotation_increment_wrapped_error_rad": -0.2509733416151163,
+          "fixed_gauge_phase_error_rad": -0.279807752876561,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 3647189934,
+      "baseline_horizon_s": 0.19718993407305543,
+      "baseline_age_s": 0.02,
+      "baseline_delay_s": 0.039999999999999994,
+      "baseline_geometric_flight_time_s": 0.13718993407305544
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:14",
+    "launch_ns": 3710000000,
+    "decision_ns": 3670000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 3670000000,
+      "baseline_model_ns": 3662500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 3662500000,
+          "horizon_to_same_future_s": 0.184703096,
+          "omega_rad_s": 4.893326551837618,
+          "rotation_increment_error_rad": -0.35706711433240423,
+          "rotation_increment_wrapped_error_rad": -0.35706711433240423,
+          "fixed_gauge_phase_error_rad": -0.486082861812811,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 3662500000,
+          "horizon_to_same_future_s": 0.184703096,
+          "omega_rad_s": 4.893326551837618,
+          "rotation_increment_error_rad": -0.35706711433240423,
+          "rotation_increment_wrapped_error_rad": -0.35706711433240423,
+          "fixed_gauge_phase_error_rad": -0.486082861812811,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 3662500000,
+          "horizon_to_same_future_s": 0.184703096,
+          "omega_rad_s": 4.893326551837618,
+          "rotation_increment_error_rad": -0.35706711433240423,
+          "rotation_increment_wrapped_error_rad": -0.35706711433240423,
+          "fixed_gauge_phase_error_rad": -0.486082861812811,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 3847203096,
+      "baseline_horizon_s": 0.18470309649038158,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1372030964903816
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:15",
+    "launch_ns": 3910000000,
+    "decision_ns": 3870000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 3870000000,
+      "baseline_model_ns": 3862500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 3862500000,
+          "horizon_to_same_future_s": 0.182903731,
+          "omega_rad_s": 6.056237134167712,
+          "rotation_increment_error_rad": -0.36981630105243646,
+          "rotation_increment_wrapped_error_rad": -0.36981630105243646,
+          "fixed_gauge_phase_error_rad": -0.4974211594568594,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 3862500000,
+          "horizon_to_same_future_s": 0.182903731,
+          "omega_rad_s": 6.056237134167712,
+          "rotation_increment_error_rad": -0.36981630105243646,
+          "rotation_increment_wrapped_error_rad": -0.36981630105243646,
+          "fixed_gauge_phase_error_rad": -0.4974211594568594,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 3862500000,
+          "horizon_to_same_future_s": 0.182903731,
+          "omega_rad_s": 6.056237134167712,
+          "rotation_increment_error_rad": -0.36981630105243646,
+          "rotation_increment_wrapped_error_rad": -0.36981630105243646,
+          "fixed_gauge_phase_error_rad": -0.4974211594568594,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4045403731,
+      "baseline_horizon_s": 0.18290373121995557,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13540373121995555
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:16",
+    "launch_ns": 4160000000,
+    "decision_ns": 4120000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4120000000,
+      "baseline_model_ns": 4112500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4112500000,
+          "horizon_to_same_future_s": 0.18884127,
+          "omega_rad_s": 7.55440424788319,
+          "rotation_increment_error_rad": -0.3020845438813293,
+          "rotation_increment_wrapped_error_rad": -0.3020845438813293,
+          "fixed_gauge_phase_error_rad": -0.481671896732383,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4112500000,
+          "horizon_to_same_future_s": 0.18884127,
+          "omega_rad_s": 7.55440424788319,
+          "rotation_increment_error_rad": -0.3020845438813293,
+          "rotation_increment_wrapped_error_rad": -0.3020845438813293,
+          "fixed_gauge_phase_error_rad": -0.481671896732383,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4112500000,
+          "horizon_to_same_future_s": 0.18884127,
+          "omega_rad_s": 7.55440424788319,
+          "rotation_increment_error_rad": -0.3020845438813293,
+          "rotation_increment_wrapped_error_rad": -0.3020845438813293,
+          "fixed_gauge_phase_error_rad": -0.481671896732383,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4301341270,
+      "baseline_horizon_s": 0.18884126971799986,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.14134126971799985
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:17",
+    "launch_ns": 4220000000,
+    "decision_ns": 4180000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4180000000,
+      "baseline_model_ns": 4162500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4162500000,
+          "horizon_to_same_future_s": 0.195126543,
+          "omega_rad_s": 8.650197875688256,
+          "rotation_increment_error_rad": -0.12195462314330552,
+          "rotation_increment_wrapped_error_rad": -0.12195462314330552,
+          "fixed_gauge_phase_error_rad": -0.13369117937319075,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4162500000,
+          "horizon_to_same_future_s": 0.195126543,
+          "omega_rad_s": 8.650197875688256,
+          "rotation_increment_error_rad": -0.12195462314330552,
+          "rotation_increment_wrapped_error_rad": -0.12195462314330552,
+          "fixed_gauge_phase_error_rad": -0.13369117937319075,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4162500000,
+          "horizon_to_same_future_s": 0.195126543,
+          "omega_rad_s": 8.650197875688256,
+          "rotation_increment_error_rad": -0.12195462314330552,
+          "rotation_increment_wrapped_error_rad": -0.12195462314330552,
+          "fixed_gauge_phase_error_rad": -0.13369117937319075,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4357626543,
+      "baseline_horizon_s": 0.19512654288781817,
+      "baseline_age_s": 0.0175,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13762654288781817
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:18",
+    "launch_ns": 4320000000,
+    "decision_ns": 4280000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4280000000,
+      "baseline_model_ns": 4275000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4275000000,
+          "horizon_to_same_future_s": 0.179835237,
+          "omega_rad_s": 9.048221068466333,
+          "rotation_increment_error_rad": -0.0632207431195213,
+          "rotation_increment_wrapped_error_rad": -0.0632207431195213,
+          "fixed_gauge_phase_error_rad": -0.07653300247022443,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4275000000,
+          "horizon_to_same_future_s": 0.179835237,
+          "omega_rad_s": 9.048221068466333,
+          "rotation_increment_error_rad": -0.0632207431195213,
+          "rotation_increment_wrapped_error_rad": -0.0632207431195213,
+          "fixed_gauge_phase_error_rad": -0.07653300247022443,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4275000000,
+          "horizon_to_same_future_s": 0.179835237,
+          "omega_rad_s": 9.048221068466333,
+          "rotation_increment_error_rad": -0.0632207431195213,
+          "rotation_increment_wrapped_error_rad": -0.0632207431195213,
+          "fixed_gauge_phase_error_rad": -0.07653300247022443,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4454835237,
+      "baseline_horizon_s": 0.17983523709847643,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13483523709847642
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:19",
+    "launch_ns": 4380000000,
+    "decision_ns": 4340000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4340000000,
+      "baseline_model_ns": 4337500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4337500000,
+          "horizon_to_same_future_s": 0.17984702,
+          "omega_rad_s": 9.28770863963389,
+          "rotation_increment_error_rad": -0.019029666724590832,
+          "rotation_increment_wrapped_error_rad": -0.019029666724590832,
+          "fixed_gauge_phase_error_rad": -0.017151500569958955,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4337500000,
+          "horizon_to_same_future_s": 0.17984702,
+          "omega_rad_s": 9.28770863963389,
+          "rotation_increment_error_rad": -0.019029666724590832,
+          "rotation_increment_wrapped_error_rad": -0.019029666724590832,
+          "fixed_gauge_phase_error_rad": -0.017151500569958955,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4337500000,
+          "horizon_to_same_future_s": 0.17984702,
+          "omega_rad_s": 9.28770863963389,
+          "rotation_increment_error_rad": -0.019029666724590832,
+          "rotation_increment_wrapped_error_rad": -0.019029666724590832,
+          "fixed_gauge_phase_error_rad": -0.017151500569958955,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4517347020,
+      "baseline_horizon_s": 0.1798470195722662,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1373470195722662
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:20",
+    "launch_ns": 4490000000,
+    "decision_ns": 4450000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4450000000,
+      "baseline_model_ns": 4450000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4450000000,
+          "horizon_to_same_future_s": 0.178782849,
+          "omega_rad_s": 9.224062635873935,
+          "rotation_increment_error_rad": -0.0022470395107283547,
+          "rotation_increment_wrapped_error_rad": -0.0022470395107283547,
+          "fixed_gauge_phase_error_rad": -0.026483054081278823,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4450000000,
+          "horizon_to_same_future_s": 0.178782849,
+          "omega_rad_s": 9.224062635873935,
+          "rotation_increment_error_rad": -0.0022470395107283547,
+          "rotation_increment_wrapped_error_rad": -0.0022470395107283547,
+          "fixed_gauge_phase_error_rad": -0.026483054081278823,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4450000000,
+          "horizon_to_same_future_s": 0.178782849,
+          "omega_rad_s": 9.224062635873935,
+          "rotation_increment_error_rad": -0.0022470395107283547,
+          "rotation_increment_wrapped_error_rad": -0.0022470395107283547,
+          "fixed_gauge_phase_error_rad": -0.026483054081278823,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4628782849,
+      "baseline_horizon_s": 0.17878284929376165,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13878284929376164
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:21",
+    "launch_ns": 4540000000,
+    "decision_ns": 4500000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4500000000,
+      "baseline_model_ns": 4500000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4500000000,
+          "horizon_to_same_future_s": 0.178270978,
+          "omega_rad_s": 9.367304290804702,
+          "rotation_increment_error_rad": 0.04608289878266181,
+          "rotation_increment_wrapped_error_rad": 0.04608289878266181,
+          "fixed_gauge_phase_error_rad": 0.0342647755869514,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4500000000,
+          "horizon_to_same_future_s": 0.178270978,
+          "omega_rad_s": 9.367304290804702,
+          "rotation_increment_error_rad": 0.04608289878266181,
+          "rotation_increment_wrapped_error_rad": 0.04608289878266181,
+          "fixed_gauge_phase_error_rad": 0.0342647755869514,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4500000000,
+          "horizon_to_same_future_s": 0.178270978,
+          "omega_rad_s": 9.367304290804702,
+          "rotation_increment_error_rad": 0.04608289878266181,
+          "rotation_increment_wrapped_error_rad": 0.04608289878266181,
+          "fixed_gauge_phase_error_rad": 0.0342647755869514,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4678270978,
+      "baseline_horizon_s": 0.17827097784050394,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13827097784050393
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:22",
+    "launch_ns": 4680000000,
+    "decision_ns": 4640000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4640000000,
+      "baseline_model_ns": 4637500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4637500000,
+          "horizon_to_same_future_s": 0.179161296,
+          "omega_rad_s": 9.257207051535639,
+          "rotation_increment_error_rad": 0.12072658200122954,
+          "rotation_increment_wrapped_error_rad": 0.12072658200122954,
+          "fixed_gauge_phase_error_rad": 0.11524802525814692,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4637500000,
+          "horizon_to_same_future_s": 0.179161296,
+          "omega_rad_s": 9.257207051535639,
+          "rotation_increment_error_rad": 0.12072658200122954,
+          "rotation_increment_wrapped_error_rad": 0.12072658200122954,
+          "fixed_gauge_phase_error_rad": 0.11524802525814692,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4637500000,
+          "horizon_to_same_future_s": 0.179161296,
+          "omega_rad_s": 9.257207051535639,
+          "rotation_increment_error_rad": 0.12072658200122954,
+          "rotation_increment_wrapped_error_rad": 0.12072658200122954,
+          "fixed_gauge_phase_error_rad": 0.11524802525814692,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4816661296,
+      "baseline_horizon_s": 0.1791612962932683,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1366612962932683
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:23",
+    "launch_ns": 4730000000,
+    "decision_ns": 4690000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4690000000,
+      "baseline_model_ns": 4662500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4662500000,
+          "horizon_to_same_future_s": 0.203258778,
+          "omega_rad_s": 9.32129686912664,
+          "rotation_increment_error_rad": 0.18724681396903642,
+          "rotation_increment_wrapped_error_rad": 0.18724681396903642,
+          "fixed_gauge_phase_error_rad": 0.2039706930136269,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4662500000,
+          "horizon_to_same_future_s": 0.203258778,
+          "omega_rad_s": 9.32129686912664,
+          "rotation_increment_error_rad": 0.18724681396903642,
+          "rotation_increment_wrapped_error_rad": 0.18724681396903642,
+          "fixed_gauge_phase_error_rad": 0.2039706930136269,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4662500000,
+          "horizon_to_same_future_s": 0.203258778,
+          "omega_rad_s": 9.32129686912664,
+          "rotation_increment_error_rad": 0.18724681396903642,
+          "rotation_increment_wrapped_error_rad": 0.18724681396903642,
+          "fixed_gauge_phase_error_rad": 0.2039706930136269,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4865758778,
+      "baseline_horizon_s": 0.20325877816803825,
+      "baseline_age_s": 0.0275,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.13575877816803825
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:24",
+    "launch_ns": 4820000000,
+    "decision_ns": 4780000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4780000000,
+      "baseline_model_ns": 4775000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4775000000,
+          "horizon_to_same_future_s": 0.183334714,
+          "omega_rad_s": 9.100872086645959,
+          "rotation_increment_error_rad": 0.23156261974170667,
+          "rotation_increment_wrapped_error_rad": 0.23156261974170667,
+          "fixed_gauge_phase_error_rad": 0.28544298819390335,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4775000000,
+          "horizon_to_same_future_s": 0.183334714,
+          "omega_rad_s": 9.100872086645959,
+          "rotation_increment_error_rad": 0.23156261974170667,
+          "rotation_increment_wrapped_error_rad": 0.23156261974170667,
+          "fixed_gauge_phase_error_rad": 0.28544298819390335,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4775000000,
+          "horizon_to_same_future_s": 0.183334714,
+          "omega_rad_s": 9.100872086645959,
+          "rotation_increment_error_rad": 0.23156261974170667,
+          "rotation_increment_wrapped_error_rad": 0.23156261974170667,
+          "fixed_gauge_phase_error_rad": 0.28544298819390335,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 4958334714,
+      "baseline_horizon_s": 0.1833347140617912,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13833471406179118
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:25",
+    "launch_ns": 4870000000,
+    "decision_ns": 4830000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4830000000,
+      "baseline_model_ns": 4800000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4800000000,
+          "horizon_to_same_future_s": 0.208569905,
+          "omega_rad_s": 8.875000832791063,
+          "rotation_increment_error_rad": 0.26461497152885505,
+          "rotation_increment_wrapped_error_rad": 0.26461497152885505,
+          "fixed_gauge_phase_error_rad": 0.2958867681697477,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4800000000,
+          "horizon_to_same_future_s": 0.208569905,
+          "omega_rad_s": 8.875000832791063,
+          "rotation_increment_error_rad": 0.26461497152885505,
+          "rotation_increment_wrapped_error_rad": 0.26461497152885505,
+          "fixed_gauge_phase_error_rad": 0.2958867681697477,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4800000000,
+          "horizon_to_same_future_s": 0.208569905,
+          "omega_rad_s": 8.875000832791063,
+          "rotation_increment_error_rad": 0.26461497152885505,
+          "rotation_increment_wrapped_error_rad": 0.26461497152885505,
+          "fixed_gauge_phase_error_rad": 0.2958867681697477,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5008569905,
+      "baseline_horizon_s": 0.20856990521573712,
+      "baseline_age_s": 0.03,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.13856990521573712
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:26",
+    "launch_ns": 4990000000,
+    "decision_ns": 4950000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 4950000000,
+      "baseline_model_ns": 4950000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 4950000000,
+          "horizon_to_same_future_s": 0.181379049,
+          "omega_rad_s": 7.8938717066605655,
+          "rotation_increment_error_rad": 0.21380066499278416,
+          "rotation_increment_wrapped_error_rad": 0.21380066499278416,
+          "fixed_gauge_phase_error_rad": 0.21775194832189015,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 4950000000,
+          "horizon_to_same_future_s": 0.181379049,
+          "omega_rad_s": 7.8938717066605655,
+          "rotation_increment_error_rad": 0.21380066499278416,
+          "rotation_increment_wrapped_error_rad": 0.21380066499278416,
+          "fixed_gauge_phase_error_rad": 0.21775194832189015,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 4950000000,
+          "horizon_to_same_future_s": 0.181379049,
+          "omega_rad_s": 7.8938717066605655,
+          "rotation_increment_error_rad": 0.21380066499278416,
+          "rotation_increment_wrapped_error_rad": 0.21380066499278416,
+          "fixed_gauge_phase_error_rad": 0.21775194832189015,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5131379049,
+      "baseline_horizon_s": 0.1813790486359604,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1413790486359604
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:27",
+    "launch_ns": 5100000000,
+    "decision_ns": 5060000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 5060000000,
+      "baseline_model_ns": 5050000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 5050000000,
+          "horizon_to_same_future_s": 0.185613028,
+          "omega_rad_s": 7.461945920188353,
+          "rotation_increment_error_rad": 0.2683691327817994,
+          "rotation_increment_wrapped_error_rad": 0.2683691327817994,
+          "fixed_gauge_phase_error_rad": 0.31611573352975597,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 5050000000,
+          "horizon_to_same_future_s": 0.185613028,
+          "omega_rad_s": 7.461945920188353,
+          "rotation_increment_error_rad": 0.2683691327817994,
+          "rotation_increment_wrapped_error_rad": 0.2683691327817994,
+          "fixed_gauge_phase_error_rad": 0.31611573352975597,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 5050000000,
+          "horizon_to_same_future_s": 0.185613028,
+          "omega_rad_s": 7.461945920188353,
+          "rotation_increment_error_rad": 0.2683691327817994,
+          "rotation_increment_wrapped_error_rad": 0.2683691327817994,
+          "fixed_gauge_phase_error_rad": 0.31611573352975597,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5235613028,
+      "baseline_horizon_s": 0.18561302822748793,
+      "baseline_age_s": 0.01,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13561302822748794
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:28",
+    "launch_ns": 5240000000,
+    "decision_ns": 5200000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 5200000000,
+      "baseline_model_ns": 5200000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 5200000000,
+          "horizon_to_same_future_s": 0.176581077,
+          "omega_rad_s": 6.817459775074263,
+          "rotation_increment_error_rad": 0.31188265956221994,
+          "rotation_increment_wrapped_error_rad": 0.31188265956221994,
+          "fixed_gauge_phase_error_rad": 0.4304686797618018,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 5200000000,
+          "horizon_to_same_future_s": 0.176581077,
+          "omega_rad_s": 6.817459775074263,
+          "rotation_increment_error_rad": 0.31188265956221994,
+          "rotation_increment_wrapped_error_rad": 0.31188265956221994,
+          "fixed_gauge_phase_error_rad": 0.4304686797618018,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 5200000000,
+          "horizon_to_same_future_s": 0.176581077,
+          "omega_rad_s": 6.817459775074263,
+          "rotation_increment_error_rad": 0.31188265956221994,
+          "rotation_increment_wrapped_error_rad": 0.31188265956221994,
+          "fixed_gauge_phase_error_rad": 0.4304686797618018,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5376581077,
+      "baseline_horizon_s": 0.17658107672355697,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13658107672355696
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:29",
+    "launch_ns": 5290000000,
+    "decision_ns": 5250000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 5250000000,
+      "baseline_model_ns": 5250000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 5250000000,
+          "horizon_to_same_future_s": 0.176770781,
+          "omega_rad_s": 5.963993399286529,
+          "rotation_increment_error_rad": 0.2157744297476174,
+          "rotation_increment_wrapped_error_rad": 0.2157744297476174,
+          "fixed_gauge_phase_error_rad": 0.22084552402571944,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 5250000000,
+          "horizon_to_same_future_s": 0.176770781,
+          "omega_rad_s": 5.963993399286529,
+          "rotation_increment_error_rad": 0.2157744297476174,
+          "rotation_increment_wrapped_error_rad": 0.2157744297476174,
+          "fixed_gauge_phase_error_rad": 0.22084552402571944,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 5250000000,
+          "horizon_to_same_future_s": 0.176770781,
+          "omega_rad_s": 5.963993399286529,
+          "rotation_increment_error_rad": 0.2157744297476174,
+          "rotation_increment_wrapped_error_rad": 0.2157744297476174,
+          "fixed_gauge_phase_error_rad": 0.22084552402571944,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5426770781,
+      "baseline_horizon_s": 0.17677078081441758,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13677078081441757
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:30",
+    "launch_ns": 5560000000,
+    "decision_ns": 5520000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 5520000000,
+      "baseline_model_ns": 5500000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 5500000000,
+          "horizon_to_same_future_s": 0.196603959,
+          "omega_rad_s": 4.93239316025615,
+          "rotation_increment_error_rad": 0.2770603487257727,
+          "rotation_increment_wrapped_error_rad": 0.2770603487257727,
+          "fixed_gauge_phase_error_rad": 0.3974264320220584,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 5500000000,
+          "horizon_to_same_future_s": 0.196603959,
+          "omega_rad_s": 4.93239316025615,
+          "rotation_increment_error_rad": 0.2770603487257727,
+          "rotation_increment_wrapped_error_rad": 0.2770603487257727,
+          "fixed_gauge_phase_error_rad": 0.3974264320220584,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 5500000000,
+          "horizon_to_same_future_s": 0.196603959,
+          "omega_rad_s": 4.93239316025615,
+          "rotation_increment_error_rad": 0.2770603487257727,
+          "rotation_increment_wrapped_error_rad": 0.2770603487257727,
+          "fixed_gauge_phase_error_rad": 0.3974264320220584,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5696603959,
+      "baseline_horizon_s": 0.1966039588811915,
+      "baseline_age_s": 0.02,
+      "baseline_delay_s": 0.039999999999999994,
+      "baseline_geometric_flight_time_s": 0.1366039588811915
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:31",
+    "launch_ns": 5610000000,
+    "decision_ns": 5570000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 5570000000,
+      "baseline_model_ns": 5550000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 5550000000,
+          "horizon_to_same_future_s": 0.196893215,
+          "omega_rad_s": 4.129886802966926,
+          "rotation_increment_error_rad": 0.14753934786285716,
+          "rotation_increment_wrapped_error_rad": 0.14753934786285716,
+          "fixed_gauge_phase_error_rad": 0.1756214160275391,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 5550000000,
+          "horizon_to_same_future_s": 0.196893215,
+          "omega_rad_s": 4.129886802966926,
+          "rotation_increment_error_rad": 0.14753934786285716,
+          "rotation_increment_wrapped_error_rad": 0.14753934786285716,
+          "fixed_gauge_phase_error_rad": 0.1756214160275391,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 5550000000,
+          "horizon_to_same_future_s": 0.196893215,
+          "omega_rad_s": 4.129886802966926,
+          "rotation_increment_error_rad": 0.14753934786285716,
+          "rotation_increment_wrapped_error_rad": 0.14753934786285716,
+          "fixed_gauge_phase_error_rad": 0.1756214160275391,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5746893215,
+      "baseline_horizon_s": 0.19689321536724197,
+      "baseline_age_s": 0.02,
+      "baseline_delay_s": 0.039999999999999994,
+      "baseline_geometric_flight_time_s": 0.13689321536724197
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:32",
+    "launch_ns": 5660000000,
+    "decision_ns": 5620000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 5620000000,
+      "baseline_model_ns": 5612500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 5612500000,
+          "horizon_to_same_future_s": 0.186351268,
+          "omega_rad_s": 3.8128558194525377,
+          "rotation_increment_error_rad": 0.1033209151499962,
+          "rotation_increment_wrapped_error_rad": 0.1033209151499962,
+          "fixed_gauge_phase_error_rad": 0.10093245538523377,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 5612500000,
+          "horizon_to_same_future_s": 0.186351268,
+          "omega_rad_s": 3.8128558194525377,
+          "rotation_increment_error_rad": 0.1033209151499962,
+          "rotation_increment_wrapped_error_rad": 0.1033209151499962,
+          "fixed_gauge_phase_error_rad": 0.10093245538523377,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 5612500000,
+          "horizon_to_same_future_s": 0.186351268,
+          "omega_rad_s": 3.8128558194525377,
+          "rotation_increment_error_rad": 0.1033209151499962,
+          "rotation_increment_wrapped_error_rad": 0.1033209151499962,
+          "fixed_gauge_phase_error_rad": 0.10093245538523377,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5798851268,
+      "baseline_horizon_s": 0.18635126752770043,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1388512675277004
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:33",
+    "launch_ns": 5740000000,
+    "decision_ns": 5700000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 5700000000,
+      "baseline_model_ns": 5700000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 5700000000,
+          "horizon_to_same_future_s": 0.17857881,
+          "omega_rad_s": 3.981238720513162,
+          "rotation_increment_error_rad": 0.14522520906098546,
+          "rotation_increment_wrapped_error_rad": 0.14522520906098546,
+          "fixed_gauge_phase_error_rad": 0.21380489712935002,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 5700000000,
+          "horizon_to_same_future_s": 0.17857881,
+          "omega_rad_s": 3.981238720513162,
+          "rotation_increment_error_rad": 0.14522520906098546,
+          "rotation_increment_wrapped_error_rad": 0.14522520906098546,
+          "fixed_gauge_phase_error_rad": 0.21380489712935002,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 5700000000,
+          "horizon_to_same_future_s": 0.17857881,
+          "omega_rad_s": 3.981238720513162,
+          "rotation_increment_error_rad": 0.14522520906098546,
+          "rotation_increment_wrapped_error_rad": 0.14522520906098546,
+          "fixed_gauge_phase_error_rad": 0.21380489712935002,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 5878578810,
+      "baseline_horizon_s": 0.17857880999593212,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1385788099959321
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:34",
+    "launch_ns": 6040000000,
+    "decision_ns": 6000000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 6000000000,
+      "baseline_model_ns": 6000000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 6000000000,
+          "horizon_to_same_future_s": 0.177847428,
+          "omega_rad_s": 2.944196299550617,
+          "rotation_increment_error_rad": -0.13423562600299332,
+          "rotation_increment_wrapped_error_rad": -0.13423562600299332,
+          "fixed_gauge_phase_error_rad": -0.18742462208508925,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 6000000000,
+          "horizon_to_same_future_s": 0.177847428,
+          "omega_rad_s": 2.944196299550617,
+          "rotation_increment_error_rad": -0.13423562600299332,
+          "rotation_increment_wrapped_error_rad": -0.13423562600299332,
+          "fixed_gauge_phase_error_rad": -0.18742462208508925,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 6000000000,
+          "horizon_to_same_future_s": 0.177847428,
+          "omega_rad_s": 2.944196299550617,
+          "rotation_increment_error_rad": -0.13423562600299332,
+          "rotation_increment_wrapped_error_rad": -0.13423562600299332,
+          "fixed_gauge_phase_error_rad": -0.18742462208508925,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 6177847428,
+      "baseline_horizon_s": 0.17784742819219504,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13784742819219503
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:35",
+    "launch_ns": 6090000000,
+    "decision_ns": 6050000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 6050000000,
+      "baseline_model_ns": 6025000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 6025000000,
+          "horizon_to_same_future_s": 0.20471324,
+          "omega_rad_s": 2.9452547189200113,
+          "rotation_increment_error_rad": -0.18747738335170716,
+          "rotation_increment_wrapped_error_rad": -0.18747738335170716,
+          "fixed_gauge_phase_error_rad": -0.2576422946497985,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 6025000000,
+          "horizon_to_same_future_s": 0.20471324,
+          "omega_rad_s": 2.9452547189200113,
+          "rotation_increment_error_rad": -0.18747738335170716,
+          "rotation_increment_wrapped_error_rad": -0.18747738335170716,
+          "fixed_gauge_phase_error_rad": -0.2576422946497985,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 6025000000,
+          "horizon_to_same_future_s": 0.20471324,
+          "omega_rad_s": 2.9452547189200113,
+          "rotation_increment_error_rad": -0.18747738335170716,
+          "rotation_increment_wrapped_error_rad": -0.18747738335170716,
+          "fixed_gauge_phase_error_rad": -0.2576422946497985,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 6229713240,
+      "baseline_horizon_s": 0.20471323971225142,
+      "baseline_age_s": 0.025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1397132397122514
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:36",
+    "launch_ns": 6140000000,
+    "decision_ns": 6100000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 6100000000,
+      "baseline_model_ns": 6087500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 6087500000,
+          "horizon_to_same_future_s": 0.193740812,
+          "omega_rad_s": 2.899364543329179,
+          "rotation_increment_error_rad": -0.23709328779255745,
+          "rotation_increment_wrapped_error_rad": -0.23709328779255745,
+          "fixed_gauge_phase_error_rad": -0.35722875765526396,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 6087500000,
+          "horizon_to_same_future_s": 0.193740812,
+          "omega_rad_s": 2.899364543329179,
+          "rotation_increment_error_rad": -0.23709328779255745,
+          "rotation_increment_wrapped_error_rad": -0.23709328779255745,
+          "fixed_gauge_phase_error_rad": -0.35722875765526396,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 6087500000,
+          "horizon_to_same_future_s": 0.193740812,
+          "omega_rad_s": 2.899364543329179,
+          "rotation_increment_error_rad": -0.23709328779255745,
+          "rotation_increment_wrapped_error_rad": -0.23709328779255745,
+          "fixed_gauge_phase_error_rad": -0.35722875765526396,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 6281240812,
+      "baseline_horizon_s": 0.19374081167492085,
+      "baseline_age_s": 0.0125,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.14124081167492086
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:37",
+    "launch_ns": 6420000000,
+    "decision_ns": 6380000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 6380000000,
+      "baseline_model_ns": 6362500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 6362500000,
+          "horizon_to_same_future_s": 0.197960388,
+          "omega_rad_s": 4.09941428266029,
+          "rotation_increment_error_rad": -0.33645967542402844,
+          "rotation_increment_wrapped_error_rad": -0.33645967542402844,
+          "fixed_gauge_phase_error_rad": -0.4312055010111564,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 6362500000,
+          "horizon_to_same_future_s": 0.197960388,
+          "omega_rad_s": 4.09941428266029,
+          "rotation_increment_error_rad": -0.33645967542402844,
+          "rotation_increment_wrapped_error_rad": -0.33645967542402844,
+          "fixed_gauge_phase_error_rad": -0.4312055010111564,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 6362500000,
+          "horizon_to_same_future_s": 0.197960388,
+          "omega_rad_s": 4.09941428266029,
+          "rotation_increment_error_rad": -0.33645967542402844,
+          "rotation_increment_wrapped_error_rad": -0.33645967542402844,
+          "fixed_gauge_phase_error_rad": -0.4312055010111564,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 6560460388,
+      "baseline_horizon_s": 0.19796038790685425,
+      "baseline_age_s": 0.0175,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.14046038790685425
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:38",
+    "launch_ns": 6490000000,
+    "decision_ns": 6450000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 6450000000,
+      "baseline_model_ns": 6450000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 6450000000,
+          "horizon_to_same_future_s": 0.18033328,
+          "omega_rad_s": 4.4866347144504335,
+          "rotation_increment_error_rad": -0.3335898842871484,
+          "rotation_increment_wrapped_error_rad": -0.3335898842871484,
+          "fixed_gauge_phase_error_rad": -0.4688788920099043,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 6450000000,
+          "horizon_to_same_future_s": 0.18033328,
+          "omega_rad_s": 4.4866347144504335,
+          "rotation_increment_error_rad": -0.3335898842871484,
+          "rotation_increment_wrapped_error_rad": -0.3335898842871484,
+          "fixed_gauge_phase_error_rad": -0.4688788920099043,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 6450000000,
+          "horizon_to_same_future_s": 0.18033328,
+          "omega_rad_s": 4.4866347144504335,
+          "rotation_increment_error_rad": -0.3335898842871484,
+          "rotation_increment_wrapped_error_rad": -0.3335898842871484,
+          "fixed_gauge_phase_error_rad": -0.4688788920099043,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 6630333280,
+      "baseline_horizon_s": 0.18033328039323712,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.14033328039323711
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:39",
+    "launch_ns": 15170000000,
+    "decision_ns": 15130000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 15130000000,
+      "baseline_model_ns": 15112500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 15112500000,
+          "horizon_to_same_future_s": 0.193527994,
+          "omega_rad_s": 5.2802792741917175,
+          "rotation_increment_error_rad": -0.33274862809628836,
+          "rotation_increment_wrapped_error_rad": -0.33274862809628836,
+          "fixed_gauge_phase_error_rad": -0.4188109071420669,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 15112500000,
+          "horizon_to_same_future_s": 0.193527994,
+          "omega_rad_s": 5.2802792741917175,
+          "rotation_increment_error_rad": -0.33274862809628836,
+          "rotation_increment_wrapped_error_rad": -0.33274862809628836,
+          "fixed_gauge_phase_error_rad": -0.4188109071420669,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 15112500000,
+          "horizon_to_same_future_s": 0.193527994,
+          "omega_rad_s": 5.2802792741917175,
+          "rotation_increment_error_rad": -0.33274862809628836,
+          "rotation_increment_wrapped_error_rad": -0.33274862809628836,
+          "fixed_gauge_phase_error_rad": -0.4188109071420669,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 15306027994,
+      "baseline_horizon_s": 0.19352799387868325,
+      "baseline_age_s": 0.0175,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13602799387868325
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:40",
+    "launch_ns": 15530000000,
+    "decision_ns": 15490000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 15490000000,
+      "baseline_model_ns": 15475000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 15475000000,
+          "horizon_to_same_future_s": 0.191355822,
+          "omega_rad_s": 7.930023217186851,
+          "rotation_increment_error_rad": -0.1954186610982831,
+          "rotation_increment_wrapped_error_rad": -0.1954186610982831,
+          "fixed_gauge_phase_error_rad": -0.22572945565286773,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 15475000000,
+          "horizon_to_same_future_s": 0.191355822,
+          "omega_rad_s": 7.930023217186851,
+          "rotation_increment_error_rad": -0.1954186610982831,
+          "rotation_increment_wrapped_error_rad": -0.1954186610982831,
+          "fixed_gauge_phase_error_rad": -0.22572945565286773,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 15475000000,
+          "horizon_to_same_future_s": 0.191355822,
+          "omega_rad_s": 7.930023217186851,
+          "rotation_increment_error_rad": -0.1954186610982831,
+          "rotation_increment_wrapped_error_rad": -0.1954186610982831,
+          "fixed_gauge_phase_error_rad": -0.22572945565286773,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 15666355822,
+      "baseline_horizon_s": 0.19135582217076963,
+      "baseline_age_s": 0.015,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13635582217076964
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:41",
+    "launch_ns": 15700000000,
+    "decision_ns": 15660000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 15660000000,
+      "baseline_model_ns": 15637500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 15637500000,
+          "horizon_to_same_future_s": 0.199403934,
+          "omega_rad_s": 8.912983625594363,
+          "rotation_increment_error_rad": -0.08723478052496803,
+          "rotation_increment_wrapped_error_rad": -0.08723478052496803,
+          "fixed_gauge_phase_error_rad": -0.07425183962800475,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 15637500000,
+          "horizon_to_same_future_s": 0.199403934,
+          "omega_rad_s": 8.912983625594363,
+          "rotation_increment_error_rad": -0.08723478052496803,
+          "rotation_increment_wrapped_error_rad": -0.08723478052496803,
+          "fixed_gauge_phase_error_rad": -0.07425183962800475,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 15637500000,
+          "horizon_to_same_future_s": 0.199403934,
+          "omega_rad_s": 8.912983625594363,
+          "rotation_increment_error_rad": -0.08723478052496803,
+          "rotation_increment_wrapped_error_rad": -0.08723478052496803,
+          "fixed_gauge_phase_error_rad": -0.07425183962800475,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 15836903934,
+      "baseline_horizon_s": 0.1994039344091138,
+      "baseline_age_s": 0.0225,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1369039344091138
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:42",
+    "launch_ns": 15770000000,
+    "decision_ns": 15730000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 15730000000,
+      "baseline_model_ns": 15725000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 15725000000,
+          "horizon_to_same_future_s": 0.178174969,
+          "omega_rad_s": 8.886428352671741,
+          "rotation_increment_error_rad": -0.0923247246924388,
+          "rotation_increment_wrapped_error_rad": -0.0923247246924388,
+          "fixed_gauge_phase_error_rad": -0.1168331494214101,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 15725000000,
+          "horizon_to_same_future_s": 0.178174969,
+          "omega_rad_s": 8.886428352671741,
+          "rotation_increment_error_rad": -0.0923247246924388,
+          "rotation_increment_wrapped_error_rad": -0.0923247246924388,
+          "fixed_gauge_phase_error_rad": -0.1168331494214101,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 15725000000,
+          "horizon_to_same_future_s": 0.178174969,
+          "omega_rad_s": 8.886428352671741,
+          "rotation_increment_error_rad": -0.0923247246924388,
+          "rotation_increment_wrapped_error_rad": -0.0923247246924388,
+          "fixed_gauge_phase_error_rad": -0.1168331494214101,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 15903174969,
+      "baseline_horizon_s": 0.1781749687150091,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1331749687150091
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:43",
+    "launch_ns": 15820000000,
+    "decision_ns": 15780000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 15780000000,
+      "baseline_model_ns": 15775000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 15775000000,
+          "horizon_to_same_future_s": 0.181701327,
+          "omega_rad_s": 9.164154965451326,
+          "rotation_increment_error_rad": -0.04044394488964653,
+          "rotation_increment_wrapped_error_rad": -0.04044394488964653,
+          "fixed_gauge_phase_error_rad": -0.0484222014818414,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 15775000000,
+          "horizon_to_same_future_s": 0.181701327,
+          "omega_rad_s": 9.164154965451326,
+          "rotation_increment_error_rad": -0.04044394488964653,
+          "rotation_increment_wrapped_error_rad": -0.04044394488964653,
+          "fixed_gauge_phase_error_rad": -0.0484222014818414,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 15775000000,
+          "horizon_to_same_future_s": 0.181701327,
+          "omega_rad_s": 9.164154965451326,
+          "rotation_increment_error_rad": -0.04044394488964653,
+          "rotation_increment_wrapped_error_rad": -0.04044394488964653,
+          "fixed_gauge_phase_error_rad": -0.0484222014818414,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 15956701327,
+      "baseline_horizon_s": 0.18170132722990734,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13670132722990733
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:44",
+    "launch_ns": 15870000000,
+    "decision_ns": 15830000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 15830000000,
+      "baseline_model_ns": 15800000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 15800000000,
+          "horizon_to_same_future_s": 0.206986631,
+          "omega_rad_s": 9.270064448271407,
+          "rotation_increment_error_rad": -0.015094434100884957,
+          "rotation_increment_wrapped_error_rad": -0.015094434100884957,
+          "fixed_gauge_phase_error_rad": -0.019100259428043387,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 15800000000,
+          "horizon_to_same_future_s": 0.206986631,
+          "omega_rad_s": 9.270064448271407,
+          "rotation_increment_error_rad": -0.015094434100884957,
+          "rotation_increment_wrapped_error_rad": -0.015094434100884957,
+          "fixed_gauge_phase_error_rad": -0.019100259428043387,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 15800000000,
+          "horizon_to_same_future_s": 0.206986631,
+          "omega_rad_s": 9.270064448271407,
+          "rotation_increment_error_rad": -0.015094434100884957,
+          "rotation_increment_wrapped_error_rad": -0.015094434100884957,
+          "fixed_gauge_phase_error_rad": -0.019100259428043387,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 16006986631,
+      "baseline_horizon_s": 0.20698663099585776,
+      "baseline_age_s": 0.03,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.13698663099585776
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:45",
+    "launch_ns": 15960000000,
+    "decision_ns": 15920000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 15920000000,
+      "baseline_model_ns": 15912500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 15912500000,
+          "horizon_to_same_future_s": 0.185316468,
+          "omega_rad_s": 9.287968833775833,
+          "rotation_increment_error_rad": 0.026892640899306874,
+          "rotation_increment_wrapped_error_rad": 0.026892640899306874,
+          "fixed_gauge_phase_error_rad": 0.010687695495718685,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 15912500000,
+          "horizon_to_same_future_s": 0.185316468,
+          "omega_rad_s": 9.287968833775833,
+          "rotation_increment_error_rad": 0.026892640899306874,
+          "rotation_increment_wrapped_error_rad": 0.026892640899306874,
+          "fixed_gauge_phase_error_rad": 0.010687695495718685,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 15912500000,
+          "horizon_to_same_future_s": 0.185316468,
+          "omega_rad_s": 9.287968833775833,
+          "rotation_increment_error_rad": 0.026892640899306874,
+          "rotation_increment_wrapped_error_rad": 0.026892640899306874,
+          "fixed_gauge_phase_error_rad": 0.010687695495718685,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 16097816468,
+      "baseline_horizon_s": 0.1853164680583445,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13781646805834452
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:46",
+    "launch_ns": 16020000000,
+    "decision_ns": 15980000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 15980000000,
+      "baseline_model_ns": 15975000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 15975000000,
+          "horizon_to_same_future_s": 0.182569079,
+          "omega_rad_s": 9.467376797726342,
+          "rotation_increment_error_rad": 0.09438047916421421,
+          "rotation_increment_wrapped_error_rad": 0.09438047916421421,
+          "fixed_gauge_phase_error_rad": 0.10818211199357108,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 15975000000,
+          "horizon_to_same_future_s": 0.182569079,
+          "omega_rad_s": 9.467376797726342,
+          "rotation_increment_error_rad": 0.09438047916421421,
+          "rotation_increment_wrapped_error_rad": 0.09438047916421421,
+          "fixed_gauge_phase_error_rad": 0.10818211199357108,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 15975000000,
+          "horizon_to_same_future_s": 0.182569079,
+          "omega_rad_s": 9.467376797726342,
+          "rotation_increment_error_rad": 0.09438047916421421,
+          "rotation_increment_wrapped_error_rad": 0.09438047916421421,
+          "fixed_gauge_phase_error_rad": 0.10818211199357108,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 16157569079,
+      "baseline_horizon_s": 0.18256907923139987,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13756907923139985
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:47",
+    "launch_ns": 16080000000,
+    "decision_ns": 16040000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 16040000000,
+      "baseline_model_ns": 16025000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 16025000000,
+          "horizon_to_same_future_s": 0.192315063,
+          "omega_rad_s": 9.450347848960126,
+          "rotation_increment_error_rad": 0.13772068067401833,
+          "rotation_increment_wrapped_error_rad": 0.13772068067401833,
+          "fixed_gauge_phase_error_rad": 0.16288154290391788,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 16025000000,
+          "horizon_to_same_future_s": 0.192315063,
+          "omega_rad_s": 9.450347848960126,
+          "rotation_increment_error_rad": 0.13772068067401833,
+          "rotation_increment_wrapped_error_rad": 0.13772068067401833,
+          "fixed_gauge_phase_error_rad": 0.16288154290391788,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 16025000000,
+          "horizon_to_same_future_s": 0.192315063,
+          "omega_rad_s": 9.450347848960126,
+          "rotation_increment_error_rad": 0.13772068067401833,
+          "rotation_increment_wrapped_error_rad": 0.13772068067401833,
+          "fixed_gauge_phase_error_rad": 0.16288154290391788,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 16217315063,
+      "baseline_horizon_s": 0.19231506260446893,
+      "baseline_age_s": 0.015,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13731506260446893
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:48",
+    "launch_ns": 16160000000,
+    "decision_ns": 16120000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 16120000000,
+      "baseline_model_ns": 16112500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 16112500000,
+          "horizon_to_same_future_s": 0.18312462,
+          "omega_rad_s": 8.95236957072697,
+          "rotation_increment_error_rad": 0.11112436339351572,
+          "rotation_increment_wrapped_error_rad": 0.11112436339351572,
+          "fixed_gauge_phase_error_rad": 0.1091087130513202,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 16112500000,
+          "horizon_to_same_future_s": 0.18312462,
+          "omega_rad_s": 8.95236957072697,
+          "rotation_increment_error_rad": 0.11112436339351572,
+          "rotation_increment_wrapped_error_rad": 0.11112436339351572,
+          "fixed_gauge_phase_error_rad": 0.1091087130513202,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 16112500000,
+          "horizon_to_same_future_s": 0.18312462,
+          "omega_rad_s": 8.95236957072697,
+          "rotation_increment_error_rad": 0.11112436339351572,
+          "rotation_increment_wrapped_error_rad": 0.11112436339351572,
+          "fixed_gauge_phase_error_rad": 0.1091087130513202,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 16295624620,
+      "baseline_horizon_s": 0.18312461997556695,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13562461997556693
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:49",
+    "launch_ns": 16320000000,
+    "decision_ns": 16280000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 16280000000,
+      "baseline_model_ns": 16275000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 16275000000,
+          "horizon_to_same_future_s": 0.184451193,
+          "omega_rad_s": 8.514415954087525,
+          "rotation_increment_error_rad": 0.20707406614984403,
+          "rotation_increment_wrapped_error_rad": 0.20707406614984403,
+          "fixed_gauge_phase_error_rad": 0.22814039375821693,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 16275000000,
+          "horizon_to_same_future_s": 0.184451193,
+          "omega_rad_s": 8.514415954087525,
+          "rotation_increment_error_rad": 0.20707406614984403,
+          "rotation_increment_wrapped_error_rad": 0.20707406614984403,
+          "fixed_gauge_phase_error_rad": 0.22814039375821693,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 16275000000,
+          "horizon_to_same_future_s": 0.184451193,
+          "omega_rad_s": 8.514415954087525,
+          "rotation_increment_error_rad": 0.20707406614984403,
+          "rotation_increment_wrapped_error_rad": 0.20707406614984403,
+          "fixed_gauge_phase_error_rad": 0.22814039375821693,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 16459451193,
+      "baseline_horizon_s": 0.18445119347023953,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13945119347023954
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:50",
+    "launch_ns": 16370000000,
+    "decision_ns": 16330000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 16330000000,
+      "baseline_model_ns": 16300000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 16300000000,
+          "horizon_to_same_future_s": 0.208922959,
+          "omega_rad_s": 8.384358334232505,
+          "rotation_increment_error_rad": 0.25834279845961095,
+          "rotation_increment_wrapped_error_rad": 0.25834279845961095,
+          "fixed_gauge_phase_error_rad": 0.27174078179405825,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 16300000000,
+          "horizon_to_same_future_s": 0.208922959,
+          "omega_rad_s": 8.384358334232505,
+          "rotation_increment_error_rad": 0.25834279845961095,
+          "rotation_increment_wrapped_error_rad": 0.25834279845961095,
+          "fixed_gauge_phase_error_rad": 0.27174078179405825,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 16300000000,
+          "horizon_to_same_future_s": 0.208922959,
+          "omega_rad_s": 8.384358334232505,
+          "rotation_increment_error_rad": 0.25834279845961095,
+          "rotation_increment_wrapped_error_rad": 0.25834279845961095,
+          "fixed_gauge_phase_error_rad": 0.27174078179405825,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 16508922959,
+      "baseline_horizon_s": 0.20892295933318766,
+      "baseline_age_s": 0.03,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.13892295933318766
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:51",
+    "launch_ns": 16770000000,
+    "decision_ns": 16730000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 16730000000,
+      "baseline_model_ns": 16725000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 16725000000,
+          "horizon_to_same_future_s": 0.180158696,
+          "omega_rad_s": 5.931524247408435,
+          "rotation_increment_error_rad": 0.2641076197963108,
+          "rotation_increment_wrapped_error_rad": 0.2641076197963108,
+          "fixed_gauge_phase_error_rad": 0.3286319465076062,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 16725000000,
+          "horizon_to_same_future_s": 0.180158696,
+          "omega_rad_s": 5.931524247408435,
+          "rotation_increment_error_rad": 0.2641076197963108,
+          "rotation_increment_wrapped_error_rad": 0.2641076197963108,
+          "fixed_gauge_phase_error_rad": 0.3286319465076062,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 16725000000,
+          "horizon_to_same_future_s": 0.180158696,
+          "omega_rad_s": 5.931524247408435,
+          "rotation_increment_error_rad": 0.2641076197963108,
+          "rotation_increment_wrapped_error_rad": 0.2641076197963108,
+          "fixed_gauge_phase_error_rad": 0.3286319465076062,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 16905158696,
+      "baseline_horizon_s": 0.1801586956930935,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1351586956930935
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:52",
+    "launch_ns": 17130000000,
+    "decision_ns": 17090000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 17090000000,
+      "baseline_model_ns": 17087500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 17087500000,
+          "horizon_to_same_future_s": 0.181829802,
+          "omega_rad_s": 3.979146680775451,
+          "rotation_increment_error_rad": 0.14211096344062402,
+          "rotation_increment_wrapped_error_rad": 0.14211096344062402,
+          "fixed_gauge_phase_error_rad": 0.23695256092150885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 17087500000,
+          "horizon_to_same_future_s": 0.181829802,
+          "omega_rad_s": 3.979146680775451,
+          "rotation_increment_error_rad": 0.14211096344062402,
+          "rotation_increment_wrapped_error_rad": 0.14211096344062402,
+          "fixed_gauge_phase_error_rad": 0.23695256092150885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 17087500000,
+          "horizon_to_same_future_s": 0.181829802,
+          "omega_rad_s": 3.979146680775451,
+          "rotation_increment_error_rad": 0.14211096344062402,
+          "rotation_increment_wrapped_error_rad": 0.14211096344062402,
+          "fixed_gauge_phase_error_rad": 0.23695256092150885,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 17269329802,
+      "baseline_horizon_s": 0.18182980199175233,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13932980199175232
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:53",
+    "launch_ns": 17180000000,
+    "decision_ns": 17140000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 17140000000,
+      "baseline_model_ns": 17137500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 17137500000,
+          "horizon_to_same_future_s": 0.180010102,
+          "omega_rad_s": 3.439678485827621,
+          "rotation_increment_error_rad": 0.049473397942645825,
+          "rotation_increment_wrapped_error_rad": 0.049473397942645825,
+          "fixed_gauge_phase_error_rad": 0.0658304595631165,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 17137500000,
+          "horizon_to_same_future_s": 0.180010102,
+          "omega_rad_s": 3.439678485827621,
+          "rotation_increment_error_rad": 0.049473397942645825,
+          "rotation_increment_wrapped_error_rad": 0.049473397942645825,
+          "fixed_gauge_phase_error_rad": 0.0658304595631165,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 17137500000,
+          "horizon_to_same_future_s": 0.180010102,
+          "omega_rad_s": 3.439678485827621,
+          "rotation_increment_error_rad": 0.049473397942645825,
+          "rotation_increment_wrapped_error_rad": 0.049473397942645825,
+          "fixed_gauge_phase_error_rad": 0.0658304595631165,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 17317510102,
+      "baseline_horizon_s": 0.1800101020519352,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1375101020519352
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:54",
+    "launch_ns": 17230000000,
+    "decision_ns": 17190000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 17190000000,
+      "baseline_model_ns": 17162500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 17162500000,
+          "horizon_to_same_future_s": 0.203660452,
+          "omega_rad_s": 3.3079607486732234,
+          "rotation_increment_error_rad": 0.028070882174054956,
+          "rotation_increment_wrapped_error_rad": 0.028070882174054956,
+          "fixed_gauge_phase_error_rad": 0.03766564753877333,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 17162500000,
+          "horizon_to_same_future_s": 0.203660452,
+          "omega_rad_s": 3.3079607486732234,
+          "rotation_increment_error_rad": 0.028070882174054956,
+          "rotation_increment_wrapped_error_rad": 0.028070882174054956,
+          "fixed_gauge_phase_error_rad": 0.03766564753877333,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 17162500000,
+          "horizon_to_same_future_s": 0.203660452,
+          "omega_rad_s": 3.3079607486732234,
+          "rotation_increment_error_rad": 0.028070882174054956,
+          "rotation_increment_wrapped_error_rad": 0.028070882174054956,
+          "fixed_gauge_phase_error_rad": 0.03766564753877333,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 17366160452,
+      "baseline_horizon_s": 0.20366045224603685,
+      "baseline_age_s": 0.0275,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.13616045224603684
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:55",
+    "launch_ns": 17290000000,
+    "decision_ns": 17250000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 17250000000,
+      "baseline_model_ns": 17250000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 17250000000,
+          "horizon_to_same_future_s": 0.177280685,
+          "omega_rad_s": 3.202112451274015,
+          "rotation_increment_error_rad": -0.00406823527485467,
+          "rotation_increment_wrapped_error_rad": -0.00406823527485467,
+          "fixed_gauge_phase_error_rad": 0.005369445033139186,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 17250000000,
+          "horizon_to_same_future_s": 0.177280685,
+          "omega_rad_s": 3.202112451274015,
+          "rotation_increment_error_rad": -0.00406823527485467,
+          "rotation_increment_wrapped_error_rad": -0.00406823527485467,
+          "fixed_gauge_phase_error_rad": 0.005369445033139186,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 17250000000,
+          "horizon_to_same_future_s": 0.177280685,
+          "omega_rad_s": 3.202112451274015,
+          "rotation_increment_error_rad": -0.00406823527485467,
+          "rotation_increment_wrapped_error_rad": -0.00406823527485467,
+          "fixed_gauge_phase_error_rad": 0.005369445033139186,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 17427280685,
+      "baseline_horizon_s": 0.17728068504015576,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13728068504015575
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:56",
+    "launch_ns": 17740000000,
+    "decision_ns": 17700000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 17700000000,
+      "baseline_model_ns": 17700000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 17700000000,
+          "horizon_to_same_future_s": 0.175801856,
+          "omega_rad_s": 3.944210543661578,
+          "rotation_increment_error_rad": -0.2073037762852169,
+          "rotation_increment_wrapped_error_rad": -0.2073037762852169,
+          "fixed_gauge_phase_error_rad": -0.23073637655717505,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 17700000000,
+          "horizon_to_same_future_s": 0.175801856,
+          "omega_rad_s": 3.944210543661578,
+          "rotation_increment_error_rad": -0.2073037762852169,
+          "rotation_increment_wrapped_error_rad": -0.2073037762852169,
+          "fixed_gauge_phase_error_rad": -0.23073637655717505,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 17700000000,
+          "horizon_to_same_future_s": 0.175801856,
+          "omega_rad_s": 3.944210543661578,
+          "rotation_increment_error_rad": -0.2073037762852169,
+          "rotation_increment_wrapped_error_rad": -0.2073037762852169,
+          "fixed_gauge_phase_error_rad": -0.23073637655717505,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 17875801856,
+      "baseline_horizon_s": 0.17580185648943322,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13580185648943321
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:57",
+    "launch_ns": 17790000000,
+    "decision_ns": 17750000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 17750000000,
+      "baseline_model_ns": 17750000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 17750000000,
+          "horizon_to_same_future_s": 0.177292098,
+          "omega_rad_s": 4.395947199866735,
+          "rotation_increment_error_rad": -0.18749663408721484,
+          "rotation_increment_wrapped_error_rad": -0.18749663408721484,
+          "fixed_gauge_phase_error_rad": -0.20474483503409147,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 17750000000,
+          "horizon_to_same_future_s": 0.177292098,
+          "omega_rad_s": 4.395947199866735,
+          "rotation_increment_error_rad": -0.18749663408721484,
+          "rotation_increment_wrapped_error_rad": -0.18749663408721484,
+          "fixed_gauge_phase_error_rad": -0.20474483503409147,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 17750000000,
+          "horizon_to_same_future_s": 0.177292098,
+          "omega_rad_s": 4.395947199866735,
+          "rotation_increment_error_rad": -0.18749663408721484,
+          "rotation_increment_wrapped_error_rad": -0.18749663408721484,
+          "fixed_gauge_phase_error_rad": -0.20474483503409147,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 17927292098,
+      "baseline_horizon_s": 0.17729209787278566,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13729209787278565
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:58",
+    "launch_ns": 17960000000,
+    "decision_ns": 17920000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 17920000000,
+      "baseline_model_ns": 17912500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 17912500000,
+          "horizon_to_same_future_s": 0.186918643,
+          "omega_rad_s": 4.84217711014084,
+          "rotation_increment_error_rad": -0.3269445786763502,
+          "rotation_increment_wrapped_error_rad": -0.3269445786763502,
+          "fixed_gauge_phase_error_rad": -0.4226623917362957,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 17912500000,
+          "horizon_to_same_future_s": 0.186918643,
+          "omega_rad_s": 4.84217711014084,
+          "rotation_increment_error_rad": -0.3269445786763502,
+          "rotation_increment_wrapped_error_rad": -0.3269445786763502,
+          "fixed_gauge_phase_error_rad": -0.4226623917362957,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 17912500000,
+          "horizon_to_same_future_s": 0.186918643,
+          "omega_rad_s": 4.84217711014084,
+          "rotation_increment_error_rad": -0.3269445786763502,
+          "rotation_increment_wrapped_error_rad": -0.3269445786763502,
+          "fixed_gauge_phase_error_rad": -0.4226623917362957,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 18099418643,
+      "baseline_horizon_s": 0.18691864332238745,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13941864332238743
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:59",
+    "launch_ns": 18180000000,
+    "decision_ns": 18140000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 18140000000,
+      "baseline_model_ns": 18137500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 18137500000,
+          "horizon_to_same_future_s": 0.179995046,
+          "omega_rad_s": 6.101167313117524,
+          "rotation_increment_error_rad": -0.3435053054390431,
+          "rotation_increment_wrapped_error_rad": -0.3435053054390431,
+          "fixed_gauge_phase_error_rad": -0.47126185686526867,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 18137500000,
+          "horizon_to_same_future_s": 0.179995046,
+          "omega_rad_s": 6.101167313117524,
+          "rotation_increment_error_rad": -0.3435053054390431,
+          "rotation_increment_wrapped_error_rad": -0.3435053054390431,
+          "fixed_gauge_phase_error_rad": -0.47126185686526867,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 18137500000,
+          "horizon_to_same_future_s": 0.179995046,
+          "omega_rad_s": 6.101167313117524,
+          "rotation_increment_error_rad": -0.3435053054390431,
+          "rotation_increment_wrapped_error_rad": -0.3435053054390431,
+          "fixed_gauge_phase_error_rad": -0.47126185686526867,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 18317495046,
+      "baseline_horizon_s": 0.17999504567304367,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13749504567304366
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:60",
+    "launch_ns": 18320000000,
+    "decision_ns": 18280000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 18280000000,
+      "baseline_model_ns": 18275000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 18275000000,
+          "horizon_to_same_future_s": 0.183841131,
+          "omega_rad_s": 7.418847259540072,
+          "rotation_increment_error_rad": -0.23795248115645085,
+          "rotation_increment_wrapped_error_rad": -0.23795248115645085,
+          "fixed_gauge_phase_error_rad": -0.2891673326139994,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 18275000000,
+          "horizon_to_same_future_s": 0.183841131,
+          "omega_rad_s": 7.418847259540072,
+          "rotation_increment_error_rad": -0.23795248115645085,
+          "rotation_increment_wrapped_error_rad": -0.23795248115645085,
+          "fixed_gauge_phase_error_rad": -0.2891673326139994,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 18275000000,
+          "horizon_to_same_future_s": 0.183841131,
+          "omega_rad_s": 7.418847259540072,
+          "rotation_increment_error_rad": -0.23795248115645085,
+          "rotation_increment_wrapped_error_rad": -0.23795248115645085,
+          "fixed_gauge_phase_error_rad": -0.2891673326139994,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 18458841131,
+      "baseline_horizon_s": 0.1838411312821247,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1388411312821247
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:61",
+    "launch_ns": 18410000000,
+    "decision_ns": 18370000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 18370000000,
+      "baseline_model_ns": 18362500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 18362500000,
+          "horizon_to_same_future_s": 0.187741164,
+          "omega_rad_s": 7.604547844962947,
+          "rotation_increment_error_rad": -0.27100568952605686,
+          "rotation_increment_wrapped_error_rad": -0.27100568952605686,
+          "fixed_gauge_phase_error_rad": -0.38535994629958026,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 18362500000,
+          "horizon_to_same_future_s": 0.187741164,
+          "omega_rad_s": 7.604547844962947,
+          "rotation_increment_error_rad": -0.27100568952605686,
+          "rotation_increment_wrapped_error_rad": -0.27100568952605686,
+          "fixed_gauge_phase_error_rad": -0.38535994629958026,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 18362500000,
+          "horizon_to_same_future_s": 0.187741164,
+          "omega_rad_s": 7.604547844962947,
+          "rotation_increment_error_rad": -0.27100568952605686,
+          "rotation_increment_wrapped_error_rad": -0.27100568952605686,
+          "fixed_gauge_phase_error_rad": -0.38535994629958026,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 18550241164,
+      "baseline_horizon_s": 0.1877411636717889,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.14024116367178888
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:62",
+    "launch_ns": 18570000000,
+    "decision_ns": 18530000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 18530000000,
+      "baseline_model_ns": 18525000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 18525000000,
+          "horizon_to_same_future_s": 0.183880513,
+          "omega_rad_s": 8.317829711537874,
+          "rotation_increment_error_rad": -0.19490656547884044,
+          "rotation_increment_wrapped_error_rad": -0.19490656547884044,
+          "fixed_gauge_phase_error_rad": -0.31774197455883524,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 18525000000,
+          "horizon_to_same_future_s": 0.183880513,
+          "omega_rad_s": 8.317829711537874,
+          "rotation_increment_error_rad": -0.19490656547884044,
+          "rotation_increment_wrapped_error_rad": -0.19490656547884044,
+          "fixed_gauge_phase_error_rad": -0.31774197455883524,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 18525000000,
+          "horizon_to_same_future_s": 0.183880513,
+          "omega_rad_s": 8.317829711537874,
+          "rotation_increment_error_rad": -0.19490656547884044,
+          "rotation_increment_wrapped_error_rad": -0.19490656547884044,
+          "fixed_gauge_phase_error_rad": -0.31774197455883524,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 18708880513,
+      "baseline_horizon_s": 0.18388051326675425,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13888051326675424
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:63",
+    "launch_ns": 18620000000,
+    "decision_ns": 18580000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 18580000000,
+      "baseline_model_ns": 18550000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 18550000000,
+          "horizon_to_same_future_s": 0.210050767,
+          "omega_rad_s": 8.602153361919626,
+          "rotation_increment_error_rad": -0.16629440761828218,
+          "rotation_increment_wrapped_error_rad": -0.16629440761828218,
+          "fixed_gauge_phase_error_rad": -0.2623587751643939,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 18550000000,
+          "horizon_to_same_future_s": 0.210050767,
+          "omega_rad_s": 8.602153361919626,
+          "rotation_increment_error_rad": -0.16629440761828218,
+          "rotation_increment_wrapped_error_rad": -0.16629440761828218,
+          "fixed_gauge_phase_error_rad": -0.2623587751643939,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 18550000000,
+          "horizon_to_same_future_s": 0.210050767,
+          "omega_rad_s": 8.602153361919626,
+          "rotation_increment_error_rad": -0.16629440761828218,
+          "rotation_increment_wrapped_error_rad": -0.16629440761828218,
+          "fixed_gauge_phase_error_rad": -0.2623587751643939,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 18760050767,
+      "baseline_horizon_s": 0.21005076709235704,
+      "baseline_age_s": 0.03,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.14005076709235703
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:64",
+    "launch_ns": 18740000000,
+    "decision_ns": 18700000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 18700000000,
+      "baseline_model_ns": 18700000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 18700000000,
+          "horizon_to_same_future_s": 0.175568958,
+          "omega_rad_s": 9.2131393037886,
+          "rotation_increment_error_rad": -0.017039868027362903,
+          "rotation_increment_wrapped_error_rad": -0.017039868027362903,
+          "fixed_gauge_phase_error_rad": -0.05250402243805041,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 18700000000,
+          "horizon_to_same_future_s": 0.175568958,
+          "omega_rad_s": 9.2131393037886,
+          "rotation_increment_error_rad": -0.017039868027362903,
+          "rotation_increment_wrapped_error_rad": -0.017039868027362903,
+          "fixed_gauge_phase_error_rad": -0.05250402243805041,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 18700000000,
+          "horizon_to_same_future_s": 0.175568958,
+          "omega_rad_s": 9.2131393037886,
+          "rotation_increment_error_rad": -0.017039868027362903,
+          "rotation_increment_wrapped_error_rad": -0.017039868027362903,
+          "fixed_gauge_phase_error_rad": -0.05250402243805041,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 18875568958,
+      "baseline_horizon_s": 0.17556895840344244,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13556895840344244
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:65",
+    "launch_ns": 18910000000,
+    "decision_ns": 18870000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 18870000000,
+      "baseline_model_ns": 18862500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 18862500000,
+          "horizon_to_same_future_s": 0.188568174,
+          "omega_rad_s": 9.09376843739626,
+          "rotation_increment_error_rad": 0.050984329825260355,
+          "rotation_increment_wrapped_error_rad": 0.050984329825260355,
+          "fixed_gauge_phase_error_rad": -0.02351618370294517,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 18862500000,
+          "horizon_to_same_future_s": 0.188568174,
+          "omega_rad_s": 9.09376843739626,
+          "rotation_increment_error_rad": 0.050984329825260355,
+          "rotation_increment_wrapped_error_rad": 0.050984329825260355,
+          "fixed_gauge_phase_error_rad": -0.02351618370294517,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 18862500000,
+          "horizon_to_same_future_s": 0.188568174,
+          "omega_rad_s": 9.09376843739626,
+          "rotation_increment_error_rad": 0.050984329825260355,
+          "rotation_increment_wrapped_error_rad": 0.050984329825260355,
+          "fixed_gauge_phase_error_rad": -0.02351618370294517,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19051068174,
+      "baseline_horizon_s": 0.18856817421615202,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.14106817421615203
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:66",
+    "launch_ns": 18980000000,
+    "decision_ns": 18940000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 18940000000,
+      "baseline_model_ns": 18912500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 18912500000,
+          "horizon_to_same_future_s": 0.207021636,
+          "omega_rad_s": 9.242109872592117,
+          "rotation_increment_error_rad": 0.14050325957318988,
+          "rotation_increment_wrapped_error_rad": 0.14050325957318988,
+          "fixed_gauge_phase_error_rad": 0.1061225107285324,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 18912500000,
+          "horizon_to_same_future_s": 0.207021636,
+          "omega_rad_s": 9.242109872592117,
+          "rotation_increment_error_rad": 0.14050325957318988,
+          "rotation_increment_wrapped_error_rad": 0.14050325957318988,
+          "fixed_gauge_phase_error_rad": 0.1061225107285324,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 18912500000,
+          "horizon_to_same_future_s": 0.207021636,
+          "omega_rad_s": 9.242109872592117,
+          "rotation_increment_error_rad": 0.14050325957318988,
+          "rotation_increment_wrapped_error_rad": 0.14050325957318988,
+          "fixed_gauge_phase_error_rad": 0.1061225107285324,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19119521636,
+      "baseline_horizon_s": 0.2070216363877745,
+      "baseline_age_s": 0.0275,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.13952163638777448
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:67",
+    "launch_ns": 19100000000,
+    "decision_ns": 19060000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19060000000,
+      "baseline_model_ns": 19050000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19050000000,
+          "horizon_to_same_future_s": 0.188600511,
+          "omega_rad_s": 9.008765879076837,
+          "rotation_increment_error_rad": 0.21194042979166716,
+          "rotation_increment_wrapped_error_rad": 0.21194042979166716,
+          "fixed_gauge_phase_error_rad": 0.2371279094650589,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19050000000,
+          "horizon_to_same_future_s": 0.188600511,
+          "omega_rad_s": 9.008765879076837,
+          "rotation_increment_error_rad": 0.21194042979166716,
+          "rotation_increment_wrapped_error_rad": 0.21194042979166716,
+          "fixed_gauge_phase_error_rad": 0.2371279094650589,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19050000000,
+          "horizon_to_same_future_s": 0.188600511,
+          "omega_rad_s": 9.008765879076837,
+          "rotation_increment_error_rad": 0.21194042979166716,
+          "rotation_increment_wrapped_error_rad": 0.21194042979166716,
+          "fixed_gauge_phase_error_rad": 0.2371279094650589,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19238600511,
+      "baseline_horizon_s": 0.18860051051316856,
+      "baseline_age_s": 0.01,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13860051051316857
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:68",
+    "launch_ns": 19160000000,
+    "decision_ns": 19120000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19120000000,
+      "baseline_model_ns": 19112500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19112500000,
+          "horizon_to_same_future_s": 0.184191953,
+          "omega_rad_s": 8.745457811737868,
+          "rotation_increment_error_rad": 0.22617659872378426,
+          "rotation_increment_wrapped_error_rad": 0.22617659872378426,
+          "fixed_gauge_phase_error_rad": 0.2609013238915878,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19112500000,
+          "horizon_to_same_future_s": 0.184191953,
+          "omega_rad_s": 8.745457811737868,
+          "rotation_increment_error_rad": 0.22617659872378426,
+          "rotation_increment_wrapped_error_rad": 0.22617659872378426,
+          "fixed_gauge_phase_error_rad": 0.2609013238915878,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19112500000,
+          "horizon_to_same_future_s": 0.184191953,
+          "omega_rad_s": 8.745457811737868,
+          "rotation_increment_error_rad": 0.22617659872378426,
+          "rotation_increment_wrapped_error_rad": 0.22617659872378426,
+          "fixed_gauge_phase_error_rad": 0.2609013238915878,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19296691953,
+      "baseline_horizon_s": 0.18419195346416206,
+      "baseline_age_s": 0.0075,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13669195346416207
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:69",
+    "launch_ns": 19270000000,
+    "decision_ns": 19230000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19230000000,
+      "baseline_model_ns": 19225000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19225000000,
+          "horizon_to_same_future_s": 0.184067967,
+          "omega_rad_s": 8.250626994213306,
+          "rotation_increment_error_rad": 0.2709506435957987,
+          "rotation_increment_wrapped_error_rad": 0.2709506435957987,
+          "fixed_gauge_phase_error_rad": 0.3360682793325793,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19225000000,
+          "horizon_to_same_future_s": 0.184067967,
+          "omega_rad_s": 8.250626994213306,
+          "rotation_increment_error_rad": 0.2709506435957987,
+          "rotation_increment_wrapped_error_rad": 0.2709506435957987,
+          "fixed_gauge_phase_error_rad": 0.3360682793325793,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19225000000,
+          "horizon_to_same_future_s": 0.184067967,
+          "omega_rad_s": 8.250626994213306,
+          "rotation_increment_error_rad": 0.2709506435957987,
+          "rotation_increment_wrapped_error_rad": 0.2709506435957987,
+          "fixed_gauge_phase_error_rad": 0.3360682793325793,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19409067967,
+      "baseline_horizon_s": 0.18406796673214654,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13906796673214655
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:70",
+    "launch_ns": 19320000000,
+    "decision_ns": 19280000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19280000000,
+      "baseline_model_ns": 19275000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19275000000,
+          "horizon_to_same_future_s": 0.18295778,
+          "omega_rad_s": 7.677273455626048,
+          "rotation_increment_error_rad": 0.22611448938034084,
+          "rotation_increment_wrapped_error_rad": 0.22611448938034084,
+          "fixed_gauge_phase_error_rad": 0.23605915060676352,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19275000000,
+          "horizon_to_same_future_s": 0.18295778,
+          "omega_rad_s": 7.677273455626048,
+          "rotation_increment_error_rad": 0.22611448938034084,
+          "rotation_increment_wrapped_error_rad": 0.22611448938034084,
+          "fixed_gauge_phase_error_rad": 0.23605915060676352,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19275000000,
+          "horizon_to_same_future_s": 0.18295778,
+          "omega_rad_s": 7.677273455626048,
+          "rotation_increment_error_rad": 0.22611448938034084,
+          "rotation_increment_wrapped_error_rad": 0.22611448938034084,
+          "fixed_gauge_phase_error_rad": 0.23605915060676352,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19457957780,
+      "baseline_horizon_s": 0.18295778036072285,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13795778036072287
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:71",
+    "launch_ns": 19370000000,
+    "decision_ns": 19330000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19330000000,
+      "baseline_model_ns": 19300000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19300000000,
+          "horizon_to_same_future_s": 0.208808923,
+          "omega_rad_s": 7.630926157163004,
+          "rotation_increment_error_rad": 0.30266751705876227,
+          "rotation_increment_wrapped_error_rad": 0.30266751705876227,
+          "fixed_gauge_phase_error_rad": 0.3227033231036529,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19300000000,
+          "horizon_to_same_future_s": 0.208808923,
+          "omega_rad_s": 7.630926157163004,
+          "rotation_increment_error_rad": 0.30266751705876227,
+          "rotation_increment_wrapped_error_rad": 0.30266751705876227,
+          "fixed_gauge_phase_error_rad": 0.3227033231036529,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19300000000,
+          "horizon_to_same_future_s": 0.208808923,
+          "omega_rad_s": 7.630926157163004,
+          "rotation_increment_error_rad": 0.30266751705876227,
+          "rotation_increment_wrapped_error_rad": 0.30266751705876227,
+          "fixed_gauge_phase_error_rad": 0.3227033231036529,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19508808923,
+      "baseline_horizon_s": 0.20880892273710994,
+      "baseline_age_s": 0.03,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.13880892273710993
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:72",
+    "launch_ns": 19490000000,
+    "decision_ns": 19450000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19450000000,
+      "baseline_model_ns": 19450000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19450000000,
+          "horizon_to_same_future_s": 0.178698828,
+          "omega_rad_s": 7.01427985653612,
+          "rotation_increment_error_rad": 0.31109980496919043,
+          "rotation_increment_wrapped_error_rad": 0.31109980496919043,
+          "fixed_gauge_phase_error_rad": 0.39343359056644545,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19450000000,
+          "horizon_to_same_future_s": 0.178698828,
+          "omega_rad_s": 7.01427985653612,
+          "rotation_increment_error_rad": 0.31109980496919043,
+          "rotation_increment_wrapped_error_rad": 0.31109980496919043,
+          "fixed_gauge_phase_error_rad": 0.39343359056644545,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19450000000,
+          "horizon_to_same_future_s": 0.178698828,
+          "omega_rad_s": 7.01427985653612,
+          "rotation_increment_error_rad": 0.31109980496919043,
+          "rotation_increment_wrapped_error_rad": 0.31109980496919043,
+          "fixed_gauge_phase_error_rad": 0.39343359056644545,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19628698828,
+      "baseline_horizon_s": 0.17869882758095415,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13869882758095414
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:73",
+    "launch_ns": 19770000000,
+    "decision_ns": 19730000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19730000000,
+      "baseline_model_ns": 19725000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19725000000,
+          "horizon_to_same_future_s": 0.179361024,
+          "omega_rad_s": 5.383953832356855,
+          "rotation_increment_error_rad": 0.2891298443368546,
+          "rotation_increment_wrapped_error_rad": 0.2891298443368546,
+          "fixed_gauge_phase_error_rad": 0.43113143052487146,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19725000000,
+          "horizon_to_same_future_s": 0.179361024,
+          "omega_rad_s": 5.383953832356855,
+          "rotation_increment_error_rad": 0.2891298443368546,
+          "rotation_increment_wrapped_error_rad": 0.2891298443368546,
+          "fixed_gauge_phase_error_rad": 0.43113143052487146,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19725000000,
+          "horizon_to_same_future_s": 0.179361024,
+          "omega_rad_s": 5.383953832356855,
+          "rotation_increment_error_rad": 0.2891298443368546,
+          "rotation_increment_wrapped_error_rad": 0.2891298443368546,
+          "fixed_gauge_phase_error_rad": 0.43113143052487146,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19904361024,
+      "baseline_horizon_s": 0.17936102408677546,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13436102408677544
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:74",
+    "launch_ns": 19820000000,
+    "decision_ns": 19780000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19780000000,
+      "baseline_model_ns": 19775000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19775000000,
+          "horizon_to_same_future_s": 0.178931898,
+          "omega_rad_s": 4.8909837069018005,
+          "rotation_increment_error_rad": 0.23379549577864156,
+          "rotation_increment_wrapped_error_rad": 0.23379549577864156,
+          "fixed_gauge_phase_error_rad": 0.3461353828483169,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19775000000,
+          "horizon_to_same_future_s": 0.178931898,
+          "omega_rad_s": 4.8909837069018005,
+          "rotation_increment_error_rad": 0.23379549577864156,
+          "rotation_increment_wrapped_error_rad": 0.23379549577864156,
+          "fixed_gauge_phase_error_rad": 0.3461353828483169,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19775000000,
+          "horizon_to_same_future_s": 0.178931898,
+          "omega_rad_s": 4.8909837069018005,
+          "rotation_increment_error_rad": 0.23379549577864156,
+          "rotation_increment_wrapped_error_rad": 0.23379549577864156,
+          "fixed_gauge_phase_error_rad": 0.3461353828483169,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 19953931898,
+      "baseline_horizon_s": 0.17893189847071178,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1339318984707118
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:75",
+    "launch_ns": 19870000000,
+    "decision_ns": 19830000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19830000000,
+      "baseline_model_ns": 19800000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19800000000,
+          "horizon_to_same_future_s": 0.204563083,
+          "omega_rad_s": 4.454410829514718,
+          "rotation_increment_error_rad": 0.20157338798676083,
+          "rotation_increment_wrapped_error_rad": 0.20157338798676083,
+          "fixed_gauge_phase_error_rad": 0.2553016786922484,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19800000000,
+          "horizon_to_same_future_s": 0.204563083,
+          "omega_rad_s": 4.454410829514718,
+          "rotation_increment_error_rad": 0.20157338798676083,
+          "rotation_increment_wrapped_error_rad": 0.20157338798676083,
+          "fixed_gauge_phase_error_rad": 0.2553016786922484,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19800000000,
+          "horizon_to_same_future_s": 0.204563083,
+          "omega_rad_s": 4.454410829514718,
+          "rotation_increment_error_rad": 0.20157338798676083,
+          "rotation_increment_wrapped_error_rad": 0.20157338798676083,
+          "fixed_gauge_phase_error_rad": 0.2553016786922484,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 20004563083,
+      "baseline_horizon_s": 0.20456308274503068,
+      "baseline_age_s": 0.03,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.13456308274503068
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:76",
+    "launch_ns": 19930000000,
+    "decision_ns": 19890000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 19890000000,
+      "baseline_model_ns": 19887500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 19887500000,
+          "horizon_to_same_future_s": 0.17967653,
+          "omega_rad_s": 3.8369583943738057,
+          "rotation_increment_error_rad": 0.09971877782746641,
+          "rotation_increment_wrapped_error_rad": 0.09971877782746641,
+          "fixed_gauge_phase_error_rad": 0.08952933973438348,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 19887500000,
+          "horizon_to_same_future_s": 0.17967653,
+          "omega_rad_s": 3.8369583943738057,
+          "rotation_increment_error_rad": 0.09971877782746641,
+          "rotation_increment_wrapped_error_rad": 0.09971877782746641,
+          "fixed_gauge_phase_error_rad": 0.08952933973438348,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 19887500000,
+          "horizon_to_same_future_s": 0.17967653,
+          "omega_rad_s": 3.8369583943738057,
+          "rotation_increment_error_rad": 0.09971877782746641,
+          "rotation_increment_wrapped_error_rad": 0.09971877782746641,
+          "fixed_gauge_phase_error_rad": 0.08952933973438348,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 20067176530,
+      "baseline_horizon_s": 0.17967652993068092,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1371765299306809
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:77",
+    "launch_ns": 20320000000,
+    "decision_ns": 20280000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 20280000000,
+      "baseline_model_ns": 20275000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 20275000000,
+          "horizon_to_same_future_s": 0.187586014,
+          "omega_rad_s": 2.835412028429663,
+          "rotation_increment_error_rad": -0.1581619259055046,
+          "rotation_increment_wrapped_error_rad": -0.1581619259055046,
+          "fixed_gauge_phase_error_rad": -0.22735986373329098,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 20275000000,
+          "horizon_to_same_future_s": 0.187586014,
+          "omega_rad_s": 2.835412028429663,
+          "rotation_increment_error_rad": -0.1581619259055046,
+          "rotation_increment_wrapped_error_rad": -0.1581619259055046,
+          "fixed_gauge_phase_error_rad": -0.22735986373329098,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 20275000000,
+          "horizon_to_same_future_s": 0.187586014,
+          "omega_rad_s": 2.835412028429663,
+          "rotation_increment_error_rad": -0.1581619259055046,
+          "rotation_increment_wrapped_error_rad": -0.1581619259055046,
+          "fixed_gauge_phase_error_rad": -0.22735986373329098,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 20462586014,
+      "baseline_horizon_s": 0.18758601357625265,
+      "baseline_age_s": 0.005,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.14258601357625264
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:78",
+    "launch_ns": 20370000000,
+    "decision_ns": 20330000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 20330000000,
+      "baseline_model_ns": 20300000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 20300000000,
+          "horizon_to_same_future_s": 0.211672504,
+          "omega_rad_s": 2.7508906760969043,
+          "rotation_increment_error_rad": -0.22876457154526042,
+          "rotation_increment_wrapped_error_rad": -0.22876457154526042,
+          "fixed_gauge_phase_error_rad": -0.3320180836669877,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 20300000000,
+          "horizon_to_same_future_s": 0.211672504,
+          "omega_rad_s": 2.7508906760969043,
+          "rotation_increment_error_rad": -0.22876457154526042,
+          "rotation_increment_wrapped_error_rad": -0.22876457154526042,
+          "fixed_gauge_phase_error_rad": -0.3320180836669877,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 20300000000,
+          "horizon_to_same_future_s": 0.211672504,
+          "omega_rad_s": 2.7508906760969043,
+          "rotation_increment_error_rad": -0.22876457154526042,
+          "rotation_increment_wrapped_error_rad": -0.22876457154526042,
+          "fixed_gauge_phase_error_rad": -0.3320180836669877,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 20511672504,
+      "baseline_horizon_s": 0.2116725042936192,
+      "baseline_age_s": 0.03,
+      "baseline_delay_s": 0.04000000000000001,
+      "baseline_geometric_flight_time_s": 0.1416725042936192
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:79",
+    "launch_ns": 20430000000,
+    "decision_ns": 20390000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 20390000000,
+      "baseline_model_ns": 20387500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 20387500000,
+          "horizon_to_same_future_s": 0.183552729,
+          "omega_rad_s": 3.3743190969656727,
+          "rotation_increment_error_rad": -0.1455673092052172,
+          "rotation_increment_wrapped_error_rad": -0.1455673092052172,
+          "fixed_gauge_phase_error_rad": -0.1939009469291264,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 20387500000,
+          "horizon_to_same_future_s": 0.183552729,
+          "omega_rad_s": 3.3743190969656727,
+          "rotation_increment_error_rad": -0.1455673092052172,
+          "rotation_increment_wrapped_error_rad": -0.1455673092052172,
+          "fixed_gauge_phase_error_rad": -0.1939009469291264,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 20387500000,
+          "horizon_to_same_future_s": 0.183552729,
+          "omega_rad_s": 3.3743190969656727,
+          "rotation_increment_error_rad": -0.1455673092052172,
+          "rotation_increment_wrapped_error_rad": -0.1455673092052172,
+          "fixed_gauge_phase_error_rad": -0.1939009469291264,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 20571052729,
+      "baseline_horizon_s": 0.18355272941820727,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.14105272941820726
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:80",
+    "launch_ns": 20740000000,
+    "decision_ns": 20700000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 20700000000,
+      "baseline_model_ns": 20700000000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 20700000000,
+          "horizon_to_same_future_s": 0.175929845,
+          "omega_rad_s": 4.406619467275083,
+          "rotation_increment_error_rad": -0.29375321473002824,
+          "rotation_increment_wrapped_error_rad": -0.29375321473002824,
+          "fixed_gauge_phase_error_rad": -0.35334340275148435,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 20700000000,
+          "horizon_to_same_future_s": 0.175929845,
+          "omega_rad_s": 4.406619467275083,
+          "rotation_increment_error_rad": -0.29375321473002824,
+          "rotation_increment_wrapped_error_rad": -0.29375321473002824,
+          "fixed_gauge_phase_error_rad": -0.35334340275148435,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 20700000000,
+          "horizon_to_same_future_s": 0.175929845,
+          "omega_rad_s": 4.406619467275083,
+          "rotation_increment_error_rad": -0.29375321473002824,
+          "rotation_increment_wrapped_error_rad": -0.29375321473002824,
+          "fixed_gauge_phase_error_rad": -0.35334340275148435,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 20875929845,
+      "baseline_horizon_s": 0.17592984520940091,
+      "baseline_age_s": 0.0,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.1359298452094009
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:81",
+    "launch_ns": 20930000000,
+    "decision_ns": 20890000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 20890000000,
+      "baseline_model_ns": 20887500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 20887500000,
+          "horizon_to_same_future_s": 0.181760694,
+          "omega_rad_s": 5.496743613640273,
+          "rotation_increment_error_rad": -0.3387451083855557,
+          "rotation_increment_wrapped_error_rad": -0.3387451083855557,
+          "fixed_gauge_phase_error_rad": -0.4733911029171409,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 20887500000,
+          "horizon_to_same_future_s": 0.181760694,
+          "omega_rad_s": 5.496743613640273,
+          "rotation_increment_error_rad": -0.3387451083855557,
+          "rotation_increment_wrapped_error_rad": -0.3387451083855557,
+          "fixed_gauge_phase_error_rad": -0.4733911029171409,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 20887500000,
+          "horizon_to_same_future_s": 0.181760694,
+          "omega_rad_s": 5.496743613640273,
+          "rotation_increment_error_rad": -0.3387451083855557,
+          "rotation_increment_wrapped_error_rad": -0.3387451083855557,
+          "fixed_gauge_phase_error_rad": -0.4733911029171409,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 21069260694,
+      "baseline_horizon_s": 0.18176069381354987,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13926069381354986
+    },
+    "unavailable_reason": null
+  },
+  {
+    "uid": "0:82",
+    "launch_ns": 21180000000,
+    "decision_ns": 21140000000,
+    "original_source_shot": true,
+    "forecast_row": {
+      "control_ns": 21140000000,
+      "baseline_model_ns": 21137500000,
+      "baseline_intercept_used": false,
+      "values": {
+        "t2": {
+          "model_ns": 21137500000,
+          "horizon_to_same_future_s": 0.178646381,
+          "omega_rad_s": 7.7664511617281535,
+          "rotation_increment_error_rad": -0.17141065215572793,
+          "rotation_increment_wrapped_error_rad": -0.17141065215572793,
+          "fixed_gauge_phase_error_rad": -0.18893715688350454,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "t3b": {
+          "model_ns": 21137500000,
+          "horizon_to_same_future_s": 0.178646381,
+          "omega_rad_s": 7.7664511617281535,
+          "rotation_increment_error_rad": -0.17141065215572793,
+          "rotation_increment_wrapped_error_rad": -0.17141065215572793,
+          "fixed_gauge_phase_error_rad": -0.18893715688350454,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        },
+        "candidate": {
+          "model_ns": 21137500000,
+          "horizon_to_same_future_s": 0.178646381,
+          "omega_rad_s": 7.7664511617281535,
+          "rotation_increment_error_rad": -0.17141065215572793,
+          "rotation_increment_wrapped_error_rad": -0.17141065215572793,
+          "fixed_gauge_phase_error_rad": -0.18893715688350454,
+          "token": [
+            1,
+            1
+          ],
+          "k": 2,
+          "gauge_available": true,
+          "candidate_shoot_bit_not_used": true
+        }
+      },
+      "physical_absolute_phase_qualification": "unavailable_physical_plate_labels_not_verified",
+      "common_future_ns": 21316146381,
+      "baseline_horizon_s": 0.17864638144211925,
+      "baseline_age_s": 0.0025,
+      "baseline_delay_s": 0.04,
+      "baseline_geometric_flight_time_s": 0.13614638144211924
+    },
+    "unavailable_reason": null
+  }
+]

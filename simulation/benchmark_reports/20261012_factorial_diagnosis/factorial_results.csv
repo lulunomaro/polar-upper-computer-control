@@ -1,0 +1,9 @@
+case_id,role,muzzle_factor,guarded_factor,first_kill_event,first_kill_score_s,first_kill_absolute_s,first_life_shots,first_life_armor,first_life_valid,full_shots,full_armor,full_valid,tracking_fraction
+nominal_2.5m_p4pi_none_s1729,baseline,0,0,True,5.080282522,7.080282522,29,20,15,70,51,15,0.9885
+nominal_2.5m_p4pi_none_s1729,muzzle_only,1,0,True,6.5802729200000005,8.58027292,40,17,15,68,32,15,0.9265
+nominal_2.5m_p4pi_none_s1729,guarded_only,0,1,True,9.702491227,11.702491227,48,22,15,60,33,15,0.988
+nominal_2.5m_p4pi_none_s1729,combined,1,1,True,7.20261236,9.20261236,35,20,15,62,38,15,0.9785
+nominal_5m_p2pi_none_s8191,baseline,0,0,True,6.514183891,8.514183891,24,16,15,61,42,15,0.6695
+nominal_5m_p2pi_none_s8191,muzzle_only,1,0,True,15.513804396000001,17.513804396,36,17,15,38,19,15,0.554
+nominal_5m_p2pi_none_s8191,guarded_only,0,1,True,8.014750416,10.014750416,32,16,15,58,34,15,0.668
+nominal_5m_p2pi_none_s8191,combined,1,1,True,15.513833748,17.513833748,27,18,15,29,19,15,0.5925

@@ -1,0 +1,30 @@
+{
+  "status": "PASS_AUDIT_OF_REJECTED_FULL_TRACKER_CANDIDATE",
+  "author_final_freeze_sha256": "d012697ce2e579904af15468bdba7a8d532fc165a0067aba73867764572058d2",
+  "author_final_items": 327,
+  "pre_run_items_unchanged": 10383,
+  "time_utc": "2026-10-12T23:21:33.915087+00:00",
+  "new_RI_controls_exact": 27511,
+  "RC_controls": 27511,
+  "fields": 21,
+  "independent_geometry_values": 63750,
+  "max_geometry_recompute_difference_m": 1.5543122344752192e-15,
+  "full_gate_pass_streams": 5,
+  "decision": "REJECT_OLD_DATA_GATE",
+  "findings": [
+    "Current-exposure four-center RMS improves in all11; fixed forecast improves10 and worsens06combined",
+    "Per-stream angular-rate, recovery and four-point coverage failures preserve rejection despite position improvement",
+    "All baseline tracking opportunities remain. Full-four-point output losses are not an observed physical lock-loss",
+    "Development03 one recovery delay .110456762 to .410456762s; full4 losses17. Combined06 loss125 and forecast/omega deterioration",
+    "No added initial-instance or committed-reset counts; 06combined resets2 to1 does not compensate other failures"
+  ],
+  "reviewer_execution": [
+    "Independent helper40 and evaluator19 mechanical checks",
+    "Saved raw control/complete-state/covariance/source-geometry/omega/lifecycle/coverage recomputation only; no actor/NN/GL rerun"
+  ],
+  "reviewer_script_corrections": [
+    "Control verifier initial missing whitespace syntax error preserved",
+    "Initial control verifier removed baseline omega dictionary before second route; saved failure and corrected bookkeeping without touching author data"
+  ],
+  "scope": "Existing11seen sensor trajectories; full numerical tracker research. No new scenes, live image-chain/closed-loop hit improvement, deployment or originalNJUST superiority."
+}

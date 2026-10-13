@@ -1,0 +1,75 @@
+{
+  "scope": "Compare selected association semantics, not just trial ordinal; raw model indices still not physical plate labels",
+  "first_selected_signature_difference": {
+    "control_ns": 1030000000,
+    "differences": {
+      "anchor": {
+        "t2": 3,
+        "candidate": 0
+      }
+    },
+    "t2": {
+      "event": "model_association_candidate",
+      "control_ns": 1030000000,
+      "instance_epoch": 1,
+      "prior_basis_epoch": 1,
+      "candidate_basis_epoch": 1,
+      "candidate": 0,
+      "selected": true,
+      "anchor": 3,
+      "regular_update": true,
+      "fit": 1.5390126735903324,
+      "motion": 1.2009478039893862,
+      "assigned_lightbars": [
+        {
+          "model_lightbar": 6,
+          "accepted": true
+        },
+        {
+          "model_lightbar": 7,
+          "accepted": true
+        },
+        {
+          "model_lightbar": 0,
+          "accepted": true
+        },
+        {
+          "model_lightbar": 1,
+          "accepted": true
+        }
+      ]
+    },
+    "candidate": {
+      "event": "model_association_candidate",
+      "control_ns": 1030000000,
+      "instance_epoch": 1,
+      "prior_basis_epoch": 1,
+      "candidate_basis_epoch": 1,
+      "candidate": 0,
+      "selected": true,
+      "anchor": 0,
+      "regular_update": true,
+      "fit": 1.4201632671989501,
+      "motion": 1.1212983287636817,
+      "assigned_lightbars": [
+        {
+          "model_lightbar": 6,
+          "accepted": true
+        },
+        {
+          "model_lightbar": 7,
+          "accepted": true
+        },
+        {
+          "model_lightbar": 0,
+          "accepted": true
+        },
+        {
+          "model_lightbar": 1,
+          "accepted": true
+        }
+      ]
+    }
+  },
+  "different_selected_signatures": 538
+}

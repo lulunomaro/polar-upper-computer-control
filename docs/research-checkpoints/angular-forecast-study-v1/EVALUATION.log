@@ -1,0 +1,22 @@
+{
+  "status": "UNSUPPORTED_FULL_SCOPE",
+  "cells": 192,
+  "noisy_constant_regressions": 48,
+  "noisy_constant_cells": 48,
+  "abrupt_reversal_regressions": 23,
+  "abrupt_reversal_cells": 24,
+  "all_rmse_improved_cells": 69,
+  "all_rmse_worsened_cells": 99,
+  "python_query_latency_us": {
+    "n": 115392,
+    "median": 23.475,
+    "p95": 35.012,
+    "max": 4120.548
+  },
+  "limits": [
+    "Synthetic estimates, not actual closed-loop camera/filter inputs.",
+    "No online lifecycle/basis metadata exists yet; explicit fixture tokens cannot qualify integration.",
+    "Past prediction comparison is empirical and correlated, not calibrated confidence.",
+    "These holdout seeds are consumed by this run and must not be reused as unseen data in later tuning."
+  ]
+}

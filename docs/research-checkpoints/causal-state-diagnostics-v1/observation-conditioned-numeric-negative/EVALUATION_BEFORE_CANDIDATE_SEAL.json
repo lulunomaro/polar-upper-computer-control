@@ -1,0 +1,10 @@
+{
+  "status": "Before any candidate numeric replay or GT evaluation; evaluator mapping only, all metrics/gauges/horizon/coverage/shot and bitdiff code unchanged",
+  "files": {
+    "autoaim-observation-conditioned-numeric-v1/evaluate_fixed.py": "4873694d3b9b652ff9e60598301e2f2c9175bfc342726736b463f6073bf168a1",
+    "autoaim-observation-conditioned-numeric-v1/EVALUATOR_MAPPING_ONLY.patch": "4a2dccdb91d16acb27d2a2416fb7bb68aaa1c24c41b061cae40ef7ada3c3bc1c",
+    "autoaim-angular-continuous-q-candidate-v1/evaluate.py": "c90e78a5399db17bb011362206fdc403d37ad6fa9ba8b32d6a8efc4fcb781e59",
+    "autoaim-angular-continuous-q-candidate-v1/EVALUATION_CONTRACT_REV02.md": "5b4d47587f53a128d4daa7478b51a8fb7a6d5725c79d2bb2be61674c9546998d",
+    "autoaim-observation-conditioned-numeric-v1/BEFORE_EXECUTION_SEAL.json": "d16eb705d067d8aa3642b6626e50fde8a5fa4771156e150f391c0bf6513a910d"
+  }
+}

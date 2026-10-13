@@ -1,0 +1,8 @@
+{
+  "status": "Evaluator implementation seal before first execution; fixed preregistration semantics",
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/evaluate.py": "e7cf1e47e23bd648c0192774df13dc87ad4608b8be208286e74fdb2ebc3a0f79",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/EVALUATION_SEAL_REV02.json": "a40195200d8aad070266b59fbd58dfe77a93a7827bc86d261b90466b68589be1",
+    "/workspace/scratch/8fc313400f06/autoaim-t2-stage1-regression/runtime/dynamic_revision/motion.py": "29605055b1c3d7155847a1450736344e65e1cddefe70b0f369f53b8a17948601"
+  }
+}

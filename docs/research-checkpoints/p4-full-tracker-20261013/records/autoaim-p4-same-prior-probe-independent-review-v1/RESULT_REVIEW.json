@@ -1,0 +1,72 @@
+{
+  "status": "PASS_FIXED_LOCAL_SAME_PRIOR_DIAGNOSTIC_IDENTITY",
+  "identity_controls_raw_exact": 1388,
+  "pre_intervention_controls_raw_exact": 1384,
+  "identity_event_rows": 8434,
+  "prior_history_event_rows": 8400,
+  "predicted_prior_state_P_camera_exact": true,
+  "two_frame_frontend_dual_cache_inputs_exact": true,
+  "frames": [
+    {
+      "arm": "identity",
+      "control_ns": 13840000000,
+      "prior_omega": 5.868563920870333,
+      "posterior_omega": 6.419255022526977,
+      "selected_anchor": 2,
+      "accepted_mask": [
+        true,
+        true
+      ],
+      "accepted_bars": 2,
+      "chosen_trial": 0,
+      "consistent": false
+    },
+    {
+      "arm": "single_original",
+      "control_ns": 13840000000,
+      "prior_omega": 5.868563920870333,
+      "posterior_omega": 6.336939575802649,
+      "selected_anchor": 2,
+      "accepted_mask": [
+        true,
+        true
+      ],
+      "accepted_bars": 2,
+      "chosen_trial": 0,
+      "consistent": false
+    },
+    {
+      "arm": "identity",
+      "control_ns": 13870000000,
+      "prior_omega": 6.419255022526977,
+      "posterior_omega": 9.25875415350507,
+      "selected_anchor": 2,
+      "accepted_mask": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "accepted_bars": 3,
+      "chosen_trial": 0,
+      "consistent": false
+    },
+    {
+      "arm": "single_original",
+      "control_ns": 13870000000,
+      "prior_omega": 6.336939575802649,
+      "posterior_omega": 9.21257741605735,
+      "selected_anchor": 2,
+      "accepted_mask": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "accepted_bars": 3,
+      "chosen_trial": 0,
+      "consistent": false
+    }
+  ],
+  "scope": "One selected local intervention conditional on common RC history, not a general repair or hit-rate test."
+}

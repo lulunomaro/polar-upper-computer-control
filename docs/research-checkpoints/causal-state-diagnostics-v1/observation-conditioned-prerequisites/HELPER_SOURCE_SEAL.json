@@ -1,0 +1,11 @@
+{
+  "status": "Before helper compilation or test outputs",
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/test_visibility.cpp": "688433a8d271c99328d991d0ce7bc7e90cfed2c7444209c36c195d33964ff80d",
+    "/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/source/module/tracker/observation_visibility.hpp": "c0c36ec18972efb169a647f3bc4f14d9f1c4162f55e02f75384590c97b4fe2d3",
+    "/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/source/module/tracker/frozen_observation_config.hpp": "327219d88c0ce9ed8dbc2a13c43915e231ff8d46ab2650346d45a8e097affaf2",
+    "/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/run_helper.py": "6e18090627459d7e42d1845f01a3ad748215bfe81b0032614266fe08c6dc8b84",
+    "/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/PROPOSAL_SEAL_REV02.json": "9a29916c3ab87c3076dc58edbd5500c2064f783b2f1ec75836c100599cf042bb",
+    "/workspace/scratch/8fc313400f06/autoaim-observation-conditioned-visibility-v1/CONFIG_IDENTITY.json": "76f36d5be5d0ba91a51bb2e793d13ff644754f64c645fbaf3379c8830270fd6a"
+  }
+}

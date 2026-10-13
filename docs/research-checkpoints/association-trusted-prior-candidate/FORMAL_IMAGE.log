@@ -1,0 +1,8 @@
+baseline finished 2501 shared differences 2498
+isolation finished 2501 shared differences 2498
+candidate finished 2501 shared differences 2498
+Traceback (most recent call last):
+  File "@WORKSPACE@/association-trusted-prior-candidate/qualify_formal_images.py", line 36, in <module>
+    assert a['episode']==b['episode'] and a['control_time_ns']==b['control_time_ns']
+           ~^^^^^^^^^^^
+KeyError: 'episode'

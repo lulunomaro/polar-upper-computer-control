@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "enumerated_score_sets": 2801,
+  "up_to_trials": 4,
+  "values_include": "strict dominance, ties, tradeoffs, zero costs, invalid negative costs",
+  "helper_sha256": "968bf5a47c19be262edf618632f5139425bf605222019b26f62d768ae42839b6"
+}

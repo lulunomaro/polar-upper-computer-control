@@ -1,0 +1,205 @@
+{
+  "scope": "First/complete structural chronology in all11 streams. Count of accepted bars is invariant to mere model board relabeling; it still does not establish physical correspondence or causal blame. No numerical major-error threshold was selected.",
+  "streams": [
+    {
+      "stream": "development03",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": [
+        {
+          "event": {
+            "stream": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+            "control_ns": 13870000000,
+            "exposure_ns": 13862500000,
+            "transition": "proposed->original",
+            "selection": "original",
+            "rc_authoritative_init": false,
+            "r0_authoritative_init": false,
+            "rc_any_genre_init": false,
+            "r0_any_genre_init": false,
+            "frontend_reason": "no_change",
+            "init_table_reason": "no_change",
+            "changed_mask": [
+              false,
+              false
+            ],
+            "pixel": {
+              "point_displacement_rms_px": [
+                0.0,
+                0.0
+              ],
+              "relative_height_change": [
+                0.0,
+                0.0
+              ],
+              "mean_point_displacement_px": 0.0,
+              "mean_relative_height_change": 0.0
+            },
+            "actual_pixel_displacement_px": 0.0,
+            "actual_relative_height_change": 0.0,
+            "intervention_magnitude_change_px": -1.5475322600878205,
+            "correction_coverage": "both",
+            "truth_omega": -3.7720780381186803,
+            "rc_abs_error": 13.03083219162375,
+            "r0_abs_error": 6.955974836421212,
+            "squared_error_delta": 121.41700168133272,
+            "prior_squared_error_delta": 8.446757207092801,
+            "update_squared_error_delta": 112.97024447423992,
+            "rc_delta_omega": 2.8394991309780924,
+            "r0_delta_omega": -2.8121627724536955,
+            "rc_prior_omega_variance": 0.8096582334846354,
+            "r0_prior_omega_variance": 0.8794167515847788,
+            "rc_consistent": false,
+            "r0_consistent": false,
+            "rc_association": {
+              "anchor": 2,
+              "accepted_mask": [
+                false,
+                true,
+                true,
+                true
+              ],
+              "bars": [
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "r0_association": {
+              "anchor": 3,
+              "accepted_mask": [
+                true,
+                true,
+                true,
+                true
+              ],
+              "bars": [
+                6,
+                7,
+                0,
+                1
+              ]
+            }
+          },
+          "nearest_previous_actual_refinement": {
+            "stream": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+            "control_ns": 13840000000,
+            "exposure_ns": 13837500000,
+            "transition": "original->proposed",
+            "selection": "proposed",
+            "rc_authoritative_init": false,
+            "r0_authoritative_init": false,
+            "rc_any_genre_init": false,
+            "r0_any_genre_init": false,
+            "frontend_reason": "accepted",
+            "init_table_reason": "accepted",
+            "changed_mask": [
+              true,
+              false
+            ],
+            "pixel": {
+              "point_displacement_rms_px": [
+                3.095064520175641,
+                0.0
+              ],
+              "relative_height_change": [
+                0.11595004688332033,
+                0.0
+              ],
+              "mean_point_displacement_px": 1.5475322600878205,
+              "mean_relative_height_change": 0.05797502344166017
+            },
+            "actual_pixel_displacement_px": 1.5475322600878205,
+            "actual_relative_height_change": 0.05797502344166017,
+            "intervention_magnitude_change_px": 1.5475322600878205,
+            "correction_coverage": "both",
+            "truth_omega": -3.2917737805119733,
+            "rc_abs_error": 9.71102880303895,
+            "r0_abs_error": 9.287833351268201,
+            "squared_error_delta": 8.0402320525222,
+            "prior_squared_error_delta": -6.250641529323147,
+            "update_squared_error_delta": 14.290873581845347,
+            "rc_delta_omega": 0.5506911016566445,
+            "r0_delta_omega": -0.20755649500400164,
+            "rc_prior_omega_variance": 0.8973116924205422,
+            "r0_prior_omega_variance": 0.8026193548692693,
+            "rc_consistent": false,
+            "r0_consistent": true,
+            "rc_association": {
+              "anchor": 2,
+              "accepted_mask": [
+                true,
+                true
+              ],
+              "bars": [
+                4,
+                5
+              ]
+            },
+            "r0_association": {
+              "anchor": 0,
+              "accepted_mask": [
+                true,
+                true
+              ],
+              "bars": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__old",
+      "positive_exposures": 900,
+      "same_original_input_accepted_cardinality_divergences": []
+    }
+  ]
+}

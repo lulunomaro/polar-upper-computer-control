@@ -1,0 +1,81 @@
+{
+  "status": "PASS_FIXED_SAME_PRIOR_DIAGNOSTIC_AUDIT",
+  "author_final_sha256": "a67b9cd3c48795d5ab9b74bb3f8fcfe6a3dd7ea166b342eb5c9b785defcaa3ef",
+  "author_final_items": 37,
+  "pre_run_items_unchanged": 10412,
+  "time_utc": "2026-10-12T23:53:46.435265+00:00",
+  "independent_result": {
+    "status": "PASS_FIXED_LOCAL_SAME_PRIOR_DIAGNOSTIC_IDENTITY",
+    "identity_controls_raw_exact": 1388,
+    "pre_intervention_controls_raw_exact": 1384,
+    "identity_event_rows": 8434,
+    "prior_history_event_rows": 8400,
+    "predicted_prior_state_P_camera_exact": true,
+    "two_frame_frontend_dual_cache_inputs_exact": true,
+    "frames": [
+      {
+        "arm": "identity",
+        "control_ns": 13840000000,
+        "prior_omega": 5.868563920870333,
+        "posterior_omega": 6.419255022526977,
+        "selected_anchor": 2,
+        "accepted_mask": [
+          true,
+          true
+        ],
+        "accepted_bars": 2,
+        "chosen_trial": 0,
+        "consistent": false
+      },
+      {
+        "arm": "single_original",
+        "control_ns": 13840000000,
+        "prior_omega": 5.868563920870333,
+        "posterior_omega": 6.336939575802649,
+        "selected_anchor": 2,
+        "accepted_mask": [
+          true,
+          true
+        ],
+        "accepted_bars": 2,
+        "chosen_trial": 0,
+        "consistent": false
+      },
+      {
+        "arm": "identity",
+        "control_ns": 13870000000,
+        "prior_omega": 6.419255022526977,
+        "posterior_omega": 9.25875415350507,
+        "selected_anchor": 2,
+        "accepted_mask": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "accepted_bars": 3,
+        "chosen_trial": 0,
+        "consistent": false
+      },
+      {
+        "arm": "single_original",
+        "control_ns": 13870000000,
+        "prior_omega": 6.336939575802649,
+        "posterior_omega": 9.21257741605735,
+        "selected_anchor": 2,
+        "accepted_mask": [
+          false,
+          true,
+          true,
+          true
+        ],
+        "accepted_bars": 3,
+        "chosen_trial": 0,
+        "consistent": false
+      }
+    ],
+    "scope": "One selected local intervention conditional on common RC history, not a general repair or hit-rate test."
+  },
+  "conclusion": "仅撤回13.84秒这一帧的细化，不足以解除13.87秒的拒绝。不能据此证明该帧没有因果作用，也不排除更早的累积历史。",
+  "qualification": "Single local diagnostic intervention, no new candidate, closed-loop/hit-rate or hardware qualification. Complete prior state/P and sensor feature equal; private addition has exact preceding history but no separate pre-correct snapshot."
+}

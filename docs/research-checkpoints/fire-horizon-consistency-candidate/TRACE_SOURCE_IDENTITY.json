@@ -1,0 +1,5 @@
+{
+  "original_fire_source_sha256": "503e3539b08a07835dd9d41294e9ff760a8717bdd411deac38a19a8af5b89265",
+  "instrumented_source_sha256": "6a7b659dc071de71b8d923e58d4e576d043883ab2debc3a8478887616ddccc7f",
+  "scope": "Conditional logging only; all original non-macro control statements unchanged"
+}

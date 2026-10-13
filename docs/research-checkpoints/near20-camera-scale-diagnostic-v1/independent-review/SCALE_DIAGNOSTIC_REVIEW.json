@@ -1,0 +1,12 @@
+{
+ "status":"PASS_BOUNDED_DETECTOR_DIAGNOSTIC_ONLY",
+ "reviewed_at_utc":"2026-10-12T16:45:20Z",
+ "source_freeze":"18fccd08c48daaf0913baf38a5f0af27e7a21db4fe7e1920f12dede5fa0b568d",
+ "original_entries_hashed":31,
+ "hash_mismatches":0,
+ "four_transformed_images":"Independently rebuilt each exact fixed affine transformation and boundary-connected exact-black-to-gray mask in memory; every decoded pixel matched the saved diagnostic PNG; no images or original files modified.",
+ "native_boundary":"Reviewed patch inserts detector_only early return after detector and before pose estimator/tracker/control; saved four responses mark PnP and tracker false and each one inference.",
+ "results":"Shrinking synthetic20cm image raises confidence .041462 to .626124 or .686790; enlarging synthetic50cm lowers .771843 to .078078; gray-only .053403. All four NMS kept counts remain zero.",
+ "limits":["Synthetic scale/context/resampling diagnostic; not real hardware root cause","No claim of successful detection/PnP/tracking or improved hit rate","Model and original thresholds unchanged","No repeated inference or rendering by reviewer","Physical camera K must not be used to infer pose from transformed copies"],
+ "publication":"Only near20-camera-scale-publication-allowlist.json:29 original entries plus original SOURCE_FREEZE. Exclude detector_only executable and main_detector_only.o; retain their original hashes as external build metadata. Preserve any redaction mapping separately and do not claim redacted bytes match original freeze."
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+    "ticks": 2501,
+    "exit_code": 0,
+    "all21_fields_exact": true,
+    "differences": [],
+    "response_sha256": "8fee8b46a55ed377354bd4355c403c2121da51019e7f4ca4ac09500e2d75b379",
+    "trace_sha256": "e964fcd23a77c755079fa897945f8a6c64707e4f13266c4043c02881b594a964",
+    "elapsed_s": 22.388245066002128
+  },
+  {
+    "name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+    "ticks": 2501,
+    "exit_code": 0,
+    "all21_fields_exact": true,
+    "differences": [],
+    "response_sha256": "ae0fdbc3af82dd9cec32e65dc14709f55c6d6e230488280bd7d2321dd3b22212",
+    "trace_sha256": "fb3e95f92c96367358a5f452a88a9cf1a4ce46c9538a794c2b249a10c1c562d1",
+    "elapsed_s": 22.094019531999948
+  },
+  {
+    "name": "dynamic_stage1_06_combined_3.5m_s131071",
+    "ticks": 2501,
+    "exit_code": 0,
+    "all21_fields_exact": true,
+    "differences": [],
+    "response_sha256": "764ee4176a842ef88262f3c546cff101e98f7b0068f3c9dd52ae4190bda86ce2",
+    "trace_sha256": "3b0c39931ca5a0c6f9f52943c6a356f72a035d11416ef170cf19c8be686887a5",
+    "elapsed_s": 22.223444896997535
+  }
+]

@@ -3,6 +3,7 @@
 #include "kernel/detector.hpp"
 #include "kernel/pose_estimator.hpp"
 #include "kernel/tracker.hpp"
+#include "kernel/observation_events.hpp"
 #include "kernel/visualization.hpp"
 #include "module/tracker/model/virtual_rune.hpp"
 
@@ -109,7 +110,7 @@ class FrameDiagnosticRecorder {
         if (!metadata_) throw std::runtime_error { "Cannot open frame diagnostic CSV" };
         metadata_ << "seq,exposure_ns,reception_ns,publish_ns,processed_ns,raw2d,"
                      "accepted2d,accepted3d,reject_color,reject_genre,reject_margin,"
-                     "reject_clipped,trackable,image_queued,raw_boxes\n";
+                     "reject_clipped,trackable,image_queued,raw_boxes,observed_now\n";
         {
             std::ofstream latest { "/tmp/near_fast_frame_diag.latest" };
             latest << directory_.string() << '\n';
@@ -140,7 +141,7 @@ public:
     }
 
     auto record(const Image& image, const Armor2ds& armors,
-                const Tracker::FrameStats& stats, bool trackable) -> void {
+                const Tracker::FrameStats& stats, bool trackable, bool observed_now) -> void {
         if (done_) return;
         if (!active_) {
             std::error_code ec;
@@ -190,7 +191,7 @@ public:
                   << stats.rejected_color << ',' << stats.rejected_genre << ','
                   << stats.rejected_margin << ',' << stats.rejected_clipped << ','
                   << (trackable ? 1 : 0) << ',' << (queued ? 1 : 0) << ','
-                  << boxes << '\n';
+                  << boxes << ',' << (observed_now ? 1 : 0) << '\n';
         if (sequence_ % 80 == 0) metadata_.flush();
     }
 };
@@ -207,6 +208,7 @@ struct AutoAim::Impl {
 
     std::unique_ptr<Tracker> tracker;
     FrameDiagnosticRecorder frame_diagnostics;
+    ObservationOrder processed_frames;
 
     std::optional<VirtualRuneModel> virtual_rune;
 
@@ -290,10 +292,26 @@ struct AutoAim::Impl {
     auto process(const Image& image) -> void {
         using namespace rmcs_msgs;
 
+        // Also protect direct/replay callers that do not use the component mailbox.
+        if (!processed_frames.accept(image.timestamp(), Clock::now())) return;
+
+        const auto publish_result = [&](Trackable::Unique trackable, bool observed_now) {
+            std::lock_guard lock { self.command_mutex };
+            self.current_command = Command {
+                .exposure_timestamp = image.timestamp(),
+                .observed_now = observed_now,
+                .trackable = std::move(trackable),
+            };
+            self.unread_command.store(true, std::memory_order::release);
+        };
+
         node.spin_once();
 
         const auto& image_mat = image.mat();
-        if (image_mat.empty()) return;
+        if (image_mat.empty()) {
+            publish_result(nullptr, false);
+            return;
+        }
 
         const auto context = [&] {
             std::lock_guard lock { self.context_mutex };
@@ -570,13 +588,9 @@ struct AutoAim::Impl {
                 Canvas::Text { context.track_rune ? "RUNE" : "ARMOR", { 10, 700 }, kWhite },
             });
 
-        frame_diagnostics.record(image, armor2ds, tracker->frame_stats(), bool(trackable));
-
-        if (trackable) {
-            std::lock_guard lock { self.command_mutex };
-            self.current_command.trackable = std::move(trackable);
-            self.unread_command.store(true, std::memory_order::release);
-        }
+        const auto observed_now = tracker->observed_selected_target();
+        frame_diagnostics.record(image, armor2ds, tracker->frame_stats(), bool(trackable), observed_now);
+        publish_result(observed_now ? std::move(trackable) : nullptr, observed_now);
     }
 };
 

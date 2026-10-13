@@ -1,0 +1,9 @@
+{
+  "scope": "Before any H1 candidate fixture execution; original fixed formula only, no tuning",
+  "files": {
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/analyze_fixtures.py": "221b69d21ad1c06942d23cb1ece1a292af92b6ea1f8c4a85e00fde12b39934f7",
+    "@WORKSPACE/autoaim-horizontal-init-candidate-v1/geometry.py": "4f15d6fd1e0608ec746599cf501ac1a32c4b6dfb4b3556df37d17927632c8dfc",
+    "@WORKSPACE/independent-aim-review/motion_noise_review.cpp": "51b6e60b2c70269361b0d5fdccbceca2f9775ceda83913fecd1cb18ca66e1d07",
+    "@WORKSPACE/association-shadow-audit/motion_shadow.cpp": "2350deb141f011c73cda3c55e3eede3858a54354519532e98e82b80c3f867351"
+  }
+}

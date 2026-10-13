@@ -1,0 +1,23 @@
+test_changed_raw_firstdeath (__main__.Integrity.test_changed_raw_firstdeath) ... ok
+test_counter_mismatch (__main__.Integrity.test_counter_mismatch) ... ok
+test_declared_absent_and_late_death_are_censored (__main__.Integrity.test_declared_absent_and_late_death_are_censored) ... ok
+test_declared_zero_shot_rate_is_null (__main__.Integrity.test_declared_zero_shot_rate_is_null) ... ok
+test_duplicate_terminal_rejected (__main__.Integrity.test_duplicate_terminal_rejected) ... ok
+test_elapsed_absolute_confusion (__main__.Integrity.test_elapsed_absolute_confusion) ... ok
+test_failure_file_takes_priority (__main__.Integrity.test_failure_file_takes_priority) ... ok
+test_fake_censor (__main__.Integrity.test_fake_censor) ... ok
+test_incomplete_frames_audit (__main__.Integrity.test_incomplete_frames_audit) ... ok
+test_missing_terminal_rejected (__main__.Integrity.test_missing_terminal_rejected) ... ok
+test_raw_actor_mutation (__main__.Integrity.test_raw_actor_mutation) ... ok
+test_saved_case_passes (__main__.Integrity.test_saved_case_passes) ... ok
+test_tracking_fraction_mismatch (__main__.Integrity.test_tracking_fraction_mismatch) ... ok
+test_two_original_cases_and_exact_t2_columns (__main__.Integrity.test_two_original_cases_and_exact_t2_columns) ... ok
+test_wrong_assets (__main__.Integrity.test_wrong_assets) ... ok
+test_wrong_lock (__main__.Integrity.test_wrong_lock) ... ok
+test_wrong_role (__main__.Integrity.test_wrong_role) ... ok
+test_zero_shot_not_one (__main__.Integrity.test_zero_shot_not_one) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.646s
+
+OK

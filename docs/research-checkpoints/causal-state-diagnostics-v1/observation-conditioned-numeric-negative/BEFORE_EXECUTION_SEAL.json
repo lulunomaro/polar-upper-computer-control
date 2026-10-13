@@ -1,0 +1,11 @@
+{
+  "status": "Prepared only, waiting independent prerequisite review",
+  "files": {
+    "autoaim-observation-conditioned-numeric-v1/run_numeric.py": "bbdad033c01b95e2af1696fe811aeb141386d46e189202764ee51c04e74e42ee",
+    "autoaim-observation-conditioned-numeric-v1/STAGE_BOUNDARY.md": "efd8c4d3d16ab8fd103a07e766d7277af2e19d9021328cc37b811b58ce37ce96",
+    "autoaim-observation-conditioned-visibility-v1/SOURCE_FREEZE.json": "38c85e9c6a2a75b28298f2b7df8d5f1d928a018bb21a259baaa3cf311db7074b",
+    "autoaim-observation-conditioned-visibility-v1/BUILD_MANIFEST.json": "cb581e21b1fb726f077bc54b18aec0792c7a052adb6574806c0031b848f4d68a",
+    "autoaim-adjacent-visibility-recovery-v1/compare_trace.py": "cc293ec36f270e4af80dc14d67496768769b7ccaff7a52c4e6f87f36a94e366e",
+    "autoaim-angular-continuous-q-candidate-v1/INPUTS.json": "b4997e1848a9320bb0b0d3d093bb716dfd5866df5a7bcca0cc2891e3752b53c1"
+  }
+}

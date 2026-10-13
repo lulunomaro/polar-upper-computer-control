@@ -1,0 +1,72 @@
+{
+  "status": "PASS_7_FIXED_STREAM_ISOLATION",
+  "streams": [
+    {
+      "stream": "development03",
+      "requests": 2501,
+      "native_fields": 21,
+      "original_bytes_exact": true,
+      "snapshots": 605,
+      "full_sha256": "496a62ecc6f5f19a08b7e6d74d36b82d49183ba791686fe8bfac6f05c8cd3d45",
+      "causal_sha256": "656ea9749de4a025328e5b1feabdefd924d0c91290a57e657151be7fd6fa8b66"
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "requests": 2501,
+      "native_fields": 21,
+      "original_bytes_exact": true,
+      "snapshots": 682,
+      "full_sha256": "443604f2f974d49c77395a6c8c62a3d4f5593e78b2806927c66ead3407ceb35f",
+      "causal_sha256": "b1582381e17aca515e12857e2ae13f1bd9e1b6ca25a66b4b0135f62ae096fbf2"
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "requests": 2501,
+      "native_fields": 21,
+      "original_bytes_exact": true,
+      "snapshots": 570,
+      "full_sha256": "26946e4fcff027b01e43a22b553851d4d0d71d197d4c7e556fcc9fe6f429c51f",
+      "causal_sha256": "efd8c77c4ac7804442f540e90f1e90bb08b476a8a42bbf7a2767cd91e6d8a231"
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "requests": 2501,
+      "native_fields": 21,
+      "original_bytes_exact": true,
+      "snapshots": 653,
+      "full_sha256": "f13ec1fdea4dc8976403278ce60be06c98f5a9874b4a8c3f23e4e5aa10e05c7e",
+      "causal_sha256": "943938764eefe83002ee92af07e952aaf49f0ad24f730bdccd0f326e2aa50a4d"
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "requests": 2501,
+      "native_fields": 21,
+      "original_bytes_exact": true,
+      "snapshots": 557,
+      "full_sha256": "9cf54c1b3f863ad3b4f9875b3a9ee488dfaa7a50493c9db8c140ca2877a1e643",
+      "causal_sha256": "86ebc3a5698f592bd72e6d786552931f20557ae3bea2befe68661002de71fa98"
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "requests": 2501,
+      "native_fields": 21,
+      "original_bytes_exact": true,
+      "snapshots": 617,
+      "full_sha256": "3500960018779495ab8da06c1f63e4eb37bda798cd5f05407ae1e8ee4c2739b9",
+      "causal_sha256": "e7b4544e462cebd9ec88a050a4579a6a53e4c89881ce2070eb165588380ea422"
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "requests": 2501,
+      "native_fields": 21,
+      "original_bytes_exact": true,
+      "snapshots": 564,
+      "full_sha256": "e9ef38d5daa9a012fb363c43935f7c015119d932441c521cc6f0bd412a9daa31",
+      "causal_sha256": "753833382cb48121d23e6dcf4c0ea1fc59d46ac2351b65b630a9a6f2c621104d"
+    }
+  ],
+  "limits": [
+    "Pure recorded-measurement numerical equality, no detector or renderer run",
+    "Candidate performance remains separate"
+  ]
+}

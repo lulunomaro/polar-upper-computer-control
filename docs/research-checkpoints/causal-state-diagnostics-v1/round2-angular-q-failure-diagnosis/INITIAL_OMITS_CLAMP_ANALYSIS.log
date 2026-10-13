@@ -1,0 +1,57 @@
+{
+  "status": "QUALIFIED_FIXED_TRACE_FAILURE_DIAGNOSIS_NO_NEW_REPAIR",
+  "first_continuous_difference_s": 0.06,
+  "first_anchor_only_difference_s": 1.03,
+  "first_candidate_pool_count_difference_s": 1.2,
+  "first_actual_assigned_model_bar_set_difference_s": 2.48,
+  "first_candidate_basis_rebuild_s": 3.0,
+  "max_selected_gain_update_sum_error": 10.608896404238239,
+  "max_algebraic_difference_split_error": 3.552713678800501e-15,
+  "focused_controls_s": [
+    0.06,
+    1.03,
+    1.2,
+    2.31,
+    2.34,
+    2.37,
+    2.42,
+    2.45,
+    2.48,
+    2.59,
+    2.92,
+    3.0
+  ],
+  "key_causal_limits": [
+    "Temporal order is identified, not a complete controlled intervention proving which model component is necessary/sufficient.",
+    "Changing Q increases gain on innovations that can already have the wrong physical sign; it does not identify/reject a phase-ambiguous measurement.",
+    "Trial indices and model bar ids are not physical GT plate labels. No GT enters actor."
+  ],
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-ekf-angular-observability-v1/replay/events.jsonl": "1e94bb3498baf4a3a37d473c568cf82ff50b9e304d558fcb4e49f2a299f4b7ff",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/replay/events.jsonl": "f14ad2b4cb2ed689ff1c5255fe5308f0a3d85de632b6863764bd16b00ed360e1",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/RESULT.json": "0a964d65993e559fb8e7b5a511fbe8542f1cb22d1fe910d7bf6799f72bf7860d",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/analyze_failure.py": "9ecb7db4d997c25ca0d4aedd95217ed79b836713d7561f64b0df6a5c1f58a95e"
+  }
+}
+CONTROL 2.34 truth -1.869737473081777 observed_armors 2
+t2 commit 3.7593193704002412 5.882145487174789 consistent False
+bar 4 dt 0.0375 Pww 0.9626812636066544 K [-0.006192986396123482, 0.0044569047542614496, 0.017900656784470143, 0.0040251863630904475] innovation [211.29010009765625, -8.533447265625, 215.339111328125, -10.150634765625] contribution 2.4673038502935087 NIS 277.4484213527009
+bar 5 dt 0.0375 Pww 0.9262916331342342 K [-0.028026748168189633, -0.0030189127388252825, -0.020541454522518002, -0.0024146835956117777] innovation [6.7708740234375, -4.03875732421875, 8.67181396484375, -4.6494140625] contribution -0.34447773351896077 NIS 1.702194402945507
+candidate commit 3.074092218346216 9.001721304038755 consistent False
+bar 4 dt 0.0375 Pww 1.8174224108816526 K [-0.004250054305409409, 0.01084928383798609, 0.03554527433111642, 0.01202820389101862] innovation [212.4896240234375, -8.21710205078125, 217.4815673828125, -9.95428466796875] contribution 6.618467695097422 NIS 252.13533071968683
+bar 5 dt 0.0375 Pww 1.5868069780705871 K [-0.0291959054150161, -0.004557754498795176, -0.023259085631797877, -0.003934217194402359] innovation [13.06378173828125, -2.351806640625, 14.2562255859375, -2.9073486328125] contribution -0.6908386094048841 NIS 1.6131633769819078
+split [{'model_lightbar': 4, 'delta_omega_correction_candidate_minus_t2_rad_s': 4.151163844803913, 'gain_difference_times_baseline_innovation_rad_s': 4.074313840387633, 'candidate_gain_times_innovation_difference_rad_s': 0.07685000441627968, 'qualifier': 'Exact algebra on matching model-bar/update order; not an intervention separating gain from prior-state changes; full pixel correspondence strongest for a single complete observed armor'}, {'model_lightbar': 5, 'delta_omega_correction_candidate_minus_t2_rad_s': -0.3463608758859233, 'gain_difference_times_baseline_innovation_rad_s': -0.018203058525047815, 'candidate_gain_times_innovation_difference_rad_s': -0.32815781736087546, 'qualifier': 'Exact algebra on matching model-bar/update order; not an intervention separating gain from prior-state changes; full pixel correspondence strongest for a single complete observed armor'}]
+CONTROL 2.48 truth -4.535743420991398 observed_armors 1
+t2 commit 3.702568898163915 2.0751750534557183 consistent True
+bar 4 dt 0.025 Pww 0.9906310128688072 K [0.007697734870381865, -0.0051220499643538945, 0.009760027760888131, -0.00720882195066223] innovation [-16.29583740234375, 2.95416259765625, -18.19805908203125, 2.49310302734375] contribution -0.33615830190580076 NIS 2.743060844969999
+bar 5 dt 0.025 Pww 0.9488242112983456 K [-0.02353412726768024, -0.004552327867410562, -0.02193698746976415, -0.006350531234626998] innovation [27.8551025390625, 5.455078125, 26.51971435546875, 4.58135986328125] contribution -1.2912355428023958 NIS 16.67030097074609
+candidate commit 4.613378382324635 10.979501024449426 consistent True
+bar 2 dt 0.025 Pww 0.9935964173151703 K [0.011967050967464553, 0.013311136088360534, 0.01820716830014822, 0.01531805024728944] innovation [202.00543212890625, -0.0458984375, 209.23040771484375, -1.65814208984375] contribution 6.200892084566936 NIS 244.463205237991
+bar 3 dt 0.025 Pww 0.8092996000038597 K [0.004933508584494477, -0.0017323444731747767, 0.010766121912566508, -0.0030619584394174807] innovation [8.40283203125, 1.21319580078125, 11.5677490234375, -0.4366455078125] contribution 0.16523055755785532 NIS 1.8227550929959258
+split []
+CONTROL 3.0 truth -9.390086132544178 observed_armors 1
+t2 commit 3.2438743697868198 1.085731646991552 consistent True
+bar 2 dt 0.0875 Pww 0.7420857553021543 K [-0.0009519873340719451, -0.00628908378917639, 0.004935529076699009, -0.008744681021286772] innovation [-111.2999267578125, 3.490966796875, -121.18206787109375, 2.23797607421875] contribution -0.5336668685888175 NIS 19.829662420051783
+bar 3 dt 0.0875 Pww 0.7202817826354961 K [-0.02577904582520062, -0.007271178886919548, -0.021906488414166227, -0.009562360817802956] innovation [34.02178955078125, 11.8116455078125, 25.347412109375, 11.11328125] contribution -1.6244758542064504 NIS 18.082175001993587
+candidate commit -0.306296643785585 0 consistent False
+split []

@@ -1,0 +1,23 @@
+{
+  "status": "PASS_ISOLATION7_FIXED_INPUT_NATIVE21_AND_INDEPENDENT_FULL_STATE_P",
+  "files": {
+    "ALL_ISOLATION_GATE.json": "c3bdca742abb9dd6a5f98f1deef5f1dbd3306499061b8611f4006309bb10b2fd",
+    "MECHANISM_RESULT.json": "78662cb1610487b1d005d4361b3c0f275f29c6dcf454900ad0fceffb5336e3db",
+    "BEFORE_EXECUTION_SEAL.json": "d16eb705d067d8aa3642b6626e50fde8a5fa4771156e150f391c0bf6513a910d",
+    "EVALUATION_BEFORE_CANDIDATE_SEAL.json": "63e5902f09bf29f97fa8c1bef2bf4f94d5abe1459feb09b564ccc729434e7917",
+    "runs/dynamic_stage1_01_constant_3.5m_s131071__old/isolation/RESULT.json": "37f0066daa81b81df61735dd5caeb4f84469cafe94da8e22c2f637bdca8d1b34",
+    "runs/dynamic_stage1_01_constant_3.5m_s131071__combined/isolation/RESULT.json": "9fc76ba83942f9f29073e91b9f2c04f419af0791ccc46b669e80967bf3861720",
+    "runs/development03/isolation/RESULT.json": "87ad807fece662c1ab8a44d8086b7f983511f302227aa4c2bf54d4e402179b8a",
+    "runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/isolation/RESULT.json": "cb604558094c9758728c8d8995c9f0c9bfdb5fac24badbaaecbc63538f5e023c",
+    "runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/isolation/RESULT.json": "284f084dad266d7c85103d1a2bc782d081f42198bdfe84a52f78805801ff124a",
+    "runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/isolation/RESULT.json": "c209b6ca0e4f80f32f624b6d7f544374e5f44be23334028d268b9b9da24be316",
+    "runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/isolation/RESULT.json": "fe19f68a47801407310e3fc398dc9c810fac55072ddd4cfaf2c8e459818d2424",
+    "runs/dynamic_stage1_01_constant_3.5m_s131071__old/baseline/RESULT.json": "2c18edcb332dc336bd7015a91bcfea0a77eff5a19ddc77eb1e625015a3621942",
+    "runs/dynamic_stage1_01_constant_3.5m_s131071__combined/baseline/RESULT.json": "191b52663d94162c61c0a44b9c1ba099fc9958bc1d1e1bacf1bf39a36770b6ae",
+    "runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/baseline/RESULT.json": "b177d1ff8e697e940c50b99e720bd89ca83c1a0ecf0a0e1826b2ad736913d00e",
+    "runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/baseline/RESULT.json": "17d3f89072d8932be7cfea554709d5d96329739c7256f2e326797e2ad76b6eb2",
+    "runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/baseline/RESULT.json": "ceaecf9822ca7feedb3953e46e307a45ac140425527bc61d71a4ed0f033722d8",
+    "runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/baseline/RESULT.json": "2b90cd6fc46732cfac36bd3bbe48109e66602c35b881e386dc9c2f06ad833133"
+  },
+  "scope": "No candidate performance conclusion; current candidate batch separate and not included"
+}

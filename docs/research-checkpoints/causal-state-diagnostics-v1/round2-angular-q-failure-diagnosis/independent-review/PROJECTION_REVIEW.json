@@ -1,0 +1,36 @@
+{
+  "status": "PASS_BOUNDED_ONE_FRAME_XML_CAMERA_GEOMETRY",
+  "exposure_ns": 2337500000,
+  "control_ns": 2340000000,
+  "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+  "camera_pose_from_original_own_frame_verified": true,
+  "K_D_match_captured_provenance": true,
+  "results": [
+    {
+      "plate": "front",
+      "nominal_landmark_coordinate_rms_px": 144.41158744401972,
+      "luminous_core_axial_extreme_rms_px": 145.3980512799619
+    },
+    {
+      "plate": "left",
+      "nominal_landmark_coordinate_rms_px": 1.920653749044883,
+      "luminous_core_axial_extreme_rms_px": 1.9450495733860234
+    },
+    {
+      "plate": "back",
+      "nominal_landmark_coordinate_rms_px": 61.124007348895965,
+      "luminous_core_axial_extreme_rms_px": 60.67199723845018
+    },
+    {
+      "plate": "right",
+      "nominal_landmark_coordinate_rms_px": 181.63550602633248,
+      "luminous_core_axial_extreme_rms_px": 183.51409678133282
+    }
+  ],
+  "best_nominal_rms_vs_author_difference_px": -7.448201622128892e-07,
+  "limits": [
+    "Nominal landmark RMS is not exact rendered capsule silhouette RMS; both are shown.",
+    "Single archived simulation exposure only; not real-camera calibration or global detector accuracy.",
+    "Physical identity is offline evaluation only; phase qualification is not waived."
+  ]
+}

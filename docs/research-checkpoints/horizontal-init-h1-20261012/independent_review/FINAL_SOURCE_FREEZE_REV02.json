@@ -1,0 +1,29 @@
+{
+  "status": "VERIFIED_H1_NEGATIVE_COMPLETE",
+  "author_source_freeze_sha256": "1cc507eb5d3ec460713e2fab73a39ca8f7230f19186bb8397c9b2ac9cb9ee605",
+  "files": {
+    "FIXTURE_REVIEW.json": "cb15b56e08229953b1bb446d56f2a999a8c6a3801e949477318db38b95b2784b",
+    "NUMERIC_GEOMETRY_REVIEW.json": "fca29ccfc80a03722a90f0d02c06717ead807a7240923a262dca5c760512aa3d",
+    "isolation-review.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review_fixtures.py": "d5ed948c956bfa7d66efd1f656eb3dc865dd449ed8a2a73d0d65341680b36b22",
+    "SOURCE_FOCUS_REVIEW.json": "459f0fa6653648342f631d3b1e45ea2b996c7e74e19bf0ee74088d30f3b0091b",
+    "ISOLATION_REVIEW.json": "3a98c7f23066dce5440733cf2a9471d1842b8112900d7fb84954616a4a1d6190",
+    "REVIEW_SCOPE.md": "4dfba27beffbffd0647b6a0192b9076ee954d3462905f5f08e775052ce23a3ca",
+    "AUTHOR_FINAL_HASH_REVIEW_REV02.json": "bf7b13b8239d64690b681eab930b6d90d569537cc03904e602f0e380d2ed2152",
+    "source-focus.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "SOURCE_FREEZE.json": "dfe25233534657e2ffbe134c4802c89e4a3343d2ba8a4e2042ab324b82faa0d7",
+    "numeric-geometry.log": "fca29ccfc80a03722a90f0d02c06717ead807a7240923a262dca5c760512aa3d",
+    "FINAL_REVIEW.md": "6fed6400a3e52300acf4a4e0c82acfb1a8268b1ed4a769467342cf3d062b498d",
+    "fixture-review.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "numeric-geometry.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "review_source_focus_initial.py": "548c2b17fd394c4d3d4c3bda5ed2dab52ad39f2f123d0ef59a8dcea7dfd3f062",
+    "source-focus.log": "459f0fa6653648342f631d3b1e45ea2b996c7e74e19bf0ee74088d30f3b0091b",
+    "isolation-review.log": "3a98c7f23066dce5440733cf2a9471d1842b8112900d7fb84954616a4a1d6190",
+    "review_source_focus.py": "088ff9f0fe474c51f28d8e4ee0dd670ab8ec39d7cc6f6b70528a3f1731df4879",
+    "AUTHOR_FINAL_HASH_REVIEW.json": "5e99ccbc1a2da73f0c98714329855a751e01412c4b37eee438dbb47cf0a12739",
+    "fixture-review.log": "cb15b56e08229953b1bb446d56f2a999a8c6a3801e949477318db38b95b2784b",
+    "review_numeric_geometry.py": "335253f9a2e4e320ea6142b6238642ee58ea0112eb9fb5f21ed529591eb74182",
+    "PRELIMINARY_SOURCE_FREEZE.json": "dbab8086b52d59db0188c446b72699b7495ee5dc1eba06585c6a0ab25b8bd479",
+    "review_isolation.py": "112e2c43473b6fba98b964602786ca3443949cb5a598882d06e4272df205b3d1"
+  }
+}

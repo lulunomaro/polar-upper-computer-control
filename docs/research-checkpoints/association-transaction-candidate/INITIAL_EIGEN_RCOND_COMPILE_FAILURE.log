@@ -1,0 +1,17 @@
+In file included from @WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/Core:355,
+                 from @WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/Cholesky:11,
+                 from @WORKSPACE@/association-transaction-candidate/source/module/tracker/association_transaction.hpp:3,
+                 from @WORKSPACE@/association-transaction-candidate/source/module/tracker/model/robot.cpp:2:
+In static member function ‘static bool Eigen::internal::all_unroller<Derived, UnrollCount, Rows>::run(const Derived&) [with Derived = Eigen::internal::evaluator<Eigen::CwiseBinaryOp<Eigen::numext::equal_to<double>, const Eigen::Matrix<double, 11, 1>, const Eigen::Matrix<double, 11, 1> > >; int UnrollCount = 11; int Rows = 11]’,
+    inlined from ‘bool Eigen::DenseBase<Derived>::all() const [with Derived = Eigen::CwiseBinaryOp<Eigen::numext::equal_to<double>, const Eigen::Matrix<double, 11, 1>, const Eigen::Matrix<double, 11, 1> >]’ at @WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/src/Core/BooleanRedux.h:88:139,
+    inlined from ‘bool Eigen::MatrixBase<Derived>::operator==(const Eigen::MatrixBase<OtherDerived>&) const [with OtherDerived = Eigen::Matrix<double, 11, 1>; Derived = Eigen::Matrix<double, 11, 1>]’ at @WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/src/Core/MatrixBase.h:291:35,
+    inlined from ‘typename Decomposition::RealScalar Eigen::internal::rcond_invmatrix_L1_norm_estimate(const Decomposition&) [with Decomposition = Eigen::LLT<Eigen::Matrix<double, 11, 11>, 1>]’ at @WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/src/Core/ConditionEstimator.h:99:45:
+@WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/src/Core/BooleanRedux.h:27:65: error: ‘old_sign_vector.Eigen::Matrix<double, 11, 1, 0, 11, 1>::<unnamed>.Eigen::PlainObjectBase<Eigen::Matrix<double, 11, 1, 0, 11, 1> >::m_storage.Eigen::DenseStorage<double, 11, 11, 1, 0>::m_data.Eigen::internal::plain_array<double, 11, 0, 0>::array[10]’ may be used uninitialized [-Werror=maybe-uninitialized]
+   27 |     return all_unroller<Derived, UnrollCount-1, Rows>::run(mat) && mat.coeff(row, col);
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+In file included from @WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/Core:347:
+@WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/src/Core/ConditionEstimator.h: In function ‘typename Decomposition::RealScalar Eigen::internal::rcond_invmatrix_L1_norm_estimate(const Decomposition&) [with Decomposition = Eigen::LLT<Eigen::Matrix<double, 11, 11>, 1>]’:
+@WORKSPACE@/autoaim-benchmark-repro/headless_rebuild/deps/usr/include/eigen3/Eigen/src/Core/ConditionEstimator.h:93:10: note: ‘old_sign_vector.Eigen::Matrix<double, 11, 1, 0, 11, 1>::<unnamed>.Eigen::PlainObjectBase<Eigen::Matrix<double, 11, 1, 0, 11, 1> >::m_storage.Eigen::DenseStorage<double, 11, 11, 1, 0>::m_data.Eigen::internal::plain_array<double, 11, 0, 0>::array[10]’ was declared here
+   93 |   Vector old_sign_vector;
+      |          ^~~~~~~~~~~~~~~
+cc1plus: all warnings being treated as errors

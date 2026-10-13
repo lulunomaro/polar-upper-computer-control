@@ -1,0 +1,143 @@
+{
+  "commit": "c1b989beff436a71d9839b0413fa7aaf5e4c513b",
+  "clock_scope": "Receipt/decoded-arrival monotonic, not sensor exposure or motor actuation timestamps",
+  "files": {
+    "motors_positive.csv": {
+      "bytes": 1276918,
+      "sha256": "7a2342678fc7d763f1ad39417c0ebdf4e1b6733030e0329c93f13cbb72dc6f2b",
+      "git_blob_sha1": "adc3d6afd3a341bff087bfbd69a88b705a2e086b"
+    },
+    "camera_observer.py": {
+      "bytes": 5460,
+      "sha256": "b14cba914e4ffbcf43301b693b7856b20ab7c8feaa78dc192346c552981ff6f9",
+      "git_blob_sha1": "c39909cc93a77460ed828f4e9f8b229ad434c373"
+    },
+    "image_fit_positive.json": {
+      "bytes": 956,
+      "sha256": "3ac9b822e9fb8e7c2317f5b84c99c546ac055c2d38b39118a8f33a840c10ba3a",
+      "git_blob_sha1": "570f5cfb9fc56c794de3f51909e1b247a8f0c354"
+    },
+    "follow_logger.py": {
+      "bytes": 3176,
+      "sha256": "2751f782ca1b23ce14a24a5e63fd34320e8f4652ba1135cbfa61eeccbe8e55b7",
+      "git_blob_sha1": "54ed74282318e14ddc4cf62b2e175ab712c443a3"
+    },
+    "camera_positive.csv": {
+      "bytes": 59269,
+      "sha256": "c5526b0a4cddbd734f279363218ceef18ce73b62ed8ce81c721d9d903881db8e",
+      "git_blob_sha1": "e735e10d8dadcaff9b6869726416fd9ee6de4803"
+    },
+    "probe_positive.json": {
+      "bytes": 1203,
+      "sha256": "ce656fe7c072fac1fcc464e689698c85ad6ce1763342406b0b7695254601a587",
+      "git_blob_sha1": "e4a5923cd279a162a8298656720054ec23d88653"
+    },
+    "image_fit_negative.json": {
+      "bytes": 666,
+      "sha256": "add3913e46ef3fa4eb523bad93c49e4afe9ed87b687b8356beedb7ad67023155",
+      "git_blob_sha1": "2700c56ff39fb8e78689fc5feece54a06cda9824"
+    },
+    "camera_negative.csv": {
+      "bytes": 74346,
+      "sha256": "9171d4353ab2fa9bc73bb29f5437523fff0fade931902f32ad94356436cf70fb",
+      "git_blob_sha1": "5347a48518a77efda6ac5cf29792f518ad04716e"
+    }
+  },
+  "camera": {
+    "positive": {
+      "rows": 917,
+      "span_s": 44.95684304399947,
+      "average_arrivals_per_s": 20.375096158409225,
+      "interval_median_s": 0.03715333150012157,
+      "interval_p95_s": 0.0702117979999457,
+      "max_gap_s": 0.07406434099902981,
+      "valid": 58,
+      "reference_generations": 10
+    },
+    "negative": {
+      "rows": 917,
+      "span_s": 44.96402875700005,
+      "average_arrivals_per_s": 20.371840009051592,
+      "interval_median_s": 0.037305852000827144,
+      "interval_p95_s": 0.06973643099991023,
+      "max_gap_s": 0.07337879700025951,
+      "valid": 600,
+      "reference_generations": 4
+    }
+  },
+  "motor": {
+    "yaw": {
+      "rows": 1501,
+      "span_s": 6.000032504000046,
+      "average_arrivals_per_s": 249.99864567400158,
+      "interval_median_s": 0.003994925500592217,
+      "interval_p95_s": 0.0043549459987843875,
+      "max_gap_s": 0.007660949000637629,
+      "recorded_goal_deg": 10,
+      "independent_final_deg": 8.876950977455452,
+      "independent_max_deg": 8.876950977455452,
+      "source_final_deg": 8.876950977455452,
+      "source_endpoint_error_deg": 1.1230490225445475,
+      "online": 1501,
+      "max_logged_velocity_rad_s": 0.3141592741012573,
+      "all_capture_timing": {
+        "rows": 4313,
+        "span_s": 20.138909330999013,
+        "average_arrivals_per_s": 214.1128861115985,
+        "interval_median_s": 0.003990897999756271,
+        "interval_p95_s": 0.004359704000307829,
+        "max_gap_s": 1.4701082409992523
+      },
+      "large_gaps": [
+        {
+          "from_s": 12651.08167863,
+          "to_s": 12652.548866608
+        },
+        {
+          "from_s": 12659.981744322,
+          "to_s": 12661.451852563
+        }
+      ]
+    },
+    "pitch": {
+      "rows": 1501,
+      "span_s": 5.999129597999854,
+      "average_arrivals_per_s": 250.03627201187803,
+      "interval_median_s": 0.003991952500655316,
+      "interval_p95_s": 0.004362321000371594,
+      "max_gap_s": 0.0068939489992772,
+      "recorded_goal_deg": 10,
+      "independent_final_deg": 9.228514474414348,
+      "independent_max_deg": 9.228514474414348,
+      "source_final_deg": 9.228514474414348,
+      "source_endpoint_error_deg": 0.7714855255856516,
+      "online": 1501,
+      "max_logged_velocity_rad_s": 0.5235987901687622,
+      "all_capture_timing": {
+        "rows": 4313,
+        "span_s": 20.138909330999013,
+        "average_arrivals_per_s": 214.1128861115985,
+        "interval_median_s": 0.003990897999756271,
+        "interval_p95_s": 0.004359704000307829,
+        "max_gap_s": 1.4701082409992523
+      },
+      "large_gaps": [
+        {
+          "from_s": 12651.08167863,
+          "to_s": 12652.548866608
+        },
+        {
+          "from_s": 12659.981744322,
+          "to_s": 12661.451852563
+        }
+      ]
+    }
+  },
+  "limits": [
+    "This is a bounded isolated camera-gimbal motor probe, not a calibrated sentry dynamic transfer model.",
+    "Motor endpoint error and receipt rate are directly recomputed, no latency/exposure fit is accepted.",
+    "Both camera/image-encoder fit reports reject calibration; apparent 0.11s is not a validated delay.",
+    "22.41MB follow CSV inaccessible through raw fetch and blob transport; metadata only, not analyzed.",
+    "No hardware operation, algorithm replay, detector inference or scene parameter change."
+  ]
+}

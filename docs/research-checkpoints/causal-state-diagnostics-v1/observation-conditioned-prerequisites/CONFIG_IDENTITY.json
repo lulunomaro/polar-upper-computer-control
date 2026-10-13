@@ -1,0 +1,14 @@
+{
+  "configuration_path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml",
+  "configuration_sha256": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+  "actually_parsed_min_confidence": 0.5,
+  "actually_parsed_NMS_score_threshold": 0.7,
+  "detector_float32_score_threshold_as_double": 0.699999988079071,
+  "source_files": {
+    "autoaim-observation-conditioned-visibility-v1/test_visibility.cpp": "5bdecf84ad66c1ba0a0684732fe284d98754f576630e717f519cdc9bff387e06",
+    "autoaim-observation-conditioned-visibility-v1/source/module/tracker/observation_visibility.hpp": "195a0446c785756886cbef6191f6cb64ea764be7743971775fa82c961ad50eb7",
+    "autoaim-observation-conditioned-visibility-v1/source/module/tracker/frozen_observation_config.hpp": "327219d88c0ce9ed8dbc2a13c43915e231ff8d46ab2650346d45a8e097affaf2",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d"
+  },
+  "scope": "Only this frozen detector pipeline; no claim of generic deployment"
+}

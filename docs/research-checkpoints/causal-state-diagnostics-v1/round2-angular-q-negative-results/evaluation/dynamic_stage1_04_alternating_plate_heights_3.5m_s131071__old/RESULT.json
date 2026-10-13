@@ -1,0 +1,305 @@
+{
+  "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+  "input_scope": "round2_unfitted_regression_control_not_globally_unseen",
+  "native_comparison": [
+    {
+      "a": "t2",
+      "b": "t3b",
+      "total_requests": 2501,
+      "different_response_count": 864,
+      "differing_leaf_fields": {
+        "direction": 2592,
+        "robot_center": 2592
+      },
+      "maximum_absolute_float_difference_by_field": {
+        "direction": 0.038957842368297885,
+        "robot_center": 0.0039056991292196475
+      },
+      "shoot_intent_transitions": {
+        "0->0": 2318,
+        "1->1": 183
+      },
+      "tracking_transitions": {
+        "0->0": 92,
+        "1->1": 2409
+      }
+    },
+    {
+      "a": "t2",
+      "b": "candidate",
+      "total_requests": 2501,
+      "different_response_count": 2367,
+      "differing_leaf_fields": {
+        "direction": 7101,
+        "robot_center": 7101,
+        "should_shoot": 3
+      },
+      "maximum_absolute_float_difference_by_field": {
+        "direction": 0.07814425688319813,
+        "robot_center": 0.010180659506675432
+      },
+      "shoot_intent_transitions": {
+        "0->0": 2315,
+        "1->1": 183,
+        "0->1": 3
+      },
+      "tracking_transitions": {
+        "0->0": 92,
+        "1->1": 2409
+      }
+    },
+    {
+      "a": "t3b",
+      "b": "candidate",
+      "total_requests": 2501,
+      "different_response_count": 2367,
+      "differing_leaf_fields": {
+        "direction": 7101,
+        "robot_center": 7101,
+        "should_shoot": 3
+      },
+      "maximum_absolute_float_difference_by_field": {
+        "direction": 0.11639431851163581,
+        "robot_center": 0.010180659506675432
+      },
+      "shoot_intent_transitions": {
+        "0->0": 2315,
+        "1->1": 183,
+        "0->1": 3
+      },
+      "tracking_transitions": {
+        "0->0": 92,
+        "1->1": 2409
+      }
+    }
+  ],
+  "exposure": {
+    "t2": {
+      "all_update_omega_error_rad_s": {
+        "n": 618,
+        "min": -6.800314742939553,
+        "median": -0.012646398154117389,
+        "p95_abs": 0.29951091441777766,
+        "max_abs": 6.800314742939553,
+        "rmse": 0.5174898544460446
+      },
+      "own_commit_omega_error_rad_s": {
+        "n": 617,
+        "min": -6.800314742939553,
+        "median": -0.012640545910856282,
+        "p95_abs": 0.2977126370148291,
+        "max_abs": 6.800314742939553,
+        "rmse": 0.45193507149475165
+      },
+      "common_t2_candidate_commit_omega_error_rad_s": {
+        "n": 617,
+        "min": -6.800314742939553,
+        "median": -0.012640545910856282,
+        "p95_abs": 0.2977126370148291,
+        "max_abs": 6.800314742939553,
+        "rmse": 0.45193507149475165
+      },
+      "all_update_fixed_gauge_phase_error_rad": {
+        "n": 618,
+        "min": -0.3671313610720741,
+        "median": 0.005243193750082753,
+        "p95_abs": 0.04838943866405998,
+        "max_abs": 0.3671313610720741,
+        "rmse": 0.03363210744108673
+      },
+      "missing_t2_committed_exposures": [],
+      "extra_committed_exposures": [],
+      "accepted_initializations": 1,
+      "distinct_committed_generation_tokens": 1,
+      "failed_commits": 0,
+      "unmapped_generation_count": 0
+    },
+    "t3b": {
+      "all_update_omega_error_rad_s": {
+        "n": 618,
+        "min": -6.800314742939553,
+        "median": -0.012646398154117389,
+        "p95_abs": 0.29951091441777766,
+        "max_abs": 6.800314742939553,
+        "rmse": 0.5174898544460446
+      },
+      "own_commit_omega_error_rad_s": {
+        "n": 617,
+        "min": -6.800314742939553,
+        "median": -0.012640545910856282,
+        "p95_abs": 0.2977126370148291,
+        "max_abs": 6.800314742939553,
+        "rmse": 0.45193507149475165
+      },
+      "common_t2_candidate_commit_omega_error_rad_s": {
+        "n": 617,
+        "min": -6.800314742939553,
+        "median": -0.012640545910856282,
+        "p95_abs": 0.2977126370148291,
+        "max_abs": 6.800314742939553,
+        "rmse": 0.45193507149475165
+      },
+      "all_update_fixed_gauge_phase_error_rad": {
+        "n": 618,
+        "min": -0.3671313610720741,
+        "median": 0.005243193750082753,
+        "p95_abs": 0.04838943866405998,
+        "max_abs": 0.3671313610720741,
+        "rmse": 0.03363210744108673
+      },
+      "missing_t2_committed_exposures": [],
+      "extra_committed_exposures": [],
+      "accepted_initializations": 1,
+      "distinct_committed_generation_tokens": 1,
+      "failed_commits": 0,
+      "unmapped_generation_count": 0
+    },
+    "candidate": {
+      "all_update_omega_error_rad_s": {
+        "n": 618,
+        "min": -6.801147269655132,
+        "median": -0.026561744592402903,
+        "p95_abs": 0.34712850150049945,
+        "max_abs": 6.801147269655132,
+        "rmse": 0.5243554664688472
+      },
+      "own_commit_omega_error_rad_s": {
+        "n": 617,
+        "min": -6.801147269655132,
+        "median": -0.026546150774252375,
+        "p95_abs": 0.34100537239509787,
+        "max_abs": 6.801147269655132,
+        "rmse": 0.45979322270806877
+      },
+      "common_t2_candidate_commit_omega_error_rad_s": {
+        "n": 617,
+        "min": -6.801147269655132,
+        "median": -0.026546150774252375,
+        "p95_abs": 0.34100537239509787,
+        "max_abs": 6.801147269655132,
+        "rmse": 0.45979322270806877
+      },
+      "all_update_fixed_gauge_phase_error_rad": {
+        "n": 618,
+        "min": -0.3671587331916548,
+        "median": 0.004517971235728169,
+        "p95_abs": 0.05095713391551726,
+        "max_abs": 0.3671587331916548,
+        "rmse": 0.034273658830049576
+      },
+      "missing_t2_committed_exposures": [],
+      "extra_committed_exposures": [],
+      "accepted_initializations": 1,
+      "distinct_committed_generation_tokens": 1,
+      "failed_commits": 0,
+      "unmapped_generation_count": 0
+    }
+  },
+  "fixed_t2_horizon_forecast": {
+    "t2": {
+      "baseline_horizon_rows": 2367,
+      "missing_baseline_horizon_controls": [],
+      "unmapped_phase_controls": [],
+      "rotation_increment_error_rad": {
+        "n": 2367,
+        "min": -0.11381256666253137,
+        "median": 0.005055324583353782,
+        "p95_abs": 0.05796015825494383,
+        "max_abs": 0.21870300309966817,
+        "rmse": 0.030408119017189948
+      },
+      "rotation_increment_wrapped_error_rad": {
+        "n": 2367,
+        "min": -0.11381256666253137,
+        "median": 0.005055324583353782,
+        "p95_abs": 0.05796015825494383,
+        "max_abs": 0.21870300309966817,
+        "rmse": 0.030408119017189948
+      },
+      "fixed_gauge_phase_error_rad": {
+        "n": 2367,
+        "min": -0.20703080865700763,
+        "median": 0.014774739202806586,
+        "p95_abs": 0.08922778826386057,
+        "max_abs": 0.3183671494253124,
+        "rmse": 0.04870435171242631
+      },
+      "physical_absolute_phase_error": "UNAVAILABLE_NOT_SUBSTITUTED_BY_FIXED_GAUGE"
+    },
+    "t3b": {
+      "baseline_horizon_rows": 2367,
+      "missing_baseline_horizon_controls": [],
+      "unmapped_phase_controls": [],
+      "rotation_increment_error_rad": {
+        "n": 2367,
+        "min": -0.11381256666253137,
+        "median": 0.005055324583353782,
+        "p95_abs": 0.05796015825494383,
+        "max_abs": 0.21870300309966817,
+        "rmse": 0.030408119017189948
+      },
+      "rotation_increment_wrapped_error_rad": {
+        "n": 2367,
+        "min": -0.11381256666253137,
+        "median": 0.005055324583353782,
+        "p95_abs": 0.05796015825494383,
+        "max_abs": 0.21870300309966817,
+        "rmse": 0.030408119017189948
+      },
+      "fixed_gauge_phase_error_rad": {
+        "n": 2367,
+        "min": -0.20703080865700763,
+        "median": 0.014774739202806586,
+        "p95_abs": 0.08922778826386057,
+        "max_abs": 0.3183671494253124,
+        "rmse": 0.04870435171242631
+      },
+      "physical_absolute_phase_error": "UNAVAILABLE_NOT_SUBSTITUTED_BY_FIXED_GAUGE"
+    },
+    "candidate": {
+      "baseline_horizon_rows": 2367,
+      "missing_baseline_horizon_controls": [],
+      "unmapped_phase_controls": [],
+      "rotation_increment_error_rad": {
+        "n": 2367,
+        "min": -0.12467852875791419,
+        "median": 0.004647424970396941,
+        "p95_abs": 0.06744146381457616,
+        "max_abs": 0.21110444418002539,
+        "rmse": 0.03477287592269476
+      },
+      "rotation_increment_wrapped_error_rad": {
+        "n": 2367,
+        "min": -0.12467852875791419,
+        "median": 0.004647424970396941,
+        "p95_abs": 0.06744146381457616,
+        "max_abs": 0.21110444418002539,
+        "rmse": 0.03477287592269476
+      },
+      "fixed_gauge_phase_error_rad": {
+        "n": 2367,
+        "min": -0.21090831668974896,
+        "median": 0.014918416257465594,
+        "p95_abs": 0.10314297457473742,
+        "max_abs": 0.3085861771624794,
+        "rmse": 0.05372913566517751
+      },
+      "physical_absolute_phase_error": "UNAVAILABLE_NOT_SUBSTITUTED_BY_FIXED_GAUGE"
+    }
+  },
+  "original_shots_retained": 54,
+  "original_shots_missing_baseline_forecast": 0,
+  "original_shots_sha256": "7e8f784de78ff7de9c767a2b70fb2517a62db303ecf08c39c82e185250538b70",
+  "gate": {
+    "rate_rmse_required_improve_on_dev_otherwise_no_regression": false,
+    "fixed_gauge_auxiliary_phase_criterion_only": false,
+    "no_lost_coverage_or_extra_initialization": true,
+    "absolute_physical_plate_phase_criterion": "BLOCKED_IDENTIFICATION_NOT_ESTABLISHED",
+    "promotion_allowed": false
+  },
+  "scope_limits": [
+    "Fixed input offline predictions only, no new projectile/hit result.",
+    "All original requests and emitted-shot times retained; fire-intent counts are not hits.",
+    "GT only in evaluation, physical plate identity is not proven, fixed gauge cannot substitute for it."
+  ]
+}

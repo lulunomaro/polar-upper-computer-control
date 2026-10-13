@@ -1,0 +1,3 @@
+# Readiness comparability limit
+
+The legacy transaction trial.ready field is converge(), which adds covariance/time criteria beyond count and correction_consistent. Its proxy uses that stricter readiness surrogate, whereas the actual diagnostic stream uses correction_consistent. Thus proxy cohorts are not identical-field evaluations of the same strict gate. They combine assumed observable continuity with stricter historical maturity, and still lack genuine generation. Cross-cohort retention differences do not establish classifier performance or preserved benefit. Actual T3B strict766/986 and16/19 incoming shot-time labels are unaffected. Historical author freeze remains unchanged.

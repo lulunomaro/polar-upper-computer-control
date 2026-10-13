@@ -1,0 +1,1458 @@
+{
+  "decision": "T3A_GENERIC_HELPER_MECHANISM_TEST_FAILED_REQUIRES_SEPARATE_REVISION",
+  "created_utc": "2026-10-12T10:11:09.187467+00:00",
+  "counts": [
+    {
+      "original_controller_boundary_branch": false,
+      "diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "n": 16
+    },
+    {
+      "original_controller_boundary_branch": false,
+      "diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "n": 94
+    },
+    {
+      "original_controller_boundary_branch": false,
+      "diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "n": 56
+    },
+    {
+      "original_controller_boundary_branch": true,
+      "diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "n": 4
+    },
+    {
+      "original_controller_boundary_branch": true,
+      "diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "n": 40
+    },
+    {
+      "original_controller_boundary_branch": true,
+      "diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "n": 24
+    }
+  ],
+  "rows": [
+    {
+      "grid_index": 74,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267995385422
+    },
+    {
+      "grid_index": 77,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432975899459
+    },
+    {
+      "grid_index": 158,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267995385422
+    },
+    {
+      "grid_index": 161,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432975899459
+    },
+    {
+      "grid_index": 165,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267995385422
+    },
+    {
+      "grid_index": 168,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432975899459
+    },
+    {
+      "grid_index": 242,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267995385422
+    },
+    {
+      "grid_index": 245,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432975899459
+    },
+    {
+      "grid_index": 326,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267994591244
+    },
+    {
+      "grid_index": 329,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432976833229
+    },
+    {
+      "grid_index": 333,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267994591244
+    },
+    {
+      "grid_index": 336,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432976833229
+    },
+    {
+      "grid_index": 410,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718972934452
+    },
+    {
+      "grid_index": 413,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871420938612
+    },
+    {
+      "grid_index": 494,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718972934452
+    },
+    {
+      "grid_index": 497,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871420945387
+    },
+    {
+      "grid_index": 501,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718972934452
+    },
+    {
+      "grid_index": 504,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871420945387
+    },
+    {
+      "grid_index": 578,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718972934452
+    },
+    {
+      "grid_index": 581,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871420938612
+    },
+    {
+      "grid_index": 662,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718940408387
+    },
+    {
+      "grid_index": 665,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871428223096
+    },
+    {
+      "grid_index": 669,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718940408387
+    },
+    {
+      "grid_index": 672,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871428223096
+    },
+    {
+      "grid_index": 1013,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6834962249789068
+    },
+    {
+      "grid_index": 1097,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6834962249789068
+    },
+    {
+      "grid_index": 1104,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6834962249789068
+    },
+    {
+      "grid_index": 1181,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6834962249789068
+    },
+    {
+      "grid_index": 1265,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6834962249789068
+    },
+    {
+      "grid_index": 1272,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6834962249789068
+    },
+    {
+      "grid_index": 1699,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.0053227189740186545
+    },
+    {
+      "grid_index": 1701,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871434403047
+    },
+    {
+      "grid_index": 1706,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.0053227189740186545
+    },
+    {
+      "grid_index": 1708,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871434403047
+    },
+    {
+      "grid_index": 1783,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718938511033
+    },
+    {
+      "grid_index": 1785,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871420938612
+    },
+    {
+      "grid_index": 1867,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718938511033
+    },
+    {
+      "grid_index": 1869,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871420938612
+    },
+    {
+      "grid_index": 1874,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718938511033
+    },
+    {
+      "grid_index": 1876,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871420938612
+    },
+    {
+      "grid_index": 1951,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.005322718938511033
+    },
+    {
+      "grid_index": 1953,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.19439871420064475
+    },
+    {
+      "grid_index": 2035,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.44272679940301696
+    },
+    {
+      "grid_index": 2037,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432976737683
+    },
+    {
+      "grid_index": 2042,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.44272679940301696
+    },
+    {
+      "grid_index": 2044,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432976737683
+    },
+    {
+      "grid_index": 2119,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267994821637
+    },
+    {
+      "grid_index": 2121,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432975899459
+    },
+    {
+      "grid_index": 2203,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267994821637
+    },
+    {
+      "grid_index": 2205,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432975899459
+    },
+    {
+      "grid_index": 2210,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267994821637
+    },
+    {
+      "grid_index": 2212,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432975899459
+    },
+    {
+      "grid_index": 2287,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4427267994821637
+    },
+    {
+      "grid_index": 2289,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.6302432975899459
+    },
+    {
+      "grid_index": 3056,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956277370861
+    },
+    {
+      "grid_index": 3063,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.7701322525050436
+    },
+    {
+      "grid_index": 3140,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956279154375
+    },
+    {
+      "grid_index": 3147,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956279154375
+    },
+    {
+      "grid_index": 3224,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956279154375
+    },
+    {
+      "grid_index": 3231,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.7701322525028752
+    },
+    {
+      "grid_index": 3308,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956277370861
+    },
+    {
+      "grid_index": 3315,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956277370861
+    },
+    {
+      "grid_index": 3757,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956280008184
+    },
+    {
+      "grid_index": 3764,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956280008184
+    },
+    {
+      "grid_index": 3841,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956278211118
+    },
+    {
+      "grid_index": 3848,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.770132252619969
+    },
+    {
+      "grid_index": 3925,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956277376283
+    },
+    {
+      "grid_index": 3932,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956277376283
+    },
+    {
+      "grid_index": 4009,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.8097956277376283
+    },
+    {
+      "grid_index": 4016,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.770132252619969
+    },
+    {
+      "grid_index": 4733,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856469936767
+    },
+    {
+      "grid_index": 4740,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856469936767
+    },
+    {
+      "grid_index": 4817,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.033085647285327
+    },
+    {
+      "grid_index": 4827,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.298614230890247
+    },
+    {
+      "grid_index": 4830,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.49285222425876807
+    },
+    {
+      "grid_index": 4901,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.033085647285327
+    },
+    {
+      "grid_index": 4908,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.033085647285327
+    },
+    {
+      "grid_index": 4985,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856469936767
+    },
+    {
+      "grid_index": 4995,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.29861423075146915
+    },
+    {
+      "grid_index": 4998,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.4928522241641714
+    },
+    {
+      "grid_index": 5072,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125645969434
+    },
+    {
+      "grid_index": 5079,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125645969434
+    },
+    {
+      "grid_index": 5156,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125646454615
+    },
+    {
+      "grid_index": 5163,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.36255806609697666
+    },
+    {
+      "grid_index": 5240,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125646454615
+    },
+    {
+      "grid_index": 5247,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125646454615
+    },
+    {
+      "grid_index": 5324,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125645961303
+    },
+    {
+      "grid_index": 5331,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.3625580659907249
+    },
+    {
+      "grid_index": 5443,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5056844010961354
+    },
+    {
+      "grid_index": 5446,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5315113019192597
+    },
+    {
+      "grid_index": 5611,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5056844010961354
+    },
+    {
+      "grid_index": 5614,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5315113019192597
+    },
+    {
+      "grid_index": 5717,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.26955539482909247
+    },
+    {
+      "grid_index": 5724,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.0822433090667767
+    },
+    {
+      "grid_index": 5801,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.26955539482909247
+    },
+    {
+      "grid_index": 5808,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.26955539482909247
+    },
+    {
+      "grid_index": 5885,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.26955539482909247
+    },
+    {
+      "grid_index": 5892,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.0822433090667767
+    },
+    {
+      "grid_index": 5969,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.26955539482909247
+    },
+    {
+      "grid_index": 5976,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.26955539482909247
+    },
+    {
+      "grid_index": 6172,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5056844010957289
+    },
+    {
+      "grid_index": 6174,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5315113016520715
+    },
+    {
+      "grid_index": 6340,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5056844010961354
+    },
+    {
+      "grid_index": 6342,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5315113020990339
+    },
+    {
+      "grid_index": 6445,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125645096651
+    },
+    {
+      "grid_index": 6452,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.3625580660628243
+    },
+    {
+      "grid_index": 6529,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125647319265
+    },
+    {
+      "grid_index": 6536,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125647319265
+    },
+    {
+      "grid_index": 6613,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125645096651
+    },
+    {
+      "grid_index": 6620,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.3625580660628243
+    },
+    {
+      "grid_index": 6697,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125645096651
+    },
+    {
+      "grid_index": 6704,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5922125645096651
+    },
+    {
+      "grid_index": 6777,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856471273044
+    },
+    {
+      "grid_index": 6788,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.2986142312892334
+    },
+    {
+      "grid_index": 6790,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.49285222416390034
+    },
+    {
+      "grid_index": 6861,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856469936767
+    },
+    {
+      "grid_index": 6868,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856469936767
+    },
+    {
+      "grid_index": 6945,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856471273044
+    },
+    {
+      "grid_index": 6956,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.298614231018725
+    },
+    {
+      "grid_index": 6958,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.49285222416390034
+    },
+    {
+      "grid_index": 7029,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856471273044
+    },
+    {
+      "grid_index": 7036,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.0330856471273044
+    },
+    {
+      "grid_index": 7088,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.1953224208566494
+    },
+    {
+      "grid_index": 7095,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.1953224208566494
+    },
+    {
+      "grid_index": 7172,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.19532242098133265
+    },
+    {
+      "grid_index": 7256,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.19532242098133265
+    },
+    {
+      "grid_index": 7263,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.19532242098133265
+    },
+    {
+      "grid_index": 7340,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.1953224208674914
+    },
+    {
+      "grid_index": 7788,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294121843687
+    },
+    {
+      "grid_index": 7791,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.2147260830155927
+    },
+    {
+      "grid_index": 7795,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.8090627317023725
+    },
+    {
+      "grid_index": 7872,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294121843687
+    },
+    {
+      "grid_index": 7875,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.2147260830155927
+    },
+    {
+      "grid_index": 7879,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294121843687
+    },
+    {
+      "grid_index": 7882,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.2147260830155927
+    },
+    {
+      "grid_index": 7956,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294121843687
+    },
+    {
+      "grid_index": 7959,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.2147260830155927
+    },
+    {
+      "grid_index": 7963,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.8090627317023725
+    },
+    {
+      "grid_index": 8040,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294121843687
+    },
+    {
+      "grid_index": 8043,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.2147260830155927
+    },
+    {
+      "grid_index": 8047,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294121843687
+    },
+    {
+      "grid_index": 8050,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.2147260830155927
+    },
+    {
+      "grid_index": 8069,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.4989507828789737
+    },
+    {
+      "grid_index": 8153,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.4989507828789737
+    },
+    {
+      "grid_index": 8160,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.4989507828789737
+    },
+    {
+      "grid_index": 8237,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.4989507828789737
+    },
+    {
+      "grid_index": 8321,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.4989507828789737
+    },
+    {
+      "grid_index": 8328,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.4989507828789737
+    },
+    {
+      "grid_index": 8433,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294137347778
+    },
+    {
+      "grid_index": 8435,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.21472608320553138
+    },
+    {
+      "grid_index": 8440,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294137347778
+    },
+    {
+      "grid_index": 8442,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.21472608320553138
+    },
+    {
+      "grid_index": 8517,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294137212253
+    },
+    {
+      "grid_index": 8519,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.21472608320553138
+    },
+    {
+      "grid_index": 8524,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.8090627318481977
+    },
+    {
+      "grid_index": 8601,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294137212253
+    },
+    {
+      "grid_index": 8603,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.21472608320553138
+    },
+    {
+      "grid_index": 8608,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294137212253
+    },
+    {
+      "grid_index": 8610,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.21472608320553138
+    },
+    {
+      "grid_index": 8685,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.06724294164208887
+    },
+    {
+      "grid_index": 8687,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.21472608320553138
+    },
+    {
+      "grid_index": 8692,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.8090627319707125
+    },
+    {
+      "grid_index": 9133,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.1953224208674914
+    },
+    {
+      "grid_index": 9217,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.19532242084689158
+    },
+    {
+      "grid_index": 9224,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.19532242084689158
+    },
+    {
+      "grid_index": 9301,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.1953224208674914
+    },
+    {
+      "grid_index": 9385,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.1953224208674914
+    },
+    {
+      "grid_index": 9392,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.1953224208674914
+    },
+    {
+      "grid_index": 9769,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.944578305344594
+    },
+    {
+      "grid_index": 9937,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.9445783053413414
+    },
+    {
+      "grid_index": 10189,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.3294448265075544
+    },
+    {
+      "grid_index": 10357,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.3294448265075544
+    },
+    {
+      "grid_index": 10428,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.407436706879302
+    },
+    {
+      "grid_index": 10596,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.407436706879302
+    },
+    {
+      "grid_index": 10834,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.32944482649169793
+    },
+    {
+      "grid_index": 11002,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.32944482649169793
+    },
+    {
+      "grid_index": 11254,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.9445783047997824
+    },
+    {
+      "grid_index": 11422,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.9445783047992403
+    },
+    {
+      "grid_index": 11778,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339909778
+    },
+    {
+      "grid_index": 11862,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690344300797
+    },
+    {
+      "grid_index": 11869,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690344300797
+    },
+    {
+      "grid_index": 11946,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339963988
+    },
+    {
+      "grid_index": 12030,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339963988
+    },
+    {
+      "grid_index": 12037,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339963988
+    },
+    {
+      "grid_index": 12114,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.542163597421711
+    },
+    {
+      "grid_index": 12117,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.79742242695824
+    },
+    {
+      "grid_index": 12198,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.542163597421711
+    },
+    {
+      "grid_index": 12201,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.79742242695824
+    },
+    {
+      "grid_index": 12205,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.542163597421711
+    },
+    {
+      "grid_index": 12208,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.79742242695824
+    },
+    {
+      "grid_index": 12282,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635971831866
+    },
+    {
+      "grid_index": 12285,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224269655583
+    },
+    {
+      "grid_index": 12366,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635970498297
+    },
+    {
+      "grid_index": 12369,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224271092151
+    },
+    {
+      "grid_index": 12373,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635970498297
+    },
+    {
+      "grid_index": 12376,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224271092151
+    },
+    {
+      "grid_index": 12450,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.606513035679993
+    },
+    {
+      "grid_index": 12457,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.606513035679993
+    },
+    {
+      "grid_index": 12534,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130356789088
+    },
+    {
+      "grid_index": 12618,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130356789088
+    },
+    {
+      "grid_index": 12625,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130356789088
+    },
+    {
+      "grid_index": 12702,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130356789088
+    },
+    {
+      "grid_index": 12773,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6503034458140106
+    },
+    {
+      "grid_index": 12780,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.1200824118526271
+    },
+    {
+      "grid_index": 12857,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6503034458140106
+    },
+    {
+      "grid_index": 12864,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6503034458140106
+    },
+    {
+      "grid_index": 12941,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6503034458140106
+    },
+    {
+      "grid_index": 12948,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 1.1200824118526271
+    },
+    {
+      "grid_index": 13025,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6503034458140106
+    },
+    {
+      "grid_index": 13032,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6503034458140106
+    },
+    {
+      "grid_index": 13179,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130356789088
+    },
+    {
+      "grid_index": 13263,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130356789088
+    },
+    {
+      "grid_index": 13270,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130356789088
+    },
+    {
+      "grid_index": 13347,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130356789088
+    },
+    {
+      "grid_index": 13431,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130358152472
+    },
+    {
+      "grid_index": 13438,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "dense_matching_root_outside_existing_geometric_tolerances",
+      "helper_at_output_signed_plane_distance_derivative_m_s": 0.6065130358152472
+    },
+    {
+      "grid_index": 13515,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635974303847
+    },
+    {
+      "grid_index": 13517,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224266457187
+    },
+    {
+      "grid_index": 13522,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635974303847
+    },
+    {
+      "grid_index": 13524,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224266457187
+    },
+    {
+      "grid_index": 13599,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635974303847
+    },
+    {
+      "grid_index": 13601,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224266457187
+    },
+    {
+      "grid_index": 13683,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635974303847
+    },
+    {
+      "grid_index": 13685,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224267893755
+    },
+    {
+      "grid_index": 13690,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635974303847
+    },
+    {
+      "grid_index": 13692,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224267893755
+    },
+    {
+      "grid_index": 13767,
+      "original_controller_boundary_branch": true,
+      "helper_failure_diagnostic_class": "no_dense_entry_root_in_original_matching_window",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.5421635976450567
+    },
+    {
+      "grid_index": 13769,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -0.7974224269129745
+    },
+    {
+      "grid_index": 13851,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339790516
+    },
+    {
+      "grid_index": 13858,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339790516
+    },
+    {
+      "grid_index": 13935,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339790516
+    },
+    {
+      "grid_index": 14019,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339790516
+    },
+    {
+      "grid_index": 14026,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690339790516
+    },
+    {
+      "grid_index": 14103,
+      "original_controller_boundary_branch": false,
+      "helper_failure_diagnostic_class": "original_5ms_oracle_missed_passing_root",
+      "helper_at_output_signed_plane_distance_derivative_m_s": -1.5471690344094797
+    }
+  ],
+  "limits": [
+    "The grid directly tests helper(seed=d/22.5, offset=+/-0.4). This is not the complete T3A controller which seeds from its original boundary iteration.",
+    "68 of the234 failed helper test inputs have original-controller boundary selection;24 are coarse-oracle omissions and44 retain dense numerical failure. These are NOT44 proven actual-candidate controller failures.",
+    "The omega-zero translating example diagnoses a missing moving-surface relative-entry condition in the generic helper but original120-degree selection is direct at that state.",
+    "Both original234 and refined80/154 result are retained; no original test tolerances, matching interval, controller source or reported score were changed.",
+    "The dense search is diagnostic numerical evidence, not certified interval exclusion of every possible tangent root."
+  ],
+  "files": {
+    "independent_review/T3A_FAILURE_ROOT_DIAGNOSTIC.json": "ffa4a9488c255d2c34b7098c1759e80a3eac83e175828feb34bf9281314b3385",
+    "t3a/failure_diagnosis/baseline_snapshots.tsv": "563e8c47e078aac4062a7161bffc2b6cbb9fdb8111d2754c97544f5f6ec5660a",
+    "t3a/MECHANISM_PRETEST_SEAL.json": "8d125efb71c938b64e4b26661a0b8b6b1f5f2452fa58b41f2caf32d758ded5ca",
+    "t3a/test_build/baseline_result.log": "8b4e116a1cfa300b836951c6032dc635f310648bd950086126ff4b64abb63acc",
+    "t3a/failure_diagnosis/result.log": "656ad340b7d883e64f9af51439c1d72652b1aec67a13dd65c920b3afa5b0833c",
+    "t3a/failure_diagnosis/CROSSING_DIAGNOSIS.json": "5adfba3ada83275840106a9ac875fedb760a5669edb30a2379f81ea72207a4bf"
+  },
+  "script_sha256": "60938bc2c0e5027973ffab6088f15a8bdb3512af28e1ca0503eef3232c78f7c8"
+}

@@ -1,6 +1,7 @@
 #include "fire_control.hpp"
 
 #include "module/fire_control/shoot_evaluator.hpp"
+#include "module/fire_control/center_intercept.hpp"
 #include "module/fire_control/trajectory_solution.hpp"
 #include "utility/logging/printer.hpp"
 #include "utility/math/angle.hpp"
@@ -97,6 +98,11 @@ struct FireController::Impl {
         }
         if (!(config.window_redundancy > 0.0 && config.window_redundancy <= 1.0)) {
             throw std::runtime_error { "FireControllerV2: window_redundancy must be in (0, 1]" };
+        }
+
+        if (!std::isfinite(config.muzzle_offset_x) || !std::isfinite(config.muzzle_offset_y)
+            || !std::isfinite(config.muzzle_offset_z)) {
+            throw std::runtime_error { "FireControllerV2: muzzle offset must be finite" };
         }
 
         config.offset_yaw    = util::deg2rad(config.offset_yaw);
@@ -310,12 +316,20 @@ struct FireController::Impl {
     auto aim(const Trackable& trackable) -> std::optional<Aimed> {
 
         const auto direction = trackable.get_direction();
+        // Reject unusable kinematics before any prediction converts seconds to
+        // a timestamp duration. NaN/Inf must never reach Trackable::jump_into.
+        if (!std::isfinite(direction.x) || !std::isfinite(direction.y)
+            || !std::isfinite(direction.z) || !std::isfinite(config.bullet_speed)
+            || config.bullet_speed <= 0.0) return std::nullopt;
         const auto distance  = std::sqrt(
             direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+        if (!std::isfinite(distance) || distance <= 0.0) return std::nullopt;
 
         const auto fly_time  = distance / config.bullet_speed;
         const auto increment = config.shoot_delay
             + std::chrono::duration<double>(state.timestamp - trackable.get_timestamp()).count();
+        if (!std::isfinite(fly_time) || !std::isfinite(increment)
+            || !std::isfinite(fly_time + increment)) return std::nullopt;
 
         auto aim_selected   = std::int8_t { -1 };
         auto pre_aim        = false;
@@ -352,17 +366,22 @@ struct FireController::Impl {
         auto ff_v   = Vector3d::kZero();
         auto ff_a   = Vector3d::kZero();
 
-        auto aimpoints = AimPoints { };
         auto new_time  = double { fly_time };
 
-        auto solution = TrajectorySolution { };
+        // All target points are pivot-relative. The same configured physical
+        // muzzle must be used for ordinary tracking and pre-aim as for the
+        // degraded center interceptor; otherwise switching branches changes
+        // both ballistic pitch and target arrival time.
+        auto solution = TrajectorySolution { .input = {
+            .muzzle_offset = Point3d { config.muzzle_offset_x,
+                config.muzzle_offset_y, config.muzzle_offset_z },
+        } };
         for (auto i = std::size_t { 0 }; i < kMaxIterate; ++i) {
             auto clone = trackable.clone();
             clone->jump_into(new_time + increment);
 
             center = clone->get_direction();
             if (degraded) {
-                aimpoints = clone->get_aimpoints();
                 attack    = center;
             } else if (aim_boundary) {
                 attack = boundary_point(center, clone->get_aimpoints(), pre_aim_offset);
@@ -392,23 +411,21 @@ struct FireController::Impl {
         yaw   = yaw + config.offset_yaw;
         pitch = pitch + config.offset_pitch;
 
-        // 退化发射评估：任一装甲板扫过弹道射线（横向偏移不超过板半宽）即允许发弹
-        const auto armor_on_ray = [&](const Point3d& center, const AimPoints& aimpoints) {
-            const auto center_distance = std::hypot(center.x, center.y);
-            if (center_distance <= 1e-6) return false;
-
-            return std::ranges::any_of(aimpoints, [&](const AimPoint& armor) {
-                // 排除背面板：仅当装甲板位于朝向云台一侧
-                if (std::abs(yaw_angle(center, armor)) >= std::numbers::pi / 2.0) {
-                    return false;
-                }
-
-                // 板心到过中心射线的垂直距离（XY 平面）
-                const auto offset =
-                    std::abs(armor.x * center.y - armor.y * center.x) / center_distance;
-                return offset <= config.yaw_tolerance;
-            });
-        };
+        auto intercept = std::optional<CenterIntercept> { };
+        if (degraded && !center_hold && trackable.id() != DeviceId::RUNE) {
+            intercept = solve_center_intercept(trackable, increment,
+                TrajectorySolution::Input {
+                    .v0 = config.bullet_speed,
+                    .muzzle_offset = Point3d { config.muzzle_offset_x,
+                        config.muzzle_offset_y, config.muzzle_offset_z },
+                }, config.offset_yaw, config.offset_pitch);
+            if (intercept) {
+                yaw = intercept->launch.yaw;
+                pitch = intercept->launch.pitch;
+                center = intercept->center;
+                attack = center;
+            }
+        }
 
         // 射击评估
         auto should_shoot = true;
@@ -417,7 +434,32 @@ struct FireController::Impl {
         } else if (center_hold) {
             should_shoot = false;
         } else if (degraded) {
-            should_shoot = armor_on_ray(center, aimpoints);
+            // A predicted armor crossing the center ray is insufficient while
+            // the actual gimbal has not reached that solved center direction.
+            const auto cmd = ShootEvaluator::Command {
+                .yaw    = yaw,
+                .pitch  = pitch,
+                .center = center,
+                .armor  = center,
+            };
+            should_shoot = intercept
+                && std::abs(intercept->lateral_error) <= config.yaw_tolerance
+                && std::abs(intercept->vertical_error) <= config.pitch_tolerance
+                && shoot_evaluator->evaluate(cmd, state.yaw, state.pitch);
+            if (should_shoot) {
+                // Command overlap and gimbal alignment cannot each consume a
+                // whole armor-width budget. Verify the measured launch ray's
+                // OWN moving-plane intersection before permitting a shot.
+                const auto measured = solve_measured_intercept(trackable, increment,
+                    TrajectorySolution::Input {
+                        .v0 = config.bullet_speed,
+                        .muzzle_offset = Point3d { config.muzzle_offset_x,
+                            config.muzzle_offset_y, config.muzzle_offset_z },
+                    }, state.yaw, state.pitch, config.yaw_tolerance, config.pitch_tolerance);
+                should_shoot = measured
+                    && std::abs(measured->lateral_error) <= config.yaw_tolerance
+                    && std::abs(measured->vertical_error) <= config.pitch_tolerance;
+            }
         } else {
             const auto cmd = ShootEvaluator::Command {
                 .yaw    = yaw,

@@ -1,0 +1,36 @@
+{
+  "schema": "factorial-source-and-execution-identity-v1",
+  "plan_sha256": "1c6f019108b16ad7056e636b5421284881aba4ff9b3ef85bf2aa17701730791f",
+  "ablation_execution_lock_sha256": "0dc95586a68d21eb63c655e2cd3f3c9f2050f2184821215004bdcff98c9e16ae",
+  "reference_endpoint_lock_sha256": "95d1ba3542e8426f8f56a630684b2eeb16f765a1ec0789f6b2c8b6450ab3fea8",
+  "actual_driver_sha256": "ffd9414b48ae72cb788315fed7164e796aad7910a278c447ed249681c0d2e281",
+  "public_identity_extension_patch_sha256": "37844629af96ae7ef1f6e55ce89ce3d784653752c198ac89f01b70671013e771",
+  "base_protocol": "portable-rmcs-distance-dr-timing-v4",
+  "variants": {
+    "muzzle_only": {
+      "variant": "candidate_muzzle_only",
+      "baseline_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+      "patch_sha256": "e3028dcdc655f9de3011671d5116565d62dff6e5b1e3102e6636de9021f4bd92",
+      "production_changed_files": {
+        "src/kernel/fire_control.cpp": "503e3539b08a07835dd9d41294e9ff760a8717bdd411deac38a19a8af5b89265",
+        "src/kernel/fire_control.hpp": "155c5dec84b95ccfec87ac7fbf6de9ebb20f42d6929075382d2dfe3850df8700",
+        "src/module/fire_control/trajectory_solution.cpp": "4f659f832fc094d3ff6a69427545000eda0ad5fb2e6201ab5d0acfb1286e0b7a"
+      },
+      "source_manifest_sha256": "543b1cca659fa6f8b5d67eb7a74d7d3b53fdd43630ede065e874872c653cb396",
+      "scope": "known-case2x2developmentablation;notheldout;noopticaldomainqualification"
+    },
+    "guarded_only": {
+      "variant": "candidate_guarded_only",
+      "baseline_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+      "patch_sha256": "0d3b6b78bdacb33f3b8765e247ce3ee984aaeb50f5e2ea741b2b6182c8305dac",
+      "production_changed_files": {
+        "src/module/tracker/model/robot.cpp": "c0595484f6a89f1782be66a0b3e6acac29d56684b307355b5cca942dd5f692e3",
+        "src/module/tracker/observation_consistency.hpp": "236d9013637570614c285e54229d6b690ffd1efe6223c353b37f13ddab986834",
+        "src/utility/math/projection_jacobian.hpp": "65083a47be74f1b9fb2205bd69e2c1d66bc6fe7497b8832d1a72d8f9ca6428e5"
+      },
+      "source_manifest_sha256": "a6c7a600b1267114b0f1a0a375f6c051ea26163e620e5f5d70f53a6c600a7305",
+      "scope": "known-case2x2developmentablation;notheldout;noopticaldomainqualification"
+    }
+  },
+  "full_reference_source_and_environment_report": "Benchmark_all_versions_and_six_pair_report_20261012.zip"
+}

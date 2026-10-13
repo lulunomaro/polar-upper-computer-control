@@ -1,0 +1,387 @@
+{
+  "scope": "Read-only analytical one-frame geometry and pinned local source provenance; no optimizer/control change",
+  "exposure_ns": 2337500000,
+  "control_ns": 2340000000,
+  "camera_world_m": [
+    0.24246084423410647,
+    -1.7794873056022207,
+    0.6946315214367842
+  ],
+  "BLUE_detected_corners_px": [
+    [
+      975.849609375,
+      632.6993408203125
+    ],
+    [
+      997.294921875,
+      627.5291748046875
+    ],
+    [
+      1003.18359375,
+      653.765625
+    ],
+    [
+      982.265625,
+      660.62109375
+    ]
+  ],
+  "physical_plates": [
+    {
+      "physical_plate_evaluation_only": "front",
+      "center_world_m": [
+        3.215405954165676,
+        -1.6770925995895667,
+        0.35
+      ],
+      "xml_outward_normal_world": [
+        -0.8867636738047372,
+        0.382965910640288,
+        0.25881904510252074
+      ],
+      "native_model_outward_normal_world": [
+        -0.8867636738047372,
+        0.3829659106402881,
+        0.25881904510252074
+      ],
+      "normal_difference_max": 1.1102230246251565e-16,
+      "camera_direction_world": [
+        -0.9927670801637931,
+        -0.0341930609390741,
+        0.11508413933585111
+      ],
+      "normal_dot_toward_camera": 0.8970409735676863,
+      "facing_angle_3d_deg": 26.228198162842897,
+      "full_under70": true,
+      "front_under90": true,
+      "nominal_points_px": [
+        [
+          754.0050901245231,
+          636.3200738457085
+        ],
+        [
+          750.2502911621832,
+          667.8821604398418
+        ],
+        [
+          824.3265790818115,
+          640.202514486763
+        ],
+        [
+          820.7061941759767,
+          672.4485462847648
+        ]
+      ],
+      "nominal_depths_m": [
+        3.023369466269122,
+        3.014057525655896,
+        2.959716511262777,
+        2.950404570649551
+      ],
+      "nominal_coordinate_rms_px": 144.41158744401972,
+      "luminous_core_axial_extreme_px": [
+        [
+          752.5339043243392,
+          635.7438302676475
+        ],
+        [
+          748.7682405777299,
+          667.3589178325309
+        ],
+        [
+          822.9487001477896,
+          639.6212177397263
+        ],
+        [
+          819.317763166994,
+          671.922730923884
+        ]
+      ],
+      "luminous_core_coordinate_rms_px": 145.3980512799619,
+      "core_depths_m": [
+        3.0181731961182012,
+        3.0088612555049754,
+        2.9545202411118554,
+        2.94520830049863
+      ],
+      "nominal_lightbar_midpoint_separation_px": 70.51534719330571,
+      "captured_detected_midpoint_separation_px": 22.018534747927767
+    },
+    {
+      "physical_plate_evaluation_only": "left",
+      "center_world_m": [
+        3.3969163738493138,
+        -2.0386917803771754,
+        0.35
+      ],
+      "xml_outward_normal_world": [
+        -0.3829659106402881,
+        -0.8867636738047369,
+        0.25881904510252074
+      ],
+      "native_model_outward_normal_world": [
+        -0.38296591064028795,
+        -0.8867636738047372,
+        0.25881904510252074
+      ],
+      "normal_difference_max": 3.3306690738754696e-16,
+      "camera_direction_world": [
+        -0.9907848988554518,
+        0.0814136946651175,
+        0.10824552887286917
+      ],
+      "normal_dot_toward_camera": 0.3352581384790605,
+      "facing_angle_3d_deg": 70.41176402817591,
+      "full_under70": false,
+      "front_under90": true,
+      "nominal_points_px": [
+        [
+          972.6104157975931,
+          632.9156559064609
+        ],
+        [
+          979.9916653623271,
+          663.4330017887653
+        ],
+        [
+          996.7384653008016,
+          626.2904627697577
+        ],
+        [
+          1003.8644703086466,
+          655.659498220823
+        ]
+      ],
+      "nominal_depths_m": [
+        3.079291286139948,
+        3.075893850703425,
+        3.1980336265381624,
+        3.1946361911016394
+      ],
+      "nominal_coordinate_rms_px": 1.920653749044883,
+      "luminous_core_axial_extreme_px": [
+        [
+          975.7045799345169,
+          632.2060485604725
+        ],
+        [
+          983.0950809994156,
+          662.7497387420859
+        ],
+        [
+          999.7362158136398,
+          625.6015683687314
+        ],
+        [
+          1006.8708083451875,
+          654.9948975719575
+        ]
+      ],
+      "luminous_core_coordinate_rms_px": 1.9450495733860234,
+      "core_depths_m": [
+        3.076460005327,
+        3.073062569890477,
+        3.195202345725215,
+        3.1918049102886923
+      ],
+      "nominal_lightbar_midpoint_separation_px": 25.056957590044476,
+      "captured_detected_midpoint_separation_px": 22.018534747927767
+    },
+    {
+      "physical_plate_evaluation_only": "back",
+      "center_world_m": [
+        3.784594045834324,
+        -1.9229074004104334,
+        0.35
+      ],
+      "xml_outward_normal_world": [
+        0.8867636738047371,
+        -0.38296591064028807,
+        0.25881904510252074
+      ],
+      "native_model_outward_normal_world": [
+        0.8867636738047372,
+        -0.382965910640288,
+        0.25881904510252074
+      ],
+      "normal_difference_max": 1.1102230246251565e-16,
+      "camera_direction_world": [
+        -0.9944929679463471,
+        0.04026677361668115,
+        0.0967591011107931
+      ],
+      "normal_dot_toward_camera": -0.8722579413012643,
+      "facing_angle_3d_deg": 150.72209651347626,
+      "full_under70": false,
+      "front_under90": false,
+      "nominal_points_px": [
+        [
+          946.3520784485171,
+          611.8884416702817
+        ],
+        [
+          948.5548393265664,
+          637.7675115277749
+        ],
+        [
+          884.529651799309,
+          609.105641128024
+        ],
+        [
+          886.9825763692047,
+          634.5525075774476
+        ]
+      ],
+      "nominal_depths_m": [
+        3.492303292108756,
+        3.5084881756834694,
+        3.5559562471151014,
+        3.5721411306898148
+      ],
+      "nominal_coordinate_rms_px": 61.124007348895965,
+      "luminous_core_axial_extreme_px": [
+        [
+          947.3461318646829,
+          610.8972850628185
+        ],
+        [
+          949.5413290771269,
+          636.744042918864
+        ],
+        [
+          885.5944311987103,
+          608.1356728016647
+        ],
+        [
+          888.0391868955468,
+          633.5513464173594
+        ]
+      ],
+      "luminous_core_coordinate_rms_px": 60.67199723845018,
+      "core_depths_m": [
+        3.4973022480258034,
+        3.5134871316005167,
+        3.560955203032149,
+        3.577140086606862
+      ],
+      "nominal_lightbar_midpoint_separation_px": 61.770185125659445,
+      "captured_detected_midpoint_separation_px": 22.018534747927767
+    },
+    {
+      "physical_plate_evaluation_only": "right",
+      "center_world_m": [
+        3.6030836261506862,
+        -1.561308219622825,
+        0.35
+      ],
+      "xml_outward_normal_world": [
+        0.3829659106402877,
+        0.8867636738047371,
+        0.25881904510252074
+      ],
+      "native_model_outward_normal_world": [
+        0.38296591064028807,
+        0.8867636738047372,
+        0.25881904510252074
+      ],
+      "normal_difference_max": 3.885780586188048e-16,
+      "camera_direction_world": [
+        -0.9927147057706126,
+        -0.0644492408695197,
+        0.10180279120981339
+      ],
+      "normal_dot_toward_camera": -0.41097863569913445,
+      "facing_angle_3d_deg": 114.26632600307249,
+      "full_under70": false,
+      "front_under90": false,
+      "nominal_points_px": [
+        [
+          753.5147873271917,
+          614.5061412389064
+        ],
+        [
+          746.9741751652041,
+          641.1476635994095
+        ],
+        [
+          722.2779255458368,
+          620.224583818946
+        ],
+        [
+          715.6017873552847,
+          647.798276034694
+        ]
+      ],
+      "nominal_depths_m": [
+        3.4363814722379304,
+        3.4466518506359405,
+        3.317639131839716,
+        3.327909510237726
+      ],
+      "nominal_coordinate_rms_px": 181.63550602633248,
+      "luminous_core_axial_extreme_px": [
+        [
+          750.9174591825757,
+          613.6038215931301
+        ],
+        [
+          744.3896927413341,
+          640.2279705814701
+        ],
+        [
+          719.6120801379076,
+          619.28528211973
+        ],
+        [
+          712.9496234696255,
+          646.8402941046318
+        ]
+      ],
+      "luminous_core_coordinate_rms_px": 183.51409678133282,
+      "core_depths_m": [
+        3.4390154388170044,
+        3.449285817215015,
+        3.3202730984187894,
+        3.3305434768168
+      ],
+      "nominal_lightbar_midpoint_separation_px": 31.909683703989447,
+      "captured_detected_midpoint_separation_px": 22.018534747927767
+    }
+  ],
+  "source": {
+    "upstream_repository": "Alliance-Algorithm/rmcs_auto_aim_v2",
+    "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+    "full_partial_classification_block_byte_identical_upstream_T2": true,
+    "effective_full_degrees": 70,
+    "effective_partial_degrees": 90,
+    "observable_member_default60_overwritten_by_Config70": true,
+    "full": "incidence angle<70 flags BOTH bars visible",
+    "partial": "70<=incidence angle<90 flags ONE bar via sign of camera direction dot local Y",
+    "back": "incidence angle>=90 flags NEITHER",
+    "angle_is_3d_board_normal_to_camera_ray_not_horizontal_yaw": true,
+    "geometric_occlusion_or_individual_lightbar_surface_normal_tests_in_block": false,
+    "t2_partial_front_alternatives_can_already_accept_current_complete_armor": true
+  },
+  "interpretation": "This exact detector-complete physical plate is70.411764deg, disproving70deg as a necessary physical condition for a complete accepted image observation in this archived simulation frame.70 remains inherited conservative predicted-association heuristic.90 is a planar front/back half-space test, not a proof of actual capsule visibility or image validity.",
+  "limits": [
+    "Detector emits a quadrilateral and both bar projections agree; no new pixel-level or ray-occlusion proof of every luminous surface point.",
+    "Rounded XML capsule lightbars do not have a single planar normal; native model uses shared board normal as a visibility proxy.",
+    "No real-camera/physical-panel global visibility qualification; no threshold changed and earlier fixed-rule failure remains.",
+    "Ground truth appears ONLY in offline geometry evaluation, never optimization or actor."
+  ],
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.cpp": "d59478a240b77cf5c293a74b38e6c13f2895a9a300a5d888958c96d843d4315f",
+    "/workspace/scratch/8fc313400f06/association-trusted-prior-candidate/source/module/tracker/model/robot.cpp": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.hpp": "6a1490e0380779b08c7530a96d88813b4973da02fd0b8e9b3808c08df5b8b05b",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/robot.hpp": "bef7db80c23bf973f865e4717bcc9220c3ca01f1c5a8b0f671b8d5ff049bc87a",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/utility/math/robot.cpp": "9250060582a0215af94b2225b8efefaee05e889683a2e0471352eb4d7b31d75a",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/robot.cpp": "9250060582a0215af94b2225b8efefaee05e889683a2e0471352eb4d7b31d75a",
+    "/workspace/scratch/8fc313400f06/autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/scene.xml": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+    "/workspace/scratch/8fc313400f06/autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/case.json": "586c3fc08c38913cf94631206f2e14600d8673935187327d768821049a52950a",
+    "/workspace/scratch/8fc313400f06/autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/provenance.json": "ae0356713572952b8421dfc6c0a1e651d232f80a5c983a6087a5e6a3f399b740",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/RECONSTRUCTED_234.json": "ecda8ca08f4c8d7f98a15db19ceb0fc75dcfedd7df85f46b863ce28ddaa0b8f9",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/TRUE_PROJECTION_234.json": "5a5e4c786d62e556042f161a619d86b2b63cf38ec4e5a829091d33205ab4751b",
+    "/workspace/scratch/8fc313400f06/autoaim-q-failure-independent-review-v1/PROJECTION_REVIEW.json": "6552082001bd64071a684255a50559b033ce6f7f7fdae021583e30994bb355f0",
+    "/workspace/scratch/8fc313400f06/autoaim-ekf-correctness-audit-v1/SOURCE_COMPARISON.json": "fae6c0b6dec2e21fe1c50c787320bbe237ffc420b2c8ab16ba17016ce68f7e9f",
+    "/workspace/scratch/8fc313400f06/autoaim-visibility-semantics-audit-v1/audit.py": "205921b9781d74770b34dedc3d1a5f2a8532cf628e74a6ceb5059d5042c0579b"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "numeral3": {
+    "source_image_sha256": "912789d32ba8435d40780c903ddeffaf705feb9b78074c34622b9eb4a5669c60",
+    "source_file": "02.jpg",
+    "image_pixels": [
+      419,
+      390
+    ],
+    "hole_centroids_px": [
+      [
+        57.75312855517634,
+        27.224118316268488
+      ],
+      [
+        362.17237442922374,
+        27.182648401826484
+      ],
+      [
+        57.76852907639681,
+        362.2006841505131
+      ],
+      [
+        362.17808219178085,
+        362.189497716895
+      ]
+    ],
+    "screw_centers_local_yz_mm": [
+      [
+        -47.500000000004,
+        52.25000000000999
+      ],
+      [
+        47.50000000000001,
+        52.25000000000999
+      ],
+      [
+        -47.500001661364,
+        -52.120000000000005
+      ],
+      [
+        47.49999833863999,
+        -52.120000000000005
+      ]
+    ],
+    "pixel_to_local_yz_mm": [
+      [
+        0.3120745926428584,
+        -9.836877895075258e-06,
+        -65.52377257992734
+      ],
+      [
+        -2.694642466272496e-05,
+        -0.31155994952242255,
+        60.73114238504724
+      ]
+    ],
+    "hole_fit_residual_mm": [
+      0.0024770686717662644,
+      0.002476844755765533,
+      0.0024771475486528127,
+      0.0024769236327872543
+    ],
+    "glyph_connected_components": 1,
+    "contours": 1,
+    "contour_simplification_px": 0.25,
+    "white_threshold": 200,
+    "paint_relief_m": 2e-05,
+    "registration": "Mechanical four-hole artwork/CAD fit; not detector feedback. Not proof of actual sticker manufacture tolerance."
+  },
+  "sentry": {
+    "source_image_sha256": "1e7ec4a2bac31a297f804f3c76deaf8fe49787f46eb9e6de8f340a20ef08c25f",
+    "source_file": "07.jpg",
+    "image_pixels": [
+      568,
+      527
+    ],
+    "hole_centroids_px": [
+      [
+        76.63755707762557,
+        35.87214611872146
+      ],
+      [
+        489.6402055968018,
+        35.858937749857226
+      ],
+      [
+        76.62863662293212,
+        490.124928693668
+      ],
+      [
+        489.6679977181974,
+        490.11009697661154
+      ]
+    ],
+    "screw_centers_local_yz_mm": [
+      [
+        -47.500000000004,
+        52.25000000000999
+      ],
+      [
+        47.50000000000001,
+        52.25000000000999
+      ],
+      [
+        -47.500001661364,
+        -52.120000000000005
+      ],
+      [
+        47.49999833863999,
+        -52.120000000000005
+      ]
+    ],
+    "pixel_to_local_yz_mm": [
+      [
+        0.23001251422953173,
+        -4.781517117163903e-06,
+        -65.12531448457823
+      ],
+      [
+        -7.799328000038393e-06,
+        -0.229762349118932,
+        60.49275946009463
+      ]
+    ],
+    "hole_fit_residual_mm": [
+      0.0021132352282618914,
+      0.0021132427742807337,
+      0.00211304739513371,
+      0.0021130549409176746
+    ],
+    "glyph_connected_components": 2,
+    "contours": 4,
+    "contour_simplification_px": 0.25,
+    "white_threshold": 200,
+    "paint_relief_m": 2e-05,
+    "registration": "Mechanical four-hole artwork/CAD fit; not detector feedback. Not proof of actual sticker manufacture tolerance."
+  }
+}

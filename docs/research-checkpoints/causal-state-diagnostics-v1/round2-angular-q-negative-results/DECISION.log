@@ -1,0 +1,99 @@
+{
+  "status": "REJECT_CONTINUOUS_ANGULAR_Q_CANDIDATE_KEEP_ORIGINAL_T2",
+  "reason": "Failed development omega and coverage; regressed both constant and alternating-height controls; no parameter rescue scan",
+  "all21_numeric_runs_complete": true,
+  "all_original_requests": 52521,
+  "new_detector_inferences": 0,
+  "new_render_or_physics_runs": 0,
+  "candidate_adopted": false,
+  "table": [
+    {
+      "stream": "development03",
+      "omega_rmse_t2_rad_s": 3.5805193304286975,
+      "omega_rmse_candidate_rad_s": 7.029463193999967,
+      "omega_rows": 605,
+      "omega_criterion_pass": false,
+      "phase_auxiliary_comparable": false,
+      "phase_auxiliary_decision": "NOT_COMPARABLE_COVERAGE_LOST",
+      "baseline_generation_tokens": 1,
+      "candidate_generation_tokens": 2,
+      "original_shots_retained": 68
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "omega_rmse_t2_rad_s": 0.2110088405498458,
+      "omega_rmse_candidate_rad_s": 0.2345140797800141,
+      "omega_rows": 682,
+      "omega_criterion_pass": false,
+      "phase_auxiliary_comparable": true,
+      "phase_auxiliary_decision": "REGRESSION",
+      "baseline_generation_tokens": 1,
+      "candidate_generation_tokens": 1,
+      "original_shots_retained": 63
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "omega_rmse_t2_rad_s": 0.1806869154123252,
+      "omega_rmse_candidate_rad_s": 0.20487403825640854,
+      "omega_rows": 570,
+      "omega_criterion_pass": false,
+      "phase_auxiliary_comparable": true,
+      "phase_auxiliary_decision": "REGRESSION",
+      "baseline_generation_tokens": 1,
+      "candidate_generation_tokens": 1,
+      "original_shots_retained": 64
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "omega_rmse_t2_rad_s": 0.6655414086481736,
+      "omega_rmse_candidate_rad_s": 0.5991996320715719,
+      "omega_rows": 653,
+      "omega_criterion_pass": true,
+      "phase_auxiliary_comparable": true,
+      "phase_auxiliary_decision": "NO_REGRESSION_OR_IMPROVEMENT",
+      "baseline_generation_tokens": 2,
+      "candidate_generation_tokens": 2,
+      "original_shots_retained": 61
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "omega_rmse_t2_rad_s": 0.7404093130933638,
+      "omega_rmse_candidate_rad_s": 0.6364827803685272,
+      "omega_rows": 557,
+      "omega_criterion_pass": true,
+      "phase_auxiliary_comparable": true,
+      "phase_auxiliary_decision": "NO_REGRESSION_OR_IMPROVEMENT",
+      "baseline_generation_tokens": 1,
+      "candidate_generation_tokens": 1,
+      "original_shots_retained": 83
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "omega_rmse_t2_rad_s": 0.45193507149475165,
+      "omega_rmse_candidate_rad_s": 0.45979322270806877,
+      "omega_rows": 617,
+      "omega_criterion_pass": false,
+      "phase_auxiliary_comparable": true,
+      "phase_auxiliary_decision": "REGRESSION",
+      "baseline_generation_tokens": 1,
+      "candidate_generation_tokens": 1,
+      "original_shots_retained": 54
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "omega_rmse_t2_rad_s": 0.38474054514541856,
+      "omega_rmse_candidate_rad_s": 0.40295519966083576,
+      "omega_rows": 564,
+      "omega_criterion_pass": false,
+      "phase_auxiliary_comparable": true,
+      "phase_auxiliary_decision": "REGRESSION",
+      "baseline_generation_tokens": 1,
+      "candidate_generation_tokens": 1,
+      "original_shots_retained": 62
+    }
+  ],
+  "raw_metric_label_caution": "EVALUATION_RESULT gate.fixed_gauge_auxiliary_phase_criterion_only is merely the raw RMSE arithmetic predicate. When candidate n differs it MUST NOT be interpreted as improvement; this decision explicitly marks comparison unavailable. Coverage gate already failed and promotion_allowed remained false in the original result. No data or acceptance gate changed.",
+  "physical_plate_phase_qualification": "BLOCKED on existing logs, auxiliary fixed-gauge/increment metrics do not substitute",
+  "whole_target_vertical_retention": "NOT_TESTED_THIS_STAGE;04 alternates plate heights, not05 whole-target lift",
+  "source_result_sha256": "cf233247d88f37c5de18771311753e9abb6cd214921220315fe273f956e7736c"
+}

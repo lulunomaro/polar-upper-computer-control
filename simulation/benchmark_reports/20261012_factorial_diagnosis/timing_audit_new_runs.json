@@ -1,0 +1,74 @@
+[
+  {
+    "uid_count": 68,
+    "all_released_levels_exactly_40ms": true,
+    "min_max_actual_decision_to_launch_ns": [
+      40000000,
+      40000000
+    ],
+    "min_max_feeder_wait_ns": [
+      0,
+      0
+    ],
+    "actual_pose_checked_control_aligned_launches": 68,
+    "maximum_pose_error_m": 1.6653345369377348e-16,
+    "maximum_axis_error": 4.440892098500626e-16,
+    "maximum_own_velocity_error_mps": 5.551115123125783e-17,
+    "case_id": "nominal_2.5m_p4pi_none_s1729",
+    "variant": "candidate_muzzle_only"
+  },
+  {
+    "uid_count": 60,
+    "all_released_levels_exactly_40ms": true,
+    "min_max_actual_decision_to_launch_ns": [
+      40000000,
+      40000000
+    ],
+    "min_max_feeder_wait_ns": [
+      0,
+      0
+    ],
+    "actual_pose_checked_control_aligned_launches": 60,
+    "maximum_pose_error_m": 1.6653345369377348e-16,
+    "maximum_axis_error": 3.3306690738754696e-16,
+    "maximum_own_velocity_error_mps": 2.7755575615628914e-17,
+    "case_id": "nominal_2.5m_p4pi_none_s1729",
+    "variant": "candidate_guarded_only"
+  },
+  {
+    "uid_count": 58,
+    "all_released_levels_exactly_40ms": true,
+    "min_max_actual_decision_to_launch_ns": [
+      40000000,
+      40000000
+    ],
+    "min_max_feeder_wait_ns": [
+      0,
+      0
+    ],
+    "actual_pose_checked_control_aligned_launches": 58,
+    "maximum_pose_error_m": 1.6653345369377348e-16,
+    "maximum_axis_error": 4.440892098500626e-16,
+    "maximum_own_velocity_error_mps": 8.326672684688674e-17,
+    "case_id": "nominal_5m_p2pi_none_s8191",
+    "variant": "candidate_guarded_only"
+  },
+  {
+    "uid_count": 38,
+    "all_released_levels_exactly_40ms": true,
+    "min_max_actual_decision_to_launch_ns": [
+      40000000,
+      40000000
+    ],
+    "min_max_feeder_wait_ns": [
+      0,
+      0
+    ],
+    "actual_pose_checked_control_aligned_launches": 38,
+    "maximum_pose_error_m": 1.6653345369377348e-16,
+    "maximum_axis_error": 4.440892098500626e-16,
+    "maximum_own_velocity_error_mps": 8.326672684688674e-17,
+    "case_id": "nominal_5m_p2pi_none_s8191",
+    "variant": "candidate_muzzle_only"
+  }
+]

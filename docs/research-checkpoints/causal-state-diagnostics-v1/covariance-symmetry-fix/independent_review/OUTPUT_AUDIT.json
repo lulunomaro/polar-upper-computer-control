@@ -1,0 +1,29 @@
+{
+  "status": "PASS_BOUNDED_NUMERICAL_REPAIR_QUALIFICATION",
+  "frozen_files": 39,
+  "gzip_equivalents": 7,
+  "requests_each": 2501,
+  "fields_each": 21,
+  "baseline_image_protocol_differences": {
+    "runner_identity": 2501,
+    "detector_executed": 900,
+    "inference_calls": 2498
+  },
+  "remaining_18_image_fields_bitwise_exact": true,
+  "candidate_changed_responses": 2254,
+  "leaf_counts": {
+    "direction": 6762,
+    "robot_center": 6762
+  },
+  "max_absolute_change": {
+    "direction": 1.7431302395953807e-07,
+    "robot_center": 1.0695725753961938e-06
+  },
+  "shoot_true_each": 409,
+  "tracking_true_each": 2389,
+  "discrete_diagnostic_changes": 0,
+  "all_native_differences_retained": true,
+  "reviewer_inference_or_compile": false,
+  "hitrate_improvement_established": false,
+  "closed_loop_qualified": false
+}

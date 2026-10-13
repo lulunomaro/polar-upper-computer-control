@@ -1,0 +1,422 @@
+{
+  "cases": [
+    {
+      "actual_changes": {
+        "armor_mount_positions": [
+          {
+            "label": "front",
+            "new_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "left",
+            "new_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ]
+          },
+          {
+            "label": "back",
+            "new_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ],
+            "old_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "right",
+            "new_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ]
+          }
+        ],
+        "new_joint": {
+          "axis": "0 0 1",
+          "damping": "0",
+          "limited": "false",
+          "name": "blue_infantry__base_z",
+          "type": "slide"
+        }
+      },
+      "baseline_xml_sha256": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85",
+      "complete_xml_identical_after_removing_registered_changes": true,
+      "dynamic_xml_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "pair_id": "dynamic_stage1_01_constant_3.5m_s131071"
+    },
+    {
+      "actual_changes": {
+        "armor_mount_positions": [
+          {
+            "label": "front",
+            "new_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "left",
+            "new_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ]
+          },
+          {
+            "label": "back",
+            "new_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ],
+            "old_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "right",
+            "new_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ]
+          }
+        ],
+        "new_joint": {
+          "axis": "0 0 1",
+          "damping": "0",
+          "limited": "false",
+          "name": "blue_infantry__base_z",
+          "type": "slide"
+        }
+      },
+      "baseline_xml_sha256": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85",
+      "complete_xml_identical_after_removing_registered_changes": true,
+      "dynamic_xml_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "pair_id": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071"
+    },
+    {
+      "actual_changes": {
+        "armor_mount_positions": [
+          {
+            "label": "front",
+            "new_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "left",
+            "new_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ]
+          },
+          {
+            "label": "back",
+            "new_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ],
+            "old_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "right",
+            "new_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ]
+          }
+        ],
+        "new_joint": {
+          "axis": "0 0 1",
+          "damping": "0",
+          "limited": "false",
+          "name": "blue_infantry__base_z",
+          "type": "slide"
+        }
+      },
+      "baseline_xml_sha256": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85",
+      "complete_xml_identical_after_removing_registered_changes": true,
+      "dynamic_xml_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "pair_id": "dynamic_stage1_03_sine_reversing_3.5m_s131071"
+    },
+    {
+      "actual_changes": {
+        "armor_mount_positions": [
+          {
+            "label": "front",
+            "new_local_position_m": [
+              0.31,
+              0.0,
+              0.125
+            ],
+            "old_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "left",
+            "new_local_position_m": [
+              0.0,
+              0.26,
+              0.07500000000000001
+            ],
+            "old_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ]
+          },
+          {
+            "label": "back",
+            "new_local_position_m": [
+              -0.31,
+              0.0,
+              0.125
+            ],
+            "old_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "right",
+            "new_local_position_m": [
+              0.0,
+              -0.26,
+              0.07500000000000001
+            ],
+            "old_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ]
+          }
+        ],
+        "new_joint": {
+          "axis": "0 0 1",
+          "damping": "0",
+          "limited": "false",
+          "name": "blue_infantry__base_z",
+          "type": "slide"
+        }
+      },
+      "baseline_xml_sha256": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85",
+      "complete_xml_identical_after_removing_registered_changes": true,
+      "dynamic_xml_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "pair_id": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071"
+    },
+    {
+      "actual_changes": {
+        "armor_mount_positions": [
+          {
+            "label": "front",
+            "new_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "left",
+            "new_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ]
+          },
+          {
+            "label": "back",
+            "new_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ],
+            "old_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "right",
+            "new_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ],
+            "old_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ]
+          }
+        ],
+        "new_joint": {
+          "axis": "0 0 1",
+          "damping": "0",
+          "limited": "false",
+          "name": "blue_infantry__base_z",
+          "type": "slide"
+        }
+      },
+      "baseline_xml_sha256": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85",
+      "complete_xml_identical_after_removing_registered_changes": true,
+      "dynamic_xml_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f",
+      "pair_id": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071"
+    },
+    {
+      "actual_changes": {
+        "armor_mount_positions": [
+          {
+            "label": "front",
+            "new_local_position_m": [
+              0.31,
+              0.0,
+              0.125
+            ],
+            "old_local_position_m": [
+              0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "left",
+            "new_local_position_m": [
+              0.0,
+              0.26,
+              0.07500000000000001
+            ],
+            "old_local_position_m": [
+              0.0,
+              0.26,
+              0.1
+            ]
+          },
+          {
+            "label": "back",
+            "new_local_position_m": [
+              -0.31,
+              0.0,
+              0.125
+            ],
+            "old_local_position_m": [
+              -0.31,
+              0.0,
+              0.1
+            ]
+          },
+          {
+            "label": "right",
+            "new_local_position_m": [
+              0.0,
+              -0.26,
+              0.07500000000000001
+            ],
+            "old_local_position_m": [
+              0.0,
+              -0.26,
+              0.1
+            ]
+          }
+        ],
+        "new_joint": {
+          "axis": "0 0 1",
+          "damping": "0",
+          "limited": "false",
+          "name": "blue_infantry__base_z",
+          "type": "slide"
+        }
+      },
+      "baseline_xml_sha256": "3267f01baa01ceb036942b068de5aa06dbc0a6529b9f66f407d4139dd6140b85",
+      "complete_xml_identical_after_removing_registered_changes": true,
+      "dynamic_xml_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "pair_id": "dynamic_stage1_06_combined_3.5m_s131071"
+    }
+  ],
+  "plan_sha256": "5c7922c402bfe0970f64a374bff399768abe237b2f3087eb3133e69a11dfc674",
+  "schema": "rmcs-dynamic-xml-change-boundary-v1",
+  "source_sha256": "57a329a033be83f1eaecb363390107c4d0e7be89d8dd075c97e2c6cc1428623a",
+  "status": "PASS"
+}

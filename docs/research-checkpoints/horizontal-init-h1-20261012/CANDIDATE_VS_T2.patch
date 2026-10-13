@@ -1,0 +1,41 @@
+--- frozen_t2/robot.cpp
++++ horizontal_init/robot.cpp
+@@ -4,6 +4,7 @@
+ #endif
+ #include "module/tracker/model/robot.hpp"
+ #include "module/tracker/association_transaction.hpp"
++#include "module/tracker/horizontal_initialization.hpp"
+ #ifdef RMCS_ASSOCIATION_TRANSACTION_TRACE
+ #include <cstdio>
+ #endif
+@@ -453,6 +454,16 @@
+         };
+         auto yaw    = util::normalize_angle(std::atan2(-armor2center.y(), -armor2center.x()));
+         auto center = Eigen::Vector3d { translation + 0.2 * armor2center };
++        const auto horizontal = util::horizontal_initial_center(
++            {translation.x(), translation.y(), translation.z()},
++            {armor2center.x(), armor2center.y(), armor2center.z()}, 0.2);
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        const auto original_center = center;
++#endif
++#ifndef RMCS_HORIZONTAL_INIT_PRESERVE_ORIGINAL
++        if (horizontal) center = Eigen::Vector3d {
++            horizontal->center[0], horizontal->center[1], horizontal->center[2]};
++#endif
+ 
+         context.posteriors_state           = StateVector::Zero();
+         context.posteriors_state[kStateX]  = center.x();
+@@ -472,6 +483,13 @@
+ 
+         if (alt_count > orig_count) yaw = alt_yaw;
+ 
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        std::fprintf(stderr,"{\"event\":\"init_geometry\",\"control_ns\":%lld,\"speculative\":%s,\"pnp_p\":[%.17g,%.17g,%.17g],\"pnp_q\":[%.17g,%.17g,%.17g,%.17g],\"old_direction\":[%.17g,%.17g,%.17g],\"old_center\":[%.17g,%.17g,%.17g],\"proposal_valid\":%s,\"chosen_center\":[%.17g,%.17g,%.17g],\"yaw\":%.17g,\"orig_count\":%zu,\"alt_count\":%zu}\n",
++            static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now().time_since_epoch()).count()), audit_state.trial?"true":"false",
++            translation.x(),translation.y(),translation.z(),orientation.w(),orientation.x(),orientation.y(),orientation.z(),
++            armor2center.x(),armor2center.y(),armor2center.z(),original_center.x(),original_center.y(),original_center.z(),horizontal?"true":"false",
++            center.x(),center.y(),center.z(),yaw,orig_count,alt_count);
++#endif
+         context.posteriors_state[kStateA] = yaw;
+         observable.update(center, yaw, 0.2, 0.2, 0.0, genre);
+ 

@@ -1,0 +1,36 @@
+{
+  "status": "PASS_BASELINE_AND_CANDIDATE_90_PLUS_ROUNDING_MICRO",
+  "lifecycle_checks_each": 90,
+  "variants": [
+    {
+      "variant": "baseline",
+      "command": [
+        "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/bin/lifecycle_off",
+        "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml",
+        "/workspace/scratch/8fc313400f06/autoaim-covariance-symmetry-fix-v1/lifecycle_baseline"
+      ],
+      "elapsed_s": 0.16893260700453538,
+      "exit_code": 0,
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "binary_sha256": "387a04c2aca3644a2365b34260b2a7b9c3b9db526e477fe2e04d1b1334ba6ecf",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "variant": "candidate",
+      "command": [
+        "/workspace/scratch/8fc313400f06/autoaim-covariance-symmetry-fix-v1/bin/candidate_lifecycle",
+        "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml",
+        "/workspace/scratch/8fc313400f06/autoaim-covariance-symmetry-fix-v1/lifecycle_candidate"
+      ],
+      "elapsed_s": 0.16687413600448053,
+      "exit_code": 0,
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "binary_sha256": "820defe277ff08e06653a50ce98e76727be1426924ee08eabbd168fe4a5e24ce",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "microtest_source_sha256": "2f17370e77dd29c0275b946a7187345435021de1fed7318dea2710812bcafc0a",
+  "microtest_binary_sha256": "a30c895244ba7ff0757037018597a43cdabccdedfe684026c904fdf53e62ed55",
+  "microtest_result": "old_01=1.0000000000000004 old_10=1.0000000000000009 expected=1.0000000000000009 old_asym=4.4408920985006262e-16 fixed_asym=0\nPASS minimal 11x11 self-transpose alias counterexample; eval temporary fixes exact symmetry\n",
+  "limits": "Existing lifecycle/test geometry objects have partial existing sanitizers; newly compiled RobotModel remains unsanitized. Not a full sanitizer run."
+}

@@ -1,0 +1,78 @@
+{
+  "stage": "portable-fixed-input-entry-v2",
+  "scope": "Consumer root resolution/archive whitelist and actual same-host dry-run only; no native execution or build qualification",
+  "files": [
+    {
+      "path": "portable_replay.py",
+      "bytes": 16681,
+      "sha256": "3a6e2a0d32ac71c23d4d2d724dc795c4fbc1ead0bf7f023479fbc11e398cad08"
+    },
+    {
+      "path": "selftest_relocation.py",
+      "bytes": 5324,
+      "sha256": "29826457dfd1c3c7594548985d76cdf89b91fd1088c84863e023448e4b0031ef"
+    },
+    {
+      "path": "tests/test_portable_replay.py",
+      "bytes": 8972,
+      "sha256": "3e041fa67c7e7e47612a07b8e7eb121cde75f726b60514778a9d4725158d65f0"
+    },
+    {
+      "path": "INPUT_MANIFEST.json",
+      "bytes": 81882,
+      "sha256": "6b04e337a7ec91be2393e73c0792e2bc265cd93be34203a01c06f8428152e378"
+    },
+    {
+      "path": "EXTERNAL_DEPENDENCIES.json",
+      "bytes": 45855,
+      "sha256": "eb54ec689028ee04a6979785e4f375d17dbe077c8ddeb54735234345399500db"
+    },
+    {
+      "path": "ARCHIVE_INPUTS.md",
+      "bytes": 3556,
+      "sha256": "f1cd273d1b1b7ea8c1457a74f731b3c2bf99a994d4ccebd8a6bc212d32b6b952"
+    },
+    {
+      "path": "README.md",
+      "bytes": 7674,
+      "sha256": "d3828bc335838611f02938efd2467414b535a1feae99cc02489e29cde0ff6f59"
+    },
+    {
+      "path": "UNIT_INITIAL_24.log",
+      "bytes": 3612,
+      "sha256": "346f287af20ab8dc343e44c707bf301267e19250763cb0767f037aa0625e2ccf"
+    },
+    {
+      "path": "UNIT_FINAL.log",
+      "bytes": 4222,
+      "sha256": "2c739303594c7f8e7b61a3ef0a397a0afa5ff41a1e793699d894cd0ef3cc954f"
+    },
+    {
+      "path": "RELOCATION_SELFTEST.json",
+      "bytes": 6801,
+      "sha256": "bed7481ebb898000e0b287fbe9862c7e2de28b875db60969e407ab2fc9bac080"
+    },
+    {
+      "path": "RELOCATION_SELFTEST.log",
+      "bytes": 210,
+      "sha256": "522b38552ce2cd80b7610c9df9c23edf50e736e81704f04eddc41d0cb4363223"
+    },
+    {
+      "path": "manifests/dynamic_stage1_03_sine_reversing_3.5m_s131071.json",
+      "bytes": 598394,
+      "sha256": "ced671c9f7aea2b259dfee2147f4fd1bb27c936ba418c98540e2f4db18a0f09f"
+    },
+    {
+      "path": "manifests/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071.json",
+      "bytes": 641702,
+      "sha256": "391cc3861b124da05f7c1311ef3c14014cb8e1731abcff97dfa8493b57bb1c22"
+    },
+    {
+      "path": "manifests/dynamic_stage1_06_combined_3.5m_s131071.json",
+      "bytes": 576740,
+      "sha256": "74fc952818b2c1ef680f00490bd83ef3d99860201c40699405f97c800ca8b25b"
+    }
+  ],
+  "excluded": "All inputs/binaries/models/runtime files, full raw author reports with local paths, private asset source map, author inventory generator.",
+  "documentation_correction": "Initial README filename-range illustration corrected to original manifest frame IDs. Entry, inputs and results unchanged; initial README and seal retained separately."
+}

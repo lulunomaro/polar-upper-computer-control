@@ -43,7 +43,7 @@ public:
             .invert_image = get_parameter_or<bool>("invert_image", false),
         }
         , half_exposure_time_(std::chrono::duration_cast<rmcs_msgs::BoardClock::duration>(
-              std::chrono::duration<float, std::micro>(camera_config_.exposure_us)))
+              std::chrono::duration<float, std::micro>(camera_config_.exposure_us / 2.0f)))
         , imu_delay_(std::chrono::duration_cast<std::chrono::steady_clock::duration>(
               std::chrono::duration<double, std::milli>(get_parameter_or<double>("delay_ms", 0.0))))
         , matching_array_([] {

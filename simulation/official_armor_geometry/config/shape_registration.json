@@ -1,0 +1,17 @@
+{
+  "id":"am02-official-shape-static-holdout-v1",
+  "scope":"Visual geometry only. Existing judge collider, generic numeral3, camera, sources and dynamics unchanged.",
+  "new_profile":"am02_official_hub2019_product2020_shape_v1",
+  "cad_sha256":"dcc2141c6a2928493f9f95ba00eb103ccd15354433f81b03dbba9f58e92e7e49",
+  "source_landing_page":"https://bbs.robomaster.com/wiki/20204847/811816",
+  "dates":"Hub file name 2019, listed release 2022-02-28; product page name 2020; byte-identical",
+  "heldout_distance_m":[3.0,6.5,8.0],
+  "heldout_obliquity_deg":[-20,20,50],
+  "lighting":"Preserve frozen v3 team diffuser RGBA/emission=0.5, uniformly assign official side part. Opaque approximation; no bright-core invented mesh.",
+  "photometry_qualified":false,
+  "annotation_semantics_qualified":false,
+  "number_texture":"Frozen generic 3 unchanged; not official decal. Official 2025 resource identified separately, not silently copied into this variant.",
+  "integration":"Do not use for closed-loop hit-rate claims until physical/optical qualification. No algorithm tuning; no material search.",
+  "cad_sharing":"STEP, mesh, raw vendor images/documents remain private locally; source archive only scripts, dimensions, URLs, hashes and tests.",
+  "measurements":"CAD front-face metrics not interpreted as trained detector lightbar endpoints. Native 135x56 PnP model is untouched."
+}

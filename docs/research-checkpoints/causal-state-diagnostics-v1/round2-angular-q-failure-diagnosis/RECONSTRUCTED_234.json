@@ -1,0 +1,710 @@
+{
+  "status": "PASS_RECONSTRUCTED_ACTUAL_234_MEASUREMENT_PREDICTION_RESIDUAL",
+  "control_ns": 2340000000,
+  "exposure_ns": 2337500000,
+  "raw_armors2d": [
+    {
+      "id": 4,
+      "color": 0,
+      "confidence": 0.9149009585380554,
+      "shape": 1,
+      "corners": [
+        [
+          757.395263671875,
+          638.0947265625
+        ],
+        [
+          823.306640625,
+          644.7782592773438
+        ],
+        [
+          819.5361328125,
+          670.0341796875
+        ],
+        [
+          753.1171875,
+          663.1611328125
+        ]
+      ]
+    },
+    {
+      "id": 4,
+      "color": 2,
+      "confidence": 0.7049732804298401,
+      "shape": 1,
+      "corners": [
+        [
+          975.849609375,
+          632.6993408203125
+        ],
+        [
+          997.294921875,
+          627.5291748046875
+        ],
+        [
+          1003.18359375,
+          653.765625
+        ],
+        [
+          982.265625,
+          660.62109375
+        ]
+      ]
+    }
+  ],
+  "raw_armors3d": [
+    {
+      "id": 4,
+      "color": 0,
+      "input_id": 0,
+      "p": [
+        3.694460554265387,
+        0.13684079706154723,
+        -0.35509075851641975
+      ],
+      "q": [
+        0.955839085346248,
+        0.03282969222917458,
+        0.26744543385723407,
+        -0.11733198260279168
+      ]
+    },
+    {
+      "id": 4,
+      "color": 2,
+      "input_id": 1,
+      "p": [
+        3.741759823832523,
+        -0.2696223394602878,
+        -0.3358189504982265
+      ],
+      "q": [
+        0.8269910305408991,
+        -0.06843481909428933,
+        0.10319846472086669,
+        0.5484091427207333
+      ]
+    }
+  ],
+  "color_enum": {
+    "0": "DARK",
+    "1": "RED",
+    "2": "BLUE",
+    "3": "MIX"
+  },
+  "eligible_same_BLUE_measurement_count": 1,
+  "camera_q_wxyz": [
+    0.9986049517688378,
+    -0.0013408140389320582,
+    0.0317529103506416,
+    0.04216758476287744
+  ],
+  "camera_p_m": [
+    0.24246079974452442,
+    0.020513114865458825,
+    0.04463152143678416
+  ],
+  "K": [
+    1722.231837421459,
+    0,
+    701.3056440882832,
+    0,
+    1724.876404292754,
+    564.5821718351237,
+    0,
+    0,
+    1
+  ],
+  "D": [
+    -0.064232403853946,
+    -0.087667493884102,
+    0,
+    0,
+    0.792381808294582
+  ],
+  "both_variants_same_blue_pixel_input_verified_by_single_eligible_armor_and_fixed_assignment": true,
+  "max_forward_projection_vs_logged_innovation_error_px": 0,
+  "variants": {
+    "t2": {
+      "predicted_prior_state": [
+        3.7937716041991845,
+        0.2286491188653573,
+        -0.3318908675691552,
+        0.027122491831001655,
+        1.1010029261585144,
+        -0.002138114528830908,
+        0.36905250109424637,
+        3.7593193704002412,
+        0.33410890741275534,
+        0.28576187120659313,
+        0.0002740227951255046
+      ],
+      "all_prior_board_projections_and_visibility": [
+        {
+          "model_board": 0,
+          "prior_facing_angle_deg": 153.87356791187864,
+          "prior_visibility": "not_front_visible",
+          "lightbars_upper_lower_px": [
+            [
+              729.9769287109375,
+              609.5255737304688,
+              728.0609741210938,
+              632.6831665039062
+            ],
+            [
+              672.5321044921875,
+              611.0400390625,
+              670.8570556640625,
+              634.4158935546875
+            ]
+          ],
+          "blue_eight_coordinate_squared_error_px2": 342949.0500604771
+        },
+        {
+          "model_board": 1,
+          "prior_facing_angle_deg": 75.58987060013635,
+          "prior_visibility": "partial",
+          "lightbars_upper_lower_px": [
+            [
+              607.2892456054688,
+              624.4030151367188,
+              600.551025390625,
+              650.6981811523438
+            ],
+            [
+              622.7787475585938,
+              630.8019409179688,
+              615.787353515625,
+              658.0901489257812
+            ]
+          ],
+          "blue_eight_coordinate_squared_error_px2": 572077.6947886869
+        },
+        {
+          "model_board": 2,
+          "prior_facing_angle_deg": 20.969899057319996,
+          "prior_visibility": "full",
+          "lightbars_upper_lower_px": [
+            [
+              764.5595092773438,
+              641.2327880859375,
+              766.926513671875,
+              670.771728515625
+            ],
+            [
+              831.8709716796875,
+              639.0595703125,
+              834.416015625,
+              668.2410278320312
+            ]
+          ],
+          "blue_eight_coordinate_squared_error_px2": 147380.3604073599
+        },
+        {
+          "model_board": 3,
+          "prior_facing_angle_deg": 109.53460282104572,
+          "prior_visibility": "not_front_visible",
+          "lightbars_upper_lower_px": [
+            [
+              882.891845703125,
+              623.103759765625,
+              889.1517944335938,
+              648.7471313476562
+            ],
+            [
+              859.0343017578125,
+              617.256591796875,
+              865.1314086914062,
+              642.0274658203125
+            ]
+          ],
+          "blue_eight_coordinate_squared_error_px2": 55962.11264575645
+        }
+      ],
+      "sequential_updates": [
+        {
+          "model_lightbar": 4,
+          "actual_same_blue_measurement_px": [
+            975.849609375,
+            632.6993408203125,
+            982.265625,
+            660.62109375
+          ],
+          "prediction_before_this_sequential_update_px": [
+            764.5595092773438,
+            641.2327880859375,
+            766.926513671875,
+            670.771728515625
+          ],
+          "logged_innovation_px": [
+            211.29010009765625,
+            -8.533447265625,
+            215.339111328125,
+            -10.150634765625
+          ],
+          "reconstructed_innovation_px": [
+            211.29010009765625,
+            -8.533447265625,
+            215.339111328125,
+            -10.150634765625
+          ],
+          "reconstruction_error_px": 0.0,
+          "omega_gain_rad_s_per_px": [
+            -0.006192986396123482,
+            0.0044569047542614496,
+            0.017900656784470143,
+            0.0040251863630904475
+          ],
+          "omega_correction_rad_s": 2.4673038502935083,
+          "raw_gain_omega_correction_rad_s": 2.4673038502935087,
+          "omega_clamp_residual_rad_s": -4.440892098500626e-16,
+          "normalized_innovation_squared": 277.4484213527009
+        },
+        {
+          "model_lightbar": 5,
+          "actual_same_blue_measurement_px": [
+            997.294921875,
+            627.5291748046875,
+            1003.18359375,
+            653.765625
+          ],
+          "prediction_before_this_sequential_update_px": [
+            990.5240478515625,
+            631.5679321289062,
+            994.5117797851562,
+            658.4150390625
+          ],
+          "logged_innovation_px": [
+            6.7708740234375,
+            -4.03875732421875,
+            8.67181396484375,
+            -4.6494140625
+          ],
+          "reconstructed_innovation_px": [
+            6.7708740234375,
+            -4.03875732421875,
+            8.67181396484375,
+            -4.6494140625
+          ],
+          "reconstruction_error_px": 0.0,
+          "omega_gain_rad_s_per_px": [
+            -0.028026748168189633,
+            -0.0030189127388252825,
+            -0.020541454522518002,
+            -0.0024146835956117777
+          ],
+          "omega_correction_rad_s": -0.3444777335189606,
+          "raw_gain_omega_correction_rad_s": -0.34447773351896077,
+          "omega_clamp_residual_rad_s": 1.6653345369377348e-16,
+          "normalized_innovation_squared": 1.702194402945507
+        }
+      ],
+      "final_posterior_state": [
+        4.047493243062617,
+        -0.07662251269544398,
+        -0.34317005030603237,
+        1.0280175788562467,
+        -4.41850867143507,
+        -0.006585704918162173,
+        0.48335406319163,
+        5.882145487174789,
+        0.3304587793821645,
+        0.29626685958236615,
+        0.0018073244229162059
+      ],
+      "post_all_updates_residuals": [
+        {
+          "model_lightbar": 4,
+          "final_prediction_px": [
+            939.3135986328125,
+            634.1038818359375,
+            942.7533569335938,
+            661.5440673828125
+          ],
+          "final_residual_px": [
+            36.5360107421875,
+            -1.404541015625,
+            39.51226806640625,
+            -0.9229736328125
+          ],
+          "energy_residual_squared_over_R": 72.47310061240569,
+          "output_consistency_bound": 13.2767041359876,
+          "consistent": false
+        },
+        {
+          "model_lightbar": 5,
+          "final_prediction_px": [
+            996.2323608398438,
+            631.3998413085938,
+            999.7686157226562,
+            658.4053955078125
+          ],
+          "final_residual_px": [
+            1.06256103515625,
+            -3.87066650390625,
+            3.41497802734375,
+            -4.6397705078125
+          ],
+          "energy_residual_squared_over_R": 1.2325160107575357,
+          "output_consistency_bound": 13.2767041359876,
+          "consistent": true
+        }
+      ],
+      "logged_consistent": false,
+      "logged_association_candidates": [
+        {
+          "event": "model_association_candidate",
+          "control_ns": 2340000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 2,
+          "regular_update": true,
+          "fit": 73.70561662316322,
+          "motion": 247.6964233442543,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 4,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 5,
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "event": "model_association_candidate",
+          "control_ns": 2340000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 2,
+          "candidate": 1,
+          "selected": false,
+          "anchor": 1,
+          "regular_update": false,
+          "fit": null,
+          "motion": null,
+          "assigned_lightbars": []
+        }
+      ]
+    },
+    "candidate": {
+      "predicted_prior_state": [
+        3.789206535664423,
+        0.1888541852622117,
+        -0.33019881496000736,
+        0.05491557796040497,
+        0.9190456438408088,
+        -0.0015271678976566617,
+        0.24273256619678032,
+        3.074092218346216,
+        0.33558380365473833,
+        0.28390237232372634,
+        7.674974583892574e-05
+      ],
+      "all_prior_board_projections_and_visibility": [
+        {
+          "model_board": 0,
+          "prior_facing_angle_deg": 157.11489088462406,
+          "prior_visibility": "not_front_visible",
+          "lightbars_upper_lower_px": [
+            [
+              765.8770751953125,
+              609.0020141601562,
+              764.5763549804688,
+              632.1764526367188
+            ],
+            [
+              707.0076904296875,
+              609.85107421875,
+              705.9707641601562,
+              633.1498413085938
+            ]
+          ],
+          "blue_eight_coordinate_squared_error_px2": 266187.41288090125
+        },
+        {
+          "model_board": 1,
+          "prior_facing_angle_deg": 82.04034932426384,
+          "prior_visibility": "partial",
+          "lightbars_upper_lower_px": [
+            [
+              628.0454711914062,
+              622.3440551757812,
+              621.2073974609375,
+              648.3374633789062
+            ],
+            [
+              635.8363037109375,
+              628.7994995117188,
+              628.7318725585938,
+              655.790771484375
+            ]
+          ],
+          "blue_eight_coordinate_squared_error_px2": 522461.02081857994
+        },
+        {
+          "model_board": 2,
+          "prior_facing_angle_deg": 14.722985328565294,
+          "prior_visibility": "full",
+          "lightbars_upper_lower_px": [
+            [
+              763.3599853515625,
+              640.9164428710938,
+              764.7840576171875,
+              670.5753784179688
+            ],
+            [
+              833.538330078125,
+              639.6779174804688,
+              835.178466796875,
+              669.129150390625
+            ]
+          ],
+          "blue_eight_coordinate_squared_error_px2": 148042.25491876528
+        },
+        {
+          "model_board": 3,
+          "prior_facing_angle_deg": 103.40340208282475,
+          "prior_visibility": "not_front_visible",
+          "lightbars_upper_lower_px": [
+            [
+              903.0410766601562,
+              624.4727172851562,
+              909.6300048828125,
+              650.5263671875
+            ],
+            [
+              885.794921875,
+              618.33935546875,
+              892.1784057617188,
+              643.4664916992188
+            ]
+          ],
+          "blue_eight_coordinate_squared_error_px2": 35691.52327154577
+        }
+      ],
+      "sequential_updates": [
+        {
+          "model_lightbar": 4,
+          "actual_same_blue_measurement_px": [
+            975.849609375,
+            632.6993408203125,
+            982.265625,
+            660.62109375
+          ],
+          "prediction_before_this_sequential_update_px": [
+            763.3599853515625,
+            640.9164428710938,
+            764.7840576171875,
+            670.5753784179688
+          ],
+          "logged_innovation_px": [
+            212.4896240234375,
+            -8.21710205078125,
+            217.4815673828125,
+            -9.95428466796875
+          ],
+          "reconstructed_innovation_px": [
+            212.4896240234375,
+            -8.21710205078125,
+            217.4815673828125,
+            -9.95428466796875
+          ],
+          "reconstruction_error_px": 0.0,
+          "omega_gain_rad_s_per_px": [
+            -0.004250054305409409,
+            0.01084928383798609,
+            0.03554527433111642,
+            0.01202820389101862
+          ],
+          "omega_correction_rad_s": 6.618467695097422,
+          "raw_gain_omega_correction_rad_s": 6.618467695097422,
+          "omega_clamp_residual_rad_s": 0.0,
+          "normalized_innovation_squared": 252.13533071968683
+        },
+        {
+          "model_lightbar": 5,
+          "actual_same_blue_measurement_px": [
+            997.294921875,
+            627.5291748046875,
+            1003.18359375,
+            653.765625
+          ],
+          "prediction_before_this_sequential_update_px": [
+            984.2311401367188,
+            629.8809814453125,
+            988.9273681640625,
+            656.6729736328125
+          ],
+          "logged_innovation_px": [
+            13.06378173828125,
+            -2.351806640625,
+            14.2562255859375,
+            -2.9073486328125
+          ],
+          "reconstructed_innovation_px": [
+            13.06378173828125,
+            -2.351806640625,
+            14.2562255859375,
+            -2.9073486328125
+          ],
+          "reconstruction_error_px": 0.0,
+          "omega_gain_rad_s_per_px": [
+            -0.0291959054150161,
+            -0.004557754498795176,
+            -0.023259085631797877,
+            -0.003934217194402359
+          ],
+          "omega_correction_rad_s": -0.6908386094048833,
+          "raw_gain_omega_correction_rad_s": -0.6908386094048841,
+          "omega_clamp_residual_rad_s": 7.771561172376096e-16,
+          "normalized_innovation_squared": 1.6131633769819078
+        }
+      ],
+      "final_posterior_state": [
+        4.016127898815255,
+        -0.054905631597170435,
+        -0.340054108422436,
+        0.9655909528643126,
+        -3.906622294310948,
+        -0.005414996550725144,
+        0.5557974860342113,
+        9.001721304038755,
+        0.33130890928621365,
+        0.2938720404295713,
+        0.0016517523863959923
+      ],
+      "post_all_updates_residuals": [
+        {
+          "model_lightbar": 4,
+          "final_prediction_px": [
+            940.7236938476562,
+            633.8368530273438,
+            944.635498046875,
+            661.4473876953125
+          ],
+          "final_residual_px": [
+            35.12591552734375,
+            -1.13751220703125,
+            37.630126953125,
+            -0.8262939453125
+          ],
+          "energy_residual_squared_over_R": 66.29582729618997,
+          "output_consistency_bound": 13.2767041359876,
+          "consistent": false
+        },
+        {
+          "model_lightbar": 5,
+          "final_prediction_px": [
+            995.268798828125,
+            630.67626953125,
+            999.2468872070312,
+            657.7780151367188
+          ],
+          "final_residual_px": [
+            2.026123046875,
+            -3.1470947265625,
+            3.93670654296875,
+            -4.01239013671875
+          ],
+          "energy_residual_squared_over_R": 1.1401578208431602,
+          "output_consistency_bound": 13.2767041359876,
+          "consistent": true
+        }
+      ],
+      "logged_consistent": false,
+      "logged_association_candidates": [
+        {
+          "event": "model_association_candidate",
+          "control_ns": 2340000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 2,
+          "regular_update": true,
+          "fit": 67.43598511703313,
+          "motion": 227.98579122516244,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 4,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 5,
+              "accepted": true
+            }
+          ]
+        },
+        {
+          "event": "model_association_candidate",
+          "control_ns": 2340000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 2,
+          "candidate": 1,
+          "selected": false,
+          "anchor": 1,
+          "regular_update": false,
+          "fit": null,
+          "motion": null,
+          "assigned_lightbars": []
+        }
+      ]
+    }
+  },
+  "blanket_inconsistency_rollback_counterevidence": [
+    {
+      "variant": "t2",
+      "correction_consistent": true,
+      "n": 570,
+      "prior_omega_rmse_rad_s": 3.806609638625841,
+      "posterior_omega_rmse_rad_s": 3.3744970902873184,
+      "updates_closer_to_GT": 491,
+      "scope": "Descriptive same-prior one-step diagnostic only, not recursively replayed rollback candidate"
+    },
+    {
+      "variant": "t2",
+      "correction_consistent": false,
+      "n": 35,
+      "prior_omega_rmse_rad_s": 6.419383634152442,
+      "posterior_omega_rmse_rad_s": 6.012963019719952,
+      "updates_closer_to_GT": 21,
+      "scope": "Descriptive same-prior one-step diagnostic only, not recursively replayed rollback candidate"
+    },
+    {
+      "variant": "candidate",
+      "correction_consistent": true,
+      "n": 554,
+      "prior_omega_rmse_rad_s": 5.326259520936322,
+      "posterior_omega_rmse_rad_s": 5.103685070891684,
+      "updates_closer_to_GT": 466,
+      "scope": "Descriptive same-prior one-step diagnostic only, not recursively replayed rollback candidate"
+    },
+    {
+      "variant": "candidate",
+      "correction_consistent": false,
+      "n": 51,
+      "prior_omega_rmse_rad_s": 17.52611347321392,
+      "posterior_omega_rmse_rad_s": 17.413487740482307,
+      "updates_closer_to_GT": 28,
+      "scope": "Descriptive same-prior one-step diagnostic only, not recursively replayed rollback candidate"
+    }
+  ],
+  "remaining_gap": "This verifies the selected model projection and actual pixel association, not which physical GT plate each image detection represents. Do not label DARK as a valid enemy or a false detector output without further correspondence evidence.",
+  "source_hashes": {
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/robot.cpp": "9250060582a0215af94b2225b8efefaee05e889683a2e0471352eb4d7b31d75a",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/reprojection.cpp": "7cc7d56d7fa074c2dd22085ce02b804da3def3e70e6660e37e6744fcd432274a",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/armor.hpp": "c0ece052246fddd0a74d040618c13a7a61f1426ce3cb51a19b1be038375241d6",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/observation_consistency.hpp": "236d9013637570614c285e54229d6b690ffd1efe6223c353b37f13ddab986834",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/tracker.cpp": "2a70d1f9a252a2f1169a916b3da48b13a9058f7bc1e7f76e763bbc764ff66981",
+    "/workspace/scratch/8fc313400f06/association-transaction-candidate/LEGAL_REVERSAL_PRIOR_VALIDITY.json": "eca0c58bdec1176c01aedba75744fe40ec1070ce209a5bb42f5d9d758c9588bd",
+    "/workspace/scratch/8fc313400f06/association-transaction-candidate/LEGAL_REVERSAL_TRANSIENT.json": "5a53965d4d8d64b316376f1f7fa4016b5d7d0d3372a3974e2eca5943b6439682",
+    "/workspace/scratch/8fc313400f06/association-trusted-prior-candidate/PREREGISTERED_CONTRACT.md": "d7d2b541980304040fc8a60d1ea7dda12f35adf5aaef573e2867a47250e928fc"
+  }
+}

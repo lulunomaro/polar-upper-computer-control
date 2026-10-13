@@ -1,0 +1,109 @@
+{
+  "status": "PASS_INDEPENDENT_READ_ONLY_DIAGNOSIS_AUDIT",
+  "author_freeze_sha256": "2c1c80ceaca69edbd11d1313f01aa73b3523615b142bb75ea465e7ba0c4e921b",
+  "author_items": 47,
+  "statistic_buckets_recomputed": 726,
+  "raw_pose_parity_and_counts": {
+    "status": "PASS_RECORDED_POSE_PARITY_TRANSITION_COUNTS",
+    "entries": 23262,
+    "pose_pairs": 23242,
+    "actual_init_calls": 88,
+    "streams": [
+      {
+        "stream": "development03",
+        "rows": 900,
+        "pose_pairs_exact": 2054,
+        "entries": 2054,
+        "cache_calls": 8,
+        "worse_intervals": 1
+      },
+      {
+        "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+        "rows": 900,
+        "pose_pairs_exact": 2216,
+        "entries": 2216,
+        "cache_calls": 10,
+        "worse_intervals": 0
+      },
+      {
+        "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+        "rows": 900,
+        "pose_pairs_exact": 1874,
+        "entries": 1874,
+        "cache_calls": 4,
+        "worse_intervals": 0
+      },
+      {
+        "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+        "rows": 900,
+        "pose_pairs_exact": 2222,
+        "entries": 2224,
+        "cache_calls": 7,
+        "worse_intervals": 0
+      },
+      {
+        "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+        "rows": 900,
+        "pose_pairs_exact": 1880,
+        "entries": 1884,
+        "cache_calls": 9,
+        "worse_intervals": 0
+      },
+      {
+        "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+        "rows": 900,
+        "pose_pairs_exact": 2284,
+        "entries": 2288,
+        "cache_calls": 7,
+        "worse_intervals": 0
+      },
+      {
+        "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+        "rows": 900,
+        "pose_pairs_exact": 1960,
+        "entries": 1960,
+        "cache_calls": 6,
+        "worse_intervals": 0
+      },
+      {
+        "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old",
+        "rows": 900,
+        "pose_pairs_exact": 2174,
+        "entries": 2178,
+        "cache_calls": 5,
+        "worse_intervals": 0
+      },
+      {
+        "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined",
+        "rows": 900,
+        "pose_pairs_exact": 2028,
+        "entries": 2030,
+        "cache_calls": 4,
+        "worse_intervals": 0
+      },
+      {
+        "stream": "dynamic_stage1_06_combined_3.5m_s131071__old",
+        "rows": 900,
+        "pose_pairs_exact": 2274,
+        "entries": 2276,
+        "cache_calls": 14,
+        "worse_intervals": 1
+      },
+      {
+        "stream": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+        "rows": 900,
+        "pose_pairs_exact": 2276,
+        "entries": 2278,
+        "cache_calls": 14,
+        "worse_intervals": 1
+      }
+    ],
+    "scope": "Saved evidence audit; co-occurrence strata are not causal inference. No actor replay."
+  },
+  "limits": [
+    "Strata associations are descriptive, not same-prior causal evidence",
+    "Recovery metric is first-correct-sign, not sustained stable recovery",
+    "No per-lightbar innovation/K recorded; cannot invent gain decomposition",
+    "No actor/NN/GL executed by this independent audit"
+  ]
+}

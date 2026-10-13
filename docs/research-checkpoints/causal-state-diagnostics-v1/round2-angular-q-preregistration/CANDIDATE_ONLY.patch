@@ -1,0 +1,24 @@
+--- a/causal_robot.cpp
++++ b/continuous_q_robot.cpp
+@@ -1,3 +1,4 @@
++#include "module/tracker/angular_process_noise.hpp"
+ #ifdef RMCS_CAUSAL_STATE_TRACE
+ #include "module/tracker/causal_audit_state.hpp"
+ #include <cstdio>
+@@ -489,9 +490,15 @@
+         jacobian(kStateZ, kStateVz) = dt;
+         jacobian(kStateA, kStateW)  = dt;
+ 
++        auto process_noise = context.noise_process;
++        const auto angular_q = angular_q_research::covariance(dt);
++        process_noise(kStateA, kStateA) = angular_q.aa;
++        process_noise(kStateA, kStateW) = angular_q.aw;
++        process_noise(kStateW, kStateA) = angular_q.aw;
++        process_noise(kStateW, kStateW) = angular_q.ww;
+         context.posteriors_state = next;
+         context.posteriors_covariance =
+-            jacobian * context.posteriors_covariance * jacobian.transpose() + context.noise_process;
++            jacobian * context.posteriors_covariance * jacobian.transpose() + process_noise;
+ 
+         observable.update(
+             {

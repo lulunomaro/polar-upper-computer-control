@@ -1,0 +1,10 @@
+{
+  "status": "Pre-performance supplementary evaluator freeze; physical-phase gate explicitly blocked without physical labels",
+  "files": {
+    "EVALUATION_CONTRACT.md": "fc0e5bc0780724c55b4f80cf89cefa1c6cb7a08edc0e77c51d7a4e18273026fa",
+    "PREREGISTRATION_SEAL.json": "0a61c0daf3f5ba388a1c00c03fb12ffd73af975d8d881a5db819a685af9345e9",
+    "test_angular_q.cpp": "50b51ccdd3120d5f8a1b371b61ecb8808ebef550f18c35666699e66d2b0924f2",
+    "UNIT_RESULT.json": "92b3080677e202c5a235b9ce3f3f95686b450ba33a3369f01827d1b62079f004",
+    "BUILD_MANIFEST.json": "a749f3a87a7ae0945502001b82a4c019d4288b2cb03e8270e7e9e48dad0930b0"
+  }
+}

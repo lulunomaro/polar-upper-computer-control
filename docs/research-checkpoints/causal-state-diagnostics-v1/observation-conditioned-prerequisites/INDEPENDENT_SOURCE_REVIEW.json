@@ -1,0 +1,22 @@
+{
+  "status": "PASS_BOUNDED_SOURCE_AND_HELPER_NOT_NATIVE_PERFORMANCE",
+  "implementation_seal_sha256": "aad1a14c69b43e34c514d1e62b9dd7796f9b2bef673a8a5c37742923f93f6650",
+  "helper_checks_independently_rerun": 224,
+  "helper_binary_and_output_hash_match": true,
+  "all_helper_source_and_implementation_seal_files_match": true,
+  "checked": [
+    "Original input point order preserved",
+    "Unique two accepted TrialRecord bars enforce forced board IDs",
+    "Actual posterior outward normal and camera-forward depths used",
+    "Original prior/P/correct_trial/Pareto/fallback unchanged outside added posterior validity",
+    "No GT or future input in new rule"
+  ],
+  "provenance_note": "CONFIG_IDENTITY.source_files records an earlier pre-helper source inventory; actual tested source identity is HELPER_SOURCE_SEAL.json, which matches current implementation. Author requested to preserve both and add historical mapping.",
+  "pending": [
+    "Two native candidate/isolation RobotModel TUs",
+    "Original fixtures and T1 reversal checks",
+    "Per-replay config hash/value gate",
+    "Original output and independent complete model/P isolation",
+    "Seven predefined numerical regression streams only if mechanism gate passes"
+  ]
+}

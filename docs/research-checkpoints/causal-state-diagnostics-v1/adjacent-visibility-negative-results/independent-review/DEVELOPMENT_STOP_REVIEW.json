@@ -1,0 +1,27 @@
+{
+  "status": "PASS_INDEPENDENT_REPLICATION_OF_REGISTERED_MECHANISM_FAILURE",
+  "variants": {
+    "baseline": {
+      "committed_snapshots": 605,
+      "full": "496a62ecc6f5f19a08b7e6d74d36b82d49183ba791686fe8bfac6f05c8cd3d45",
+      "causal_declared": "656ea9749de4a025328e5b1feabdefd924d0c91290a57e657151be7fd6fa8b66",
+      "causal_raw": "1224c9e825d1822c9f36b93b53d2568c820bd89b2b95bd0293d305a43dc4afad",
+      "extra_speculative_trials": 0
+    },
+    "isolation": {
+      "committed_snapshots": 605,
+      "full": "496a62ecc6f5f19a08b7e6d74d36b82d49183ba791686fe8bfac6f05c8cd3d45",
+      "causal_declared": "656ea9749de4a025328e5b1feabdefd924d0c91290a57e657151be7fd6fa8b66",
+      "causal_raw": "f89f6f8e331f772c8569483bfa36dd436a7c3b77b80fb5b22bb6de1abb180bdf",
+      "extra_speculative_trials": 27
+    }
+  },
+  "native_responses": 2501,
+  "native_fields": 21,
+  "development_original_T2_bytes_exact": true,
+  "partial_posterior_neighbor_rejected": true,
+  "T2_winner_retained": true,
+  "candidate_performance_runs": 0,
+  "remaining_isolation_unrun": 6,
+  "limits": "Prerequisite preservation and same-prior mechanism rejection only. No candidate hit-rate or full regression performance claim."
+}

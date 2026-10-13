@@ -1,0 +1,13 @@
+{
+  "schema": "dynamic-stage1-execution-v1",
+  "plan_sha256": "5c7922c402bfe0970f64a374bff399768abe237b2f3087eb3133e69a11dfc674",
+  "execution_lock_sha256": "6e9bbac573bc3b2b7f26ccc1e60d9e11e7fab7fe415ea98f08eb9e6243900ff7",
+  "driver_sha256": "ce29e26b3f8cbac8ce67122210b6d35c7b482facb6df9b8420f6c996ca56019b",
+  "source_roles": {
+    "baseline_40f7": "40f7af130d076bcabab98613bd66745f81c7f643",
+    "combined_079a": "079a7fe29966fe467630f0c4ab8c3ed075edaad9"
+  },
+  "planned_pairs": 6,
+  "planned_runs": 12,
+  "scope": "controlled dynamic kinematic diagnostic, perception not hardware-qualified"
+}

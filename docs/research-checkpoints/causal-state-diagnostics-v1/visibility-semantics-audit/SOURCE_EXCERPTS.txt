@@ -1,0 +1,72 @@
+autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.cpp SHA256 d59478a240b77cf5c293a74b38e6c13f2895a9a300a5d888958c96d843d4315f
+174:                 const auto orientation = armors[i].orientation.make<Eigen::Quaterniond>();
+175:                 const auto position    = armors[i].translation.make<Eigen::Vector3d>();
+176: 
+177:                 const auto armor_to_center = orientation * Eigen::Vector3d::UnitX();
+178:                 const auto armor_face      = -armor_to_center;
+179:                 const auto armor_to_cam    = (cam_position - position).normalized();
+180:                 const auto yaw = std::acos(std::clamp(armor_face.dot(armor_to_cam), -1.0, 1.0));
+181: 
+182:                 if (yaw >= yaw_part_max) continue;
+183: 
+184:                 const auto left_id  = i * 2;
+185:                 const auto right_id = i * 2 + 1;
+186: 
+187:                 if (yaw < yaw_full_max) {
+188:                     visible[left_id]  = true;
+189:                     visible[right_id] = true;
+190:                 } else {
+191:                     const auto y_axis = Eigen::Vector3d { orientation * Eigen::Vector3d::UnitY() };
+192:                     const auto on_plus_y                    = armor_to_cam.dot(y_axis) > 0.0;
+193:                     visible[on_plus_y ? right_id : left_id] = true;
+194:                 }
+195:             }
+196:         }
+197: 
+198:         auto visible_lightbars() const noexcept {
+199:             auto result = std::vector<int> { };
+200:             for (int i = 0; i < 8; ++i)
+201:                 if (visible[i]) result.push_back(i);
+
+autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.hpp SHA256 6a1490e0380779b08c7530a96d88813b4973da02fd0b8e9b3808c08df5b8b05b
+49:         double height_lateral_min = -0.2;
+50:         double height_lateral_max = +0.2;
+51: 
+52:         double rotation_speed_min = std::numbers::pi * 0;
+53:         double rotation_speed_max = std::numbers::pi * 8;
+54: 
+55:         double yaw_full_max = 70.0 * std::numbers::pi / 180.0;
+56:         double yaw_part_max = 90.0 * std::numbers::pi / 180.0;
+57: 
+58:         // 过程噪声
+
+association-trusted-prior-candidate/source/module/tracker/model/robot.cpp SHA256 4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e
+183:                 const auto orientation = armors[i].orientation.make<Eigen::Quaterniond>();
+184:                 const auto position    = armors[i].translation.make<Eigen::Vector3d>();
+185: 
+186:                 const auto armor_to_center = orientation * Eigen::Vector3d::UnitX();
+187:                 const auto armor_face      = -armor_to_center;
+188:                 const auto armor_to_cam    = (cam_position - position).normalized();
+189:                 const auto yaw = std::acos(std::clamp(armor_face.dot(armor_to_cam), -1.0, 1.0));
+190: 
+191:                 if (yaw >= yaw_part_max) continue;
+192: 
+193:                 const auto left_id  = i * 2;
+194:                 const auto right_id = i * 2 + 1;
+195: 
+196:                 if (yaw < yaw_full_max) {
+197:                     visible[left_id]  = true;
+198:                     visible[right_id] = true;
+199:                 } else {
+200:                     const auto y_axis = Eigen::Vector3d { orientation * Eigen::Vector3d::UnitY() };
+201:                     const auto on_plus_y                    = armor_to_cam.dot(y_axis) > 0.0;
+202:                     visible[on_plus_y ? right_id : left_id] = true;
+203:                 }
+204:             }
+205:         }
+206: 
+207:         auto visible_lightbars() const noexcept {
+208:             auto result = std::vector<int> { };
+209:             for (int i = 0; i < 8; ++i)
+210:                 if (visible[i]) result.push_back(i);
+

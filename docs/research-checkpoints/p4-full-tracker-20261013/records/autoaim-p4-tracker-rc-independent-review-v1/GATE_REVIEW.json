@@ -1,0 +1,302 @@
+{
+  "status": "REJECT_OLD_DATA_GATE_INDEPENDENTLY_CONFIRMED",
+  "passed_streams": 5,
+  "streams": [
+    {
+      "stream": "development03",
+      "all_pass": false,
+      "failed": [
+        "recovery",
+        "full4_cache_coverage"
+      ],
+      "newly_missing_four_point_control_ns": [
+        2890000000,
+        2900000000,
+        2910000000,
+        5340000000,
+        5350000000,
+        5360000000,
+        5370000000,
+        5380000000,
+        5890000000,
+        5900000000,
+        5910000000,
+        24140000000,
+        24150000000,
+        24160000000,
+        24170000000,
+        24180000000,
+        24190000000
+      ],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": [
+        {
+          "zero_ns": 19389543238,
+          "R0_delay_s": 0.110456762,
+          "RC_delay_s": 0.410456762
+        }
+      ]
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "all_pass": true,
+      "failed": [],
+      "newly_missing_four_point_control_ns": [],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": []
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "all_pass": false,
+      "failed": [
+        "omega_independent",
+        "omega_baseline_opportunities"
+      ],
+      "newly_missing_four_point_control_ns": [],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": []
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "all_pass": false,
+      "failed": [
+        "omega_independent",
+        "omega_baseline_opportunities",
+        "full4_cache_coverage"
+      ],
+      "newly_missing_four_point_control_ns": [
+        700000000,
+        710000000,
+        720000000
+      ],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": []
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "all_pass": true,
+      "failed": [],
+      "newly_missing_four_point_control_ns": [],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": []
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "all_pass": true,
+      "failed": [],
+      "newly_missing_four_point_control_ns": [],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": []
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "all_pass": true,
+      "failed": [],
+      "newly_missing_four_point_control_ns": [],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": []
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old",
+      "all_pass": false,
+      "failed": [
+        "omega_independent",
+        "omega_baseline_opportunities"
+      ],
+      "newly_missing_four_point_control_ns": [],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": []
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined",
+      "all_pass": true,
+      "failed": [],
+      "newly_missing_four_point_control_ns": [],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": []
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__old",
+      "all_pass": false,
+      "failed": [
+        "omega_independent",
+        "omega_baseline_opportunities",
+        "recovery",
+        "full4_cache_coverage"
+      ],
+      "newly_missing_four_point_control_ns": [
+        2840000000,
+        2850000000,
+        2860000000,
+        3250000000,
+        3260000000,
+        3270000000,
+        3780000000,
+        3790000000,
+        3800000000,
+        9340000000,
+        9350000000,
+        9360000000,
+        9370000000,
+        9380000000,
+        24120000000,
+        24130000000
+      ],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": [
+        {
+          "zero_ns": 15103828952,
+          "R0_delay_s": 0.096171048,
+          "RC_delay_s": 0.121171048
+        }
+      ]
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+      "all_pass": false,
+      "failed": [
+        "fixed_t2_horizon_rmse",
+        "omega_independent",
+        "omega_baseline_opportunities",
+        "recovery",
+        "full4_cache_coverage"
+      ],
+      "newly_missing_four_point_control_ns": [
+        2450000000,
+        2460000000,
+        2470000000,
+        2780000000,
+        2790000000,
+        2800000000,
+        2810000000,
+        2820000000,
+        2830000000,
+        2920000000,
+        2930000000,
+        2940000000,
+        2950000000,
+        2960000000,
+        2970000000,
+        2980000000,
+        2990000000,
+        5590000000,
+        5600000000,
+        5610000000,
+        9560000000,
+        9570000000,
+        9580000000,
+        13170000000,
+        13180000000,
+        13190000000,
+        13840000000,
+        13850000000,
+        13860000000,
+        13950000000,
+        13960000000,
+        13970000000,
+        14340000000,
+        14350000000,
+        14360000000,
+        14480000000,
+        14490000000,
+        14500000000,
+        14510000000,
+        14520000000,
+        14530000000,
+        14540000000,
+        14550000000,
+        14560000000,
+        14570000000,
+        14580000000,
+        14590000000,
+        14600000000,
+        14610000000,
+        14640000000,
+        14650000000,
+        14660000000,
+        14670000000,
+        14680000000,
+        14690000000,
+        14980000000,
+        14990000000,
+        15000000000,
+        15010000000,
+        15020000000,
+        15030000000,
+        15040000000,
+        15050000000,
+        15170000000,
+        15180000000,
+        15190000000,
+        15200000000,
+        15210000000,
+        15220000000,
+        15230000000,
+        15240000000,
+        15250000000,
+        15260000000,
+        15270000000,
+        15280000000,
+        15290000000,
+        15300000000,
+        15310000000,
+        15320000000,
+        15330000000,
+        15340000000,
+        15350000000,
+        15360000000,
+        15530000000,
+        15540000000,
+        15550000000,
+        15560000000,
+        15570000000,
+        15580000000,
+        15870000000,
+        15880000000,
+        15890000000,
+        15900000000,
+        15910000000,
+        15920000000,
+        15930000000,
+        15940000000,
+        15950000000,
+        15960000000,
+        15970000000,
+        15980000000,
+        16030000000,
+        16040000000,
+        16050000000,
+        16090000000,
+        16100000000,
+        16110000000,
+        16120000000,
+        16130000000,
+        16340000000,
+        16350000000,
+        16360000000,
+        16370000000,
+        16380000000,
+        20590000000,
+        20600000000,
+        20610000000,
+        21780000000,
+        21790000000,
+        21800000000,
+        22700000000,
+        22710000000,
+        22720000000,
+        22730000000,
+        22740000000
+      ],
+      "tracking_opportunities_same": true,
+      "recovery_regressions": [
+        {
+          "zero_ns": 13675257523,
+          "R0_delay_s": 0.324742477,
+          "RC_delay_s": 0.462242477
+        }
+      ]
+    }
+  ],
+  "limits": "No tracking-bit coverage lost. Four-point representation coverage loss is a distinct recorded limitation; not automatically a real robot lock-loss claim."
+}

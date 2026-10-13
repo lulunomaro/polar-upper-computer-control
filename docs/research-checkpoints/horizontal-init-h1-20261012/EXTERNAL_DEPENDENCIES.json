@@ -1,0 +1,290 @@
+{
+  "schema": "h1-research-external-dependencies-v1",
+  "original_full_input_seal_sha256": "927913485dfda9638cd6b50195f6696f0336963389701feb351351ef425b4d25",
+  "original_full_input_seal_entries": 6468,
+  "full_input_manifest_and_raw_logs_included": false,
+  "dependencies": [
+    {
+      "stream": "development03",
+      "purpose": "frozen_numeric_requests",
+      "logical_path": "autoaim-angular-continuous-q-candidate-v1/inputs/development03.jsonl",
+      "bytes": 2332402,
+      "sha256": "6770fbda7f955a8d5dd889c927800bc738c372da7d13c58c6c56bf68bd7fc76a",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "development03",
+      "purpose": "original_case_truth_evaluator_only",
+      "logical_path": "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/case.json",
+      "bytes": 1201,
+      "sha256": "586c3fc08c38913cf94631206f2e14600d8673935187327d768821049a52950a",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "development03",
+      "purpose": "frozen_T2_events",
+      "logical_path": "autoaim-adjacent-visibility-recovery-v1/runs/development03/baseline/events.jsonl",
+      "bytes": 23051127,
+      "sha256": "eb88c0c165148d8a4888baa94f1d39a60a12e34dd50fa50a8f3c85b71e0cb322",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "development03",
+      "purpose": "frozen_T2_responses",
+      "logical_path": "autoaim-adjacent-visibility-recovery-v1/runs/development03/baseline/responses.jsonl",
+      "bytes": 1826073,
+      "sha256": "b117cea1aff5812361bac54ba54bd4ae5c27d3e03061199d5b5aa07741b91ab7",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "development03",
+      "purpose": "original_shot_times",
+      "logical_path": "autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/launches.json.gz",
+      "bytes": 14787,
+      "sha256": "5e18ba68e64c14baf6ec0046c3cc803be2a8f3f69bb50c235866c9d1e1640e1d",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "purpose": "frozen_numeric_requests",
+      "logical_path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_01_constant_3.5m_s131071__old.jsonl",
+      "bytes": 2387977,
+      "sha256": "941e0519c23fb7bacf760f8b63479d55db4e17096ca61612f8486791e5a60938",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "purpose": "original_case_truth_evaluator_only",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_baseline_40f7/case.json",
+      "bytes": 1189,
+      "sha256": "7c502a1783d98e53bcf286f95695ae1ecdab746be538170fde10cf1b04c1d312",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "purpose": "frozen_T2_events",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_01_constant_3.5m_s131071__old/baseline/events.jsonl",
+      "bytes": 25493218,
+      "sha256": "d4053a6ea28f9fc1674c1a08cb3508731e79cf0995220bd349c3deca3440c55a",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "purpose": "frozen_T2_responses",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_01_constant_3.5m_s131071__old/baseline/responses.jsonl",
+      "bytes": 1832091,
+      "sha256": "c4b2a47b3f820a8d6f07109ecdbb5dd0ea213eb9bb5cb8a035c45f2dc1c20f87",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "purpose": "original_shot_times",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_baseline_40f7/launches.json.gz",
+      "bytes": 13287,
+      "sha256": "fa5567a389080f90662324cbaae0fcea0d837ec0e890852285c3f086bacf0b09",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "purpose": "frozen_numeric_requests",
+      "logical_path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_01_constant_3.5m_s131071__combined.jsonl",
+      "bytes": 2316265,
+      "sha256": "199a5ce5bfe4545ab545f5d691fc8e83c7e973b4cc00cd4e1c54ac94a6afc991",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "purpose": "original_case_truth_evaluator_only",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_combined_079a/case.json",
+      "bytes": 1189,
+      "sha256": "7c502a1783d98e53bcf286f95695ae1ecdab746be538170fde10cf1b04c1d312",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "purpose": "frozen_T2_events",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_01_constant_3.5m_s131071__combined/baseline/events.jsonl",
+      "bytes": 22194551,
+      "sha256": "9c14c9e268bdebe4b7933f46276059caa7e17438859f37f8b831291aff189f9d",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "purpose": "frozen_T2_responses",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_01_constant_3.5m_s131071__combined/baseline/responses.jsonl",
+      "bytes": 1821339,
+      "sha256": "f779ef22bb19cdd0166fcdee7fac7e12534bc51cfc247743ca7062295d6a21b5",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "purpose": "original_shot_times",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_combined_079a/launches.json.gz",
+      "bytes": 13553,
+      "sha256": "f4956dcc1a79d58a7d705a5548b99e5af695f2e4d859061160385df354b5743b",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "purpose": "frozen_numeric_requests",
+      "logical_path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old.jsonl",
+      "bytes": 2399840,
+      "sha256": "0bbcbc176de963a865bbfa14265c93c4b7dcf3c98a6ad23f6335dc40ca9276f1",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "purpose": "original_case_truth_evaluator_only",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_baseline_40f7/case.json",
+      "bytes": 1222,
+      "sha256": "5665334f6a8df7e6f7fc3f78162aa9b3d16ad8a5c614ea0700fcb0b78b448d33",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "purpose": "frozen_T2_events",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/baseline/events.jsonl",
+      "bytes": 24603118,
+      "sha256": "a511f38f7b4c7e5513ce64888dc8aaa13da548ba104d89c5abc6d31deb9579d6",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "purpose": "frozen_T2_responses",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/baseline/responses.jsonl",
+      "bytes": 1829338,
+      "sha256": "38a41651d34f443fa2a2a6975812d38d39147a68d92f24adc7d41bf67b57768e",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "purpose": "original_shot_times",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_baseline_40f7/launches.json.gz",
+      "bytes": 13106,
+      "sha256": "10a8598d1e59ae8b8a7bfa46c436fb6e729bcb36fbe54b7836b741ac01c0cbf8",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "purpose": "frozen_numeric_requests",
+      "logical_path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined.jsonl",
+      "bytes": 2329535,
+      "sha256": "9b59c015a159e5a529d0b9633d0e9cd326c0804ef654bd64b56c13466610fbdd",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "purpose": "original_case_truth_evaluator_only",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_combined_079a/case.json",
+      "bytes": 1222,
+      "sha256": "5665334f6a8df7e6f7fc3f78162aa9b3d16ad8a5c614ea0700fcb0b78b448d33",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "purpose": "frozen_T2_events",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/baseline/events.jsonl",
+      "bytes": 21808475,
+      "sha256": "86cb2bcdafcdf6ca25bad533b04dd182639e4fda066f80883907c3609e03c8b4",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "purpose": "frozen_T2_responses",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/baseline/responses.jsonl",
+      "bytes": 1824653,
+      "sha256": "819fef016a7316c4389452f36c77858c5c0b233fed30280c2e6ac779302b8a70",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "purpose": "original_shot_times",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_combined_079a/launches.json.gz",
+      "bytes": 17595,
+      "sha256": "99cfdffd5b3387f0e7bee27c8e871921a02f0493b5a996a35d4a17d86fa52541",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "purpose": "frozen_numeric_requests",
+      "logical_path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old.jsonl",
+      "bytes": 2417649,
+      "sha256": "30765ce93a50d4c4350f57fd2a22ea27c9fde7a8a498b80a64e3dd11a6acd97b",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "purpose": "original_case_truth_evaluator_only",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_baseline_40f7/case.json",
+      "bytes": 1233,
+      "sha256": "629978d6b22f2450db2dcf420bd96bf1eb14a90a63229175f84b458b186b72b3",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "purpose": "frozen_T2_events",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/baseline/events.jsonl",
+      "bytes": 23706316,
+      "sha256": "587ad194377307a561040aa214794f553aae9fa782f739b87021c434756f3cc4",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "purpose": "frozen_T2_responses",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/baseline/responses.jsonl",
+      "bytes": 1829032,
+      "sha256": "7098d7830820962c60083a05f0e0b441e8e871e7db53f11f50029f5d8373ab22",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "purpose": "original_shot_times",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_baseline_40f7/launches.json.gz",
+      "bytes": 11649,
+      "sha256": "7e8f784de78ff7de9c767a2b70fb2517a62db303ecf08c39c82e185250538b70",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "purpose": "frozen_numeric_requests",
+      "logical_path": "autoaim-angular-continuous-q-candidate-v1/inputs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined.jsonl",
+      "bytes": 2349812,
+      "sha256": "96b9af321f97874b50730b00cab89af78f29e9b0d51354abcba17990915d6c79",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "purpose": "original_case_truth_evaluator_only",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_combined_079a/case.json",
+      "bytes": 1233,
+      "sha256": "629978d6b22f2450db2dcf420bd96bf1eb14a90a63229175f84b458b186b72b3",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "purpose": "frozen_T2_events",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/baseline/events.jsonl",
+      "bytes": 22055895,
+      "sha256": "a6423a89882d933ab142f4530b6a594aed6ce44f921dfc3bbe3c00472f2ce143",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "purpose": "frozen_T2_responses",
+      "logical_path": "autoaim-observation-conditioned-numeric-v1/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/baseline/responses.jsonl",
+      "bytes": 1825304,
+      "sha256": "ffc3a968e9cc2512f1296fb924841f4f0858dcd3a849d6b1a08a0073470821e3",
+      "included_in_this_view": false
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "purpose": "original_shot_times",
+      "logical_path": "autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_combined_079a/launches.json.gz",
+      "bytes": 13341,
+      "sha256": "edffb77d2c87026e53f45b7d14188d406d8252a21339af5c96e27d2f6e655da7",
+      "included_in_this_view": false
+    }
+  ],
+  "build_runtime_dependencies": "Original T2-era C++23/Eigen/OpenCV/OpenVINO/shared-library/object archives named in BUILD_MANIFEST_REV02. No weight or runtime binary is uploaded here.",
+  "scope": "Read existing evidence, portable helper code can build with independently provided compiler/Eigen; complete actor/replay requires separately held exact archives. Literal @WORKSPACE in historical JSON is not an auto-expanding migration interface."
+}

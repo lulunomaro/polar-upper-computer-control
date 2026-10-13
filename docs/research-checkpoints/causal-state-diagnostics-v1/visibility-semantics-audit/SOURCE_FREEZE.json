@@ -1,0 +1,11 @@
+{
+  "status": "ONE_FRAME_AND_PINNED_SOURCE_VISIBILITY_SEMANTICS_AUDIT_NO_RULE_CHANGE",
+  "files": {
+    "READOUT_zh.md": "a98395d7db0dfea8add43bb45fac50ad4ac4b38f85d501edd75848ec9d24923a",
+    "RESULT.json": "61726d5c61efe6990208df8100827a0eec0bdaf8f353ae73f14c1b2c017df8ac",
+    "RUN.log": "a000692df846d210217ddcec4f1ca48b74131242a8ef9514b107ff848b271f81",
+    "SOURCE_EXCERPTS.txt": "470bc50986a94e825c2c44d0260ee569419228031319c073678afe9b0a07023b",
+    "audit.py": "205921b9781d74770b34dedc3d1a5f2a8532cf628e74a6ceb5059d5042c0579b"
+  },
+  "independent_review": "pending"
+}

@@ -1,0 +1,9 @@
+{
+  "scope": "before H1 implementation or evaluation",
+  "files": {
+    "autoaim-horizontal-init-candidate-v1/CONTRACT.md": "4bcbe97039eab21cd07aa1473240d2e7d91ca3eae1105f8239d4e320a78e9805",
+    "association-trusted-prior-candidate/source/module/tracker/model/robot.cpp": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+    "autoaim-adjacent-visibility-recovery-v1/baseline_source/module/tracker/model/robot.cpp": "e91d941cebf7bd5174f885adaba76bad77fb7cc8c4d2eeea9ce2d256b12d5ef6",
+    "autoaim-angular-continuous-q-candidate-v1/INPUTS.json": "b4997e1848a9320bb0b0d3d093bb716dfd5866df5a7bcca0cc2891e3752b53c1"
+  }
+}

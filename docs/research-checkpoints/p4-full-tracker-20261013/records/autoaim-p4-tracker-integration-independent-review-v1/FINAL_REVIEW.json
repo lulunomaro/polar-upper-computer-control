@@ -1,0 +1,36 @@
+{
+  "status": "PASS_BOUNDED_FULL_TRACKER_R0_RI_ISOLATION",
+  "author_freeze_sha256": "a944f204971f9b93a62d54ece877662c41b9aa9a45b93816d18c0ba2e27e775a",
+  "verified_items": 402,
+  "controls_per_mode": 27511,
+  "fields": 21,
+  "original_T2_reference_controls": 17507,
+  "new_T2_baseline_controls": 10004,
+  "positive_exposures_per_mode": 9900,
+  "scheduled_images_per_mode": 9911,
+  "RI_actual_cache_hits": 89,
+  "RI_direct_fallbacks": 0,
+  "source_scope": "Current original full PoseEstimator fallback; call-specific default-flags init cache; actual Robot state/P/lifecycle/kernel/wrapper exact",
+  "mechanical_coverage": [
+    "Initial init",
+    "Kernel275ms external reinit",
+    "Zero-accepted internal reinit",
+    "One synthetic estimated-center no-anchor committed reinit",
+    "Immutable repeated speculative lookups",
+    "Late identity fatal suppresses action output"
+  ],
+  "limits": [
+    "No RC control/NN/renderer performed",
+    "Active outpost/rune private covariance not qualified; unchanged original caller/public state scope",
+    "Original18motion1406 accuracy failures and2readiness false retained",
+    "Pi fixture failed intended coverage; center fixture discontinuous synthetic not motion performance",
+    "RC still needs independent dual init-table helper/commit-selection and evaluator qualification"
+  ],
+  "evidence": {
+    "PRERUN_REVIEW.json": "ef4d038b4bb9b31ec22e28095af95a5256b3ccbbc1a597019cfb50a5d40947c6",
+    "CPU_REVIEW.json": "e9333513b9be2b2c2160b7cfd69d4d4076164ba586db9350b58b4c20fcac3f27",
+    "ALL_STREAMS_REVIEW.json": "2210f4ef4b4042c602afee3b4095f0d64d6c66fa6c19cfe861faccab71a8507f",
+    "PI_FIXTURE_REVIEW.json": "400e9a3230dba3916d03d00a880a101fc3203fc8d465912e8dd51c138ab9ac07",
+    "CENTER_FIXTURE_REVIEW.json": "03b45fa0e61a79d3877fc6b6664f4ea3ed1ddc4d7cf921a5361214f9e146ec8d"
+  }
+}

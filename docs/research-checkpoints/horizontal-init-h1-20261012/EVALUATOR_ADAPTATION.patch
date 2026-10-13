@@ -1,0 +1,32 @@
+--- signed_cross_basis/evaluate_rev02.py
++++ H1/evaluate_geometry.py
+@@ -17,9 +17,9 @@
+    if line.startswith('{'):yield json.loads(line)
+ def dump(path,data):
+  with Path(path).open('x') as f:json.dump(data,f,indent=2,allow_nan=False);f.write('\n')
+-def runs(name):return {'t2':A/'runs'/name/'baseline' if name=='development03' else N/'runs'/name/'baseline','candidate':N/'runs'/name/'candidate'}
++def runs(name):return {'t2':A/'runs'/name/'baseline' if name=='development03' else N/'runs'/name/'baseline','candidate':R/'runs'/name/'candidate'}
+ def check_seal():
+- seal=json.loads((R/'PRE_EVALUATION_SEAL_REV02.json').read_text());bad=[p for p,h in seal['files'].items() if sha(W/p)!=h]
++ seal=json.loads((R/'EVALUATION_PRE_RUN_SEAL.json').read_text());bad=[p for p,h in seal['files'].items() if sha(W/p)!=h]
+  if bad:raise RuntimeError('Frozen identity drift: '+str(bad))
+  return seal
+ 
+@@ -65,8 +65,8 @@
+ def summarize(rows,variant):
+  vals=[x['values'][variant] for x in rows if variant in x['values'] and 'set' in x['values'][variant]];out={'row_denominator':len(rows),'available':len(vals),'unavailable':[x['key_ns'] for x in rows if 'set' not in x['values'].get(variant,{})]}
+  for key in ('set','locked_segment'):
+-  good=[v[key] for v in vals if key in v];out[key]={'four_center_rms_m':stat([v['four_center_rms_m'] for v in good]),'center_hausdorff_m':stat([v['center_hausdorff_m'] for v in good]),'max_matched_board_m':stat([v['matched_max_center_m'] for v in good]),'normal_angle_deg':stat([a for v in good for a in v['outward_normal_error_deg']]),'corner_hausdorff_m':stat([a for v in good for a in v['corner_hausdorff_by_board_m']])}
+- out['by_basis']={str(token):{'n':sum(v['token']==token for v in vals),'set_four_center_rms_m':stat([v['set']['four_center_rms_m'] for v in vals if v['token']==token]),'locked_segment_four_center_rms_m':stat([v['locked_segment']['four_center_rms_m'] for v in vals if v['token']==token and 'locked_segment'in v])} for token in dict.fromkeys(tuple(v['token']) for v in vals)}
++  good=[v[key] for v in vals if v.get(key) is not None];out[key]={'four_center_rms_m':stat([v['four_center_rms_m'] for v in good]),'center_hausdorff_m':stat([v['center_hausdorff_m'] for v in good]),'max_matched_board_m':stat([v['matched_max_center_m'] for v in good]),'normal_angle_deg':stat([a for v in good for a in v['outward_normal_error_deg']]),'corner_hausdorff_m':stat([a for v in good for a in v['corner_hausdorff_by_board_m']])}
++ out['by_basis']={str(token):{'n':sum(v['token']==token for v in vals),'set_four_center_rms_m':stat([v['set']['four_center_rms_m'] for v in vals if v['token']==token]),'locked_segment_four_center_rms_m':stat([v['locked_segment']['four_center_rms_m'] for v in vals if v['token']==token and v.get('locked_segment') is not None])} for token in dict.fromkeys(tuple(v['token']) for v in vals)}
+  changes=[];previous=None
+  for row in rows:
+   v=row['values'].get(variant,{})
+@@ -122,5 +122,5 @@
+   result=reconstruct(stream,data) if args.reconstruct else evaluate_stream(stream,data,origins);results.append(result);print(json.dumps({'stream':stream['name'],'stage':'reconstruction'if args.reconstruct else 'evaluation','summary':result if args.reconstruct else {v:result['fixed_t2_horizon'][v]['set']['four_center_rms_m'] for v in data}}),flush=True)
+  check_seal()
+  if args.reconstruct:dump(R/'RECONSTRUCTION_RESULT_REV02.json',{'all_pass':all(v['pass']for x in results for v in x['variants'].values()),'streams':results})
+- else:dump(R/'RESULT.json',{'status':'INDEPENDENT_OFFLINE_GEOMETRY_DIAGNOSTIC_OLD_GATE_UNCHANGED','streams':results,'promotion_allowed':False})
++ else:dump(R/'RESULT.json',{'status':'H1_FIXED_T2_HORIZON_GEOMETRY_PENDING_FULL_GATE','streams':results,'promotion_allowed':False})
+ if __name__=='__main__':main()

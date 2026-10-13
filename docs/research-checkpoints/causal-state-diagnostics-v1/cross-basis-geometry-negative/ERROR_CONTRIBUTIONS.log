@@ -1,0 +1,346 @@
+{
+  "maximum_identity_residual_m2": 2.6645352591003757e-15,
+  "development03": {
+    "stream": "development03",
+    "decomposition": {
+      "exposure": {
+        "reset_cutpoints_ns": [
+          8525000000
+        ],
+        "all": {
+          "t2": {
+            "n": 605,
+            "mean_squared_contributions": {
+              "centroid_x_m2": 0.06961278348352348,
+              "centroid_y_m2": 0.00635313839566743,
+              "centroid_z_m2": 0.0008696214971623888,
+              "radius_mismatch_m2": 0.0025983305030147057,
+              "angular_alignment_m2": 0.0048193347576305735,
+              "alternating_height_m2": 4.889560390802269e-06,
+              "total_m2": 0.08425809819738937
+            },
+            "sqrt_mean_squared_components_m": {
+              "centroid_x": 0.26384234588769767,
+              "centroid_y": 0.0797065768658235,
+              "centroid_z": 0.0294893454854866,
+              "radius_mismatch": 0.050973821742289496,
+              "angular_alignment": 0.06942142866313379,
+              "alternating_height": 0.002211235037439998,
+              "total": 0.2902724551131047
+            },
+            "mean_signed_centroid_offset_m": [
+              0.25782847428238703,
+              -0.0025351287318132326,
+              -0.029030079965844308
+            ]
+          },
+          "candidate": {
+            "n": 605,
+            "mean_squared_contributions": {
+              "centroid_x_m2": 0.07757877505278998,
+              "centroid_y_m2": 0.006058806440373108,
+              "centroid_z_m2": 0.000965946130396763,
+              "radius_mismatch_m2": 0.0016891338365720516,
+              "angular_alignment_m2": 0.004603543342960505,
+              "alternating_height_m2": 2.9095276925195483e-06,
+              "total_m2": 0.09089911433078493
+            },
+            "sqrt_mean_squared_components_m": {
+              "centroid_x": 0.27852966637826926,
+              "centroid_y": 0.07783833528778161,
+              "centroid_z": 0.031079673910721185,
+              "radius_mismatch": 0.04109907342717171,
+              "angular_alignment": 0.06784941667369371,
+              "alternating_height": 0.0017057337695313265,
+              "total": 0.30149479984037025
+            },
+            "mean_signed_centroid_offset_m": [
+              0.2707908039282143,
+              -0.004567134537628417,
+              -0.03028477445794344
+            ]
+          }
+        },
+        "paired_segments": {
+          "0": {
+            "t2": {
+              "n": 208,
+              "mean_squared_contributions": {
+                "centroid_x_m2": 0.08041148948780748,
+                "centroid_y_m2": 0.008022535315679357,
+                "centroid_z_m2": 0.001000137722342536,
+                "radius_mismatch_m2": 0.0029287297231217974,
+                "angular_alignment_m2": 0.00557424279245244,
+                "alternating_height_m2": 3.0360306688079742e-06,
+                "total_m2": 0.09794017107207241
+              },
+              "sqrt_mean_squared_components_m": {
+                "centroid_x": 0.2835691970010274,
+                "centroid_y": 0.08956860675303238,
+                "centroid_z": 0.03162495410814909,
+                "radius_mismatch": 0.05411773944947994,
+                "angular_alignment": 0.07466085180636797,
+                "alternating_height": 0.0017424209218234192,
+                "total": 0.3129539440110516
+              },
+              "mean_signed_centroid_offset_m": [
+                0.2739411356793931,
+                -0.012970608174463601,
+                -0.03083820820269092
+              ]
+            },
+            "candidate": {
+              "n": 208,
+              "mean_squared_contributions": {
+                "centroid_x_m2": 0.05994196162130768,
+                "centroid_y_m2": 0.006961824969092802,
+                "centroid_z_m2": 0.0007425899448407329,
+                "radius_mismatch_m2": 0.002323584358313085,
+                "angular_alignment_m2": 0.005036372838469196,
+                "alternating_height_m2": 5.724976100456319e-06,
+                "total_m2": 0.07501205870812394
+              },
+              "sqrt_mean_squared_components_m": {
+                "centroid_x": 0.244830475270763,
+                "centroid_y": 0.08343755131289989,
+                "centroid_z": 0.027250503570406415,
+                "radius_mismatch": 0.048203572049310674,
+                "angular_alignment": 0.07096740687434758,
+                "alternating_height": 0.002392692228527589,
+                "total": 0.2738832939558818
+              },
+              "mean_signed_centroid_offset_m": [
+                0.2363882202668887,
+                -0.007565085858832982,
+                -0.026493778620222598
+              ]
+            }
+          },
+          "1": {
+            "t2": {
+              "n": 397,
+              "mean_squared_contributions": {
+                "centroid_x_m2": 0.06395502315886083,
+                "centroid_y_m2": 0.005478492150421888,
+                "centroid_z_m2": 0.0008012402003425635,
+                "radius_mismatch_m2": 0.002425224614394365,
+                "angular_alignment_m2": 0.004423816190267984,
+                "alternating_height_m2": 5.860679237590213e-06,
+                "total_m2": 0.07708965699352521
+              },
+              "sqrt_mean_squared_components_m": {
+                "centroid_x": 0.25289330390277404,
+                "centroid_y": 0.0740168369387796,
+                "centroid_z": 0.028306186608982913,
+                "radius_mismatch": 0.04924656956981232,
+                "angular_alignment": 0.0665117748242218,
+                "alternating_height": 0.0024208839785479627,
+                "total": 0.2776502421996516
+              },
+              "mean_signed_centroid_offset_m": [
+                0.24938657611972395,
+                0.0029323264925476683,
+                -0.02808274829515389
+              ]
+            },
+            "candidate": {
+              "n": 397,
+              "mean_squared_contributions": {
+                "centroid_x_m2": 0.08681922138464972,
+                "centroid_y_m2": 0.005585688420288229,
+                "centroid_z_m2": 0.001082969018547026,
+                "radius_mismatch_m2": 0.0013567265103198228,
+                "angular_alignment_m2": 0.004376771214331268,
+                "alternating_height_m2": 1.43443129742925e-06,
+                "total_m2": 0.0992228109794335
+              },
+              "sqrt_mean_squared_components_m": {
+                "centroid_x": 0.2946510162627133,
+                "centroid_y": 0.07473746329845715,
+                "centroid_z": 0.032908494625962854,
+                "radius_mismatch": 0.03683376861413753,
+                "angular_alignment": 0.06615717054357198,
+                "alternating_height": 0.0011976774596815496,
+                "total": 0.3149965253450163
+              },
+              "mean_signed_centroid_offset_m": [
+                0.28881533138805227,
+                -0.0029964194877277928,
+                -0.03227098890188791
+              ]
+            }
+          }
+        }
+      },
+      "forecast": {
+        "reset_cutpoints_ns": [
+          8530000000
+        ],
+        "all": {
+          "t2": {
+            "n": 2254,
+            "mean_squared_contributions": {
+              "centroid_x_m2": 0.06619765953755788,
+              "centroid_y_m2": 0.04525988689196596,
+              "centroid_z_m2": 0.0008616235057748046,
+              "radius_mismatch_m2": 0.0032731519198464596,
+              "angular_alignment_m2": 0.022404089077722227,
+              "alternating_height_m2": 4.840838151940936e-06,
+              "total_m2": 0.13800125177101927
+            },
+            "sqrt_mean_squared_components_m": {
+              "centroid_x": 0.25728905833237037,
+              "centroid_y": 0.21274371175657802,
+              "centroid_z": 0.029353424089444906,
+              "radius_mismatch": 0.05721146668148318,
+              "angular_alignment": 0.14967995549746207,
+              "alternating_height": 0.002200190480831361,
+              "total": 0.3714851972434693
+            },
+            "mean_signed_centroid_offset_m": [
+              0.24022264943387484,
+              0.002168407034772277,
+              -0.028932720207716728
+            ]
+          },
+          "candidate": {
+            "n": 2254,
+            "mean_squared_contributions": {
+              "centroid_x_m2": 0.08192148054620549,
+              "centroid_y_m2": 0.05414245091748853,
+              "centroid_z_m2": 0.0010531324868729422,
+              "radius_mismatch_m2": 0.0016984383129228198,
+              "angular_alignment_m2": 0.02256808704467857,
+              "alternating_height_m2": 2.788342819210952e-06,
+              "total_m2": 0.16138637765098757
+            },
+            "sqrt_mean_squared_components_m": {
+              "centroid_x": 0.2862192875160678,
+              "centroid_y": 0.23268530447256125,
+              "centroid_z": 0.03245200281759112,
+              "radius_mismatch": 0.04121211366725589,
+              "angular_alignment": 0.15022678537690465,
+              "alternating_height": 0.001669833171071575,
+              "total": 0.4017292342498708
+            },
+            "mean_signed_centroid_offset_m": [
+              0.2624742051233102,
+              0.0011234244145753901,
+              -0.030943496706847855
+            ]
+          }
+        },
+        "paired_segments": {
+          "0": {
+            "t2": {
+              "n": 740,
+              "mean_squared_contributions": {
+                "centroid_x_m2": 0.0794091553952794,
+                "centroid_y_m2": 0.07631183658751468,
+                "centroid_z_m2": 0.0010053523446698224,
+                "radius_mismatch_m2": 0.003377074278162814,
+                "angular_alignment_m2": 0.02233298702043914,
+                "alternating_height_m2": 2.850683308122466e-06,
+                "total_m2": 0.182439256309374
+              },
+              "sqrt_mean_squared_components_m": {
+                "centroid_x": 0.28179630124485205,
+                "centroid_y": 0.27624597116974337,
+                "centroid_z": 0.03170729166406085,
+                "radius_mismatch": 0.05811259999486182,
+                "angular_alignment": 0.14944225312955883,
+                "alternating_height": 0.001688396667884199,
+                "total": 0.42712908623667156
+              },
+              "mean_signed_centroid_offset_m": [
+                0.2600037516995724,
+                0.008459136650064692,
+                -0.031059718822185906
+              ]
+            },
+            "candidate": {
+              "n": 740,
+              "mean_squared_contributions": {
+                "centroid_x_m2": 0.061637830221211776,
+                "centroid_y_m2": 0.0910510916260017,
+                "centroid_z_m2": 0.0007164033239744362,
+                "radius_mismatch_m2": 0.002381250649411464,
+                "angular_alignment_m2": 0.022426490124696184,
+                "alternating_height_m2": 5.473074764312022e-06,
+                "total_m2": 0.1782185390200599
+              },
+              "sqrt_mean_squared_components_m": {
+                "centroid_x": 0.2482696723750442,
+                "centroid_y": 0.3017467342424797,
+                "centroid_z": 0.02676571172179877,
+                "radius_mismatch": 0.04879805989392882,
+                "angular_alignment": 0.1497547666176145,
+                "alternating_height": 0.0023394603574995714,
+                "total": 0.42215937632612155
+              },
+              "mean_signed_centroid_offset_m": [
+                0.22575399270904975,
+                0.009696423701459414,
+                -0.026303221715112745
+              ]
+            }
+          },
+          "1": {
+            "t2": {
+              "n": 1514,
+              "mean_squared_contributions": {
+                "centroid_x_m2": 0.05974025733497271,
+                "centroid_y_m2": 0.03008257990735165,
+                "centroid_z_m2": 0.0007913729504364208,
+                "radius_mismatch_m2": 0.003222357636389325,
+                "angular_alignment_m2": 0.022438841734518454,
+                "alternating_height_m2": 5.813569053146794e-06,
+                "total_m2": 0.11628122313272171
+              },
+              "sqrt_mean_squared_components_m": {
+                "centroid_x": 0.2444182017260022,
+                "centroid_y": 0.17344330459072685,
+                "centroid_z": 0.028131351734966822,
+                "radius_mismatch": 0.05676581397627735,
+                "angular_alignment": 0.14979600039559954,
+                "alternating_height": 0.0024111343913491828,
+                "total": 0.3410003271739218
+              },
+              "mean_signed_centroid_offset_m": [
+                0.23055421107415505,
+                -0.0009063221034816085,
+                -0.027893103976073936
+              ]
+            },
+            "candidate": {
+              "n": 1514,
+              "mean_squared_contributions": {
+                "centroid_x_m2": 0.0918355500577612,
+                "centroid_y_m2": 0.03610256047871723,
+                "centroid_z_m2": 0.001217716093573665,
+                "radius_mismatch_m2": 0.0013646991259997046,
+                "angular_alignment_m2": 0.022637295578883963,
+                "alternating_height_m2": 1.476122449742793e-06,
+                "total_m2": 0.1531592974573855
+              },
+              "sqrt_mean_squared_components_m": {
+                "centroid_x": 0.3030438088094875,
+                "centroid_y": 0.1900067379824127,
+                "centroid_z": 0.03489578905217168,
+                "radius_mismatch": 0.03694183436159749,
+                "angular_alignment": 0.1504569559006295,
+                "alternating_height": 0.0012149577975151206,
+                "total": 0.391355717292319
+              },
+              "mean_signed_centroid_offset_m": [
+                0.28042199718840555,
+                -0.003066813017587204,
+                -0.033211530718660245
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "dynamic_stage1_03_sine_reversing_3.5m_s131071__combined",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_03_sine_reversing_3.5m_s131071/dynamic_combined_079a",
+    "actor_sha256": "4c7201f6b84317d4ea59b84bdf05d92e6b6992f5dfa37bed4cc5603b7c77f7a3",
+    "trace_sha256": "77c17ee049b88fb37db1509d28466c73fe2755f33ac97626ce153570efeed827",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_01_constant_3.5m_s131071__old",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_baseline_40f7",
+    "actor_sha256": "b58effb35d66cfdb48200a15ba70cb036ad690b88ff15207e77231e8ad1fef4a",
+    "trace_sha256": "93d096ee911caefc7e2cadcd92e3716760b7ecbc1587f8c6bb24b6a391544e73",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_01_constant_3.5m_s131071/dynamic_combined_079a",
+    "actor_sha256": "6f1c34e628a47ccf7c2556ef29003fb6ee8b806ae3d3d88382041cf077206353",
+    "trace_sha256": "5d954c75644ef757acce240c33ade455a2748d4abd1210330a53bd2dcf102053",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_baseline_40f7",
+    "actor_sha256": "b6fa4d6008a2d4217e6371f6918bba0c6f7ada7969cddc20e86de0942daa075b",
+    "trace_sha256": "1c84af09fb4111b708af265cac16da1a54eeb55643bce46ea810a0db8addcbc4",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_02_sine_nonreversing_3.5m_s131071/dynamic_combined_079a",
+    "actor_sha256": "5becbb7c57a2466f9ca48d3b01ae988a2b46e2ae953f2eb8d633bf2602a4be17",
+    "trace_sha256": "671437f258d924e16359d8a1a1ecbfe2e1aadb7068e42724e881e9bb87bedee5",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_03_sine_reversing_3.5m_s131071__old",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_03_sine_reversing_3.5m_s131071/dynamic_baseline_40f7",
+    "actor_sha256": "d3e6113f34a3a10e8c032a1c9c03c856e5de0e27b5c5c9b4365da2919a13bcfb",
+    "trace_sha256": "62ae8160f635de30374f365482145091fccf00e0775c3bf0cc9bc7d79443d77a",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_baseline_40f7",
+    "actor_sha256": "48b9a4c20afbb3ee293bf624d6900520556ef76aeaf7c32f0594c13328075518",
+    "trace_sha256": "b6f53a1c61db3644215d538c05d9ad7ebc73255bc8bbec69f9cefe66a7eab096",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071/dynamic_combined_079a",
+    "actor_sha256": "6e8eeee6007d9e394cd1838c9348404c5523674c99758093daac37898faea293",
+    "trace_sha256": "8a3432d2013a65b0cc71926cf57639dbca433b359673f08f8b78c5678b8f0e6e",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/dynamic_baseline_40f7",
+    "actor_sha256": "a90fa63d5bc006f6f45b08f80185ec421f640e9740f595e09771252725ef6126",
+    "trace_sha256": "b36bcf871f732ac30af6c6137a099c1c44da1378ddfac851f8a19069b3a4a637",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071/dynamic_combined_079a",
+    "actor_sha256": "c30f8d564fda647193556dd852724661ccd48b1ff6911722bd0fe093f6265b75",
+    "trace_sha256": "9415875005cdc250db09c274fe116d7b5149e418631fb92d71005196b096eb61",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_06_combined_3.5m_s131071__old",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_06_combined_3.5m_s131071/dynamic_baseline_40f7",
+    "actor_sha256": "729febadea67b8ff970faac977a0a9da9023121258b801882f30fd046ef04734",
+    "trace_sha256": "f4fea43bac6943f5515f982b793028c323bc6e6364dc46af45f8a36681695b8a",
+    "observation_count": 900
+  },
+  {
+    "name": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+    "run": "@WORKSPACE@/autoaim-dynamic-benchmark-stage1/formal_results/runs/dynamic_stage1_06_combined_3.5m_s131071/dynamic_combined_079a",
+    "actor_sha256": "1dd4807cbce812473d1ea433aab83f6feaa9cee32c7dd6b92df3b940cbcd73b3",
+    "trace_sha256": "11a3d4f0e48de8a593741f485a938eaafa0388879046c8d710324804df13db5f",
+    "observation_count": 900
+  }
+]

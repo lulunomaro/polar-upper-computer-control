@@ -1,0 +1,14 @@
+{
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/inputs/development03.jsonl": "6770fbda7f955a8d5dd889c927800bc738c372da7d13c58c6c56bf68bd7fc76a",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/runs/development03/candidate/responses.jsonl": "1c4b4e0fdeb4cbdbdfd5192f53f609a610985016063b312eaac729ad9a53b179",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/bin/diagnostic": "d73dace223d7b4bb6307c3111e65d5cf89d49ff6a1840916d6c9a861801de752",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/BUILD_MANIFEST.json": "3b2b98b949c92f6e038a71e2c7376599e83e19183ea4f2d26d9db1e9bde3048f",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/CONTRACT.md": "0b6168576c0db092fc8b0681914094c51881da3676721da07df060f2b0eec815",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/replay_diagnostic.py": "e6546a248796906fd136e89f6d3f91920042cf37617bda001ab494b24dd07dc7",
+    "/workspace/scratch/8fc313400f06/autoaim-ekf-angular-observability-v1/replay/events.jsonl": "1e94bb3498baf4a3a37d473c568cf82ff50b9e304d558fcb4e49f2a299f4b7ff",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/runs/development03/t2/events.jsonl": "5b4b7c5295564936ffe24bc6d02cdcc8beb975a94dc18d46010859897d6f22b9"
+  },
+  "baseline_model_events_equal": true,
+  "scope": "One unchanged failed-candidate replay, extra default-off diagnostics only, no detector inference"
+}

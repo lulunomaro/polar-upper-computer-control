@@ -1,0 +1,9 @@
+{
+  "status": "Awaiting short independent math contract review; no numerical result yet",
+  "files": {
+    "autoaim-single-frame-nonlinear-analysis-v1/analyze.py": "13c4e336abd5709cc76bf77d4ce7cda914f502ff797b49149a116f115cd0269d",
+    "autoaim-single-frame-nonlinear-analysis-v1/ANALYSIS_CONTRACT.md": "6a11b34839738fbfb122847eb769d997575fc6409922a1258974e5e2203401da",
+    "autoaim-single-frame-nonlinear-analysis-v1/INPUT.json": "e89d9d82544898f970fe806c64a90f8ddca11f3b00ef565ab75d63e7981b84fe",
+    "autoaim-single-frame-nonlinear-analysis-v1/PREREGISTRATION_SEAL.json": "f8796ede6e91029c90dfd14861b5b72cf253ae4a58166735b3925f655df0cc3a"
+  }
+}

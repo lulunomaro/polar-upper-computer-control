@@ -1,5 +1,5 @@
 #include "kernel/auto_aim.hpp"
-#include "kernel/fire_control.hpp"
+#include "kernel/command_safety.hpp"
 #include "utility/rclcpp/node.hpp"
 
 #include <algorithm>
@@ -52,19 +52,19 @@ private:
         [this](const std::shared_ptr<const rmcs_msgs::CameraFrame>& frame) {
             if (!frame || camera_frame_stop_requested.load(std::memory_order::relaxed)) return;
 
-            latest_camera_frame.store(frame, std::memory_order::release);
+            if (!camera_frames.submit(frame, Clock::now())) return;
             camera_frame_event_count.fetch_add(1, std::memory_order::release);
             camera_frame_event_count.notify_one();
         },
     };
 
-    std::atomic<std::shared_ptr<const rmcs_msgs::CameraFrame>> latest_camera_frame { nullptr };
+    OrderedObservationMailbox<rmcs_msgs::CameraFrame> camera_frames;
     std::atomic<std::uint32_t> camera_frame_event_count { 0 };
     std::atomic<bool> camera_frame_stop_requested { false };
     std::jthread camera_frame_worker { [this](const std::stop_token& stop) {
         while (!stop.stop_requested()
             && !camera_frame_stop_requested.load(std::memory_order::relaxed)) {
-            if (auto frame = latest_camera_frame.exchange(nullptr, std::memory_order::acq_rel)) {
+            if (auto frame = camera_frames.take(Clock::now())) {
                 {
                     std::lock_guard lock { gimbal_mutex };
                     gimbal.orientation = frame->imu_snapshot;
@@ -76,7 +76,7 @@ private:
             }
 
             const auto old = camera_frame_event_count.load(std::memory_order::relaxed);
-            if (!latest_camera_frame.load(std::memory_order::acquire) && !stop.stop_requested()
+            if (!camera_frames.pending() && !stop.stop_requested()
                 && !camera_frame_stop_requested.load(std::memory_order::relaxed)) {
                 camera_frame_event_count.wait(old, std::memory_order::acquire);
             }
@@ -116,6 +116,7 @@ private:
     double last_yaw_velocity = kNaN;
 
     Trackable::Unique current_trackable { };
+    ObservationResultGate observation_results;
 
 public:
     AutoAimComponent() {
@@ -307,60 +308,39 @@ public:
 
         if (auto_aim.command_updated()) {
             auto_aim.with_command([this](const AutoAim::Command& cmd) {
-                if (cmd.trackable) {
-                    current_trackable = cmd.trackable->clone();
-                }
+                accept_observation_result(observation_results, current_trackable,
+                    cmd.exposure_timestamp, cmd.observed_now, cmd.trackable, Clock::now());
             });
         }
 
-        const auto now = Clock::now();
-        using namespace std::chrono_literals;
+        const auto dir = gimbal_q * Eigen::Vector3d::UnitX();
+        const auto output = safe_control_tick(*fire, current_trackable, {
+            .timestamp   = Clock::now(),
+            .yaw         = std::atan2(+dir.y(), dir.x()),
+            .pitch       = std::atan2(-dir.z(), std::hypot(dir.x(), dir.y())),
+            .max_yaw_vel = max_yaw_vel,
+            .max_yaw_acc = max_yaw_acc,
+        }, observation_results.shoot_allowed() && (!manual_shoot || shoot_intent));
+        const auto& aimed = output.aimed;
 
-        if (current_trackable && now - current_trackable->get_timestamp() > 100ms) {
-            current_trackable.reset();
+        *should_track = output.should_track;
+        *should_shoot = aimed.shoot;
+        *robot_center = aimed.center.make<Eigen::Vector3d>();
+        *track_target = aimed.target.make<Eigen::Vector3d>();
+        *ff_a = aimed.target.ff_a.make<Eigen::Vector3d>();
+        *ff_v = aimed.target.ff_v.make<Eigen::Vector3d>();
 
-            *should_track = false;
-            *should_shoot = false;
-            *track_target = kTNaN;
-            *robot_center = kTNaN;
-
-            auto_aim.with_context([](AutoAim::Context& ctx) { ctx.addition = { }; });
-        }
-
-        if (current_trackable) {
-            const auto dir = gimbal_q * Eigen::Vector3d::UnitX();
-            fire->update({
-                .timestamp   = now,
-                .yaw         = std::atan2(+dir.y(), dir.x()),
-                .pitch       = std::atan2(-dir.z(), std::hypot(dir.x(), dir.y())),
-                .max_yaw_vel = max_yaw_vel,
-                .max_yaw_acc = max_yaw_acc,
-            });
-
-            if (auto aimed = fire->aim(*current_trackable)) {
-                *should_track = true;
-                *should_shoot = manual_shoot ? (aimed->shoot && shoot_intent) : aimed->shoot;
-
-                *robot_center = aimed->center.make<Eigen::Vector3d>();
-                *track_target = aimed->target.make<Eigen::Vector3d>();
-
-                *ff_a = aimed->target.ff_a.make<Eigen::Vector3d>();
-                *ff_v = aimed->target.ff_v.make<Eigen::Vector3d>();
-
-                auto_aim.with_context([&](AutoAim::Context& ctx) {
-                    auto& addition = ctx.addition;
-
-                    addition.attack       = aimed->attack;
-                    addition.aim_yaw      = aimed->aim_yaw;
-                    addition.aim_pitch    = aimed->pitch;
-                    addition.pre_aim      = aimed->pre_aim;
-                    addition.should_track = true;
-                    addition.should_shoot = aimed->shoot;
-                    addition.ff_v         = aimed->target.ff_v;
-                    addition.ff_a         = aimed->target.ff_a;
-                });
-            }
-        }
+        auto_aim.with_context([&](AutoAim::Context& ctx) {
+            auto& addition = ctx.addition;
+            addition.attack       = aimed.attack;
+            addition.aim_yaw      = aimed.aim_yaw;
+            addition.aim_pitch    = aimed.pitch;
+            addition.pre_aim      = aimed.pre_aim;
+            addition.should_track = output.should_track;
+            addition.should_shoot = aimed.shoot;
+            addition.ff_v         = aimed.target.ff_v;
+            addition.ff_a         = aimed.target.ff_a;
+        });
     }
 };
 

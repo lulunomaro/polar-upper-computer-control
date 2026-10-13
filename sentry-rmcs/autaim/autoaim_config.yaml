@@ -32,8 +32,9 @@ detector:
   use_roi_segment: false
   roi_rows: 640
   roi_cols: 640
-  input_rows: 416
-  input_cols: 416
+  # The checked-in ShenZhen0526 model has a fixed 640x640 input tensor.
+  input_rows: 640
+  input_cols: 640
   min_confidence: 0.5
   score_threshold: 0.7
   nms_threshold: 0.3

@@ -1,0 +1,13 @@
+{
+  "status": "Prospective design only; awaiting independent contract review; no code implementation or candidate behavior evaluated",
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/PROPOSED_CONTRACT.md": "0e2fc5d95986fd3ab1f5b58442a8030840f5933ea7b40ed1cf6dac98c6c73600",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/SOURCE_FREEZE.json": "1233fc07825bcc001d04bec4bf7524856b7ece0cb48392d9336328aa8049c367",
+    "/workspace/scratch/8fc313400f06/association-trusted-prior-candidate/source/module/tracker/model/robot.cpp": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+    "/workspace/scratch/8fc313400f06/association-trusted-prior-candidate/source/module/tracker/association_transaction.hpp": "bbde3ed785d47c4c46c2356960ace782ccce06a076c30212e92e672957432faa",
+    "/workspace/scratch/8fc313400f06/association-transaction-candidate/LEGAL_REVERSAL_TRANSIENT.json": "5a53965d4d8d64b316376f1f7fa4016b5d7d0d3372a3974e2eca5943b6439682",
+    "/workspace/scratch/8fc313400f06/association-trusted-prior-candidate/TRANSIENT_COMPARISON.json": "2fa106b203c3c9b02e8b168afc14d45d3f08196adfeaa5760ed44eda7ec93ac5",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/INPUTS.json": "b4997e1848a9320bb0b0d3d093bb716dfd5866df5a7bcca0cc2891e3752b53c1",
+    "/workspace/scratch/8fc313400f06/autoaim-angular-continuous-q-candidate-v1/EVALUATION_CONTRACT_REV02.md": "5b4d47587f53a128d4daa7478b51a8fb7a6d5725c79d2bb2be61674c9546998d"
+  }
+}

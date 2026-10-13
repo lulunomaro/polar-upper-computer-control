@@ -1,0 +1,11 @@
+{
+  "freeze_sha256": "7b0dc842db459a5da634dbee7b6270fa09e25126ec16b4c562e841db6e5950d6",
+  "frozen_files": 28,
+  "compressed_equivalents": 3,
+  "crossing_intervals": 17,
+  "crossing_corrections_toward_truth": 17,
+  "crossing_over_reported_3sigma": 11,
+  "all_over_reported_3sigma": 180,
+  "dt_group_rmse_recomputed": true,
+  "interpretation": "Posthoc one-track model mismatch; no statistical calibration or sole Q/noise cause established"
+}

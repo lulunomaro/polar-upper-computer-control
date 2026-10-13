@@ -1,0 +1,9 @@
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp: In function ‘int main(int, char**)’:
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:56:34: error: no match for ‘operator==’ (operand types are ‘rmcs::Point3d’ {aka ‘rmcs::Scalar3d’} and ‘const rmcs::Scalar3d’)
+   56 |   require(target->get_direction()==before,"pure trial retains direction");
+      |           ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+      |                                |   |
+      |                                |   const rmcs::Scalar3d
+      |                                rmcs::Point3d {aka rmcs::Scalar3d}
+@WORKSPACE@/fire-horizon-consistency-candidate/t3a/test/incoming_test.cpp:57:100: error: no match for ‘operator==’ (operand types are ‘const __gnu_cxx::__alloc_traits<std::allocator<rmcs::AimPoint>, rmcs::AimPoint>::value_type’ {aka ‘const rmcs::AimPoint’} and ‘const __gnu_cxx::__alloc_traits<std::allocator<rmcs::AimPoint>, rmcs::AimPoint>::value_type’ {aka ‘const rmcs::AimPoint’})
+   57 |   const auto after=target->get_aimpoints();for(std::size_t j=0;j<points.size();++j)require(after[j]==points[j],"pure trial retains points");

@@ -1,0 +1,295 @@
+{
+  "physical_protocol_id": "portable-rmcs-distance-dr-timing-v4",
+  "qualification": "timing isolation/source regression only; perception unqualified",
+  "timing": {
+    "physics_hz": 2000,
+    "capture_hz": 80,
+    "detector_opportunities_hz": 36,
+    "control_hz": 100,
+    "feed_cap_hz": 20.0,
+    "projectile_lifetime_s": 3.0
+  },
+  "fire_transport": {
+    "delay_ns": 40000000,
+    "physical_step_ns": 500000,
+    "normal_fire_levels": "both true and false delayed equally",
+    "safety": "no tracking, invalid source, own death, estop, disconnect, outside scoring: immediate flush and inhibit; no replay after recovery",
+    "pose_sample": "actual launch time",
+    "ammo_heat_sample": "judge at actual launch",
+    "feed_cap_hz": 20,
+    "interpretation": "explicit simulation assumption matching configured source shoot_delay, not measured firmware latency"
+  },
+  "fixture_geometry": {
+    "revision": "rmcs_nominal_upper_inward15_luminous56_v3",
+    "outward_local_pitch_deg": -15,
+    "lightbar_center_separation_m": 0.135,
+    "luminous_outer_tip_span_m": 0.056,
+    "optical_axis_to_collision_front_m": [
+      0.0045,
+      0.0025
+    ],
+    "physical_plate_dimensions_m": [
+      0.003,
+      0.135,
+      0.125
+    ]
+  },
+  "actual_camera": {
+    "K": [
+      [
+        1722.231837421459,
+        0.0,
+        701.3056440882832
+      ],
+      [
+        0.0,
+        1724.876404292754,
+        564.5821718351237
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "binning": null,
+    "calibration_resolution_association": "ASSUMED; absent from source YAML",
+    "distortion": [
+      -0.064232403853946,
+      -0.087667493884102,
+      0.0,
+      0.0,
+      0.792381808294582
+    ],
+    "exposure_blur_modeled": false,
+    "exposure_us_configured": 2000,
+    "gain": null,
+    "ideal_render_K": [
+      [
+        1724.876404292754,
+        0.0,
+        783.5
+      ],
+      [
+        0.0,
+        1724.876404292754,
+        603.5
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "ideal_render_fovy_degrees": 38.597447888301296,
+    "name": "rmcs_config_KD_assumed_1440x1080_v1_overscan64_v2",
+    "optical_model": "ideal centered MuJoCo render then source-configured Brown-Conrady lens warp",
+    "overscan_pixels": 64,
+    "render_resolution": [
+      1568,
+      1208
+    ],
+    "resolution": [
+      1440,
+      1080
+    ],
+    "sensor_roi": null,
+    "source_commit": "fafe897dfffd5989789871225d7ca5d551b0674f",
+    "source_git_blob": "4e63337a47c929d977f2af45807780ce976e27f5",
+    "source_path": "sentry-rmcs/autaim/autoaim_config.yaml",
+    "source_repository": "lulunomaro/polar-upper-computer-control"
+  },
+  "declared_actor_camera": {
+    "K": [
+      [
+        1722.231837421459,
+        0.0,
+        701.3056440882832
+      ],
+      [
+        0.0,
+        1724.876404292754,
+        564.5821718351237
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "binning": null,
+    "calibration_resolution_association": "ASSUMED; absent from source YAML",
+    "distortion": [
+      -0.064232403853946,
+      -0.087667493884102,
+      0.0,
+      0.0,
+      0.792381808294582
+    ],
+    "exposure_blur_modeled": false,
+    "exposure_us_configured": 2000,
+    "gain": null,
+    "ideal_render_K": [
+      [
+        1724.876404292754,
+        0.0,
+        783.5
+      ],
+      [
+        0.0,
+        1724.876404292754,
+        603.5
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "ideal_render_fovy_degrees": 38.597447888301296,
+    "name": "rmcs_config_KD_assumed_1440x1080_v1_overscan64_v2",
+    "optical_model": "ideal centered MuJoCo render then source-configured Brown-Conrady lens warp",
+    "overscan_pixels": 64,
+    "render_resolution": [
+      1568,
+      1208
+    ],
+    "resolution": [
+      1440,
+      1080
+    ],
+    "sensor_roi": null,
+    "source_commit": "fafe897dfffd5989789871225d7ca5d551b0674f",
+    "source_git_blob": "4e63337a47c929d977f2af45807780ce976e27f5",
+    "source_path": "sentry-rmcs/autaim/autoaim_config.yaml",
+    "source_repository": "lulunomaro/polar-upper-computer-control"
+  },
+  "visual": {
+    "base_visual": "am02_parametric_v2.2_emissive_core",
+    "nominal_geometry": {
+      "armor_local_x": "outward",
+      "changed_bodies": [
+        "red_sentry__visual_front",
+        "red_sentry__visual_back",
+        "red_sentry__visual_left",
+        "red_sentry__visual_right",
+        "blue_infantry__visual_front",
+        "blue_infantry__visual_back",
+        "blue_infantry__visual_left",
+        "blue_infantry__visual_right"
+      ],
+      "collider_front_plane_local_x_m": 0.0015,
+      "core_axis_length_m": 0.0547,
+      "core_axis_plane_local_x_m": 0.006,
+      "core_axis_plane_to_collider_front_m": 0.0045,
+      "core_frontmost_capsule_surface_to_collider_front_m": 0.00515,
+      "core_radius_m": 0.00065,
+      "diffuser_axis_length_m": 0.051,
+      "diffuser_axis_plane_local_x_m": 0.004,
+      "diffuser_axis_plane_to_collider_front_m": 0.0025,
+      "diffuser_frontmost_capsule_surface_to_collider_front_m": 0.005,
+      "diffuser_radius_m": 0.0025,
+      "fixture_pitch_deg": -15.0,
+      "id": "rmcs_nominal_upper_inward15_luminous56_v3",
+      "lightbar_center_separation_m": 0.135,
+      "limitations": [
+        "Synthetic nominal optics, not measured photometry or a claim that trained detector keypoints equal capsule axial tips.",
+        "Physical collision plate is behind protruding lenses; known plane offsets are preserved, not silently equated.",
+        "No source threshold, filter, controller, clock, projectile, actuator or score-dependent parameter changes."
+      ],
+      "luminous_outer_tip_span_m": 0.056,
+      "optical_reference": "The two upper/lower core capsule axial surface tips: local z=+/-0.028; normal/front convention is explicit. Diffuser axial tips share the same 56mm vertical span at their existing 2mm rearward plane.",
+      "physical_plate_dimensions_m": [
+        0.003,
+        0.135,
+        0.125
+      ],
+      "source_armor_local_x": "inward",
+      "source_equivalent_pitch_deg": 15.0
+    }
+  },
+  "fire_control_resolved": {
+    "candidate": {
+      "bullet_speed": 22.5,
+      "shoot_delay": 0.04,
+      "offset_yaw": 0.0,
+      "offset_pitch": 0.0,
+      "attack_window": 120.0,
+      "degraded_angle_speed": 12.0,
+      "window_redundancy": 0.8,
+      "attack_preaim": true,
+      "window_hysteresis": 0.2,
+      "yaw_tolerance": 0.07,
+      "pitch_tolerance": 0.04,
+      "rune_idle_duration": 0.4,
+      "rune_shoot_duration": 0.2,
+      "muzzle_offset_x": 0.38,
+      "muzzle_offset_y": 0.0,
+      "muzzle_offset_z": 0.0
+    },
+    "upstream": {
+      "bullet_speed": 22.5,
+      "shoot_delay": 0.04,
+      "offset_yaw": 0.0,
+      "offset_pitch": 0.0,
+      "attack_window": 120.0,
+      "degraded_angle_speed": 12.0,
+      "window_redundancy": 0.8,
+      "attack_preaim": true,
+      "window_hysteresis": 0.2,
+      "yaw_tolerance": 0.07,
+      "pitch_tolerance": 0.04,
+      "rune_idle_duration": 0.4,
+      "rune_shoot_duration": 0.2
+    }
+  },
+  "control_pose_semantics": "Exposure-frame own pose, matching current production writer; not an independently updated latest IMU feed.",
+  "actual_calibration_input": "K/D from frame.camera; camera extrinsics from frame.own. Headless does not consume executor camera_translation as the actual transform.",
+  "physical_muzzle_offset_pitchlink_m": [
+    0.38,
+    0,
+    0
+  ],
+  "candidate_mode": "multi_ekf",
+  "upstream_asymmetry": "Fixed upstream has no optional muzzle extrinsic field and uses its original origin semantics. No algorithm backport.",
+  "deployment_configuration_distinction": {
+    "reference": {
+      "shoot_delay": 0.04,
+      "attack_window_deg": 120,
+      "attack_preaim": true
+    },
+    "repository_deploy": {
+      "shoot_delay": 0,
+      "attack_window_deg": 60,
+      "attack_preaim": false,
+      "muzzle_default": [
+        0,
+        0,
+        0
+      ]
+    },
+    "deployment_replication_performed": false
+  },
+  "ballistics_model_gap": "Plant uses exact vacuum gravity;source uses c=.003 drag and5ms semiimplicit integration. Own muzzle velocity is inherited by the plant;source state does not model angular rate.",
+  "scoring": {
+    "launch_window_absolute_s": [
+      2,
+      22
+    ],
+    "settlement_until_absolute_s": 25.01,
+    "initial_hp": 300,
+    "nominal_damage_hp": 20,
+    "death_and_respawn": "Normal death, delayed weak respawn60HP and30s invulnerability retained.",
+    "first_life": "Launch cohort before own target first death; later resolutions stay linked to launch UID.",
+    "first_kill": "Elapsed score time, absolute time separately;unobserved kill right-censored20s."
+  },
+  "matrix_scope": {
+    "original_registered_algorithm_runs": 722,
+    "full_722_executed": false,
+    "current_source_regression_cases": 6,
+    "current_source_regression_runs": 12,
+    "seeds_per_stratum": 2,
+    "dr_executed_in_this_stage": "nominal only; no DR stress coverage or complete distance/speed coverage claim"
+  },
+  "wall_clock": "Offline execution. Configured capture/detector/control rates are virtual schedules, not measured realtime throughput; no stage-time attribution."
+}

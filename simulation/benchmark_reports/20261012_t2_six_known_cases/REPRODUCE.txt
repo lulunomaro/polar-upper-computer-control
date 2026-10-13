@@ -1,0 +1,14 @@
+Results-only checkpoint. No candidate implementation, models, native binaries, private raw images, access IDs or credentials are included.
+
+The already-qualified local entry is t2_driver.py. Required exact source, binary, model and fixture identities are in RESULTS_PUBLIC.json. The original six native case dictionaries and their SHA values are in FIXED_CASES.json. Run only in the original qualified environment after checking those inputs. This packet alone is not a portable build or complete benchmark data release.
+
+Commands used, with the fixed experiment directory as working directory:
+python -B t2_driver.py freeze
+python -B t2_driver.py qualify --expected f45a5ce1cf05c3daad1d6fd19f03f7647d1ad79f2cc2572eba5bfc82a85559f2
+python -B t2_driver.py run --expected 1ad859c0b4485e2a70b65556e8b415140d686d1adfc7647fea5b8541fa9d9d41
+
+Do not run freeze over an existing snapshot, reuse an incomplete output directory, change a seed, substitute a diagnostic actor, or overwrite old scores. Formal six runs start only after independent source and outer qualification. The candidate is compiled without TRACE or PRESERVE_ORIGINAL macros. Original079a objects were relinked separately and exactly reproduced the old binary. No full clean rebuild is claimed.
+
+The historical variant_order inside fixed case dictionaries remains byte-identical; the new outer entry executes only t2_trusted_prior in the registered six-case order. Original079a is reused from the old audited archive.
+
+Next step: diagnose extra ineffective launches in the existing vertical and combined archives without running a new six-case sweep. The separate T2 research checkpoint was subsequently published as commit12e04b15d5df0dc5bed7ad29bdf6b97e9dc2653c. This results packet does not resend that implementation. The actual experiment remains identified by its original079a-plus-T2 snapshot and binary hashes, not retroactively rebuilt or renamed from the later commit.

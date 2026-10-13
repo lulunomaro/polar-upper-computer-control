@@ -1,0 +1,4 @@
+/usr/bin/ld: /workspace/scratch/8fc313400f06/t3b-postformal-diagnosis-v1/fire_trace.o: in function `rmcs::solve_incoming_intercept(rmcs::Trackable const&, double, rmcs::TrajectorySolution::Input, double, double, rmcs::IncomingTrace*)':
+fire_control.cpp:(.text._ZN4rmcs24solve_incoming_interceptERKNS_9TrackableEdNS_18TrajectorySolution5InputEddPNS_13IncomingTraceE[_ZN4rmcs24solve_incoming_interceptERKNS_9TrackableEdNS_18TrajectorySolution5InputEddPNS_13IncomingTraceE]+0x583): undefined reference to `rmcs::TrajectorySolution::integration_step()'
+/usr/bin/ld: fire_control.cpp:(.text._ZN4rmcs24solve_incoming_interceptERKNS_9TrackableEdNS_18TrajectorySolution5InputEddPNS_13IncomingTraceE[_ZN4rmcs24solve_incoming_interceptERKNS_9TrackableEdNS_18TrajectorySolution5InputEddPNS_13IncomingTraceE]+0x618): undefined reference to `rmcs::TrajectorySolution::position_at_time(rmcs::TrajectorySolution::Output const&, double) const'
+collect2: error: ld returned 1 exit status

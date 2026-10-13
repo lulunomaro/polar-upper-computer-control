@@ -1,0 +1,166 @@
+--- a/src/module/tracker/model/robot.cpp
++++ b/src/module/tracker/model/robot.cpp
+@@ -1,3 +1,7 @@
++#ifdef RMCS_CAUSAL_STATE_TRACE
++#include "module/tracker/causal_audit_state.hpp"
++#include <cstdio>
++#endif
+ #include "module/tracker/model/robot.hpp"
+ #include "module/tracker/association_transaction.hpp"
+ #ifdef RMCS_ASSOCIATION_TRANSACTION_TRACE
+@@ -233,6 +237,24 @@
+     ArmorColor color { ArmorColor::DARK };
+ 
+     Addition addition { };
++#ifdef RMCS_CAUSAL_STATE_TRACE
++
++    audit::State audit_state;
++    static void audit_number(double value) noexcept {
++        if(std::isfinite(value)) std::fprintf(stderr,"%.17g",value);
++        else std::fprintf(stderr,"null");
++    }
++    void audit_record(const char* event,const char* reason,double theta_before,double omega_before,
++                      bool accepted,std::size_t selected=0,std::size_t candidates=0) const noexcept {
++        std::fprintf(stderr,"{\"event\":\"%s\",\"control_ns\":%lld,\"time_basis\":\"adapter_clock\",\"genre\":%d,\"model_point_count\":4,\"instance_epoch\":%llu,\"basis_epoch\":%llu,\"commits\":%llu,\"identity_valid\":%s,\"speculative\":%s,\"reason\":\"%s\",\"accepted\":%s,\"selected\":%zu,\"candidate_count\":%zu,\"update_count\":%zu,\"correction_consistent\":%s,\"theta_before\":",
++            event,static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now().time_since_epoch()).count()),static_cast<int>(genre),
++            static_cast<unsigned long long>(audit_state.instance),static_cast<unsigned long long>(audit_state.basis),static_cast<unsigned long long>(audit_state.commits),
++            audit_state.valid&&audit_state.instance?"true":"false",audit_state.trial?"true":"false",reason,accepted?"true":"false",selected,candidates,update_count,correction_consistent?"true":"false");
++        audit_number(theta_before);std::fprintf(stderr,",\"omega_before\":");audit_number(omega_before);
++        std::fprintf(stderr,",\"theta_after\":");audit_number(context.posteriors_state[kStateA]);
++        std::fprintf(stderr,",\"omega_after\":");audit_number(context.posteriors_state[kStateW]);std::fprintf(stderr,"}\n");
++    }
++#endif
+ 
+ private:
+     static auto squared_distance(const Eigen::Vector2d& a, const Eigen::Vector2d& b) noexcept {
+@@ -332,6 +354,9 @@
+ 
+ public:
+     explicit Impl(const Config& cfg) noexcept {
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        audit_state.instance=audit::new_instance();
++#endif
+         config = cfg;
+ 
+         observable.yaw_full_max = cfg.yaw_full_max;
+@@ -356,6 +381,14 @@
+     }
+ 
+     auto init(std::span<const Armor2d> armors2d) noexcept -> bool {
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        const auto audit_theta=context.posteriors_state[kStateA],audit_omega=context.posteriors_state[kStateW];
++        bool audit_success=false;
++        if(!audit_state.trial) audit_state.reason=audit_state.basis==0?"new_model_init":"external_reinitialization";
++        const auto audit_exit=audit::OnExit{[&] {
++            if(!audit_state.trial) audit_record("model_initialization",audit_state.reason,audit_theta,audit_omega,audit_success);
++        }};
++#endif
+         constexpr auto kPitch = kPredictedOtherArmorPitch;
+ 
+         correction_consistent = false;
+@@ -421,10 +454,16 @@
+         context.reset_covariance();
+         update_count = 0;
+         init_timestamp = Clock::now();
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        audit_state.initialized();audit_success=true;
++#endif
+         return true;
+     }
+ 
+     auto predict(double dt) noexcept -> void {
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        const auto audit_theta=context.posteriors_state[kStateA],audit_omega=context.posteriors_state[kStateW];
++#endif
+         auto next = context.posteriors_state;
+         next[kStateX] += next[kStateVx] * dt;
+         next[kStateY] += next[kStateVy] * dt;
+@@ -461,6 +500,9 @@
+                 next[kStateZ],
+             },
+             next[kStateA], next[kStateRF], next[kStateRL], next[kStateHL], genre);
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        audit_record("model_prediction","constant_velocity_transition",audit_theta,audit_omega,true);
++#endif
+     }
+ 
+     auto update(const Eigen::Vector2d& upper, const Eigen::Vector2d& lower, int id) noexcept -> bool {
+@@ -651,6 +693,9 @@
+         // 可见性预测与当前完整板都无法关联时，不能继续保留上次航迹并
+         // 假装本帧已校正；从当前观测重建，下一帧再进入 EKF。
+         if (!anchor_armor) {
++#ifdef RMCS_CAUSAL_STATE_TRACE
++            audit_state.reason="reinit_no_associated_complete_armor";
++#endif
+             return init(armors);
+         }
+ 
+@@ -714,6 +759,9 @@
+         // 一整帧的预测关联都被拒绝：说明当前 EKF 已经和观测偏离太远。
+         // 直接用本帧观测重开航迹，不让 old state 继续污染下一帧。
+         if (accepted_updates == 0) {
++#ifdef RMCS_CAUSAL_STATE_TRACE
++            audit_state.reason="reinit_zero_accepted_corrections";
++#endif
+             return init(armors);
+         }
+ 
+@@ -768,12 +816,18 @@
+         // All speculative correction paths start at the identical predicted prior.
+         // None is allowed to mutate the live model before one entire trial is chosen.
+         auto prior = *this;
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        prior.audit_state.trial=true;
++#endif
+         const auto& state = prior.context.posteriors_state;
+         prior.observable.update({ state[kStateX], state[kStateY], state[kStateZ] },
+             state[kStateA], state[kStateRF], state[kStateRL], state[kStateHL], prior.genre);
+         auto trials = std::vector<Impl> { prior };
+         auto records = std::vector<TrialRecord>(1);
+         const bool original_result = trials[0].correct_trial(armors, lightbars, -1, 0, records[0]);
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        auto audit_results=std::vector<bool>{original_result};
++#endif
+         auto scores = std::vector<util::AssociationTrialScore>(1);
+         if (original_result && records[0].regular_update
+             && util::association_prior_eligible(prior.update_count, prior.correction_consistent)) {
+@@ -810,6 +864,9 @@
+                             trial.context.posteriors_state, prior.context.posteriors_covariance);
+                         if (motion) score = { record.fit, *motion };
+                     }
++#ifdef RMCS_CAUSAL_STATE_TRACE
++                    audit_results.push_back(result);
++#endif
+                     trials.push_back(std::move(trial));
+                     records.push_back(std::move(record));
+                     scores.push_back(score);
+@@ -851,7 +908,29 @@
+         }
+         std::fprintf(stderr,"]}\n");
+ #endif
++#ifdef RMCS_CAUSAL_STATE_TRACE
++
++        for(std::size_t i=0;i<trials.size();++i) {
++            auto& trial=trials[i];
++            trial.audit_record("model_correction_trial",trial.audit_state.basis!=prior.audit_state.basis?trial.audit_state.reason:"measurement_correction",
++                state[kStateA],state[kStateW],audit_results[i],i,trials.size());
++            std::fprintf(stderr,"{\"event\":\"model_association_candidate\",\"control_ns\":%lld,\"instance_epoch\":%llu,\"prior_basis_epoch\":%llu,\"candidate_basis_epoch\":%llu,\"candidate\":%zu,\"selected\":%s,\"anchor\":%d,\"regular_update\":%s,\"fit\":",
++                static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now().time_since_epoch()).count()),
++                static_cast<unsigned long long>(prior.audit_state.instance),static_cast<unsigned long long>(prior.audit_state.basis),static_cast<unsigned long long>(trial.audit_state.basis),i,i==chosen?"true":"false",records[i].anchor,records[i].regular_update?"true":"false");
++            audit_number(scores[i].fit);std::fprintf(stderr,",\"motion\":");audit_number(scores[i].motion);
++            std::fprintf(stderr,",\"assigned_lightbars\":[");
++            for(std::size_t j=0;j<records[i].bars.size();++j) std::fprintf(stderr,"%s{\"model_lightbar\":%d,\"accepted\":%s}",j?",":"",records[i].bars[j].assigned_id,records[i].bars[j].accepted?"true":"false");
++            std::fprintf(stderr,"]}\n");
++        }
++        const auto audit_prior_basis=prior.audit_state.basis;
++        const auto audit_prior_theta=state[kStateA],audit_prior_omega=state[kStateW];
++#endif
+         *this = std::move(trials[chosen]);
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        audit_state.committed();
++        audit_record("model_correction_commit",audit_state.basis!=audit_prior_basis?audit_state.reason:"measurement_correction",
++            audit_prior_theta,audit_prior_omega,chosen==0?original_result:true,chosen,trials.size());
++#endif
+         return chosen == 0 ? original_result : true;
+     }
+ 

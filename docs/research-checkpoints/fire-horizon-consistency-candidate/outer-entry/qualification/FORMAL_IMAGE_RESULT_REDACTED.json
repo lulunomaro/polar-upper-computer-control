@@ -1,0 +1,60 @@
+{
+  "status": "PASS_MACRO_OFF_ALL_THREE_FIXED_PNG_STREAMS",
+  "variants": [
+    {
+      "binary_sha256": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+      "responses_sha256": "8b16584a9215b37b94df26fad032ba9ebf6180727d16e96e0a98eb0f8ad2025c",
+      "stderr_sha256": "c839edcb2e72a4017f450ae766b694bd9a0516a6959cfa2346b13e27ce55433d",
+      "ticks": 2501,
+      "elapsed_s": 20.786843474008492,
+      "name": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "input_actor_sha256": "ac635d7a030ec6f52334e9edc121b8a5571560692323b93d1e733f83fc2df6b1",
+      "png_count": 901,
+      "request_sha256": "894f8291fb8a71d486603ac256188a11793b328af444e828ed8741edcf01b132",
+      "diagnostic_expected_response_sha256": "8b16584a9215b37b94df26fad032ba9ebf6180727d16e96e0a98eb0f8ad2025c",
+      "formal_macro_off_all21_fields_exact": true,
+      "differences": [],
+      "inference_calls": 900
+    },
+    {
+      "binary_sha256": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+      "responses_sha256": "865b6ecca618bc251e83a7d966c0248f10ec6ee20f90c4bcfcc98d2cfd1fd5d8",
+      "stderr_sha256": "62f9ab945541205df0db75f2830446651474c86944aa1010c25386dc0138508d",
+      "ticks": 2501,
+      "elapsed_s": 20.520710570010124,
+      "name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "input_actor_sha256": "56a5fc09715e000681ffb864cb7446dd527ec10ead86620d72daf030fce57812",
+      "png_count": 901,
+      "request_sha256": "7a97ee046cdb8e2be6d65411c304b5be6904b0c3acaa00a0b3270865f22d9052",
+      "diagnostic_expected_response_sha256": "865b6ecca618bc251e83a7d966c0248f10ec6ee20f90c4bcfcc98d2cfd1fd5d8",
+      "formal_macro_off_all21_fields_exact": true,
+      "differences": [],
+      "inference_calls": 900
+    },
+    {
+      "binary_sha256": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+      "responses_sha256": "9f83290a4535942e99b7e901373d8a13b5ef6b48274bd39cd9fa87359fde657c",
+      "stderr_sha256": "b075ee3b93bbccacf00a882104e89e260ddabb995047bef6c0d53ffadc62be31",
+      "ticks": 2501,
+      "elapsed_s": 19.913621783009148,
+      "name": "dynamic_stage1_06_combined_3.5m_s131071",
+      "input_actor_sha256": "f2f685cc826e50cca85dc94c345b63577f613a73bfe438bf19c0608cec49f0b8",
+      "png_count": 901,
+      "request_sha256": "0ce66e26bcb7e7ac1b4fa2b47688b04421182815c0b648f872c65ff726d32f9a",
+      "diagnostic_expected_response_sha256": "9f83290a4535942e99b7e901373d8a13b5ef6b48274bd39cd9fa87359fde657c",
+      "formal_macro_off_all21_fields_exact": true,
+      "differences": [],
+      "inference_calls": 900
+    }
+  ],
+  "actor_assets": {
+    "binary": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+    "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+    "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+    "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+    "spec": "850976bc323b40ebe5ae744f4cbfc5d1c4552f9de8df6d8fa5c544ca852cab9c"
+  },
+  "formal_binding_sha256": "d8fb84624280f2cbbfb05df35c5e11b5a77e7ed291641e86f0d625a10daeafda",
+  "previous_review_sha256": "d4812a50ee9ee8ad4a248e298c247b56012426cfd9f3254e294089c07c3d85ba",
+  "scope": "Input/output identity only. Macro-off formal binary equals reviewed diagnostic T3B candidate on all3 known T2 fixed input streams. No new feedback/score/real-time or state/P equality claim."
+}

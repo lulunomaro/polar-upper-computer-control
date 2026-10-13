@@ -1,0 +1,62 @@
+{
+  "verdict": "PASS_SOURCE_AND_SINGLE_FRAME_MECHANISM_ONLY",
+  "source_files_and_binaries_checked": 92,
+  "drift": [],
+  "diff_matches": true,
+  "input_and_original_reset_exact": true,
+  "actual_source_pnp_outputs_match_recorded": true,
+  "geometry": {
+    "baseline": {
+      "independent_center": [
+        3.560793048627696,
+        -0.003083864382901244,
+        -0.39237153760456517
+      ],
+      "independent_four_set_nearest_gap_m": 0.06847895667046386,
+      "independent_float64_pixel_vector_rms": 37.59308520258964,
+      "cpp_float32_projection_rms": 37.593069728363,
+      "float64_vs_source_float32_rms_delta_px": 1.5474226643164002e-05,
+      "nearest_model_index_not_physical_id": 0
+    },
+    "isolation": {
+      "independent_center": [
+        3.560793048627696,
+        -0.003083864382901244,
+        -0.39237153760456517
+      ],
+      "independent_four_set_nearest_gap_m": 0.06847895667046386,
+      "independent_float64_pixel_vector_rms": 37.59308520258964,
+      "cpp_float32_projection_rms": 37.593069728363,
+      "float64_vs_source_float32_rms_delta_px": 1.5474226643164002e-05,
+      "nearest_model_index_not_physical_id": 0
+    },
+    "candidate": {
+      "independent_center": [
+        3.572419749073534,
+        -0.004586656558116596,
+        -0.3249035529074058
+      ],
+      "independent_four_set_nearest_gap_m": 3.469446951953614e-17,
+      "independent_float64_pixel_vector_rms": 1.7508422338511849,
+      "cpp_float32_projection_rms": 1.7508254148197389,
+      "float64_vs_source_float32_rms_delta_px": 1.681903144601371e-05,
+      "nearest_model_index_not_physical_id": 0
+    }
+  },
+  "max_center_reconstruction_error_m": 5.551115123125783e-17,
+  "helper_author_log": "2293 helper checks passed",
+  "scope": "No GT, no independent native/inference/render replay; independent quaternion/horizontal/four-board/Brown formula on saved actual source output. Does not establish reversals, stable tracking, fire or closed-loop improvement.",
+  "hashes": {
+    "autoaim-horizontal-init-candidate-v1/CONTRACT.md": "4bcbe97039eab21cd07aa1473240d2e7d91ca3eae1105f8239d4e320a78e9805",
+    "autoaim-horizontal-init-candidate-v1/FOCUS_IDENTITY_AMENDMENT.json": "75fd2531653d8e3b6ceeaadbadc258dc226dc737c17d69dfabf52d150d6d8952",
+    "autoaim-horizontal-init-candidate-v1/FOCUS_REV02_PRECOMPILE_SEAL.json": "3f791c07802cd6308fbed000c29453663b21f7bf08fdbe0f57ffb7e477a6c943",
+    "autoaim-horizontal-init-candidate-v1/focus_main_rev02.cpp": "42e19deaffc31f0c0bdc95263ec3c9510103a6ae782bd496a5182baccd38aa5a",
+    "autoaim-horizontal-init-candidate-v1/BUILD_MANIFEST_REV02.json": "0688eee072b36a38a3903f3a300b54c92de5e60d4862b91f22a59c36d99d4006",
+    "autoaim-horizontal-init-candidate-v1/FOCUS_INPUT.json": "73424cc33f79f3fe9cf2cbffcf66edd4f56f4de4593864e3723754db2666e6c4",
+    "autoaim-horizontal-init-candidate-v1/FOCUS_RESULT_REV02.json": "3115f7f05cf6cd28fbc94f910946f34fc9ee5e4f0d2fd63ca2548241a23dc1f6",
+    "autoaim-horizontal-init-candidate-v1/CANDIDATE_VS_T2.patch": "9911de4c217caabb0d1a6ca75f935bb1f37b1019ae1b038f53904a2517baa4f8",
+    "autoaim-horizontal-init-candidate-v1/source/module/tracker/horizontal_initialization.hpp": "b2bd812d9bd0990d2bdbd1be1c106187133af39bd2b08b262499e4ba1c2618b2",
+    "autoaim-horizontal-init-candidate-v1/source/module/tracker/model/robot.cpp": "004f2973f3faca274fa3abc762a64b0b53b626969e6fda6f37de5229c89c3994",
+    "autoaim-horizontal-init-independent-review-v1/review_source_focus.py": "088ff9f0fe474c51f28d8e4ee0dd670ab8ec39d7cc6f6b70528a3f1731df4879"
+  }
+}

@@ -1,0 +1,11 @@
+# Pre-evaluation amendment 01: numerical validity and auditable traces
+
+No candidate behavioral replay or motion fixture has run before this amendment. Draft0 source identities and the first unit-run log are preserved separately. The native candidate and forced-original binaries compiled. The unit process encountered the known LSan-under-ptrace limitation, not a failed assertion; ASan/UBSan remain enabled with leak detection disabled as in the existing approved fixture entry points.
+
+Independent review identified that finite state alone did not guarantee a valid posterior covariance or final nonlinear projection. Before any behavioral evaluation, trial eligibility additionally requires finite, numerically symmetric positive-definite posterior covariance, and successful projection for every accepted final lightbar. A projection replaced by the original model's zero fallback is never scored as a valid fit. Prior covariance symmetry is checked rather than silently repairing a materially asymmetric matrix. Symmetry/conditioning tolerances derive only from 11-dimensional machine epsilon, not observed tracking scores or case tuning.
+
+No change to the Pareto selector, maturity boundary, visibility rules, original-path commit policy, existing EKF gates/guard, observations or evaluation population. Add prior full covariance, complete trial covariance, accepted/assigned observed bars and camera/R to diagnostic logs. A suggested winner is recorded even when the isolation binary deliberately commits the original transaction. This supports exact cost reconstruction and whole-transaction auditing without GT.
+
+Final projection validity explicitly requires finite endpoint coordinates and strictly positive camera-forward (ROS x) depth, plus finite projected pixels. The original reproject helper can return coordinates behind the camera, so optional presence alone is insufficient. This remains an alternate-score validity check, not a change to the original update path.
+
+The symmetry allowance is 11*epsilon*max(abs(P)), with no unit-scale floor; a tiny covariance cannot hide material relative antisymmetry. The reviewer-provided 1e-20 diagonal / ±1e-16 off-diagonal negative control is retained.

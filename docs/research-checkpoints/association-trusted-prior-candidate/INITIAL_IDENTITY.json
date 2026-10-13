@@ -1,0 +1,9 @@
+{
+  "base_T1_robot_sha256": "48ee47e5ce1d9e69a115f34a2832c4eb27c73a957d4b6fab6576358237a21959",
+  "files": {
+    "source/module/tracker/model/robot.cpp": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+    "source/module/tracker/association_transaction.hpp": "bbde3ed785d47c4c46c2356960ace782ccce06a076c30212e92e672957432faa",
+    "tests/association_transaction_test.cpp": "07eb10a5fbf0ad329b8723024d36e518d7f27ce6300ead7771affd17945f7406",
+    "PREREGISTERED_CONTRACT.md": "d7d2b541980304040fc8a60d1ea7dda12f35adf5aaef573e2867a47250e928fc"
+  }
+}

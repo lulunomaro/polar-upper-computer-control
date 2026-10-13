@@ -1,0 +1,14 @@
+[
+  {
+    "pair_id": "nominal_2.5m_p4pi_none_s1729",
+    "baseline_latest_ablation_xml_sha256": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16",
+    "exactly_equal": true,
+    "rendering_performed": false
+  },
+  {
+    "pair_id": "nominal_5m_p2pi_none_s8191",
+    "baseline_latest_ablation_xml_sha256": "ed69f12da9f5dcadf9100104facaf6e36d1b0005b08b14f59fda325502d254ed",
+    "exactly_equal": true,
+    "rendering_performed": false
+  }
+]

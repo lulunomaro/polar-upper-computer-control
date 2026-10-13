@@ -1,0 +1,80 @@
+{
+  "files": [
+    {
+      "path": "entry-negative-tests.log",
+      "original_sha256": "65b14b403b9324bc4ac58c9c744bb5c8d2e552a23fc7a23eee506c2c7a23c6ea",
+      "published_sha256": "65b14b403b9324bc4ac58c9c744bb5c8d2e552a23fc7a23eee506c2c7a23c6ea"
+    },
+    {
+      "path": "test_verify_inventory.py",
+      "original_sha256": "b3fc94f6ed95fc90b65655545a40063ff027397a7684d3c85d9d1632e1987249",
+      "published_sha256": "b3fc94f6ed95fc90b65655545a40063ff027397a7684d3c85d9d1632e1987249"
+    },
+    {
+      "path": "FAIR_COMPARISON.md",
+      "original_sha256": "4739ad078b2a88219ab70d9760771a1e7b5fd61b1c636813c845fe32e318d9de",
+      "published_sha256": "4739ad078b2a88219ab70d9760771a1e7b5fd61b1c636813c845fe32e318d9de"
+    },
+    {
+      "path": "verify.log",
+      "original_sha256": "e5fbadc596788703ec47ee971f88fbdfc4549fc6a337dd2b7d5be4fac8947c08",
+      "published_sha256": "e5fbadc596788703ec47ee971f88fbdfc4549fc6a337dd2b7d5be4fac8947c08"
+    },
+    {
+      "path": "verify_inventory.py",
+      "original_sha256": "74ef66f2405c26064739e2ae52107aaf26889f1f36e267f3dda24746288fd852",
+      "published_sha256": "74ef66f2405c26064739e2ae52107aaf26889f1f36e267f3dda24746288fd852"
+    },
+    {
+      "path": "verification/INVENTORY.json",
+      "original_sha256": "7824a2b0b4cedb9df16276dab58e9fc6ef05008571fb5b2f2bd3662a80ddd0eb",
+      "published_sha256": "7824a2b0b4cedb9df16276dab58e9fc6ef05008571fb5b2f2bd3662a80ddd0eb"
+    },
+    {
+      "path": "verification/CONFIG_DIFF.patch",
+      "original_sha256": "1b64d0c20f3ff151936245088626022a536f58fbc4542ac13209283806660465",
+      "published_sha256": "1b64d0c20f3ff151936245088626022a536f58fbc4542ac13209283806660465"
+    },
+    {
+      "path": "SOURCE_FREEZE.json",
+      "original_sha256": "10b58a8b7a1242c7dfcb8c3bcbd6d78ed2ee7227d342ec65707224bfd5929601",
+      "published_sha256": "10b58a8b7a1242c7dfcb8c3bcbd6d78ed2ee7227d342ec65707224bfd5929601"
+    },
+    {
+      "path": "history/rev01/FAIR_COMPARISON.md",
+      "original_sha256": "fd8bab9b9018700701a773c597baffcc68d6251a5571744590bd78a7c78de585",
+      "published_sha256": "fd8bab9b9018700701a773c597baffcc68d6251a5571744590bd78a7c78de585"
+    },
+    {
+      "path": "history/rev01/verify.log",
+      "original_sha256": "e5fbadc596788703ec47ee971f88fbdfc4549fc6a337dd2b7d5be4fac8947c08",
+      "published_sha256": "e5fbadc596788703ec47ee971f88fbdfc4549fc6a337dd2b7d5be4fac8947c08"
+    },
+    {
+      "path": "history/rev01/INVENTORY.json",
+      "original_sha256": "0453a9f38f85bc6f324dbfe5adf58b12dca446472b03a57585817f91b0110cee",
+      "published_sha256": "0453a9f38f85bc6f324dbfe5adf58b12dca446472b03a57585817f91b0110cee"
+    },
+    {
+      "path": "history/rev01/verify_inventory.py",
+      "original_sha256": "12218993fe6499844856f7ec5d73b342e6c65e1b548f91e98f1cc6522da86548",
+      "published_sha256": "12218993fe6499844856f7ec5d73b342e6c65e1b548f91e98f1cc6522da86548"
+    },
+    {
+      "path": "history/rev01/CONFIG_DIFF.patch",
+      "original_sha256": "1b64d0c20f3ff151936245088626022a536f58fbc4542ac13209283806660465",
+      "published_sha256": "1b64d0c20f3ff151936245088626022a536f58fbc4542ac13209283806660465"
+    },
+    {
+      "path": "history/rev01/SOURCE_FREEZE.json",
+      "original_sha256": "e1e87ec68ab09b1ad1942898299edf6092139952cfad8afd1cf957d809ae68a2",
+      "published_sha256": "e1e87ec68ab09b1ad1942898299edf6092139952cfad8afd1cf957d809ae68a2"
+    }
+  ],
+  "publication_transformations": "none; all 14 original frozen items preserved byte for byte",
+  "history_policy": "history/rev01 is preserved historical evidence with an unsafe overwrite helper. Use only the rev02 verifier at this directory root; do not run the old helper.",
+  "local_test_command": "python -B -S test_verify_inventory.py -v",
+  "full_verification_command": "python -B -S verify_inventory.py --workspace FULL_EVIDENCE_WORKSPACE --out NEW_NONEXISTENT_OUTPUT",
+  "external_dependencies": "The exact dependency paths and hashes are listed in verification/INVENTORY.json. Git alone does not contain those model/binary/images/full archived source inputs. Complete original manifests can contain absolute paths and require separately qualified relocation; --workspace alone does not rewrite their identities.",
+  "generated_output_note": "Reruns record a new timestamp, so only data/identity fields can match exactly; whole new inventory hash is expected to differ."
+}

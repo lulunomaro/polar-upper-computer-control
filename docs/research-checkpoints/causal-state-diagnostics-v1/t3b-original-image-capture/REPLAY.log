@@ -1,0 +1,33 @@
+{
+  "status": "PASS_ALL_2501_X_21_TYPED_EXACT",
+  "requests_checked": 2501,
+  "native_fields": 21,
+  "differences": [],
+  "exception": null,
+  "exit_code": 0,
+  "elapsed_s": 25.1896885640017,
+  "inference_calls": 900,
+  "measured_observation_frames": 900,
+  "nonempty_untyped_lightbars": 0,
+  "event_counts": {
+    "model_initialization": 6,
+    "tracker_frame": 900,
+    "fire_horizon": 2389,
+    "model_prediction": 605,
+    "model_correction_trial": 810,
+    "model_association_candidate": 810,
+    "model_correction_commit": 605
+  },
+  "input_drift": [],
+  "response_sha256": "6dc13e21a7948dae32a9c047eeb1ea08cd3f502ef5976ff8f558673b8b1097da",
+  "events_sha256": "8cd9bb4066d6222bd72de679a68b886b12d9940a899f0cc4a823b442866a915d",
+  "measured_observations_sha256": "127d2d910a4f32bfb7673cf1d5305e39e0f4063ee0737407d8762a5138d6f642",
+  "command": [
+    "nice",
+    "-n",
+    "15",
+    "/workspace/scratch/8fc313400f06/autoaim-causal-t3b-diagnostic-replay-v1/capture_actor",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_executor.yaml"
+  ],
+  "scope": "Single original-image local CPU offline diagnostic; no new closed-loop physics or score"
+}

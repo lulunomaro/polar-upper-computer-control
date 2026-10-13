@@ -1,0 +1,4834 @@
+{
+  "summary": {
+    "status": "QUALIFIED_SAME_TRAJECTORY_LOG_JOIN_NOT_AN_ALGORITHM_FIX",
+    "all_native_response_fields_exact": 21,
+    "all_original_requests_exact": 2501,
+    "all_original_fire_model_records_exact": 2389,
+    "denominator": {
+      "actual_shots_retained": 56,
+      "phase_decomposable": 51,
+      "improved": 41,
+      "worsened": 10,
+      "unavailable_non_four_point": 5
+    },
+    "mapped_failed_shots": 10,
+    "generation_or_basis_change_count": 0,
+    "consecutive_commit_count": 10,
+    "selected_nonzero_current_count": 0,
+    "selected_nonzero_previous_count": 0,
+    "anchor_change_count": 3,
+    "accepted_bar_set_change_count": 6,
+    "max_abs_unexplained_rate_delta": 0.0,
+    "max_abs_prediction_rate_delta": 0.0,
+    "correction_only_explains_all_ten_estimated_slopes": true,
+    "identity_pairs": [
+      [
+        1,
+        1
+      ]
+    ],
+    "conclusion": "For these ten failures, posterior omega finite differences are exactly the current committed measurement-correction jump divided by dt. No generation/basis boundary or alternate-trial takeover occurred between either pair. They are not independently observed physical acceleration.",
+    "limits": [
+      "This excludes only the observed ten pair-local lifecycle/alternate-choice mechanisms, not historical wrong association or accumulated filter lag.",
+      "Model bar/anchor changes describe assignments and visibility, not verified physical plate correctness.",
+      "Correction delta combines measurements, prior/model error, calibration/geometry and EKF gain; these logs cannot separate random image noise from lag or physical identity errors.",
+      "Ground truth appears only in copied offline evaluation fields after all actor outputs, never in inference or association.",
+      "No forecast, gate, shot, hit denominator or original controller output was changed. All 56 shots remain, 51 phase-decomposable and five unavailable."
+    ],
+    "files": {
+      "autoaim-causal-t3b-diagnostic-replay-v1/capture/events.jsonl": "8cd9bb4066d6222bd72de679a68b886b12d9940a899f0cc4a823b442866a915d",
+      "t3b-postformal-diagnosis-v1/replay_retry1/events.jsonl": "cf38a3719c48ca3bdca6eecd1a73e6d46658bbdca38ba32118df8757700a945d",
+      "autoaim-independent-causal-review-v1/TEN_COUNTEREXAMPLES.json": "bdec00dfa80c3ade5802d81748b73013e8efffa7b1a9135a941bd6976b119f7d",
+      "autoaim-causal-t3b-diagnostic-replay-v1/RESULT.json": "8331b49d957f6bb762330381ca4be85c2b8d9fe008390f4b51749621fd04282c",
+      "autoaim-causal-t3b-diagnostic-replay-v1/map_ten_failures.py": "0fba59eac697b09ca0ccc52d2abbd9d8753da429882f8ff9a9763bb280d235c1"
+    }
+  },
+  "counterexamples": [
+    {
+      "uid": "0:3",
+      "decision_s": 2.39,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.025,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": 0.1636784865957317,
+      "original_estimated_acceleration_rad_s2": 6.547139463829268,
+      "correction_delta_over_interval_rad_s2": 6.547139463829268,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": false,
+      "accepted_model_bar_set_change": false,
+      "accepted_model_bars_previous": [
+        4,
+        5
+      ],
+      "accepted_model_bars_current": [
+        4,
+        5
+      ],
+      "theta_correction_deg": 7.460703249016733,
+      "offline_eval_true_previous_alpha_rad_s2": -19.90397404409629,
+      "offline_eval_estimator_error_slope_rad_s2": 26.45111350792556,
+      "offline_eval_phase_error_before_deg": -129.4879575778147,
+      "offline_eval_phase_error_after_failed_candidate_deg": -137.0754580368494,
+      "shot_fire_selection_model_index": -128,
+      "previous": {
+        "exposure_ns": 2362500000,
+        "observed_control_ns": 2370000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 64,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 2370000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 63,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 63,
+          "correction_consistent": false,
+          "theta_before": 0.48335406319163,
+          "omega_before": 5.882145487174789,
+          "theta_after": 0.6304077003709997,
+          "omega_after": 5.882145487174789
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 2370000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 64,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 64,
+          "correction_consistent": true,
+          "theta_before": 0.6304077003709997,
+          "omega_before": 5.882145487174789,
+          "theta_after": 0.7841763393562844,
+          "omega_after": 6.214588250558838
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 2370000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 2,
+          "regular_update": true,
+          "fit": null,
+          "motion": null,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 4,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 5,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 2370000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 2,
+            "regular_update": true,
+            "fit": null,
+            "motion": null,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 4,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 5,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 2370000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 63,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 64,
+            "correction_consistent": true,
+            "theta_before": 0.6304077003709997,
+            "omega_before": 5.882145487174789,
+            "theta_after": 0.7841763393562844,
+            "omega_after": 6.214588250558838
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 0,
+            "confidence": 0.917302668094635,
+            "shape": 1,
+            "corners": [
+              [
+                721.177734375,
+                637.6904296875
+              ],
+              [
+                784.40625,
+                646.1048583984375
+              ],
+              [
+                781.505859375,
+                672.0556640625
+              ],
+              [
+                717.55224609375,
+                663.1611328125
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.837619960308075,
+            "shape": 1,
+            "corners": [
+              [
+                943.4970703125,
+                634.05615234375
+              ],
+              [
+                967.7109375,
+                629.5572509765625
+              ],
+              [
+                973.072265625,
+                655.13671875
+              ],
+              [
+                949.05615234375,
+                661.53515625
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 0,
+            "input_id": 0,
+            "p": [
+              3.8443914106894175,
+              0.16043360789643024,
+              -0.3717973460228291
+            ],
+            "q": [
+              0.9760502234515389,
+              0.023103556043770054,
+              0.1721342935549484,
+              -0.13100370979736511
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.8216945947850967,
+              -0.271068369012144,
+              -0.34578410097210976
+            ],
+            "q": [
+              0.8427174093649559,
+              -0.0615977179009219,
+              0.09875791056572521,
+              0.5256234053039383
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            4,
+            943.4970703125,
+            634.05615234375
+          ],
+          [
+            5,
+            967.7109375,
+            629.5572509765625
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 2387500000,
+        "observed_control_ns": 2390000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 65,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 2390000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 64,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 64,
+          "correction_consistent": true,
+          "theta_before": 0.7841763393562844,
+          "omega_before": 6.214588250558838,
+          "theta_after": 0.9395410456202553,
+          "omega_after": 6.214588250558838
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 2390000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 65,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 65,
+          "correction_consistent": true,
+          "theta_before": 0.9395410456202553,
+          "omega_before": 6.214588250558838,
+          "theta_after": 1.0697548818298357,
+          "omega_after": 6.378266737154569
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 2390000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 2,
+          "regular_update": true,
+          "fit": 3.1959665665403008,
+          "motion": 17.11204018614651,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 4,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 5,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 2390000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 2,
+            "regular_update": true,
+            "fit": 3.1959665665403008,
+            "motion": 17.11204018614651,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 4,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 5,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 2390000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 64,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 65,
+            "correction_consistent": true,
+            "theta_before": 0.9395410456202553,
+            "omega_before": 6.214588250558838,
+            "theta_after": 1.0697548818298357,
+            "omega_after": 6.378266737154569
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 0,
+            "confidence": 0.9124361872673035,
+            "shape": 1,
+            "corners": [
+              [
+                665.510009765625,
+                643.3758544921875
+              ],
+              [
+                728.0859375,
+                648.3822021484375
+              ],
+              [
+                724.3154296875,
+                675.2900390625
+              ],
+              [
+                661.0869140625,
+                669.83203125
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8128673434257507,
+            "shape": 1,
+            "corners": [
+              [
+                891.650390625,
+                638.05517578125
+              ],
+              [
+                920.7421875,
+                634.313232421875
+              ],
+              [
+                925.48828125,
+                660.392578125
+              ],
+              [
+                896.72607421875,
+                666.10546875
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 0,
+            "input_id": 0,
+            "p": [
+              3.722321203892096,
+              0.17725415108052317,
+              -0.3600724428340648
+            ],
+            "q": [
+              0.9712933536384157,
+              0.028539348054583677,
+              0.17589008746698065,
+              -0.1575988703046975
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.7556455657844037,
+              -0.25949507443953085,
+              -0.3423981808220311
+            ],
+            "q": [
+              0.8617461956244644,
+              -0.05441042225515968,
+              0.09463592477284477,
+              0.4954563976972809
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            4,
+            891.650390625,
+            638.05517578125
+          ],
+          [
+            5,
+            920.7421875,
+            634.313232421875
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:14",
+      "decision_s": 4.44,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.05,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": 0.009228577157967877,
+      "original_estimated_acceleration_rad_s2": 0.18457154315935753,
+      "correction_delta_over_interval_rad_s2": 0.18457154315935753,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": false,
+      "accepted_model_bar_set_change": false,
+      "accepted_model_bars_previous": [
+        6,
+        7
+      ],
+      "accepted_model_bars_current": [
+        6,
+        7
+      ],
+      "theta_correction_deg": -0.02917078572220432,
+      "offline_eval_true_previous_alpha_rad_s2": 0.09308196670840374,
+      "offline_eval_estimator_error_slope_rad_s2": 0.09148957645095379,
+      "offline_eval_phase_error_before_deg": -4.499659979002997,
+      "offline_eval_phase_error_after_failed_candidate_deg": -4.727980193734194,
+      "shot_fire_selection_model_index": -128,
+      "previous": {
+        "exposure_ns": 4362500000,
+        "observed_control_ns": 4370000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 112,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 4370000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 111,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 111,
+          "correction_consistent": true,
+          "theta_before": -2.3308436370113856,
+          "omega_before": 9.2525690744473,
+          "theta_after": -1.7525580698584293,
+          "omega_after": 9.2525690744473
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 4370000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 112,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 112,
+          "correction_consistent": true,
+          "theta_before": -1.7525580698584293,
+          "omega_before": 9.2525690744473,
+          "theta_after": -1.737212633016862,
+          "omega_after": 9.42749704161686
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 4370000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 3,
+          "regular_update": true,
+          "fit": 0.9499985983595253,
+          "motion": 1.7076756120523502,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 6,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 7,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 4370000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 3,
+            "regular_update": true,
+            "fit": 0.9499985983595253,
+            "motion": 1.7076756120523502,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 6,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 7,
+                "accepted": true
+              }
+            ]
+          },
+          {
+            "event": "model_association_candidate",
+            "control_ns": 4370000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 1,
+            "selected": false,
+            "anchor": 0,
+            "regular_update": true,
+            "fit": 59.79872834002599,
+            "motion": 96.27783426556664,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 4370000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 111,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 2,
+            "update_count": 112,
+            "correction_consistent": true,
+            "theta_before": -1.7525580698584293,
+            "omega_before": 9.2525690744473,
+            "theta_after": -1.737212633016862,
+            "omega_after": 9.42749704161686
+          },
+          {
+            "event": "model_correction_trial",
+            "control_ns": 4370000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 111,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 1,
+            "candidate_count": 2,
+            "update_count": 112,
+            "correction_consistent": false,
+            "theta_before": -1.7525580698584293,
+            "omega_before": 9.2525690744473,
+            "theta_after": -2.000360820614294,
+            "omega_after": 6.7306793273590095
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7676898241043091,
+            "shape": 1,
+            "corners": [
+              [
+                683.945068359375,
+                633.8408203125
+              ],
+              [
+                755.0771484375,
+                636.620361328125
+              ],
+              [
+                752.7568359375,
+                661.3330078125
+              ],
+              [
+                681.4072265625,
+                657.2900390625
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.47605690240206,
+              0.038838655975990295,
+              -0.32762517139485275
+            ],
+            "q": [
+              0.930204097727917,
+              0.025391144815372888,
+              0.3602458398765715,
+              -0.06556341347718328
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            6,
+            683.945068359375,
+            633.8408203125
+          ],
+          [
+            7,
+            755.0771484375,
+            636.620361328125
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 4412500000,
+        "observed_control_ns": 4420000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 113,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 4420000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 112,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 112,
+          "correction_consistent": true,
+          "theta_before": -1.737212633016862,
+          "omega_before": 9.42749704161686,
+          "theta_after": -1.265837780936019,
+          "omega_after": 9.42749704161686
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 4420000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 113,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 113,
+          "correction_consistent": true,
+          "theta_before": -1.265837780936019,
+          "omega_before": 9.42749704161686,
+          "theta_after": -1.2663469071922653,
+          "omega_after": 9.436725618774828
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 4420000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 3,
+          "regular_update": true,
+          "fit": 0.23747003497555852,
+          "motion": 0.04429421841932175,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 6,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 7,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 4420000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 3,
+            "regular_update": true,
+            "fit": 0.23747003497555852,
+            "motion": 0.04429421841932175,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 6,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 7,
+                "accepted": true
+              }
+            ]
+          },
+          {
+            "event": "model_association_candidate",
+            "control_ns": 4420000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 1,
+            "selected": false,
+            "anchor": 2,
+            "regular_update": true,
+            "fit": 396.36014563106005,
+            "motion": 161.91743368301564,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 4,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 5,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 4420000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 112,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 2,
+            "update_count": 113,
+            "correction_consistent": true,
+            "theta_before": -1.265837780936019,
+            "omega_before": 9.42749704161686,
+            "theta_after": -1.2663469071922653,
+            "omega_after": 9.436725618774828
+          },
+          {
+            "event": "model_correction_trial",
+            "control_ns": 4420000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 112,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 1,
+            "candidate_count": 2,
+            "update_count": 113,
+            "correction_consistent": false,
+            "theta_before": -1.265837780936019,
+            "omega_before": 9.42749704161686,
+            "theta_after": -2.1088745791774715,
+            "omega_after": 4.121963074135637
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7138307690620422,
+            "shape": 1,
+            "corners": [
+              [
+                758.79052734375,
+                633.849609375
+              ],
+              [
+                826.36962890625,
+                632.73779296875
+              ],
+              [
+                826.94970703125,
+                659.775146484375
+              ],
+              [
+                759.08056640625,
+                661.84716796875
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.659148350885754,
+              -0.09675132507158181,
+              -0.348417244729549
+            ],
+            "q": [
+              0.9855820438310985,
+              -0.007521666614022547,
+              0.1627803906709482,
+              0.04554123210976871
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            6,
+            758.79052734375,
+            633.849609375
+          ],
+          [
+            7,
+            826.36962890625,
+            632.73779296875
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:25",
+      "decision_s": 7.36,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.0625,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": 1.4297636171851202,
+      "original_estimated_acceleration_rad_s2": 22.876217874961924,
+      "correction_delta_over_interval_rad_s2": 22.876217874961924,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": false,
+      "accepted_model_bar_set_change": true,
+      "accepted_model_bars_previous": [
+        2,
+        3
+      ],
+      "accepted_model_bars_current": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "theta_correction_deg": 13.64552329537745,
+      "offline_eval_true_previous_alpha_rad_s2": -2.7049894967481407,
+      "offline_eval_estimator_error_slope_rad_s2": 25.581207371710065,
+      "offline_eval_phase_error_before_deg": -12.334218916290514,
+      "offline_eval_phase_error_after_failed_candidate_deg": -39.511009623543174,
+      "shot_fire_selection_model_index": 3,
+      "previous": {
+        "exposure_ns": 7275000000,
+        "observed_control_ns": 7280000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 181,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 7280000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 180,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 180,
+          "correction_consistent": true,
+          "theta_before": 1.199760636037144,
+          "omega_before": 8.371831184050144,
+          "theta_after": 1.6183521952396513,
+          "omega_after": 8.371831184050144
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 7280000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 181,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 181,
+          "correction_consistent": true,
+          "theta_before": 1.6183521952396513,
+          "omega_before": 8.371831184050144,
+          "theta_after": 1.6487106707752002,
+          "omega_after": 8.632583279889579
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 7280000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 2.0835649520158768,
+          "motion": 0.631678511265858,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 7280000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 2.0835649520158768,
+            "motion": 0.631678511265858,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 7280000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 180,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 181,
+            "correction_consistent": true,
+            "theta_before": 1.6183521952396513,
+            "omega_before": 8.371831184050144,
+            "theta_after": 1.6487106707752002,
+            "omega_after": 8.632583279889579
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8783142566680908,
+            "shape": 1,
+            "corners": [
+              [
+                700.13232421875,
+                635.407470703125
+              ],
+              [
+                762.345703125,
+                631.3013305664062
+              ],
+              [
+                764.9560546875,
+                654.8642578125
+              ],
+              [
+                702.235107421875,
+                658.705078125
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.9259271269304206,
+              -0.12064918503129707,
+              -0.37463566266937637
+            ],
+            "q": [
+              0.9568527128531292,
+              -0.024182533853065416,
+              0.27727985244519093,
+              0.08345043073600929
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            2,
+            700.13232421875,
+            635.407470703125
+          ],
+          [
+            3,
+            762.345703125,
+            631.3013305664062
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 7337500000,
+        "observed_control_ns": 7340000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 182,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 7340000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 181,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 181,
+          "correction_consistent": true,
+          "theta_before": 1.6487106707752002,
+          "omega_before": 8.632583279889579,
+          "theta_after": 2.188247125768299,
+          "omega_after": 8.632583279889579
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 7340000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 182,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 182,
+          "correction_consistent": true,
+          "theta_before": 2.188247125768299,
+          "omega_before": 8.632583279889579,
+          "theta_after": 2.426406435430222,
+          "omega_after": 10.062346897074699
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 7340000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 7.026752160396428,
+          "motion": 3.3634332797206077,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 0,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 1,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 7340000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 7.026752160396428,
+            "motion": 3.3634332797206077,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 7340000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 181,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 182,
+            "correction_consistent": true,
+            "theta_before": 2.188247125768299,
+            "omega_before": 8.632583279889579,
+            "theta_after": 2.426406435430222,
+            "omega_after": 10.062346897074699
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8407825827598572,
+            "shape": 1,
+            "corners": [
+              [
+                541.7578125,
+                635.466796875
+              ],
+              [
+                600.92578125,
+                640.82373046875
+              ],
+              [
+                598.60546875,
+                666.90087890625
+              ],
+              [
+                539.00244140625,
+                661.03857421875
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7853085398674011,
+            "shape": 1,
+            "corners": [
+              [
+                768.996826171875,
+                633.0574951171875
+              ],
+              [
+                806.484375,
+                627.119384765625
+              ],
+              [
+                811.4150390625,
+                652.74169921875
+              ],
+              [
+                774.3466796875,
+                659.3115234375
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.952380226144768,
+              0.219971188226536,
+              -0.38324264367982297
+            ],
+            "q": [
+              0.9845808489522397,
+              0.011508142721470101,
+              0.07107137127038617,
+              -0.15942702002275588
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.876827484430966,
+              -0.2526695707563696,
+              -0.3582425669949512
+            ],
+            "q": [
+              0.8987059942689086,
+              -0.050466401688093014,
+              0.10742800515684645,
+              0.4221846774502942
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            0,
+            541.7578125,
+            635.466796875
+          ],
+          [
+            1,
+            600.92578125,
+            640.82373046875
+          ],
+          [
+            2,
+            768.996826171875,
+            633.0574951171875
+          ],
+          [
+            3,
+            806.484375,
+            627.119384765625
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:26",
+      "decision_s": 7.54,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.025,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": 0.07401341678490425,
+      "original_estimated_acceleration_rad_s2": 2.96053667139617,
+      "correction_delta_over_interval_rad_s2": 2.96053667139617,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": true,
+      "accepted_model_bar_set_change": true,
+      "accepted_model_bars_previous": [
+        0,
+        1
+      ],
+      "accepted_model_bars_current": [
+        6,
+        7
+      ],
+      "theta_correction_deg": 0.8273976723029635,
+      "offline_eval_true_previous_alpha_rad_s2": -11.435852243882252,
+      "offline_eval_estimator_error_slope_rad_s2": 14.396388915278422,
+      "offline_eval_phase_error_before_deg": -35.41455993681313,
+      "offline_eval_phase_error_after_failed_candidate_deg": -38.55203713205798,
+      "shot_fire_selection_model_index": 2,
+      "previous": {
+        "exposure_ns": 7500000000,
+        "observed_control_ns": 7500000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 187,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 7500000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 186,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 186,
+          "correction_consistent": true,
+          "theta_before": -2.5781643296366017,
+          "omega_before": 9.371302397814762,
+          "theta_after": -2.3438817696912326,
+          "omega_after": 9.371302397814762
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 7500000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 187,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 187,
+          "correction_consistent": true,
+          "theta_before": -2.3438817696912326,
+          "omega_before": 9.371302397814762,
+          "theta_after": -2.3542381898722895,
+          "omega_after": 9.297185811519146
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 7500000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 0,
+          "regular_update": true,
+          "fit": 0.10588432112708687,
+          "motion": 0.013231552474122905,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 0,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 1,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 7500000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 0,
+            "regular_update": true,
+            "fit": 0.10588432112708687,
+            "motion": 0.013231552474122905,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 7500000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 186,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 187,
+            "correction_consistent": true,
+            "theta_before": -2.3438817696912326,
+            "omega_before": 9.371302397814762,
+            "theta_after": -2.3542381898722895,
+            "omega_after": 9.297185811519146
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 0,
+            "confidence": 0.8615382313728333,
+            "shape": 1,
+            "corners": [
+              [
+                674.7550048828125,
+                632.1351928710938
+              ],
+              [
+                724.8955078125,
+                638.490234375
+              ],
+              [
+                720.8349609375,
+                664.1630859375
+              ],
+              [
+                670.440673828125,
+                657.2900390625
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7994422912597656,
+            "shape": 1,
+            "corners": [
+              [
+                901.395263671875,
+                638.448486328125
+              ],
+              [
+                947.583984375,
+                634.55712890625
+              ],
+              [
+                951.64453125,
+                663.26220703125
+              ],
+              [
+                905.165771484375,
+                668.11376953125
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 0,
+            "input_id": 0,
+            "p": [
+              3.967063627795979,
+              0.21710130376633704,
+              -0.37521080320742173
+            ],
+            "q": [
+              0.9514850343323058,
+              0.03229630147495378,
+              0.1072226981294554,
+              -0.2865946115308689
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.524351993602054,
+              -0.24516493132101655,
+              -0.32878849627004014
+            ],
+            "q": [
+              0.9197493048750963,
+              -0.03819540339026804,
+              0.09256526751626093,
+              0.37951811365371596
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            0,
+            901.395263671875,
+            638.448486328125
+          ],
+          [
+            1,
+            947.583984375,
+            634.55712890625
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 7525000000,
+        "observed_control_ns": 7530000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 188,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 7530000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 187,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 187,
+          "correction_consistent": true,
+          "theta_before": -2.3542381898722895,
+          "omega_before": 9.297185811519146,
+          "theta_after": -2.1218085445843107,
+          "omega_after": 9.297185811519146
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 7530000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 188,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 188,
+          "correction_consistent": true,
+          "theta_before": -2.1218085445843107,
+          "omega_before": 9.297185811519146,
+          "theta_after": -2.107367730979287,
+          "omega_after": 9.37119922830405
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 7530000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 3,
+          "regular_update": true,
+          "fit": 0.3109786440618336,
+          "motion": 0.14343053953500817,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 6,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 7,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 7530000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 3,
+            "regular_update": true,
+            "fit": 0.3109786440618336,
+            "motion": 0.14343053953500817,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 6,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 7,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 7530000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 187,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 188,
+            "correction_consistent": true,
+            "theta_before": -2.1218085445843107,
+            "omega_before": 9.297185811519146,
+            "theta_after": -2.107367730979287,
+            "omega_after": 9.37119922830405
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8418256044387817,
+            "shape": 1,
+            "corners": [
+              [
+                705.498046875,
+                632.53564453125
+              ],
+              [
+                764.0859375,
+                639.661376953125
+              ],
+              [
+                760.025390625,
+                667.10302734375
+              ],
+              [
+                700.857421875,
+                659.370849609375
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.7301829006909806,
+              0.15723623559591565,
+              -0.3521176391338025
+            ],
+            "q": [
+              0.9659562045823028,
+              0.027173338737302606,
+              0.11374463934673665,
+              -0.23076476661462247
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            6,
+            705.498046875,
+            632.53564453125
+          ],
+          [
+            7,
+            764.0859375,
+            639.661376953125
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:28",
+      "decision_s": 8.64,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.025,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": 0.38304808022435477,
+      "original_estimated_acceleration_rad_s2": 15.32192320897419,
+      "correction_delta_over_interval_rad_s2": 15.32192320897419,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": false,
+      "accepted_model_bar_set_change": false,
+      "accepted_model_bars_previous": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "accepted_model_bars_current": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "theta_correction_deg": 2.2466410140379383,
+      "offline_eval_true_previous_alpha_rad_s2": -2.285750471464212,
+      "offline_eval_estimator_error_slope_rad_s2": 17.607673680438403,
+      "offline_eval_phase_error_before_deg": -26.880825573037615,
+      "offline_eval_phase_error_after_failed_candidate_deg": -41.93311416159809,
+      "shot_fire_selection_model_index": -128,
+      "previous": {
+        "exposure_ns": 8612500000,
+        "observed_control_ns": 8620000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 211,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 8620000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 210,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 210,
+          "correction_consistent": true,
+          "theta_before": -2.182727918708358,
+          "omega_before": -8.390567865431036,
+          "theta_after": -2.392492115344134,
+          "omega_after": -8.390567865431036
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 8620000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 211,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 211,
+          "correction_consistent": true,
+          "theta_before": -2.392492115344134,
+          "omega_before": -8.390567865431036,
+          "theta_after": -2.349570094764599,
+          "omega_after": -8.059948240316963
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 8620000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 3,
+          "regular_update": true,
+          "fit": 6.468566965218633,
+          "motion": 1.695906343417274,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 6,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 7,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 0,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 1,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 8620000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 3,
+            "regular_update": true,
+            "fit": 6.468566965218633,
+            "motion": 1.695906343417274,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 6,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 7,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 8620000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 210,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 211,
+            "correction_consistent": true,
+            "theta_before": -2.392492115344134,
+            "omega_before": -8.390567865431036,
+            "theta_after": -2.349570094764599,
+            "omega_after": -8.059948240316963
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8840392827987671,
+            "shape": 1,
+            "corners": [
+              [
+                744.906005859375,
+                626.7908935546875
+              ],
+              [
+                799.2158203125,
+                623.177490234375
+              ],
+              [
+                803.56640625,
+                651.2255859375
+              ],
+              [
+                749.7279052734375,
+                655.77392578125
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7577943801879883,
+            "shape": 1,
+            "corners": [
+              [
+                525.715576171875,
+                624.23876953125
+              ],
+              [
+                568.56884765625,
+                628.231201171875
+              ],
+              [
+                563.34814453125,
+                657.087890625
+              ],
+              [
+                520.42236328125,
+                651.83203125
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.553497950544374,
+              -0.1854770722663097,
+              -0.3297029720061438
+            ],
+            "q": [
+              0.9423724035079383,
+              -0.0413895459098584,
+              0.12718824038350876,
+              0.30666644763357165
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.590314411559931,
+              0.2628504005538218,
+              -0.33545061237519846
+            ],
+            "q": [
+              0.9089901521746855,
+              0.05103132779004801,
+              0.11689605781693364,
+              -0.3968224017117568
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            6,
+            525.715576171875,
+            624.23876953125
+          ],
+          [
+            7,
+            568.56884765625,
+            628.231201171875
+          ],
+          [
+            0,
+            744.906005859375,
+            626.7908935546875
+          ],
+          [
+            1,
+            799.2158203125,
+            623.177490234375
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 8637500000,
+        "observed_control_ns": 8640000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 212,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 8640000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 211,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 211,
+          "correction_consistent": true,
+          "theta_before": -2.349570094764599,
+          "omega_before": -8.059948240316963,
+          "theta_after": -2.5510688007725233,
+          "omega_after": -8.059948240316963
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 8640000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 212,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 212,
+          "correction_consistent": true,
+          "theta_before": -2.5510688007725233,
+          "omega_before": -8.059948240316963,
+          "theta_after": -2.511857517967217,
+          "omega_after": -7.676900160092608
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 8640000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 3,
+          "regular_update": true,
+          "fit": 12.81096188183874,
+          "motion": 2.0692555649152595,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 6,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 7,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 0,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 1,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 8640000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 3,
+            "regular_update": true,
+            "fit": 12.81096188183874,
+            "motion": 2.0692555649152595,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 6,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 7,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 8640000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 211,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 212,
+            "correction_consistent": true,
+            "theta_before": -2.5510688007725233,
+            "omega_before": -8.059948240316963,
+            "theta_after": -2.511857517967217,
+            "omega_after": -7.676900160092608
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8774768114089966,
+            "shape": 1,
+            "corners": [
+              [
+                722.6279296875,
+                630.3316650390625
+              ],
+              [
+                787.88671875,
+                626.7782592773438
+              ],
+              [
+                790.787109375,
+                653.044921875
+              ],
+              [
+                724.9482421875,
+                656.8857421875
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7520126104354858,
+            "shape": 1,
+            "corners": [
+              [
+                524.713623046875,
+                619.1455078125
+              ],
+              [
+                551.00390625,
+                623.43017578125
+              ],
+              [
+                546.609375,
+                650.4521484375
+              ],
+              [
+                520.582763671875,
+                645.310546875
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.728020629479,
+              -0.13760264865340147,
+              -0.3526221422465288
+            ],
+            "q": [
+              0.9752640029276916,
+              -0.019781085754445715,
+              0.19723556557270508,
+              0.09781086296033825
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.8158968382901817,
+              0.32012232824723785,
+              -0.34730759456031124
+            ],
+            "q": [
+              0.8573531918227233,
+              0.048494177753921404,
+              0.08219920143070046,
+              -0.5058034306719508
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            6,
+            524.713623046875,
+            619.1455078125
+          ],
+          [
+            7,
+            551.00390625,
+            623.43017578125
+          ],
+          [
+            0,
+            722.6279296875,
+            630.3316650390625
+          ],
+          [
+            1,
+            787.88671875,
+            626.7782592773438
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:29",
+      "decision_s": 8.69,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.025,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": 0.2224020406790368,
+      "original_estimated_acceleration_rad_s2": 8.896081627161472,
+      "correction_delta_over_interval_rad_s2": 8.896081627161472,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": true,
+      "accepted_model_bar_set_change": true,
+      "accepted_model_bars_previous": [
+        0,
+        1,
+        6,
+        7
+      ],
+      "accepted_model_bars_current": [
+        0,
+        1
+      ],
+      "theta_correction_deg": 0.9183559464973777,
+      "offline_eval_true_previous_alpha_rad_s2": -1.150481617635748,
+      "offline_eval_estimator_error_slope_rad_s2": 10.04656324479722,
+      "offline_eval_phase_error_before_deg": -33.66019102171233,
+      "offline_eval_phase_error_after_failed_candidate_deg": -45.10140228889802,
+      "shot_fire_selection_model_index": 1,
+      "previous": {
+        "exposure_ns": 8637500000,
+        "observed_control_ns": 8640000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 212,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 8640000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 211,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 211,
+          "correction_consistent": true,
+          "theta_before": -2.349570094764599,
+          "omega_before": -8.059948240316963,
+          "theta_after": -2.5510688007725233,
+          "omega_after": -8.059948240316963
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 8640000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 212,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 212,
+          "correction_consistent": true,
+          "theta_before": -2.5510688007725233,
+          "omega_before": -8.059948240316963,
+          "theta_after": -2.511857517967217,
+          "omega_after": -7.676900160092608
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 8640000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 3,
+          "regular_update": true,
+          "fit": 12.81096188183874,
+          "motion": 2.0692555649152595,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 6,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 7,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 0,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 1,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 8640000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 3,
+            "regular_update": true,
+            "fit": 12.81096188183874,
+            "motion": 2.0692555649152595,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 6,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 7,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 8640000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 211,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 212,
+            "correction_consistent": true,
+            "theta_before": -2.5510688007725233,
+            "omega_before": -8.059948240316963,
+            "theta_after": -2.511857517967217,
+            "omega_after": -7.676900160092608
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8774768114089966,
+            "shape": 1,
+            "corners": [
+              [
+                722.6279296875,
+                630.3316650390625
+              ],
+              [
+                787.88671875,
+                626.7782592773438
+              ],
+              [
+                790.787109375,
+                653.044921875
+              ],
+              [
+                724.9482421875,
+                656.8857421875
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7520126104354858,
+            "shape": 1,
+            "corners": [
+              [
+                524.713623046875,
+                619.1455078125
+              ],
+              [
+                551.00390625,
+                623.43017578125
+              ],
+              [
+                546.609375,
+                650.4521484375
+              ],
+              [
+                520.582763671875,
+                645.310546875
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.728020629479,
+              -0.13760264865340147,
+              -0.3526221422465288
+            ],
+            "q": [
+              0.9752640029276916,
+              -0.019781085754445715,
+              0.19723556557270508,
+              0.09781086296033825
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.8158968382901817,
+              0.32012232824723785,
+              -0.34730759456031124
+            ],
+            "q": [
+              0.8573531918227233,
+              0.048494177753921404,
+              0.08219920143070046,
+              -0.5058034306719508
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            6,
+            524.713623046875,
+            619.1455078125
+          ],
+          [
+            7,
+            551.00390625,
+            623.43017578125
+          ],
+          [
+            0,
+            722.6279296875,
+            630.3316650390625
+          ],
+          [
+            1,
+            787.88671875,
+            626.7782592773438
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 8662500000,
+        "observed_control_ns": 8670000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 213,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 8670000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 212,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 212,
+          "correction_consistent": true,
+          "theta_before": -2.511857517967217,
+          "omega_before": -7.676900160092608,
+          "theta_after": -2.7037800219695325,
+          "omega_after": -7.676900160092608
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 8670000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 213,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 213,
+          "correction_consistent": true,
+          "theta_before": -2.7037800219695325,
+          "omega_before": -7.676900160092608,
+          "theta_after": -2.6877516869978844,
+          "omega_after": -7.4544981194135715
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 8670000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 0,
+          "regular_update": true,
+          "fit": 2.822855951730162,
+          "motion": 1.5168569682704907,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 0,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 1,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 8670000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 0,
+            "regular_update": true,
+            "fit": 2.822855951730162,
+            "motion": 1.5168569682704907,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 8670000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 212,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 213,
+            "correction_consistent": true,
+            "theta_before": -2.7037800219695325,
+            "omega_before": -7.676900160092608,
+            "theta_after": -2.6877516869978844,
+            "omega_after": -7.4544981194135715
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.9136765599250793,
+            "shape": 1,
+            "corners": [
+              [
+                696.796875,
+                631.8067016601562
+              ],
+              [
+                764.0859375,
+                632.1478271484375
+              ],
+              [
+                765.5361328125,
+                655.36962890625
+              ],
+              [
+                697.52197265625,
+                654.76318359375
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.6512289551801804,
+              -0.07470068428458776,
+              -0.3450484882513603
+            ],
+            "q": [
+              0.9349229921645057,
+              -0.0042777481275462804,
+              0.3546456360866453,
+              0.011277073992120334
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            0,
+            696.796875,
+            631.8067016601562
+          ],
+          [
+            1,
+            764.0859375,
+            632.1478271484375
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:30",
+      "decision_s": 8.88,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.025,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": -0.0222362390355606,
+      "original_estimated_acceleration_rad_s2": -0.889449561422424,
+      "correction_delta_over_interval_rad_s2": -0.889449561422424,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": false,
+      "accepted_model_bar_set_change": false,
+      "accepted_model_bars_previous": [
+        2,
+        3
+      ],
+      "accepted_model_bars_current": [
+        2,
+        3
+      ],
+      "theta_correction_deg": 0.3192105296639656,
+      "offline_eval_true_previous_alpha_rad_s2": 7.769067718283864,
+      "offline_eval_estimator_error_slope_rad_s2": -8.658517279706288,
+      "offline_eval_phase_error_before_deg": 28.478073220350883,
+      "offline_eval_phase_error_after_failed_candidate_deg": 29.493379347934496,
+      "shot_fire_selection_model_index": -128,
+      "previous": {
+        "exposure_ns": 8837500000,
+        "observed_control_ns": 8840000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 216,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 8840000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 215,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 215,
+          "correction_consistent": true,
+          "theta_before": 2.2185250857291274,
+          "omega_before": -9.534872043815973,
+          "theta_after": 1.8609673840860284,
+          "omega_after": -9.534872043815973
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 8840000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 216,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 216,
+          "correction_consistent": true,
+          "theta_before": 1.8609673840860284,
+          "omega_before": -9.534872043815973,
+          "theta_after": 1.7923701561699281,
+          "omega_after": -10.091237670455225
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 8840000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 4.731818427145481,
+          "motion": 7.166546678761508,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 8840000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 4.731818427145481,
+            "motion": 7.166546678761508,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              }
+            ]
+          },
+          {
+            "event": "model_association_candidate",
+            "control_ns": 8840000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 1,
+            "selected": false,
+            "anchor": 0,
+            "regular_update": true,
+            "fit": 127.87795178880916,
+            "motion": 214.9900264487677,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 8840000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 215,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 2,
+            "update_count": 216,
+            "correction_consistent": true,
+            "theta_before": 1.8609673840860284,
+            "omega_before": -9.534872043815973,
+            "theta_after": 1.7923701561699281,
+            "omega_after": -10.091237670455225
+          },
+          {
+            "event": "model_correction_trial",
+            "control_ns": 8840000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 215,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 1,
+            "candidate_count": 2,
+            "update_count": 216,
+            "correction_consistent": false,
+            "theta_before": 1.8609673840860284,
+            "omega_before": -9.534872043815973,
+            "theta_after": 1.6523347543652465,
+            "omega_after": -10.519203522951786
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8187368512153625,
+            "shape": 1,
+            "corners": [
+              [
+                662.537109375,
+                644.9804077148438
+              ],
+              [
+                735.046875,
+                648.6159057617188
+              ],
+              [
+                734.7568359375,
+                671.044921875
+              ],
+              [
+                661.6669921875,
+                666.69873046875
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.4128451454455786,
+              -0.06749890273244435,
+              -0.3222656491414107
+            ],
+            "q": [
+              0.9062629467449599,
+              0.02021553075903392,
+              0.419971188849768,
+              -0.043623436469231454
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            2,
+            662.537109375,
+            644.9804077148438
+          ],
+          [
+            3,
+            735.046875,
+            648.6159057617188
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 8862500000,
+        "observed_control_ns": 8870000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 217,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 8870000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 216,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 216,
+          "correction_consistent": true,
+          "theta_before": 1.7923701561699281,
+          "omega_before": -10.091237670455225,
+          "theta_after": 1.5400892144085474,
+          "omega_after": -10.091237670455225
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 8870000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 217,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 217,
+          "correction_consistent": true,
+          "theta_before": 1.5400892144085474,
+          "omega_before": -10.091237670455225,
+          "theta_after": 1.5456604891582186,
+          "omega_after": -10.113473909490786
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 8870000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 2.374988539982587,
+          "motion": 1.897566581968288,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 8870000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 2.374988539982587,
+            "motion": 1.897566581968288,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 8870000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 216,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 217,
+            "correction_consistent": true,
+            "theta_before": 1.5400892144085474,
+            "omega_before": -10.091237670455225,
+            "theta_after": 1.5456604891582186,
+            "omega_after": -10.113473909490786
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7341195344924927,
+            "shape": 1,
+            "corners": [
+              [
+                617.98095703125,
+                645.87744140625
+              ],
+              [
+                692.3759765625,
+                648.8212280273438
+              ],
+              [
+                690.345703125,
+                677.513671875
+              ],
+              [
+                615.37060546875,
+                674.4814453125
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.3245001654874526,
+              0.006988922967782487,
+              -0.3192057449721686
+            ],
+            "q": [
+              0.9622636473199825,
+              0.022332220003542912,
+              0.2581044485733044,
+              -0.08325886513055678
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            2,
+            617.98095703125,
+            645.87744140625
+          ],
+          [
+            3,
+            692.3759765625,
+            648.8212280273438
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:36",
+      "decision_s": 10.28,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.075,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": 0.05738597396509171,
+      "original_estimated_acceleration_rad_s2": 0.7651463195345561,
+      "correction_delta_over_interval_rad_s2": 0.7651463195345561,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": true,
+      "accepted_model_bar_set_change": true,
+      "accepted_model_bars_previous": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "accepted_model_bars_current": [
+        2,
+        3
+      ],
+      "theta_correction_deg": -0.01886962391290342,
+      "offline_eval_true_previous_alpha_rad_s2": -5.998451677819551,
+      "offline_eval_estimator_error_slope_rad_s2": 6.763597997354107,
+      "offline_eval_phase_error_before_deg": -38.510683048167735,
+      "offline_eval_phase_error_after_failed_candidate_deg": -39.261167480055,
+      "shot_fire_selection_model_index": -128,
+      "previous": {
+        "exposure_ns": 10200000000,
+        "observed_control_ns": 10200000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 245,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 10200000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 244,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 244,
+          "correction_consistent": true,
+          "theta_before": 0.6450497734598546,
+          "omega_before": 10.331610735390033,
+          "theta_after": 1.0324851760369809,
+          "omega_after": 10.331610735390033
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 10200000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 245,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 245,
+          "correction_consistent": true,
+          "theta_before": 1.0324851760369809,
+          "omega_before": 10.331610735390033,
+          "theta_after": 1.0518019050209297,
+          "omega_after": 10.53104583975069
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 10200000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 2,
+          "regular_update": true,
+          "fit": 2.3010472990572453,
+          "motion": 1.6535973076586596,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 4,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 5,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 10200000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 2,
+            "regular_update": true,
+            "fit": 2.3010472990572453,
+            "motion": 1.6535973076586596,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 4,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 5,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 10200000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 244,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 245,
+            "correction_consistent": true,
+            "theta_before": 1.0324851760369809,
+            "omega_before": 10.331610735390033,
+            "theta_after": 1.0518019050209297,
+            "omega_after": 10.53104583975069
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.9005298018455505,
+            "shape": 1,
+            "corners": [
+              [
+                557.4375,
+                635.820556640625
+              ],
+              [
+                618.92578125,
+                641.02587890625
+              ],
+              [
+                615.7353515625,
+                668.0126953125
+              ],
+              [
+                553.95703125,
+                662.04931640625
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7759445905685425,
+            "shape": 1,
+            "corners": [
+              [
+                784.001953125,
+                631.546875
+              ],
+              [
+                816.609375,
+                625.1484375
+              ],
+              [
+                821.8828125,
+                652.598876953125
+              ],
+              [
+                789.4951171875,
+                660.111328125
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.8126198131356452,
+              0.19593043800554938,
+              -0.3702085428945024
+            ],
+            "q": [
+              0.9795150881249474,
+              0.019746417016041143,
+              0.12118369215713312,
+              -0.15960822004449052
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.6137565601220634,
+              -0.242052253893906,
+              -0.32906258212766204
+            ],
+            "q": [
+              0.8706720730529612,
+              -0.05226087978565572,
+              0.09483614921290873,
+              0.47979688041102897
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            2,
+            557.4375,
+            635.820556640625
+          ],
+          [
+            3,
+            618.92578125,
+            641.02587890625
+          ],
+          [
+            4,
+            784.001953125,
+            631.546875
+          ],
+          [
+            5,
+            816.609375,
+            625.1484375
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 10275000000,
+        "observed_control_ns": 10280000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 246,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 10280000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 245,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 245,
+          "correction_consistent": true,
+          "theta_before": 1.0518019050209297,
+          "omega_before": 10.53104583975069,
+          "theta_after": 1.8416303430022314,
+          "omega_after": 10.53104583975069
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 10280000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 246,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 246,
+          "correction_consistent": true,
+          "theta_before": 1.8416303430022314,
+          "omega_before": 10.53104583975069,
+          "theta_after": 1.8413010059363382,
+          "omega_after": 10.588431813715781
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 10280000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 2.1022192891687155,
+          "motion": 4.267845888938771,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 10280000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 2.1022192891687155,
+            "motion": 4.267845888938771,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              }
+            ]
+          },
+          {
+            "event": "model_association_candidate",
+            "control_ns": 10280000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 1,
+            "selected": false,
+            "anchor": 0,
+            "regular_update": true,
+            "fit": 58.01808602232486,
+            "motion": 164.08746074075245,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 10280000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 245,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 2,
+            "update_count": 246,
+            "correction_consistent": true,
+            "theta_before": 1.8416303430022314,
+            "omega_before": 10.53104583975069,
+            "theta_after": 1.8413010059363382,
+            "omega_after": 10.588431813715781
+          },
+          {
+            "event": "model_correction_trial",
+            "control_ns": 10280000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 245,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 1,
+            "candidate_count": 2,
+            "update_count": 246,
+            "correction_consistent": false,
+            "theta_before": 1.8416303430022314,
+            "omega_before": 10.53104583975069,
+            "theta_after": 2.037617857260162,
+            "omega_after": 12.45961373555372
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7122321724891663,
+            "shape": 1,
+            "corners": [
+              [
+                751.376953125,
+                639.20654296875
+              ],
+              [
+                826.787109375,
+                641.3291015625
+              ],
+              [
+                825.626953125,
+                667.50732421875
+              ],
+              [
+                750.216796875,
+                665.5869140625
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.312543893277542,
+              -0.03934338201821968,
+              -0.3148963778431393
+            ],
+            "q": [
+              0.9396721025121537,
+              0.01543702560908946,
+              0.3390390729522068,
+              -0.04278486896603767
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            2,
+            751.376953125,
+            639.20654296875
+          ],
+          [
+            3,
+            826.787109375,
+            641.3291015625
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:47",
+      "decision_s": 13.03,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.05,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": 0.5093579473310417,
+      "original_estimated_acceleration_rad_s2": 10.187158946620833,
+      "correction_delta_over_interval_rad_s2": 10.187158946620833,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": false,
+      "accepted_model_bar_set_change": true,
+      "accepted_model_bars_previous": [
+        2,
+        3
+      ],
+      "accepted_model_bars_current": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "theta_correction_deg": 4.8666993995715355,
+      "offline_eval_true_previous_alpha_rad_s2": -1.775796707715287,
+      "offline_eval_estimator_error_slope_rad_s2": 11.96295565433612,
+      "offline_eval_phase_error_before_deg": -5.60519352969305,
+      "offline_eval_phase_error_after_failed_candidate_deg": -15.62870022753681,
+      "shot_fire_selection_model_index": -128,
+      "previous": {
+        "exposure_ns": 12975000000,
+        "observed_control_ns": 12980000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 313,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 12980000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 312,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 312,
+          "correction_consistent": true,
+          "theta_before": 1.1719763354692034,
+          "omega_before": 8.989553214383967,
+          "theta_after": 1.7338234113682014,
+          "omega_after": 8.989553214383967
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 12980000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 313,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 313,
+          "correction_consistent": true,
+          "theta_before": 1.7338234113682014,
+          "omega_before": 8.989553214383967,
+          "theta_after": 1.72423766836985,
+          "omega_after": 8.937900485594255
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 12980000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 0.8243594392202794,
+          "motion": 0.1687357849554695,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 12980000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 0.8243594392202794,
+            "motion": 0.1687357849554695,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              }
+            ]
+          },
+          {
+            "event": "model_association_candidate",
+            "control_ns": 12980000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 1,
+            "selected": false,
+            "anchor": 0,
+            "regular_update": true,
+            "fit": 102.74732889896259,
+            "motion": 123.19270936509015,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 12980000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 312,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 2,
+            "update_count": 313,
+            "correction_consistent": true,
+            "theta_before": 1.7338234113682014,
+            "omega_before": 8.989553214383967,
+            "theta_after": 1.72423766836985,
+            "omega_after": 8.937900485594255
+          },
+          {
+            "event": "model_correction_trial",
+            "control_ns": 12980000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 312,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 1,
+            "candidate_count": 2,
+            "update_count": 313,
+            "correction_consistent": false,
+            "theta_before": 1.7338234113682014,
+            "omega_before": 8.989553214383967,
+            "theta_after": 1.7384577249996038,
+            "omega_after": 9.540747771049796
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8289388418197632,
+            "shape": 1,
+            "corners": [
+              [
+                715.0869140625,
+                633.7650146484375
+              ],
+              [
+                789.046875,
+                634.194580078125
+              ],
+              [
+                790.20703125,
+                659.513671875
+              ],
+              [
+                716.10205078125,
+                659.3115234375
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.3610572236679874,
+              -0.06684912607237867,
+              -0.31258197898986895
+            ],
+            "q": [
+              0.9367001567793383,
+              -0.003991677187483124,
+              0.34994674501267364,
+              0.010684496142956091
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            2,
+            715.0869140625,
+            633.7650146484375
+          ],
+          [
+            3,
+            789.046875,
+            634.194580078125
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 13025000000,
+        "observed_control_ns": 13030000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 314,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 13030000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 313,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 313,
+          "correction_consistent": true,
+          "theta_before": 1.72423766836985,
+          "omega_before": 8.937900485594255,
+          "theta_after": 2.1711326926495627,
+          "omega_after": 8.937900485594255
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 13030000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 314,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 314,
+          "correction_consistent": true,
+          "theta_before": 2.1711326926495627,
+          "omega_before": 8.937900485594255,
+          "theta_after": 2.256072620876917,
+          "omega_after": 9.447258432925297
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 13030000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 0.9885233885608613,
+          "motion": 0.5228222548359779,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 0,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 1,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 13030000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 0.9885233885608613,
+            "motion": 0.5228222548359779,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 13030000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 313,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 314,
+            "correction_consistent": true,
+            "theta_before": 2.1711326926495627,
+            "omega_before": 8.937900485594255,
+            "theta_after": 2.256072620876917,
+            "omega_after": 9.447258432925297
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8459424376487732,
+            "shape": 1,
+            "corners": [
+              [
+                569.256591796875,
+                629.2451171875
+              ],
+              [
+                614.28515625,
+                634.95263671875
+              ],
+              [
+                609.20947265625,
+                662.9501953125
+              ],
+              [
+                564.180908203125,
+                656.4814453125
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8198933005332947,
+            "shape": 1,
+            "corners": [
+              [
+                788.97216796875,
+                633.2217407226562
+              ],
+              [
+                841.75927734375,
+                631.10546875
+              ],
+              [
+                846.68994140625,
+                658.705078125
+              ],
+              [
+                794.0478515625,
+                662.1416015625
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.663185673293081,
+              0.26464958348947204,
+              -0.34129825235236516
+            ],
+            "q": [
+              0.9204409388806132,
+              0.045039615587621776,
+              0.11146085907076655,
+              -0.3719359998111253
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.565124735822597,
+              -0.1876029832234549,
+              -0.3304758222301743
+            ],
+            "q": [
+              0.9365381291685202,
+              -0.048799666683902315,
+              0.1448666501377463,
+              0.3154815031391478
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            0,
+            569.256591796875,
+            629.2451171875
+          ],
+          [
+            1,
+            614.28515625,
+            634.95263671875
+          ],
+          [
+            2,
+            788.97216796875,
+            633.2217407226562
+          ],
+          [
+            3,
+            841.75927734375,
+            631.10546875
+          ]
+        ]
+      }
+    },
+    {
+      "uid": "0:55",
+      "decision_s": 14.48,
+      "generation_or_basis_changed": false,
+      "consecutive_commits": true,
+      "interval_s": 0.0875,
+      "unexplained_between_frame_rate_delta": 0.0,
+      "CV_prediction_rate_delta": 0.0,
+      "committed_correction_rate_delta": -0.18959959739928856,
+      "original_estimated_acceleration_rad_s2": -2.166852541706155,
+      "correction_delta_over_interval_rad_s2": -2.166852541706155,
+      "selected_alternative_trial_current": false,
+      "selected_alternative_trial_previous": false,
+      "anchor_change": false,
+      "accepted_model_bar_set_change": true,
+      "accepted_model_bars_previous": [
+        2,
+        3
+      ],
+      "accepted_model_bars_current": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "theta_correction_deg": -1.7714148323710235,
+      "offline_eval_true_previous_alpha_rad_s2": 1.8953706164427333,
+      "offline_eval_estimator_error_slope_rad_s2": -4.062223158148888,
+      "offline_eval_phase_error_before_deg": 2.53817224331154,
+      "offline_eval_phase_error_after_failed_candidate_deg": 4.694949389537726,
+      "shot_fire_selection_model_index": -128,
+      "previous": {
+        "exposure_ns": 14387500000,
+        "observed_control_ns": 14390000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 344,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 14390000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 343,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 343,
+          "correction_consistent": true,
+          "theta_before": 1.9503760315963496,
+          "omega_before": -8.724978908140368,
+          "theta_after": 1.7322515588928404,
+          "omega_after": -8.724978908140368
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 14390000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 344,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 344,
+          "correction_consistent": true,
+          "theta_before": 1.7322515588928404,
+          "omega_before": -8.724978908140368,
+          "theta_after": 1.7168370985793857,
+          "omega_after": -8.879762950746215
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 14390000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 1.0382888230495155,
+          "motion": 0.06734689318378415,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 14390000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 1.0382888230495155,
+            "motion": 0.06734689318378415,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              }
+            ]
+          },
+          {
+            "event": "model_association_candidate",
+            "control_ns": 14390000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 1,
+            "selected": false,
+            "anchor": 0,
+            "regular_update": true,
+            "fit": 377.21594771677627,
+            "motion": 217.2403768128206,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 0,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 1,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 14390000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 343,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 2,
+            "update_count": 344,
+            "correction_consistent": true,
+            "theta_before": 1.7322515588928404,
+            "omega_before": -8.724978908140368,
+            "theta_after": 1.7168370985793857,
+            "omega_after": -8.879762950746215
+          },
+          {
+            "event": "model_correction_trial",
+            "control_ns": 14390000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 343,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 1,
+            "candidate_count": 2,
+            "update_count": 344,
+            "correction_consistent": false,
+            "theta_before": 1.7322515588928404,
+            "omega_before": -8.724978908140368,
+            "theta_after": 0.9344022271692859,
+            "omega_after": -15.707792004332326
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.869714617729187,
+            "shape": 1,
+            "corners": [
+              [
+                634.3857421875,
+                634.15283203125
+              ],
+              [
+                708.6357421875,
+                636.275390625
+              ],
+              [
+                708.92578125,
+                661.84716796875
+              ],
+              [
+                633.8056640625,
+                660.078369140625
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.337018545482655,
+              -0.03682359770210701,
+              -0.31343763251989976
+            ],
+            "q": [
+              0.9375868767665216,
+              0.00947005807087413,
+              0.3466773811294643,
+              -0.02561171467414733
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            2,
+            634.3857421875,
+            634.15283203125
+          ],
+          [
+            3,
+            708.6357421875,
+            636.275390625
+          ]
+        ]
+      },
+      "current": {
+        "exposure_ns": 14475000000,
+        "observed_control_ns": 14480000000,
+        "genre": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commit_counter": 345,
+        "model_count": 4,
+        "prediction": {
+          "event": "model_prediction",
+          "control_ns": 14480000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 344,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "constant_velocity_transition",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 0,
+          "update_count": 344,
+          "correction_consistent": true,
+          "theta_before": 1.7168370985793857,
+          "omega_before": -8.879762950746215,
+          "theta_after": 0.9398578403890919,
+          "omega_after": -8.879762950746215
+        },
+        "commit": {
+          "event": "model_correction_commit",
+          "control_ns": 14480000000,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 1,
+          "basis_epoch": 1,
+          "commits": 345,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 345,
+          "correction_consistent": true,
+          "theta_before": 0.9398578403890919,
+          "omega_before": -8.879762950746215,
+          "theta_after": 0.9089408191455541,
+          "omega_after": -9.069362548145504
+        },
+        "selected_candidate": {
+          "event": "model_association_candidate",
+          "control_ns": 14480000000,
+          "instance_epoch": 1,
+          "prior_basis_epoch": 1,
+          "candidate_basis_epoch": 1,
+          "candidate": 0,
+          "selected": true,
+          "anchor": 1,
+          "regular_update": true,
+          "fit": 0.5873623830266297,
+          "motion": 0.10528481762047005,
+          "assigned_lightbars": [
+            {
+              "model_lightbar": 2,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 3,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 4,
+              "accepted": true
+            },
+            {
+              "model_lightbar": 5,
+              "accepted": true
+            }
+          ]
+        },
+        "candidates": [
+          {
+            "event": "model_association_candidate",
+            "control_ns": 14480000000,
+            "instance_epoch": 1,
+            "prior_basis_epoch": 1,
+            "candidate_basis_epoch": 1,
+            "candidate": 0,
+            "selected": true,
+            "anchor": 1,
+            "regular_update": true,
+            "fit": 0.5873623830266297,
+            "motion": 0.10528481762047005,
+            "assigned_lightbars": [
+              {
+                "model_lightbar": 2,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 3,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 4,
+                "accepted": true
+              },
+              {
+                "model_lightbar": 5,
+                "accepted": true
+              }
+            ]
+          }
+        ],
+        "trials": [
+          {
+            "event": "model_correction_trial",
+            "control_ns": 14480000000,
+            "time_basis": "adapter_clock",
+            "genre": 4,
+            "model_point_count": 4,
+            "instance_epoch": 1,
+            "basis_epoch": 1,
+            "commits": 344,
+            "identity_valid": true,
+            "speculative": true,
+            "reason": "measurement_correction",
+            "accepted": true,
+            "selected": 0,
+            "candidate_count": 1,
+            "update_count": 345,
+            "correction_consistent": true,
+            "theta_before": 0.9398578403890919,
+            "omega_before": -8.879762950746215,
+            "theta_after": 0.9089408191455541,
+            "omega_after": -9.069362548145504
+          }
+        ],
+        "measured_armors2d": [
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.8856314420700073,
+            "shape": 1,
+            "corners": [
+              [
+                543.06298828125,
+                628.9703369140625
+              ],
+              [
+                597.7353515625,
+                633.73974609375
+              ],
+              [
+                593.96484375,
+                661.130859375
+              ],
+              [
+                539.1474609375,
+                655.77392578125
+              ]
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "confidence": 0.7534666657447815,
+            "shape": 1,
+            "corners": [
+              [
+                774.017578125,
+                631.3203125
+              ],
+              [
+                815.63818359375,
+                626.1844482421875
+              ],
+              [
+                821.14892578125,
+                653.34814453125
+              ],
+              [
+                779.020751953125,
+                658.9072265625
+              ]
+            ]
+          }
+        ],
+        "measured_armors3d": [
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 0,
+            "p": [
+              3.753046616676043,
+              0.19206814715640666,
+              -0.3547706275565291
+            ],
+            "q": [
+              0.9562627186880374,
+              0.03138591477322426,
+              0.11179095818237433,
+              -0.2684759186032859
+            ]
+          },
+          {
+            "id": 4,
+            "color": 2,
+            "input_id": 1,
+            "p": [
+              3.683924411233316,
+              -0.273030728952179,
+              -0.3430095844137002
+            ],
+            "q": [
+              0.9094932034772212,
+              -0.050220447897589345,
+              0.11526888453186235,
+              0.3962487901564971
+            ]
+          }
+        ],
+        "source_associations": [
+          [
+            2,
+            543.06298828125,
+            628.9703369140625
+          ],
+          [
+            3,
+            597.7353515625,
+            633.73974609375
+          ],
+          [
+            4,
+            774.017578125,
+            631.3203125
+          ],
+          [
+            5,
+            815.63818359375,
+            626.1844482421875
+          ]
+        ]
+      }
+    }
+  ]
+}

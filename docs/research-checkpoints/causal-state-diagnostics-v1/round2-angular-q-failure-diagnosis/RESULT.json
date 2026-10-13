@@ -1,0 +1,23 @@
+{
+  "status": "PASS_2501_X_21_BYTE_EXACT_FROZEN_FAILED_CANDIDATE",
+  "responses": 2501,
+  "native_fields": 21,
+  "exit": 0,
+  "elapsed_s": 15.510161662008613,
+  "inference_calls": 0,
+  "baseline_model_events_equal": true,
+  "event_counts": {
+    "model_initialization": 6,
+    "tracker_frame": 900,
+    "fire_horizon": 2389,
+    "model_prediction": 605,
+    "ekf_observation_attempt": 2088,
+    "ekf_measurement_update": 2075,
+    "transaction_decision": 605,
+    "model_correction_trial": 813,
+    "model_association_candidate": 813,
+    "model_correction_commit": 605
+  },
+  "response_sha256": "1c4b4e0fdeb4cbdbdfd5192f53f609a610985016063b312eaac729ad9a53b179",
+  "events_sha256": "f14ad2b4cb2ed689ff1c5255fe5308f0a3d85de632b6863764bd16b00ed360e1"
+}

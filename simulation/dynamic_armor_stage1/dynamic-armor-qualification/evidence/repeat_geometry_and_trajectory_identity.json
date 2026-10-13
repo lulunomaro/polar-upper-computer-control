@@ -1,0 +1,49 @@
+{
+  "schema": "dynamic-cpu-repeat-v1",
+  "status": "PASS",
+  "scope": "Full six-case CPU rerun after documentation/provenance-only correction. Actual trajectories and XML bytes unchanged. No renderer/native actor performed.",
+  "cases": [
+    {
+      "pair_id": "dynamic_stage1_01_constant_3.5m_s131071",
+      "actual_snapshot_archive_byte_identical": true,
+      "scene_xml_byte_identical": true,
+      "snapshot_sha256": "6f7ee62aa768cfe1190541ae85f4e8091822a253427410b31ae61fdaca9f8524",
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f"
+    },
+    {
+      "pair_id": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071",
+      "actual_snapshot_archive_byte_identical": true,
+      "scene_xml_byte_identical": true,
+      "snapshot_sha256": "0d5b153d49b384f091ca460b64373fd572a201596de07518d300eb7840de9b6b",
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f"
+    },
+    {
+      "pair_id": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "actual_snapshot_archive_byte_identical": true,
+      "scene_xml_byte_identical": true,
+      "snapshot_sha256": "569b1c9e1fbca192e527629a38462cda6dd046025a270b11fd8343ade5fdf658",
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f"
+    },
+    {
+      "pair_id": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071",
+      "actual_snapshot_archive_byte_identical": true,
+      "scene_xml_byte_identical": true,
+      "snapshot_sha256": "912e88b121c24e2ca081fd2deea84189f38a2306e9f643cd25e19766ba49149e",
+      "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177"
+    },
+    {
+      "pair_id": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "actual_snapshot_archive_byte_identical": true,
+      "scene_xml_byte_identical": true,
+      "snapshot_sha256": "3ee53a522bc98c1a8b8724063a747e99b8c01f2891e3c0dc8a42f6f52db97234",
+      "scene_sha256": "a7223586226358617790efcc857e2f3e77bd50adedbfc51e34bc52ea4cb51c5f"
+    },
+    {
+      "pair_id": "dynamic_stage1_06_combined_3.5m_s131071",
+      "actual_snapshot_archive_byte_identical": true,
+      "scene_xml_byte_identical": true,
+      "snapshot_sha256": "de9d053dc9783a6a7eb03c7303e74b3983a66e097936b7b92852f03ef218c751",
+      "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177"
+    }
+  ]
+}

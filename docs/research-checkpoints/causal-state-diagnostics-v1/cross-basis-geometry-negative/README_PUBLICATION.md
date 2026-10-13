@@ -1,0 +1,7 @@
+# Publication view
+
+This separate view preserves the negative independent offline geometry evaluation. All algorithm/evaluator source and numeric results are byte-identical; only the original machine root in the initial failed reconstruction log is replaced by @WORKSPACE@. PUBLISH_MANIFEST.json maps original and published hashes. Original frozen candidate and research files are unchanged.
+
+FINAL_CHECKPOINT_FILES.json retains hashes for all42 complete derived row files, which remain in the private research evidence store and are not embedded in Git. The seven existing request/event/case/launch streams and NumPy are required inputs; no PNG, model weight, native actor or third-party runtime is included. The evaluator's historical seal binds its original failed log bytes, so running the redacted view alone cannot pass the original identity check. Use the intact original private checkpoint and its frozen input layout, or register a separate relocation and recheck identities. These scripts do not automatically rewrite old absolute paths inside the upstream INPUTS metadata. This is auditable research evidence, not a clone-and-run distribution or production approval.
+
+The candidate remains rejected. Full2254-row four-board prediction error worsens despite improved omega; unchanged outer tracking does not erase the committed8.53s internal reset. Both positive and negative submetrics, original failure, evaluation-only correction and generic missing-anchor limitation are retained.

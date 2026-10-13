@@ -1,0 +1,122 @@
+{
+  "decision": "ACCEPT_OBSERVATIONAL_TRACE_AND_BOUNDED_BRANCH_DIAGNOSIS",
+  "created_utc": "2026-10-12T09:58:58.454635+00:00",
+  "candidate_algorithm_or_closed_loop_qualified": false,
+  "native_replays_performed_by_this_reviewer": 0,
+  "rows": [
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "independent_first_life_launches": 43,
+      "exact_reason_branch_counts": [
+        {
+          "reason": "armor_debounce",
+          "branch": "direct",
+          "points": 4,
+          "n": 2
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "points": 4,
+          "n": 22
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "points": 4,
+          "n": 4
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "points": 4,
+          "n": 1
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "direct",
+          "points": 4,
+          "n": 14
+        }
+      ]
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "independent_first_life_launches": 33,
+      "exact_reason_branch_counts": [
+        {
+          "reason": "armor_debounce",
+          "branch": "direct",
+          "points": 4,
+          "n": 1
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "boundary",
+          "points": 4,
+          "n": 2
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "points": 1,
+          "n": 3
+        },
+        {
+          "reason": "non_armor_contact",
+          "branch": "direct",
+          "points": 4,
+          "n": 11
+        },
+        {
+          "reason": "normal_speed_below_strict_threshold",
+          "branch": "direct",
+          "points": 1,
+          "n": 1
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "boundary",
+          "points": 4,
+          "n": 4
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "direct",
+          "points": 1,
+          "n": 3
+        },
+        {
+          "reason": "valid_damage",
+          "branch": "direct",
+          "points": 4,
+          "n": 8
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "All76 first-life T2 launches in cases5/6 were independently joined to original transport decision ns, contact adjudication and trace.",
+    "Association is descriptive; a boundary launch may be effective and a direct launch may hit chassis. The 23 vertical boundary launches include1 effective hit, and6 combined boundary launches include4 effective hits.",
+    "An alternative command may change future tracking, first collision and shot timing. These archives do not establish a candidate hit rate or safety nonregression.",
+    "Time/one-point/raw-shoot semantic limits in TRACE_INDEPENDENT_REVIEW apply."
+  ],
+  "files": {
+    "TRACE_CONTRACT.md": "0e759ec0bff3ec8d4769d02c4e150fc4f6759b60540608838c925b8e6aa8fecd",
+    "PRETRACE_SEAL.json": "1bc5d46a1ccc912b71063afd9096d419b5c185fa116d2464ac0f2121a75ef224",
+    "TRACE_BUILD_MANIFEST.json": "a64d895afed582f3d31f4e051cf1fa7c167b1617072d90d1dd2866908c9328f6",
+    "TRACE_SOURCE_IDENTITY.json": "426f672ccabdf94c567ae716403ed8cc3983d6c899bfbe0d53053a595a3aa546",
+    "TRACE_REPLAY_RESULTS.json": "9e68f0112e22d98691736fa3f747eb80443a94c33784782ed20a07d618668164",
+    "LSP_AVAILABILITY.json": "ea6e01bb2d1540069a5d0e7a865d1993529ab5826107528f9df2c976aad93b24",
+    "TRACE_BUILD.log": "a13145c559f0a150bfc636ab6b299c2dd1609ef6a362438e89e00bbed89894c9",
+    "TRACE_REPLAY.log": "ac8ad6e69bfda3922da97667e4183efe994791e8d7aa6f37af96437c111a767e",
+    "trace_compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trace_link.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trace_syntax.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "analyze_branches.py": "be7b89b716200628a33a62a7f04b617461cc704ccb4dfa55198f1886a8971649",
+    "BRANCH_DIAGNOSIS.json": "6d9455b4b512de227cb54f8e92deb82b544357469a78852d3059bce4046fca25",
+    "independent_review/review_trace.py": "8213bcf329d5d7aaa8d5608ee3e2e721d975729ba035361223d16d2a942b2ea7",
+    "independent_review/TRACE_INDEPENDENT_REVIEW.json": "06f667bff4261d77a7bcb51596b632e39a62249a05db7cff4acbb2e08a10e6a9",
+    "independent_review/TRACE_REVIEW.log": "189cb2854b490c3052f0b6b7fb88cfbee8b2753910117200de01fbf19a4c433b"
+  }
+}

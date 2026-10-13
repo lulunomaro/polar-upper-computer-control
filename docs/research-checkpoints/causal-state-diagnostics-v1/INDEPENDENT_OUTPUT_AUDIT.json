@@ -1,0 +1,38 @@
+{
+  "responses": 501,
+  "fields": 21,
+  "byte_identical": true,
+  "responses_sha256": "048349ab3b286c99eab3557e352461e0f70d03a2a5ff7baae92823e6d78efd24",
+  "zero_inference": true,
+  "runs": {
+    "replay_on": {
+      "event_counts": {
+        "model_initialization": 2,
+        "model_prediction": 123,
+        "model_correction_trial": 162,
+        "model_association_candidate": 162,
+        "model_correction_commit": 123
+      },
+      "commits_checked": 123,
+      "selected_trial_matches_committed_state": true,
+      "monotonic_commit_counters": true,
+      "failed_commits": 0,
+      "reinit_commits": 0
+    },
+    "lifecycle_on": {
+      "event_counts": {
+        "model_initialization": 7,
+        "model_prediction": 74,
+        "model_correction_trial": 76,
+        "model_association_candidate": 76,
+        "model_correction_commit": 76
+      },
+      "commits_checked": 76,
+      "selected_trial_matches_committed_state": true,
+      "monotonic_commit_counters": true,
+      "failed_commits": 1,
+      "reinit_commits": 1
+    }
+  },
+  "lifecycle_both_report_90_checks": true
+}

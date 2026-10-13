@@ -1,0 +1,66 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "script": "run.py",
+      "flag": "-O",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO before imports/output\n"
+    },
+    {
+      "script": "run.py",
+      "flag": "-OO",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO before imports/output\n"
+    },
+    {
+      "script": "run_batch.py",
+      "flag": "-O",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO before imports/output\n"
+    },
+    {
+      "script": "run_batch.py",
+      "flag": "-OO",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO before imports/output\n"
+    },
+    {
+      "script": "evaluate.py",
+      "flag": "-O",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO\n"
+    },
+    {
+      "script": "evaluate.py",
+      "flag": "-OO",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO\n"
+    },
+    {
+      "script": "test_wrapper_failures.py",
+      "flag": "-O",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO\n"
+    },
+    {
+      "script": "test_wrapper_failures.py",
+      "flag": "-OO",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO\n"
+    },
+    {
+      "script": "seal.py",
+      "flag": "-O",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO\n"
+    },
+    {
+      "script": "seal.py",
+      "flag": "-OO",
+      "exit": 1,
+      "stderr": "Refuses -O/-OO\n"
+    }
+  ],
+  "scope": "No actor, import, rendering, or output action permitted under optimized mode."
+}

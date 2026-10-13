@@ -1,0 +1,841 @@
+{
+  "scope": "Private research source checkpoint only; rejected candidate, T2 retained; no default/production files",
+  "source_files": {
+    "records/autoaim-p4-tracker-integration-v1/source/API_PLAN.md": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/API_PLAN.md",
+      "original_sha256": "43473d3e3af03b8a1d1219bf56eb3fbc43ccf1802215f00b7d10a5f0ce99d9ec",
+      "published_sha256": "43473d3e3af03b8a1d1219bf56eb3fbc43ccf1802215f00b7d10a5f0ce99d9ec",
+      "bytes": 4885,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/API_PLAN_REV02.md": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/API_PLAN_REV02.md",
+      "original_sha256": "0b6156b5173e7d40442da8862a2b436de99a87594500d0bdfdf0fa0304ac02b3",
+      "published_sha256": "0b6156b5173e7d40442da8862a2b436de99a87594500d0bdfdf0fa0304ac02b3",
+      "bytes": 2171,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/API_PLAN_REV03.md": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/API_PLAN_REV03.md",
+      "original_sha256": "5d42ad363a24aab3bea9602549319faa59d85f5caf60ef5f46ef85951af229e9",
+      "published_sha256": "5d42ad363a24aab3bea9602549319faa59d85f5caf60ef5f46ef85951af229e9",
+      "bytes": 3442,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/ROBOT_HOOK.patch": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/ROBOT_HOOK.patch",
+      "original_sha256": "30207732c05229ffe60b204c19d2b93bf743d6500f01cb79802f5b57c3f72e2f",
+      "published_sha256": "30207732c05229ffe60b204c19d2b93bf743d6500f01cb79802f5b57c3f72e2f",
+      "bytes": 5527,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/ROBOT_SOURCE_ANCHOR.json": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/ROBOT_SOURCE_ANCHOR.json",
+      "original_sha256": "b62668e801aeae8840353f3e4bda414012c3c39703d639aaadf67400c259f778",
+      "published_sha256": "b62668e801aeae8840353f3e4bda414012c3c39703d639aaadf67400c259f778",
+      "bytes": 923,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/frame_transaction.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/frame_transaction.hpp",
+      "original_sha256": "e0dc70229ed24f7fe701579b231e83cef667ea1c4464cb164cb07a23bb382123",
+      "published_sha256": "e0dc70229ed24f7fe701579b231e83cef667ea1c4464cb164cb07a23bb382123",
+      "bytes": 3248,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/module/tracker/association_transaction.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/module/tracker/association_transaction.hpp",
+      "original_sha256": "bbde3ed785d47c4c46c2356960ace782ccce06a076c30212e92e672957432faa",
+      "published_sha256": "bbde3ed785d47c4c46c2356960ace782ccce06a076c30212e92e672957432faa",
+      "bytes": 3961,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/module/tracker/causal_audit_state.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/module/tracker/causal_audit_state.hpp",
+      "original_sha256": "ac3a12635feb54a362d9ea0d986c75ce4af73b521652f6830704ce53d07732dd",
+      "published_sha256": "ac3a12635feb54a362d9ea0d986c75ce4af73b521652f6830704ce53d07732dd",
+      "bytes": 1040,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/module/tracker/model/robot.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/module/tracker/model/robot.cpp",
+      "original_sha256": "dcd8671fa19226df350d5885e86e63825a8eef3b89a7de4da02faa873b78b08e",
+      "published_sha256": "dcd8671fa19226df350d5885e86e63825a8eef3b89a7de4da02faa873b78b08e",
+      "bytes": 55789,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/p4_init_cache.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/p4_init_cache.cpp",
+      "original_sha256": "7af7fd0acdc9590da4f512e78ed4396f418aeed0027870f338c20f84871f4263",
+      "published_sha256": "7af7fd0acdc9590da4f512e78ed4396f418aeed0027870f338c20f84871f4263",
+      "bytes": 5002,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/p4_init_cache.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/p4_init_cache.hpp",
+      "original_sha256": "4934bac20fb9044f91d785d6dc67794fe5f18f737ec1f9f94b0855026dfc3838",
+      "published_sha256": "4934bac20fb9044f91d785d6dc67794fe5f18f737ec1f9f94b0855026dfc3838",
+      "bytes": 2229,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/p4_init_cache_rev02.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/p4_init_cache_rev02.cpp",
+      "original_sha256": "718627259fcaf58f39b3ada6243df4f13a19e376f56322661c97c1bef658a16f",
+      "published_sha256": "718627259fcaf58f39b3ada6243df4f13a19e376f56322661c97c1bef658a16f",
+      "bytes": 5009,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/pnp_solution.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/pnp_solution.cpp",
+      "original_sha256": "fa2201df9dd1794011cfd6b7749b7a8a264a84b36db16d1703ce5b16f6ce2f79",
+      "published_sha256": "fa2201df9dd1794011cfd6b7749b7a8a264a84b36db16d1703ce5b16f6ce2f79",
+      "bytes": 19257,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/rank_support.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/rank_support.hpp",
+      "original_sha256": "38c5086bc5cde7886bc9c4d872c02ea36b4a468fb1e61147ecea985ef0aa36fc",
+      "published_sha256": "38c5086bc5cde7886bc9c4d872c02ea36b4a468fb1e61147ecea985ef0aa36fc",
+      "bytes": 592,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/scope.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/scope.hpp",
+      "original_sha256": "7a5168ed8e63abf6995ebfa6f946bf8b5e122b41e8a38678883ef06f40a4f357",
+      "published_sha256": "7a5168ed8e63abf6995ebfa6f946bf8b5e122b41e8a38678883ef06f40a4f357",
+      "bytes": 1669,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source/selection.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source/selection.hpp",
+      "original_sha256": "11996f285ff33c67f40bf4f86e5dbe8ce38138b0c9acbfaa378f3a1daa43e56f",
+      "published_sha256": "11996f285ff33c67f40bf4f86e5dbe8ce38138b0c9acbfaa378f3a1daa43e56f",
+      "bytes": 1194,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/wrapper/cache_log.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/wrapper/cache_log.hpp",
+      "original_sha256": "f2dd62f6bcfae6507cab5dad78ec5999505d41eecc39fb4a024ab65677fed74d",
+      "published_sha256": "f2dd62f6bcfae6507cab5dad78ec5999505d41eecc39fb4a024ab65677fed74d",
+      "bytes": 1785,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/wrapper/frontend.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/wrapper/frontend.hpp",
+      "original_sha256": "6ef8346e97a2807794d9aef945a24d812d7b1c30851f702b1ce5ab0402e5198a",
+      "published_sha256": "6ef8346e97a2807794d9aef945a24d812d7b1c30851f702b1ce5ab0402e5198a",
+      "bytes": 5760,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/wrapper/main.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/wrapper/main.cpp",
+      "original_sha256": "533d5426856ae0fb818544093979022075c0d39bde20f939b005c0462b0c7af0",
+      "published_sha256": "533d5426856ae0fb818544093979022075c0d39bde20f939b005c0462b0c7af0",
+      "bytes": 26745,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/wrapper/tracker_trace.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/wrapper/tracker_trace.cpp",
+      "original_sha256": "373d71a31c6c42fa56f16fafea9cf2340c38d1113f706305e7bf758647b4a36f",
+      "published_sha256": "373d71a31c6c42fa56f16fafea9cf2340c38d1113f706305e7bf758647b4a36f",
+      "bytes": 38493,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/tests_wrapper/cache_model.hpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/tests_wrapper/cache_model.hpp",
+      "original_sha256": "697accc7f425fb194839304184a58819adc36be7a7670dc876dbadc1455890b4",
+      "published_sha256": "697accc7f425fb194839304184a58819adc36be7a7670dc876dbadc1455890b4",
+      "bytes": 2525,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/tests_wrapper/lifecycle_cache_main.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/tests_wrapper/lifecycle_cache_main.cpp",
+      "original_sha256": "2bc2d6c52ff68f541decdf7fb7dac4a2ad6386222462c3c425cbadc1e2fc9259",
+      "published_sha256": "2bc2d6c52ff68f541decdf7fb7dac4a2ad6386222462c3c425cbadc1e2fc9259",
+      "bytes": 164,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/tests_wrapper/motion_cache_main.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/tests_wrapper/motion_cache_main.cpp",
+      "original_sha256": "e4d3df1778a39c574609f48e149ae513b6df19e4c08990d8e2b7f1d3084e05fe",
+      "published_sha256": "e4d3df1778a39c574609f48e149ae513b6df19e4c08990d8e2b7f1d3084e05fe",
+      "bytes": 161,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/tests_wrapper/recorded_cache_main.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/tests_wrapper/recorded_cache_main.cpp",
+      "original_sha256": "4d78edcd90ddf3c72b7b47e7eb2e129bc072debc5eefc4712c1ce908810fafd7",
+      "published_sha256": "4d78edcd90ddf3c72b7b47e7eb2e129bc072debc5eefc4712c1ce908810fafd7",
+      "bytes": 202,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/tests_wrapper/test_pure.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/tests_wrapper/test_pure.py",
+      "original_sha256": "75a440abbee5f32eb2a7dd943057c12fa9176e2e14e324981b67cb5f7160316b",
+      "published_sha256": "75a440abbee5f32eb2a7dd943057c12fa9176e2e14e324981b67cb5f7160316b",
+      "bytes": 1441,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/tests_wrapper/test_runner.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/tests_wrapper/test_runner.py",
+      "original_sha256": "5a012dd342c1d212dd2dec86e6943bb669db597dfdf19b5858e5b78ee907f6e6",
+      "published_sha256": "5a012dd342c1d212dd2dec86e6943bb669db597dfdf19b5858e5b78ee907f6e6",
+      "bytes": 2453,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/wrapper/cache_log.hpp": {
+      "original_path": "autoaim-p4-tracker-rc-v1/wrapper/cache_log.hpp",
+      "original_sha256": "f2dd62f6bcfae6507cab5dad78ec5999505d41eecc39fb4a024ab65677fed74d",
+      "published_sha256": "f2dd62f6bcfae6507cab5dad78ec5999505d41eecc39fb4a024ab65677fed74d",
+      "bytes": 1785,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/wrapper/frontend.hpp": {
+      "original_path": "autoaim-p4-tracker-rc-v1/wrapper/frontend.hpp",
+      "original_sha256": "6ef8346e97a2807794d9aef945a24d812d7b1c30851f702b1ce5ab0402e5198a",
+      "published_sha256": "6ef8346e97a2807794d9aef945a24d812d7b1c30851f702b1ce5ab0402e5198a",
+      "bytes": 5760,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/wrapper/init_transaction.hpp": {
+      "original_path": "autoaim-p4-tracker-rc-v1/wrapper/init_transaction.hpp",
+      "original_sha256": "9be230863959cb0247e740d117430fcf95306ea8eefef8892e33b32e24512f60",
+      "published_sha256": "9be230863959cb0247e740d117430fcf95306ea8eefef8892e33b32e24512f60",
+      "bytes": 3335,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/wrapper/main.cpp": {
+      "original_path": "autoaim-p4-tracker-rc-v1/wrapper/main.cpp",
+      "original_sha256": "68ccd07518b7a7ae50fe5e7ad33955a7a3174ac12d204cf445dc23a2b305d0c9",
+      "published_sha256": "68ccd07518b7a7ae50fe5e7ad33955a7a3174ac12d204cf445dc23a2b305d0c9",
+      "bytes": 28442,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/tests/test_evaluation.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/tests/test_evaluation.py",
+      "original_sha256": "705d5154b4e03a9074930f9ae421ae4f2630b4c2d585edb8e67625493baaa64c",
+      "published_sha256": "705d5154b4e03a9074930f9ae421ae4f2630b4c2d585edb8e67625493baaa64c",
+      "bytes": 3903,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/tests/test_init_transaction.cpp": {
+      "original_path": "autoaim-p4-tracker-rc-v1/tests/test_init_transaction.cpp",
+      "original_sha256": "2178a2c3ee79a0a665c28942ce140ee32ed19fb6a4df49509bad7ea594a7fe2d",
+      "published_sha256": "2178a2c3ee79a0a665c28942ce140ee32ed19fb6a4df49509bad7ea594a7fe2d",
+      "bytes": 5462,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/wrapper/main.cpp": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/wrapper/main.cpp",
+      "original_sha256": "f1aa0b8a06e85bca1f78c80a9f3e790728bb05a8a8074cc455b82a00e96007ce",
+      "published_sha256": "f1aa0b8a06e85bca1f78c80a9f3e790728bb05a8a8074cc455b82a00e96007ce",
+      "bytes": 29586,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/scripts/build.py": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/scripts/build.py",
+      "original_sha256": "dfa2dd8370406f679a29a00f4ec0cde6d223e2001bc4272260cf83fb4d33b56a",
+      "published_sha256": "dfa2dd8370406f679a29a00f4ec0cde6d223e2001bc4272260cf83fb4d33b56a",
+      "bytes": 1978,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/scripts/compare.py": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/scripts/compare.py",
+      "original_sha256": "0fbc9b32aa31f457d40f659dd2fee132aef9821ebbcd2e6858969ba6ba8737e2",
+      "published_sha256": "0fbc9b32aa31f457d40f659dd2fee132aef9821ebbcd2e6858969ba6ba8737e2",
+      "bytes": 6426,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/scripts/freeze_final.py": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/scripts/freeze_final.py",
+      "original_sha256": "b27193f82e50f9f4c56fc26e2705245c6f936b05b9da687b82bd6f5a2cc07c96",
+      "published_sha256": "b27193f82e50f9f4c56fc26e2705245c6f936b05b9da687b82bd6f5a2cc07c96",
+      "bytes": 690,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/scripts/process.py": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/scripts/process.py",
+      "original_sha256": "28e80f86e194d093caebdfebad65ecb6450d71ec2c4b6b414094c981759c50d2",
+      "published_sha256": "28e80f86e194d093caebdfebad65ecb6450d71ec2c4b6b414094c981759c50d2",
+      "bytes": 1933,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/scripts/run.py": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/scripts/run.py",
+      "original_sha256": "525457ba2cad3c3401c09324e7ace66b842b9f1adadf7cc382e7632141ab3376",
+      "published_sha256": "525457ba2cad3c3401c09324e7ace66b842b9f1adadf7cc382e7632141ab3376",
+      "bytes": 3181,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/scripts/seal.py": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/scripts/seal.py",
+      "original_sha256": "7a7d1bc62bc4dcef1e97b1a38eaccbc0f8e6c3781c0ad6d4ab617b43f7699a12",
+      "published_sha256": "7a7d1bc62bc4dcef1e97b1a38eaccbc0f8e6c3781c0ad6d4ab617b43f7699a12",
+      "bytes": 1390,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/scripts/verify_target_inputs.py": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/scripts/verify_target_inputs.py",
+      "original_sha256": "2dd13c5760ece7ada6536961becdcf7c256e07e8eeccd712182ce2d41d0b0d51",
+      "published_sha256": "2dd13c5760ece7ada6536961becdcf7c256e07e8eeccd712182ce2d41d0b0d51",
+      "bytes": 1218,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/tests/test_compare.py": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/tests/test_compare.py",
+      "original_sha256": "e3e637cda2e19a21be7ae570191e761f7344381c59bb1508b2224c11d78aea63",
+      "published_sha256": "e3e637cda2e19a21be7ae570191e761f7344381c59bb1508b2224c11d78aea63",
+      "bytes": 2136,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/README.md": {
+      "original_path": "autoaim-p4-tracker-integration-v1/README.md",
+      "original_sha256": "63b59bc6f323e28a7e00a5e35e7ed0e85734e1405a0bd9dcda0326425bfe0915",
+      "published_sha256": "63b59bc6f323e28a7e00a5e35e7ed0e85734e1405a0bd9dcda0326425bfe0915",
+      "bytes": 5008,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/scripts/build.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/scripts/build.py",
+      "original_sha256": "6c21ae2e22b39c333be7bcc8747168ea08c82d1d205f9e39142f8134ad967f8e",
+      "published_sha256": "6c21ae2e22b39c333be7bcc8747168ea08c82d1d205f9e39142f8134ad967f8e",
+      "bytes": 6640,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/scripts/build_mechanics.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/scripts/build_mechanics.py",
+      "original_sha256": "9e0d704b2dccbb18ac2d2b1fede52ceb974a776d92721d0ab87579f6f181116e",
+      "published_sha256": "9e0d704b2dccbb18ac2d2b1fede52ceb974a776d92721d0ab87579f6f181116e",
+      "bytes": 2427,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/scripts/compare.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/scripts/compare.py",
+      "original_sha256": "93c3a6ac11c87ab9262d99b62e0147714f43e21bfb5fed65d379f04c54d35683",
+      "published_sha256": "93c3a6ac11c87ab9262d99b62e0147714f43e21bfb5fed65d379f04c54d35683",
+      "bytes": 3915,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/scripts/prepare_cpu_fixtures.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/scripts/prepare_cpu_fixtures.py",
+      "original_sha256": "5fa2ecd63fd299a7345dc0bec4291a1cd414a7b5521018d328c27bd9367ea442",
+      "published_sha256": "5fa2ecd63fd299a7345dc0bec4291a1cd414a7b5521018d328c27bd9367ea442",
+      "bytes": 1620,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/scripts/prepare_inputs.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/scripts/prepare_inputs.py",
+      "original_sha256": "733586d3ca8b727c9baec4e850775fe81a83a4c67b1e0f12bd2468e7dd05f857",
+      "published_sha256": "733586d3ca8b727c9baec4e850775fe81a83a4c67b1e0f12bd2468e7dd05f857",
+      "bytes": 5137,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/scripts/run_cpu_qualification.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/scripts/run_cpu_qualification.py",
+      "original_sha256": "f034f965b846b565f5afb9f7b2658fb303ea1d161117d86c3b98eea159dd2a9d",
+      "published_sha256": "f034f965b846b565f5afb9f7b2658fb303ea1d161117d86c3b98eea159dd2a9d",
+      "bytes": 5785,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/scripts/run_isolation.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/scripts/run_isolation.py",
+      "original_sha256": "2559ad412bb8993c6407d9e208e6d6e8c5abc83d287ead66c79cc84824ceb313",
+      "published_sha256": "2559ad412bb8993c6407d9e208e6d6e8c5abc83d287ead66c79cc84824ceb313",
+      "bytes": 6821,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source_tests/build_and_test.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source_tests/build_and_test.py",
+      "original_sha256": "f525c7dbd5072b365bf1a9d8f02c317699ec5b60ac5ae94a2553251bc6959acf",
+      "published_sha256": "f525c7dbd5072b365bf1a9d8f02c317699ec5b60ac5ae94a2553251bc6959acf",
+      "bytes": 3229,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source_tests/check_format_rev02.py": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source_tests/check_format_rev02.py",
+      "original_sha256": "da27d7405a83c18643bb518013861bdb9ea55833058afd436337dde776d61cc2",
+      "published_sha256": "da27d7405a83c18643bb518013861bdb9ea55833058afd436337dde776d61cc2",
+      "bytes": 2641,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source_tests/test_cache_logic.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source_tests/test_cache_logic.cpp",
+      "original_sha256": "93fef268ebf81e3f874b44e70bf88a5fef679396d76f44f7931c4f3d00ebe7f6",
+      "published_sha256": "93fef268ebf81e3f874b44e70bf88a5fef679396d76f44f7931c4f3d00ebe7f6",
+      "bytes": 7051,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source_tests/test_cache_source.cpp": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source_tests/test_cache_source.cpp",
+      "original_sha256": "7fd743dfbe84ad7aa8b2353979c3a0cf0713e757f1964daca9803ea035fabd8e",
+      "published_sha256": "7fd743dfbe84ad7aa8b2353979c3a0cf0713e757f1964daca9803ea035fabd8e",
+      "bytes": 4893,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-v1/source_tests/SOURCE_QUALIFICATION_SEAL_REV02.json": {
+      "original_path": "autoaim-p4-tracker-integration-v1/source_tests/SOURCE_QUALIFICATION_SEAL_REV02.json",
+      "original_sha256": "1b5e03c63e16718148d76ff0a5fdb6730b3da81fd5f7d58584c231f6918b7a88",
+      "published_sha256": "1b5e03c63e16718148d76ff0a5fdb6730b3da81fd5f7d58584c231f6918b7a88",
+      "bytes": 2791,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/README.md": {
+      "original_path": "autoaim-p4-tracker-rc-v1/README.md",
+      "original_sha256": "6a7fcbd22c9a2de55297746a91471be8042a006db4359aa60bc37cf5be5502e1",
+      "published_sha256": "6a7fcbd22c9a2de55297746a91471be8042a006db4359aa60bc37cf5be5502e1",
+      "bytes": 5094,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/SUMMARY.json": {
+      "original_path": "autoaim-p4-tracker-rc-v1/SUMMARY.json",
+      "original_sha256": "651262bb832cb8e33333475412f522b5b0534d5a5e2bddccb6bf7c4fd07e3e29",
+      "published_sha256": "651262bb832cb8e33333475412f522b5b0534d5a5e2bddccb6bf7c4fd07e3e29",
+      "bytes": 14362,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/EVALUATION_CONTRACT.md": {
+      "original_path": "autoaim-p4-tracker-rc-v1/EVALUATION_CONTRACT.md",
+      "original_sha256": "19d192d80c05d90f31f3271df5bd423acd16cf3e2f2341e423199a3185c53801",
+      "published_sha256": "19d192d80c05d90f31f3271df5bd423acd16cf3e2f2341e423199a3185c53801",
+      "bytes": 4898,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/CPU_FAILURE_CONTRACT.md": {
+      "original_path": "autoaim-p4-tracker-rc-v1/CPU_FAILURE_CONTRACT.md",
+      "original_sha256": "57a8dbecf5af3dc3ff0b5f504cb6929b82911d0586c919e150e9784d1799d8f9",
+      "published_sha256": "57a8dbecf5af3dc3ff0b5f504cb6929b82911d0586c919e150e9784d1799d8f9",
+      "bytes": 1812,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/COST_AND_SELECTION.json": {
+      "original_path": "autoaim-p4-tracker-rc-v1/COST_AND_SELECTION.json",
+      "original_sha256": "e289506a8997cb885ab9d5100c4bf3d3bf1affdb02f4a8b42ef07dd85b5ce2a2",
+      "published_sha256": "e289506a8997cb885ab9d5100c4bf3d3bf1affdb02f4a8b42ef07dd85b5ce2a2",
+      "bytes": 34352,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/INDEPENDENT_PRE_RUN_PASS.json": {
+      "original_path": "autoaim-p4-tracker-rc-v1/INDEPENDENT_PRE_RUN_PASS.json",
+      "original_sha256": "af8304afc9063364323946e237fb6fa851d71c8e0b6dad6a83c809c108af74bd",
+      "published_sha256": "af8304afc9063364323946e237fb6fa851d71c8e0b6dad6a83c809c108af74bd",
+      "bytes": 1723,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/INDEPENDENT_NEW_RI_PASS.json": {
+      "original_path": "autoaim-p4-tracker-rc-v1/INDEPENDENT_NEW_RI_PASS.json",
+      "original_sha256": "dc33ccccac03706a686ab2cd87d89ccc816fe899815aa9c51872057f499f9be0",
+      "published_sha256": "dc33ccccac03706a686ab2cd87d89ccc816fe899815aa9c51872057f499f9be0",
+      "bytes": 629,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/OPTIMIZED_ENTRY_CHECKS.json": {
+      "original_path": "autoaim-p4-tracker-rc-v1/OPTIMIZED_ENTRY_CHECKS.json",
+      "original_sha256": "b1621d22cab9ce3680f8b1bc1ce2bc04b2ba667dd1ec8e824e0895b6f2e4293c",
+      "published_sha256": "b1621d22cab9ce3680f8b1bc1ce2bc04b2ba667dd1ec8e824e0895b6f2e4293c",
+      "bytes": 1391,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/build-003/BUILD_MANIFEST.json": {
+      "original_path": "autoaim-p4-tracker-rc-v1/build-003/BUILD_MANIFEST.json",
+      "original_sha256": "2062d5c1054150ff60d8a14ce5d5a634ea6eeb13f36c839d1501103c4ede3378",
+      "published_sha256": "2062d5c1054150ff60d8a14ce5d5a634ea6eeb13f36c839d1501103c4ede3378",
+      "bytes": 25592,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/scripts/build.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/scripts/build.py",
+      "original_sha256": "84d40d8a082e1bfc4e9d68bc6546b45c5b8f93e31a30f2e0d6bb1016424b9f4e",
+      "published_sha256": "84d40d8a082e1bfc4e9d68bc6546b45c5b8f93e31a30f2e0d6bb1016424b9f4e",
+      "bytes": 2495,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/scripts/compare.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/scripts/compare.py",
+      "original_sha256": "0790bdceffefe5fcc6a3ba6227315841732bd8a331cf2ff4b286d86732e1cd8a",
+      "published_sha256": "0790bdceffefe5fcc6a3ba6227315841732bd8a331cf2ff4b286d86732e1cd8a",
+      "bytes": 3937,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/scripts/evaluate.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/scripts/evaluate.py",
+      "original_sha256": "ff6bbe63686ec5d9ad3813c00fac32f3c5b317bcae197f1fe4dbd98f89b767de",
+      "published_sha256": "ff6bbe63686ec5d9ad3813c00fac32f3c5b317bcae197f1fe4dbd98f89b767de",
+      "bytes": 9962,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/scripts/run.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/scripts/run.py",
+      "original_sha256": "cb0c519833ef2ec28ef2d952be82ace54f4ec745e8f141228003814c2e8ab106",
+      "published_sha256": "cb0c519833ef2ec28ef2d952be82ace54f4ec745e8f141228003814c2e8ab106",
+      "bytes": 4240,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/scripts/run_batch.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/scripts/run_batch.py",
+      "original_sha256": "da104a13def1e6b4181af670e3a1163ab222e726f063bccf5672e55e22f7aade",
+      "published_sha256": "da104a13def1e6b4181af670e3a1163ab222e726f063bccf5672e55e22f7aade",
+      "bytes": 968,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/scripts/test_wrapper_failures.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/scripts/test_wrapper_failures.py",
+      "original_sha256": "e6a2f3b9ceb14dab1cb76e275fdccde95bab5e67964234a79b3bdf08bcd70233",
+      "published_sha256": "e6a2f3b9ceb14dab1cb76e275fdccde95bab5e67964234a79b3bdf08bcd70233",
+      "bytes": 3835,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/scripts/summarize.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/scripts/summarize.py",
+      "original_sha256": "4c58362b2cbab6154d8252abe5a6cea0405c8661f97275339a9b59b5fba9cd30",
+      "published_sha256": "4c58362b2cbab6154d8252abe5a6cea0405c8661f97275339a9b59b5fba9cd30",
+      "bytes": 1793,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-v1/scripts/report_costs_rev02.py": {
+      "original_path": "autoaim-p4-tracker-rc-v1/scripts/report_costs_rev02.py",
+      "original_sha256": "6cab317e11b28afe6cc081bfe482ad059b212df8a35a792839e9efe080615803",
+      "published_sha256": "6cab317e11b28afe6cc081bfe482ad059b212df8a35a792839e9efe080615803",
+      "bytes": 2552,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/README.md": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/README.md",
+      "original_sha256": "1cb591482e72755c10abdbd737466b685e4741fb5bf2a71b18042562fa8bfaa4",
+      "published_sha256": "1cb591482e72755c10abdbd737466b685e4741fb5bf2a71b18042562fa8bfaa4",
+      "bytes": 5217,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/MAIN_ONLY.patch": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/MAIN_ONLY.patch",
+      "original_sha256": "7c9ac9a49ae6fecd5a68e5369d2f61ab6599ac77cdce6919564f47479cbef2c2",
+      "published_sha256": "7c9ac9a49ae6fecd5a68e5369d2f61ab6599ac77cdce6919564f47479cbef2c2",
+      "bytes": 2489,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/PROCESS_DIFF.patch": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/PROCESS_DIFF.patch",
+      "original_sha256": "e4bf44aca3419bea35ac2dc0bf15e8926902570ee78453576a9c2fd6de0591bf",
+      "published_sha256": "e4bf44aca3419bea35ac2dc0bf15e8926902570ee78453576a9c2fd6de0591bf",
+      "bytes": 535,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/EQUALITY_CONTRACT.md": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/EQUALITY_CONTRACT.md",
+      "original_sha256": "c5c9b2d57b97a9c9804b06d3558079cf47b9ab837365c20bd3590caf2f1c1167",
+      "published_sha256": "c5c9b2d57b97a9c9804b06d3558079cf47b9ab837365c20bd3590caf2f1c1167",
+      "bytes": 2246,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/TARGET_INPUTS_REVIEW.json": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/TARGET_INPUTS_REVIEW.json",
+      "original_sha256": "2112efcb90555830f0c529ffdd258501061b6dae808cd19cc85612d095407596",
+      "published_sha256": "2112efcb90555830f0c529ffdd258501061b6dae808cd19cc85612d095407596",
+      "bytes": 1150,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/UNIT_FINAL.log": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/UNIT_FINAL.log",
+      "original_sha256": "c338ec05d39e58b679ebfb798b3d4e223a3e29aef83740a13c53d1e315cba21c",
+      "published_sha256": "c338ec05d39e58b679ebfb798b3d4e223a3e29aef83740a13c53d1e315cba21c",
+      "bytes": 98,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-v1/build-001/BUILD_MANIFEST.json": {
+      "original_path": "autoaim-p4-same-prior-probe-v1/build-001/BUILD_MANIFEST.json",
+      "original_sha256": "57ede1989af7c7f14106df13c4735d2ebdce0878060cb8abb42cb6cd08d3b14b",
+      "published_sha256": "57ede1989af7c7f14106df13c4735d2ebdce0878060cb8abb42cb6cd08d3b14b",
+      "bytes": 17300,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/README.md": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/README.md",
+      "original_sha256": "15208bd2d43f4fe3d2ed53557d889d06c1554a00313e61bbe2764590c28c8941",
+      "published_sha256": "15208bd2d43f4fe3d2ed53557d889d06c1554a00313e61bbe2764590c28c8941",
+      "bytes": 5474,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/CONTRACT.md": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/CONTRACT.md",
+      "original_sha256": "b959c4b21939bf682891c34b614ebab3a1e0d9c6ac95ba409e3bc526ca45a131",
+      "published_sha256": "b959c4b21939bf682891c34b614ebab3a1e0d9c6ac95ba409e3bc526ca45a131",
+      "bytes": 3816,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/ADDENDUM_REV02.md": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/ADDENDUM_REV02.md",
+      "original_sha256": "541f9da372109da05a96bab7460d26771819a27466445007bbdad7c95b0fc882",
+      "published_sha256": "541f9da372109da05a96bab7460d26771819a27466445007bbdad7c95b0fc882",
+      "bytes": 835,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/ADDENDUM_REV03.md": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/ADDENDUM_REV03.md",
+      "original_sha256": "cd559dc6a736e7dc97ad70c6ac543bb1b56794fd8f746692720c7a76ad4e4952",
+      "published_sha256": "cd559dc6a736e7dc97ad70c6ac543bb1b56794fd8f746692720c7a76ad4e4952",
+      "bytes": 630,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/analyze_rev03.py": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/analyze_rev03.py",
+      "original_sha256": "1a55fdc0d95196800a703fed9a8afe3802f2f412418fff5f68073d3178618057",
+      "published_sha256": "1a55fdc0d95196800a703fed9a8afe3802f2f412418fff5f68073d3178618057",
+      "bytes": 11832,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/chronology.py": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/chronology.py",
+      "original_sha256": "b7742ff0bae191f75649a3f0fc052cb18ee89e8ae5791b96dd2ab38e20c14dbb",
+      "published_sha256": "b7742ff0bae191f75649a3f0fc052cb18ee89e8ae5791b96dd2ab38e20c14dbb",
+      "bytes": 1217,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/recovery_tables.py": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/recovery_tables.py",
+      "original_sha256": "936f081bb8e2824b5310492264e2376faff101b7dabcc4c8cafd9e6a2e6575d0",
+      "published_sha256": "936f081bb8e2824b5310492264e2376faff101b7dabcc4c8cafd9e6a2e6575d0",
+      "bytes": 2142,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/test_analysis_rev03.py": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/test_analysis_rev03.py",
+      "original_sha256": "dac8efc0f83fcbc89716bc20c15230d2a585c7476df4cee741817d4205a7636b",
+      "published_sha256": "dac8efc0f83fcbc89716bc20c15230d2a585c7476df4cee741817d4205a7636b",
+      "bytes": 1900,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-v1/CHRONOLOGY.json": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-v1/CHRONOLOGY.json",
+      "original_sha256": "93a39c89523093a7ce070456f90d8ef83722a3cdc118472b09d609c6d3d8c176",
+      "published_sha256": "93a39c89523093a7ce070456f90d8ef83722a3cdc118472b09d609c6d3d8c176",
+      "bytes": 7117,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-plan-v1/PLAN.md": {
+      "original_path": "autoaim-p4-same-prior-probe-plan-v1/PLAN.md",
+      "original_sha256": "9b22cf828496e32f80b5229795cf45e390c3c8385ac8dd05a8175f1fdf359a06",
+      "published_sha256": "9b22cf828496e32f80b5229795cf45e390c3c8385ac8dd05a8175f1fdf359a06",
+      "bytes": 4335,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-plan-v1/PREPARATION_NOTE.json": {
+      "original_path": "autoaim-p4-same-prior-probe-plan-v1/PREPARATION_NOTE.json",
+      "original_sha256": "69171b46b0e2559b41b750d98c9cb57d6438215be118785cfa1c65a60756f1ab",
+      "published_sha256": "69171b46b0e2559b41b750d98c9cb57d6438215be118785cfa1c65a60756f1ab",
+      "bytes": 277,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-final-delivery-v1/开始阅读.md": {
+      "original_path": "autoaim-p4-final-delivery-v1/开始阅读.md",
+      "original_sha256": "c60888f5b0825264d621b699d2535b741ee82b00d27c333421790cd9400d5190",
+      "published_sha256": "c60888f5b0825264d621b699d2535b741ee82b00d27c333421790cd9400d5190",
+      "bytes": 4965,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-final-delivery-v1/下一轮最小计划_未执行.md": {
+      "original_path": "autoaim-p4-final-delivery-v1/下一轮最小计划_未执行.md",
+      "original_sha256": "dc384e4beeae05b2637e7b902fdb7485e3563521d55e42c2fa2982025f242e9d",
+      "published_sha256": "dc384e4beeae05b2637e7b902fdb7485e3563521d55e42c2fa2982025f242e9d",
+      "bytes": 1280,
+      "transformation": "none"
+    },
+    "records/autoaim-pnp-refinement-scoped-rank-v1/README.md": {
+      "original_path": "autoaim-pnp-refinement-scoped-rank-v1/README.md",
+      "original_sha256": "d1a894326da836147b4eadee1b22582a0989960abe55de94f73d884d03ba198c",
+      "published_sha256": "d1a894326da836147b4eadee1b22582a0989960abe55de94f73d884d03ba198c",
+      "bytes": 9537,
+      "transformation": "none"
+    },
+    "records/autoaim-pnp-refinement-scoped-rank-v1/CONTRACT.md": {
+      "original_path": "autoaim-pnp-refinement-scoped-rank-v1/CONTRACT.md",
+      "original_sha256": "6a6072584e472f248391d8f963339b18789ab44a31dc2db6792e87100f6da849",
+      "published_sha256": "6a6072584e472f248391d8f963339b18789ab44a31dc2db6792e87100f6da849",
+      "bytes": 6751,
+      "transformation": "none"
+    },
+    "records/autoaim-pnp-refinement-scoped-rank-v1/CANDIDATE_RESULT.json": {
+      "original_path": "autoaim-pnp-refinement-scoped-rank-v1/CANDIDATE_RESULT.json",
+      "original_sha256": "a362c58a387d76b56e8e2d19df7e8a13514a659099ef1ab5a66cbe53ec19a70e",
+      "published_sha256": "a362c58a387d76b56e8e2d19df7e8a13514a659099ef1ab5a66cbe53ec19a70e",
+      "bytes": 5450,
+      "transformation": "none"
+    },
+    "records/autoaim-pnp-consistent-rank-v1/README.md": {
+      "original_path": "autoaim-pnp-consistent-rank-v1/README.md",
+      "original_sha256": "c2ed5414cc0c2049f475d105d92ea353a5ea6f5418605837f06c79b37012ff97",
+      "published_sha256": "c2ed5414cc0c2049f475d105d92ea353a5ea6f5418605837f06c79b37012ff97",
+      "bytes": 8004,
+      "transformation": "none"
+    },
+    "records/autoaim-pnp-consistent-rank-v1/CONTRACT.md": {
+      "original_path": "autoaim-pnp-consistent-rank-v1/CONTRACT.md",
+      "original_sha256": "ab37bf68e028dfbb8543defe40f761da6f6fc1779fa4af0d523960a0141edf54",
+      "published_sha256": "ab37bf68e028dfbb8543defe40f761da6f6fc1779fa4af0d523960a0141edf54",
+      "bytes": 5730,
+      "transformation": "none"
+    },
+    "records/autoaim-pnp-consistent-rank-v1/CANDIDATE_RESULT.json": {
+      "original_path": "autoaim-pnp-consistent-rank-v1/CANDIDATE_RESULT.json",
+      "original_sha256": "d090ce8e4070a7e7fdcad93720d9094da57cc6d571030191de101173bd530a25",
+      "published_sha256": "d090ce8e4070a7e7fdcad93720d9094da57cc6d571030191de101173bd530a25",
+      "bytes": 4023,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-independent-review-v1/FINAL_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-integration-independent-review-v1/FINAL_REVIEW.json",
+      "original_sha256": "749d2d6776ba02b15edb91690d209cfec1efd309381f74ab21e98a13ee951d07",
+      "published_sha256": "749d2d6776ba02b15edb91690d209cfec1efd309381f74ab21e98a13ee951d07",
+      "bytes": 1838,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-independent-review-v1/PRERUN_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-integration-independent-review-v1/PRERUN_REVIEW.json",
+      "original_sha256": "ef4d038b4bb9b31ec22e28095af95a5256b3ccbbc1a597019cfb50a5d40947c6",
+      "published_sha256": "ef4d038b4bb9b31ec22e28095af95a5256b3ccbbc1a597019cfb50a5d40947c6",
+      "bytes": 1413,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-independent-review-v1/ALL_STREAMS_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-integration-independent-review-v1/ALL_STREAMS_REVIEW.json",
+      "original_sha256": "2210f4ef4b4042c602afee3b4095f0d64d6c66fa6c19cfe861faccab71a8507f",
+      "published_sha256": "2210f4ef4b4042c602afee3b4095f0d64d6c66fa6c19cfe861faccab71a8507f",
+      "bytes": 13721,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-independent-review-v1/CPU_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-integration-independent-review-v1/CPU_REVIEW.json",
+      "original_sha256": "e9333513b9be2b2c2160b7cfd69d4d4076164ba586db9350b58b4c20fcac3f27",
+      "published_sha256": "e9333513b9be2b2c2160b7cfd69d4d4076164ba586db9350b58b4c20fcac3f27",
+      "bytes": 2740,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-independent-review-v1/CENTER_FIXTURE_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-integration-independent-review-v1/CENTER_FIXTURE_REVIEW.json",
+      "original_sha256": "03b45fa0e61a79d3877fc6b6664f4ea3ed1ddc4d7cf921a5361214f9e146ec8d",
+      "published_sha256": "03b45fa0e61a79d3877fc6b6664f4ea3ed1ddc4d7cf921a5361214f9e146ec8d",
+      "bytes": 773,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-independent-review-v1/PI_FIXTURE_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-integration-independent-review-v1/PI_FIXTURE_REVIEW.json",
+      "original_sha256": "400e9a3230dba3916d03d00a880a101fc3203fc8d465912e8dd51c138ab9ac07",
+      "published_sha256": "400e9a3230dba3916d03d00a880a101fc3203fc8d465912e8dd51c138ab9ac07",
+      "bytes": 659,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-integration-independent-review-v1/SOURCE_CACHE_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-integration-independent-review-v1/SOURCE_CACHE_REVIEW.json",
+      "original_sha256": "97ed3a2e3bc6c479921858a267862f55b00f2516ab03dd086babc198676d5b29",
+      "published_sha256": "97ed3a2e3bc6c479921858a267862f55b00f2516ab03dd086babc198676d5b29",
+      "bytes": 1310,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-independent-review-v1/FINAL_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-rc-independent-review-v1/FINAL_REVIEW.json",
+      "original_sha256": "105ca5c2106fbec7a29aaef878df63bf666be53c6b4446d57bd965573c01ea52",
+      "published_sha256": "105ca5c2106fbec7a29aaef878df63bf666be53c6b4446d57bd965573c01ea52",
+      "bytes": 1828,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-independent-review-v1/GATE_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-rc-independent-review-v1/GATE_REVIEW.json",
+      "original_sha256": "8b8118b9aaaae29a77beee53ae207ce2796269de14e2590fc070a7b9f4fd705a",
+      "published_sha256": "8b8118b9aaaae29a77beee53ae207ce2796269de14e2590fc070a7b9f4fd705a",
+      "bytes": 7423,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-independent-review-v1/FAULT_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-rc-independent-review-v1/FAULT_REVIEW.json",
+      "original_sha256": "cf04941ebe7a42555ec14ac1c1af4f6aaefb3491c4c31e8b3353ca292ee12ce2",
+      "published_sha256": "cf04941ebe7a42555ec14ac1c1af4f6aaefb3491c4c31e8b3353ca292ee12ce2",
+      "bytes": 697,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-independent-review-v1/PRERUN_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-rc-independent-review-v1/PRERUN_REVIEW.json",
+      "original_sha256": "af8304afc9063364323946e237fb6fa851d71c8e0b6dad6a83c809c108af74bd",
+      "published_sha256": "af8304afc9063364323946e237fb6fa851d71c8e0b6dad6a83c809c108af74bd",
+      "bytes": 1723,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-independent-review-v1/RC_EXECUTION_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-rc-independent-review-v1/RC_EXECUTION_REVIEW.json",
+      "original_sha256": "51ffdd9594894a2efd3b7cbdccf308060bf2a04c76f2eba3a60029c3ad5e032f",
+      "published_sha256": "51ffdd9594894a2efd3b7cbdccf308060bf2a04c76f2eba3a60029c3ad5e032f",
+      "bytes": 3299,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-tracker-rc-independent-review-v1/ALL_NEW_RI_REVIEW.json": {
+      "original_path": "autoaim-p4-tracker-rc-independent-review-v1/ALL_NEW_RI_REVIEW.json",
+      "original_sha256": "3216e376bdaa64730a985beee5a9d2adfa4e65240e85698b548e5014b02c5396",
+      "published_sha256": "3216e376bdaa64730a985beee5a9d2adfa4e65240e85698b548e5014b02c5396",
+      "bytes": 14145,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-independent-review-v1/FINAL_REVIEW.json": {
+      "original_path": "autoaim-p4-same-prior-probe-independent-review-v1/FINAL_REVIEW.json",
+      "original_sha256": "468d4d2487c2763ce837d0665d4678a2ab64ab52bec598b5816b7604f9117e51",
+      "published_sha256": "468d4d2487c2763ce837d0665d4678a2ab64ab52bec598b5816b7604f9117e51",
+      "bytes": 2675,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-independent-review-v1/PRERUN_REVIEW.json": {
+      "original_path": "autoaim-p4-same-prior-probe-independent-review-v1/PRERUN_REVIEW.json",
+      "original_sha256": "02a37277288e64ca74439d538418b64ea687b19e2541b491a038cc19b758f42d",
+      "published_sha256": "02a37277288e64ca74439d538418b64ea687b19e2541b491a038cc19b758f42d",
+      "bytes": 1187,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-same-prior-probe-independent-review-v1/RESULT_REVIEW.json": {
+      "original_path": "autoaim-p4-same-prior-probe-independent-review-v1/RESULT_REVIEW.json",
+      "original_sha256": "ce3125eec28da5c20eed298201c37645cec556c41a87c7696dbd88ad734610fe",
+      "published_sha256": "ce3125eec28da5c20eed298201c37645cec556c41a87c7696dbd88ad734610fe",
+      "bytes": 1812,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-independent-review-v1/FINAL_REVIEW.json": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-independent-review-v1/FINAL_REVIEW.json",
+      "original_sha256": "a32c3928c7b8de7bea04678964658d8251d0fb2db33aaa96da08ea17633f12c2",
+      "published_sha256": "a32c3928c7b8de7bea04678964658d8251d0fb2db33aaa96da08ea17633f12c2",
+      "bytes": 3304,
+      "transformation": "none"
+    },
+    "records/autoaim-p4-integrated-failure-diagnosis-independent-review-v1/PRERUN_REVIEW.json": {
+      "original_path": "autoaim-p4-integrated-failure-diagnosis-independent-review-v1/PRERUN_REVIEW.json",
+      "original_sha256": "cc72d95212e30510e2acc9604e6a4e70a781f50b2d4649aa43210da06aa0d923",
+      "published_sha256": "cc72d95212e30510e2acc9604e6a4e70a781f50b2d4649aa43210da06aa0d923",
+      "bytes": 1087,
+      "transformation": "none"
+    }
+  },
+  "original_stage_freezes": {
+    "autoaim-p4-tracker-rc-v1": {
+      "path": "autoaim-p4-tracker-rc-v1/FINAL_SOURCE_OUTPUT_FREEZE.json",
+      "sha256": "d012697ce2e579904af15468bdba7a8d532fc165a0067aba73867764572058d2",
+      "declared_files": 327
+    },
+    "autoaim-p4-integrated-failure-diagnosis-v1": {
+      "path": "autoaim-p4-integrated-failure-diagnosis-v1/FINAL_SOURCE_OUTPUT_FREEZE.json",
+      "sha256": "2c1c80ceaca69edbd11d1313f01aa73b3523615b142bb75ea465e7ba0c4e921b",
+      "declared_files": 47
+    },
+    "autoaim-p4-same-prior-probe-v1": {
+      "path": "autoaim-p4-same-prior-probe-v1/FINAL_SOURCE_OUTPUT_FREEZE.json",
+      "sha256": "a67b9cd3c48795d5ab9b74bb3f8fcfe6a3dd7ea166b342eb5c9b785defcaa3ef",
+      "declared_files": 37
+    }
+  },
+  "complete_archive": {
+    "library_file_id": "libfile_ccd34837bc0c8191bbb4124108dab403",
+    "file_name": "P4自瞄研究_完整阶段原件.zip",
+    "bytes": 203807346,
+    "sha256": "f4281cdf09b666d8c2098e5cf97bc325fc79ecd99dc3c966839a6f162ff509b5"
+  },
+  "omitted": [
+    "raw responses/events",
+    "per-row evaluation archives",
+    "large pre-run inventories",
+    "duplicate logs/build revisions",
+    "ELF/object/model/PNG files"
+  ],
+  "external_dependencies_are_not_qualified_as_bundled": true
+}

@@ -1,0 +1,10 @@
+{
+  "status": "PASS_NEGATIVE_STUDY_ONLY",
+  "source_freeze_sha256": "38fc8d8dd305a042ab8934ad8f67ab3f2781b7fdcde746d788814944db8157b7",
+  "files": {
+    "verify.py": "9a4aa26caa3d144b49da32046e0f1123cdfdd9caf825359d9efdece24d1caa1b",
+    "AUDIT.json": "3cec2bb0346fb06c6491350f7c4a17cbd16a88caa9cda0c97427b12a62577a1b",
+    "REVIEW.md": "f9fbcd1ec46fb89c4d3a6b5b747517e3b12b99c61ed8b899a48286dccdd0669f",
+    "FREEZE_AND_PAIRED_INPUTS.json": "b8da5e04a1c853e6cbd111d41b0c4517fa276557391d75bd8ccd2cfcabe18b74"
+  }
+}

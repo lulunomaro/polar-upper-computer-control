@@ -1,0 +1,217 @@
+{
+  "independent_uid": {
+    "episode": "t3b_repeat1",
+    "case": "dynamic_stage1_06_combined_3.5m_s131071_native_qualification",
+    "status": "independent_saved_record_checks_passed",
+    "summary_json_read": false,
+    "static_scene_contacts": [],
+    "scope": "Saved record and declared nominal judge/feeder lifecycle consistency; not physical or perception qualification.",
+    "full_window": {
+      "start_s": 0.5,
+      "end_s": 3.0,
+      "launched": 11,
+      "resolved": 11,
+      "armor_contacts": 1,
+      "effective_hits": 1,
+      "hp_removed": 20.0,
+      "launched_at_dead_target": 0,
+      "launched_at_invulnerable_target": 0,
+      "impacts_after_window_end": 0,
+      "contact_reasons": {
+        "non_armor_contact": 10,
+        "valid_damage": 1
+      }
+    },
+    "first_life": {
+      "start_s": 0.5,
+      "end_s": 3.0,
+      "launched": 11,
+      "resolved": 11,
+      "armor_contacts": 1,
+      "effective_hits": 1,
+      "hp_removed": 20.0,
+      "launched_at_dead_target": 0,
+      "launched_at_invulnerable_target": 0,
+      "impacts_after_window_end": 0,
+      "contact_reasons": {
+        "non_armor_contact": 10,
+        "valid_damage": 1
+      }
+    },
+    "first_death_absolute_s": null,
+    "first_death_from_scoring_start_s": null,
+    "first_launch_s": 0.74,
+    "first_death_from_first_launch_s": null,
+    "deaths": [],
+    "respawns": [],
+    "hp_changes": [
+      {
+        "time_s": 1.4,
+        "old_hp": 300,
+        "new_hp": 280,
+        "delta_hp": -20
+      }
+    ],
+    "hp_effects": [
+      {
+        "time_s": 1.3961443066782444,
+        "kind": "projectile_damage",
+        "uid": "0:5",
+        "delta_hp": -20
+      }
+    ],
+    "effective_projectiles": [
+      {
+        "uid": "0:5",
+        "launch_s": 1.27,
+        "impact_s": 1.3961443066782444,
+        "hp_removed": 20
+      }
+    ],
+    "final_target": {
+      "time_s": 2.445591844,
+      "hp": 280,
+      "alive": true,
+      "invulnerable_until": 0.0
+    },
+    "environment_rows_verified": 601,
+    "unresolved_UIDs": [],
+    "last_resolution_s": 2.4455918440382316,
+    "heat_and_feeder": {
+      "physics_step_attempts": 660,
+      "successful_launches": 11,
+      "feeder_not_ready": 649,
+      "feeder_ready_referee_rejected": 0,
+      "rejection_reason_independently_reconstructed": null,
+      "max_postshot_heat": 64.0,
+      "heat_limit": 260,
+      "cooling_heat_units_per_second": 30,
+      "lock_intervals": [],
+      "final_actor_heat": 0.0,
+      "final_ammo": 739,
+      "last_transport_pending": 0
+    },
+    "file_sha256": {
+      "case.json": "a1d2df54c7d1e0e68119490f74b0d1c475d4fc36a9e499d89ff9fd7a706caea9",
+      "scene.xml": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+      "launches.json.gz": "ff9582db0b05f3ac7b48aa446fbdeba921d3f8caf01d77a75b19b501963d6cde",
+      "resolutions.json.gz": "d087278c2ba373c1d8fa09b9254a44260f2a3a1d2ad2783ee3db10900ab837e0",
+      "contacts.json.gz": "0d9886adb9ea84a35b0ec541025dc87303dda0e851c7d544e59ddca649c5546a",
+      "referee_events.json.gz": "6f71f580c84c55f04ae9f124895b4d5921b6a6b2846b3a5c4a4824a40e3c50fb",
+      "environment.jsonl.gz": "1288a59d847b1d0bd8051c84a281b0eaf0e173ac79d4a6f179031f5ab0274a72",
+      "actor.jsonl.gz": "941a3b7e93c69b0395e3f6199ee5c914ba299e3af9cd96e5203e64553eb7b46c",
+      "fire_attempts.json.gz": "870ae0a56903a8c3ee419129a7014c5e2b931dfffa9666066158dd224a244c9c",
+      "fire_transport.json.gz": "e3b387a626e202601e607f4233f5feabaaa4bf1d3d4020009fb9dc95044744e0"
+    }
+  },
+  "record_integrity": {
+    "decoded_and_hashed_input_frames": 217,
+    "validated_control_ticks": 601,
+    "recomputed_counts": {
+      "delivered_frames": 217,
+      "scoring_delivered_frames": 90,
+      "detector_calls": 216,
+      "scoring_detector_calls": 90,
+      "scoring_ticks": 250,
+      "tracking_ticks": 244,
+      "source_fire_ticks": 33,
+      "applied_fire_ticks": 33,
+      "fire_without_tracking": 0,
+      "fire_with_stale_target": 0
+    },
+    "maximum_dynamic_residual": {
+      "center_m": 4.440892098500626e-16,
+      "rotation": 5.551115123125783e-16,
+      "velocity_m_s": 2.6645352591003757e-15,
+      "angular_velocity_rad_s": 0,
+      "visual_collider_center_m": 0
+    },
+    "scene_sha256": "a6a038d48c7e01be9a605e792ec110d15236fc3be30a279b535cb6b931169177",
+    "provenance_sha256": "64961c27c3e739480ac51c2738f707020e501a8a379bceebdac154211a2a4969"
+  },
+  "complete_fire_archive": {
+    "schema": "complete-nominal-fire-archive-audit-v1",
+    "status": "complete_declared_fire_archive_checks_passed",
+    "case": "dynamic_stage1_06_combined_3.5m_s131071_native_qualification",
+    "scope": "Complete saved-record coverage under the pinned declared queue and nominal feeder/heat contract; no native, renderer, or independent physics qualification.",
+    "physics_steps_replayed": 12020,
+    "control_rows_verified": 601,
+    "transport_events_verified": 601,
+    "applied_true_physics_steps": 660,
+    "attempt_rows_verified": 660,
+    "feeder_not_ready_attempts": 649,
+    "feeder_ready_referee_rejected_attempts": 0,
+    "successful_launches_verified": 11,
+    "successful_uids": [
+      "0:0",
+      "0:1",
+      "0:2",
+      "0:3",
+      "0:4",
+      "0:5",
+      "0:6",
+      "0:7",
+      "0:8",
+      "0:9",
+      "0:10"
+    ],
+    "ordinary_false_while_delayed_true_steps": 500,
+    "safety_clear_events_with_pending": 4,
+    "discarded_pending_events": 16,
+    "referee_presence_rows_verified": 12021,
+    "recomputed_control_counts": {
+      "scoring_ticks": 250,
+      "tracking_ticks": 244,
+      "source_fire_ticks": 33,
+      "applied_fire_ticks": 33,
+      "fire_without_tracking": 0
+    },
+    "final_physics_step": 12019,
+    "final_pending_count": 0,
+    "declared_queue_sha256": "4d041ff41169c95065343b2d9c2903f0cf410ceb01af53d342797186970d0ac6",
+    "supported_safety_reasons": [
+      "no_tracking",
+      "outside_scoring"
+    ],
+    "file_sha256": {
+      "case.json": "a1d2df54c7d1e0e68119490f74b0d1c475d4fc36a9e499d89ff9fd7a706caea9",
+      "summary.json": "16dea9cda798856a7d9347966e6753a259bdd5d04ffe9c12b491c27caefbde4e",
+      "provenance.json": "64961c27c3e739480ac51c2738f707020e501a8a379bceebdac154211a2a4969",
+      "actor.jsonl.gz": "941a3b7e93c69b0395e3f6199ee5c914ba299e3af9cd96e5203e64553eb7b46c",
+      "fire_transport.json.gz": "e3b387a626e202601e607f4233f5feabaaa4bf1d3d4020009fb9dc95044744e0",
+      "fire_attempts.json.gz": "870ae0a56903a8c3ee419129a7014c5e2b931dfffa9666066158dd224a244c9c",
+      "launches.json.gz": "ff9582db0b05f3ac7b48aa446fbdeba921d3f8caf01d77a75b19b501963d6cde",
+      "referee_events.json.gz": "6f71f580c84c55f04ae9f124895b4d5921b6a6b2846b3a5c4a4824a40e3c50fb"
+    },
+    "episode": "t3b_repeat1"
+  },
+  "contact_threshold_sensitivity": {
+    "case_id": "dynamic_stage1_06_combined_3.5m_s131071_native_qualification",
+    "variant": "t3b_repeat1",
+    "bounds_sha256": "6b9f320fb67d2601b2d479efa2a7d87c8ea5cc3f2bf829a55fc04be7831537f0",
+    "registered_case_speed_error_bound_m_s": 0.009257949255092943,
+    "armor_contact_count": 1,
+    "threshold_sensitive_contacts": 0,
+    "maximum_projectile_conservative_speed_m_s": 23.737571921094606,
+    "records": [
+      {
+        "uid": "0:5",
+        "geom": "blue_infantry__armor_front",
+        "contact_time_s": 1.3961443066782444,
+        "normal_speed_m_s": 19.96442837509916,
+        "normal_speed_error_bound_m_s": 0.009257949255092943,
+        "threshold_m_s": 12.0,
+        "threshold_sensitive": false,
+        "recorded_damage_applied": true,
+        "projectile_speed_actual_m_s": 22.616111674792204,
+        "projectile_speed_conservative_upper_m_s": 23.737571921094606
+      }
+    ],
+    "limits": "Discrete simulator scores are unchanged. This bound does not establish continuous contact existence for general grazing/edge contacts."
+  },
+  "outer_envelope": {
+    "rows": 601,
+    "episode_and_control_time_ns": "strict validator checked all",
+    "should_control_equals_tracking": true
+  }
+}

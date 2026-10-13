@@ -1,0 +1,19 @@
+{
+  "scope": "Geometric initialization mechanism and original counterexamples only; all7stream behavior evaluation still pending",
+  "files": {
+    "CONTRACT.md": "4bcbe97039eab21cd07aa1473240d2e7d91ca3eae1105f8239d4e320a78e9805",
+    "CANDIDATE_VS_T2.patch": "9911de4c217caabb0d1a6ca75f935bb1f37b1019ae1b038f53904a2517baa4f8",
+    "source/module/tracker/model/robot.cpp": "004f2973f3faca274fa3abc762a64b0b53b626969e6fda6f37de5229c89c3994",
+    "source/module/tracker/horizontal_initialization.hpp": "b2bd812d9bd0990d2bdbd1be1c106187133af39bd2b08b262499e4ba1c2618b2",
+    "test_horizontal.cpp": "5725c4532d7438871bb97417b1776a26b5b0a9cdb1f29cf950771e289c1122e6",
+    "helper_compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "helper_unit.log": "e7badaf5c23b119f32b6dee1bbbbc08a9da73f78ae598b0ba95d38b6c7efcf6a",
+    "focus_main.cpp": "c9ba972fb0eacbda86faaaac926fa9493282e59243eb7a0ed203f023ca867305",
+    "focus_main_rev02.cpp": "42e19deaffc31f0c0bdc95263ec3c9510103a6ae782bd496a5182baccd38aa5a",
+    "FOCUS_RESULT.json": "14c3900aef8867f97a767bb6d1590f129337fe750bb2997b2baee9002c8f4512",
+    "FOCUS_RESULT_REV02.json": "3115f7f05cf6cd28fbc94f910946f34fc9ee5e4f0d2fd63ca2548241a23dc1f6",
+    "FOCUS_REV02_PRECOMPILE_SEAL.json": "3f791c07802cd6308fbed000c29453663b21f7bf08fdbe0f57ffb7e477a6c943",
+    "FOCUS_IDENTITY_AMENDMENT.json": "75fd2531653d8e3b6ceeaadbadc258dc226dc737c17d69dfabf52d150d6d8952",
+    "MECHANISM_NOTE.md": "0387a4ac94bbefb7ab4e8c505b4983259236d3456add3105d05b1ffe8958da3a"
+  }
+}

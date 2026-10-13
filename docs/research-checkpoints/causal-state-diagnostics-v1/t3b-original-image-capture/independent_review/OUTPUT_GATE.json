@@ -1,0 +1,16 @@
+{
+  "status": "PASS_EXACT_ORIGINAL_T3B_OUTPUT_GATE",
+  "requests": 2501,
+  "native_fields": 21,
+  "responses_typed_exact": true,
+  "requests_unchanged_except_local_image_path_and_saved_time": true,
+  "input_hashes_verified": 912,
+  "original_pngs": 901,
+  "inference_calls": 900,
+  "measured_frames": 900,
+  "selected_trial_commit_matches": 605,
+  "response_sha256": "6dc13e21a7948dae32a9c047eeb1ea08cd3f502ef5976ff8f558673b8b1097da",
+  "events_sha256": "8cd9bb4066d6222bd72de679a68b886b12d9940a899f0cc4a823b442866a915d",
+  "new_inference_run_by_reviewer": false,
+  "new_physics_or_score": false
+}

@@ -1,0 +1,91 @@
+@WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp: In member function ‘std::optional<rmcs::Scalar3d> rmcs::TrajectorySolution::position_at_time(const Output&, double) const’:
+@WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp:244:35: error: ‘clamp’ is not a member of ‘std’
+  244 |             const auto ratio=std::clamp((time-step*dt)/dt,0.0,1.0);
+      |                                   ^~~~~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp:247:65: error: ‘height’ was not declared in this scope
+  247 |                 origin.y+distance*std::sin(launch.yaw),origin.z+height};
+      |                                                                 ^~~~~~
+@WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp:247:71: error: no matching function for call to ‘rmcs::Scalar3d::Scalar3d(<brace-enclosed initializer list>)’
+  247 |                 origin.y+distance*std::sin(launch.yaw),origin.z+height};
+      |                                                                       ^
+In file included from @WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.hpp:3,
+                 from @WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp:1:
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:180:24: note: candidate: ‘template<class auto:4>  requires  scalar3d_trait<auto:4> constexpr rmcs::Scalar3d::Scalar3d(const auto:4&)’
+  180 |     constexpr explicit Scalar3d(const scalar3d_trait auto& t) noexcept {
+      |                        ^~~~~~~~
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:180:24: note:   candidate expects 1 argument, 3 provided
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:176:24: note: candidate: ‘constexpr rmcs::Scalar3d::Scalar3d(double, double, double)’
+  176 |     constexpr explicit Scalar3d(double x, double y, double z) noexcept
+      |                        ^~~~~~~~
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:176:24: note:   conversion of argument 1 would be ill-formed:
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:175:15: note: candidate: ‘constexpr rmcs::Scalar3d::Scalar3d()’
+  175 |     constexpr Scalar3d() noexcept = default;
+      |               ^~~~~~~~
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:175:15: note:   candidate expects 0 arguments, 3 provided
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:161:8: note: candidate: ‘constexpr rmcs::Scalar3d::Scalar3d(const rmcs::Scalar3d&)’
+  161 | struct Scalar3d {
+      |        ^~~~~~~~
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:161:8: note:   candidate expects 1 argument, 3 provided
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:161:8: note: candidate: ‘constexpr rmcs::Scalar3d::Scalar3d(rmcs::Scalar3d&&)’
+@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/linear.hpp:161:8: note:   candidate expects 1 argument, 3 provided
+@WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp:248:54: error: no matching function for call to ‘std::optional<rmcs::Scalar3d>::optional(<brace-enclosed initializer list>)’
+  248 |             return finite(p)?std::optional<Point3d>{p}:std::nullopt;
+      |                                                      ^
+In file included from @WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.hpp:5:
+/usr/include/c++/14/optional:1188:9: note: candidate: ‘template<class _Fn, class _Value> constexpr std::optional<_Tp>::optional(std::_Optional_func<_Fn>, _Value&&) [with _Value = _Fn; _Tp = rmcs::Scalar3d]’
+ 1188 |         optional(_Optional_func<_Fn> __f, _Value&& __v)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:1188:9: note:   candidate expects 2 arguments, 1 provided
+/usr/include/c++/14/optional:822:9: note: candidate: ‘template<class _Up, class ... _Args, typename std::enable_if<__and_v<std::is_constructible<rmcs::Scalar3d, std::initializer_list<_Tp>&, _Args ...> >, bool>::type <anonymous> > constexpr std::optional<_Tp>::optional(std::in_place_t, std::initializer_list<_Up>, _Args&& ...) [with _Args = _Up; typename std::enable_if<__and_v<std::is_constructible<_Tp, std::initializer_list<_Up>&, _Args ...> >, bool>::type <anonymous> = {_Args ...}; _Tp = rmcs::Scalar3d]’
+  822 |         optional(in_place_t, initializer_list<_Up> __il, _Args&&... __args)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:822:9: note:   candidate expects at least 2 arguments, 1 provided
+/usr/include/c++/14/optional:813:9: note: candidate: ‘template<class ... _Args, typename std::enable_if<__and_v<std::is_constructible<rmcs::Scalar3d, _Args ...> >, bool>::type <anonymous> > constexpr std::optional<_Tp>::optional(std::in_place_t, _Args&& ...) [with _Args = {_Args ...}; typename std::enable_if<__and_v<std::is_constructible<_Tp, _Args ...> >, bool>::type <anonymous> = <anonymous>; _Tp = rmcs::Scalar3d]’
+  813 |         optional(in_place_t, _Args&&... __args)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:813:9: note:   template argument deduction/substitution failed:
+@WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp:248:54: note:   cannot convert ‘p’ (type ‘<type error>’) to type ‘std::in_place_t’
+  248 |             return finite(p)?std::optional<Point3d>{p}:std::nullopt;
+      |                                                      ^
+/usr/include/c++/14/optional:803:9: note: candidate: ‘template<class _Up, typename std::enable_if<__and_v<std::__not_<std::is_same<rmcs::Scalar3d, _Up> >, std::is_constructible<rmcs::Scalar3d, _Up>, std::__not_<std::is_convertible<_Iter, rmcs::Scalar3d> >, std::__not_<std::__or_<std::is_constructible<rmcs::Scalar3d, const std::optional<_Tp>&>, std::is_constructible<rmcs::Scalar3d, std::optional<_Tp>&>, std::is_constructible<rmcs::Scalar3d, const std::optional<_Tp>&&>, std::is_constructible<rmcs::Scalar3d, std::optional<_Tp>&&>, std::is_convertible<const std::optional<_Tp>&, rmcs::Scalar3d>, std::is_convertible<std::optional<_Tp>&, rmcs::Scalar3d>, std::is_convertible<const std::optional<_Tp>&&, rmcs::Scalar3d>, std::is_convertible<std::optional<_Tp>&&, rmcs::Scalar3d> > > >, bool>::type <anonymous> > constexpr std::optional<_Tp>::optional(std::optional<_Up>&&) [with typename std::enable_if<__and_v<std::__not_<std::is_same<_Tp, _Up> >, std::is_constructible<_Tp, _Up>, std::__not_<std::is_convertible<_Iter, _Iterator> >, std::__not_<std::__or_<std::is_constructible<_Tp, const std::optional<_Up>&>, std::is_constructible<_Tp, std::optional<_Up>&>, std::is_constructible<_Tp, const std::optional<_Up>&&>, std::is_constructible<_Tp, std::optional<_Up>&&>, std::is_convertible<const std::optional<_Up>&, _Tp>, std::is_convertible<std::optional<_Up>&, _Tp>, std::is_convertible<const std::optional<_Up>&&, _Tp>, std::is_convertible<std::optional<_Up>&&, _Tp> > > >, bool>::type <anonymous> = _Up; _Tp = rmcs::Scalar3d]’
+  803 |         optional(optional<_Up>&& __t)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:803:9: note:   template argument deduction/substitution failed:
+/usr/include/c++/14/optional:790:9: note: candidate: ‘template<class _Up, typename std::enable_if<__and_v<std::__not_<std::is_same<rmcs::Scalar3d, _Up> >, std::is_constructible<rmcs::Scalar3d, _Up>, std::is_convertible<_Iter, rmcs::Scalar3d>, std::__not_<std::__or_<std::is_constructible<rmcs::Scalar3d, const std::optional<_Tp>&>, std::is_constructible<rmcs::Scalar3d, std::optional<_Tp>&>, std::is_constructible<rmcs::Scalar3d, const std::optional<_Tp>&&>, std::is_constructible<rmcs::Scalar3d, std::optional<_Tp>&&>, std::is_convertible<const std::optional<_Tp>&, rmcs::Scalar3d>, std::is_convertible<std::optional<_Tp>&, rmcs::Scalar3d>, std::is_convertible<const std::optional<_Tp>&&, rmcs::Scalar3d>, std::is_convertible<std::optional<_Tp>&&, rmcs::Scalar3d> > > >, bool>::type <anonymous> > constexpr std::optional<_Tp>::optional(std::optional<_Up>&&) [with typename std::enable_if<__and_v<std::__not_<std::is_same<_Tp, _Up> >, std::is_constructible<_Tp, _Up>, std::is_convertible<_Iter, _Iterator>, std::__not_<std::__or_<std::is_constructible<_Tp, const std::optional<_Up>&>, std::is_constructible<_Tp, std::optional<_Up>&>, std::is_constructible<_Tp, const std::optional<_Up>&&>, std::is_constructible<_Tp, std::optional<_Up>&&>, std::is_convertible<const std::optional<_Up>&, _Tp>, std::is_convertible<std::optional<_Up>&, _Tp>, std::is_convertible<const std::optional<_Up>&&, _Tp>, std::is_convertible<std::optional<_Up>&&, _Tp> > > >, bool>::type <anonymous> = _Up; _Tp = rmcs::Scalar3d]’
+  790 |         optional(optional<_Up>&& __t)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:790:9: note:   template argument deduction/substitution failed:
+/usr/include/c++/14/optional:777:9: note: candidate: ‘template<class _Up, typename std::enable_if<__and_v<std::__not_<std::is_same<rmcs::Scalar3d, _Up> >, std::is_constructible<rmcs::Scalar3d, const _Up&>, std::__not_<std::is_convertible<const _Up&, rmcs::Scalar3d> >, std::__not_<std::__or_<std::is_constructible<rmcs::Scalar3d, const std::optional<_Tp>&>, std::is_constructible<rmcs::Scalar3d, std::optional<_Tp>&>, std::is_constructible<rmcs::Scalar3d, const std::optional<_Tp>&&>, std::is_constructible<rmcs::Scalar3d, std::optional<_Tp>&&>, std::is_convertible<const std::optional<_Tp>&, rmcs::Scalar3d>, std::is_convertible<std::optional<_Tp>&, rmcs::Scalar3d>, std::is_convertible<const std::optional<_Tp>&&, rmcs::Scalar3d>, std::is_convertible<std::optional<_Tp>&&, rmcs::Scalar3d> > > >, bool>::type <anonymous> > constexpr std::optional<_Tp>::optional(const std::optional<_Up>&) [with typename std::enable_if<__and_v<std::__not_<std::is_same<_Tp, _Up> >, std::is_constructible<_Tp, const _Up&>, std::__not_<std::is_convertible<const _Up&, _Tp> >, std::__not_<std::__or_<std::is_constructible<_Tp, const std::optional<_Up>&>, std::is_constructible<_Tp, std::optional<_Up>&>, std::is_constructible<_Tp, const std::optional<_Up>&&>, std::is_constructible<_Tp, std::optional<_Up>&&>, std::is_convertible<const std::optional<_Up>&, _Tp>, std::is_convertible<std::optional<_Up>&, _Tp>, std::is_convertible<const std::optional<_Up>&&, _Tp>, std::is_convertible<std::optional<_Up>&&, _Tp> > > >, bool>::type <anonymous> = _Up; _Tp = rmcs::Scalar3d]’
+  777 |         optional(const optional<_Up>& __t)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:777:9: note:   template argument deduction/substitution failed:
+/usr/include/c++/14/optional:764:9: note: candidate: ‘template<class _Up, typename std::enable_if<__and_v<std::__not_<std::is_same<rmcs::Scalar3d, _Up> >, std::is_constructible<rmcs::Scalar3d, const _Up&>, std::is_convertible<const _Up&, rmcs::Scalar3d>, std::__not_<std::__or_<std::is_constructible<rmcs::Scalar3d, const std::optional<_Tp>&>, std::is_constructible<rmcs::Scalar3d, std::optional<_Tp>&>, std::is_constructible<rmcs::Scalar3d, const std::optional<_Tp>&&>, std::is_constructible<rmcs::Scalar3d, std::optional<_Tp>&&>, std::is_convertible<const std::optional<_Tp>&, rmcs::Scalar3d>, std::is_convertible<std::optional<_Tp>&, rmcs::Scalar3d>, std::is_convertible<const std::optional<_Tp>&&, rmcs::Scalar3d>, std::is_convertible<std::optional<_Tp>&&, rmcs::Scalar3d> > > >, bool>::type <anonymous> > constexpr std::optional<_Tp>::optional(const std::optional<_Up>&) [with typename std::enable_if<__and_v<std::__not_<std::is_same<_Tp, _Up> >, std::is_constructible<_Tp, const _Up&>, std::is_convertible<const _Up&, _Tp>, std::__not_<std::__or_<std::is_constructible<_Tp, const std::optional<_Up>&>, std::is_constructible<_Tp, std::optional<_Up>&>, std::is_constructible<_Tp, const std::optional<_Up>&&>, std::is_constructible<_Tp, std::optional<_Up>&&>, std::is_convertible<const std::optional<_Up>&, _Tp>, std::is_convertible<std::optional<_Up>&, _Tp>, std::is_convertible<const std::optional<_Up>&&, _Tp>, std::is_convertible<std::optional<_Up>&&, _Tp> > > >, bool>::type <anonymous> = _Up; _Tp = rmcs::Scalar3d]’
+  764 |         optional(const optional<_Up>& __t)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:764:9: note:   template argument deduction/substitution failed:
+/usr/include/c++/14/optional:754:9: note: candidate: ‘template<class _Up, typename std::enable_if<__and_v<std::__not_<std::is_same<std::optional<rmcs::Scalar3d>, typename std::remove_cv<typename std::remove_reference<_Tp>::type>::type> >, std::__not_<std::is_same<std::in_place_t, typename std::remove_cv<typename std::remove_reference<_Tp>::type>::type> >, std::is_constructible<rmcs::Scalar3d, _Up>, std::__not_<std::is_convertible<_Iter, rmcs::Scalar3d> > >, bool>::type <anonymous> > constexpr std::optional<_Tp>::optional(_Up&&) [with typename std::enable_if<__and_v<std::__not_<std::is_same<std::optional<_Tp>, typename std::remove_cv<typename std::remove_reference<_Iter>::type>::type> >, std::__not_<std::is_same<std::in_place_t, typename std::remove_cv<typename std::remove_reference<_Iter>::type>::type> >, std::is_constructible<_Tp, _Up>, std::__not_<std::is_convertible<_Iter, _Iterator> > >, bool>::type <anonymous> = _Up; _Tp = rmcs::Scalar3d]’
+  754 |         optional(_Up&& __t)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:754:9: note:   template argument deduction/substitution failed:
+/usr/include/c++/14/optional:745:9: note: candidate: ‘template<class _Up, typename std::enable_if<__and_v<std::__not_<std::is_same<std::optional<rmcs::Scalar3d>, typename std::remove_cv<typename std::remove_reference<_Tp>::type>::type> >, std::__not_<std::is_same<std::in_place_t, typename std::remove_cv<typename std::remove_reference<_Tp>::type>::type> >, std::is_constructible<rmcs::Scalar3d, _Up>, std::is_convertible<_Iter, rmcs::Scalar3d> >, bool>::type <anonymous> > constexpr std::optional<_Tp>::optional(_Up&&) [with typename std::enable_if<__and_v<std::__not_<std::is_same<std::optional<_Tp>, typename std::remove_cv<typename std::remove_reference<_Iter>::type>::type> >, std::__not_<std::is_same<std::in_place_t, typename std::remove_cv<typename std::remove_reference<_Iter>::type>::type> >, std::is_constructible<_Tp, _Up>, std::is_convertible<_Iter, _Iterator> >, bool>::type <anonymous> = _Up; _Tp = rmcs::Scalar3d]’
+  745 |         optional(_Up&& __t)
+      |         ^~~~~~~~
+/usr/include/c++/14/optional:745:9: note:   template argument deduction/substitution failed:
+/usr/include/c++/14/optional:737:17: note: candidate: ‘constexpr std::optional<_Tp>::optional(std::nullopt_t) [with _Tp = rmcs::Scalar3d]’
+  737 |       constexpr optional(nullopt_t) noexcept { }
+      |                 ^~~~~~~~
+/usr/include/c++/14/optional:737:17: note:   conversion of argument 1 would be ill-formed:
+/usr/include/c++/14/optional:735:17: note: candidate: ‘constexpr std::optional<_Tp>::optional() [with _Tp = rmcs::Scalar3d]’
+  735 |       constexpr optional() noexcept { }
+      |                 ^~~~~~~~
+/usr/include/c++/14/optional:735:17: note:   candidate expects 0 arguments, 1 provided
+/usr/include/c++/14/optional:703:11: note: candidate: ‘constexpr std::optional<rmcs::Scalar3d>::optional(const std::optional<rmcs::Scalar3d>&)’
+  703 |     class optional
+      |           ^~~~~~~~
+/usr/include/c++/14/optional:703:11: note:   conversion of argument 1 would be ill-formed:
+/usr/include/c++/14/optional:703:11: note: candidate: ‘constexpr std::optional<rmcs::Scalar3d>::optional(std::optional<rmcs::Scalar3d>&&)’
+/usr/include/c++/14/optional:703:11: note:   conversion of argument 1 would be ill-formed:
+@WORKSPACE@/fire-horizon-consistency-candidate/t3b/source/module/fire_control/trajectory_solution.cpp:237:29: error: unused variable ‘prev_z’ [-Werror=unused-variable]
+  237 |         const auto prev_x=x,prev_z=z;
+      |                             ^~~~~~
+cc1plus: all warnings being treated as errors

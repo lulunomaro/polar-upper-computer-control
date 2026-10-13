@@ -1,0 +1,115 @@
+{
+  "schema": "known-case-source-factorial-plan-v1",
+  "registered_utc": "2026-10-12T02:32:21.501802+00:00",
+  "purpose": "causaldevelopmentdiagnosisofexistingregression;notrankingornovelheldout",
+  "public_protocol": "portable-rmcs-distance-dr-timing-v4",
+  "reuse_endpoints": {
+    "old_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+    "combined_commit": "079a7fe29966fe467630f0c4ab8c3ed075edaad9",
+    "native_exposure_change": "onlysrc/io/capturer/capturer.cpp;notin29TUheadlessbuild"
+  },
+  "new_variants": {
+    "muzzle_only": {
+      "variant": "candidate_muzzle_only",
+      "baseline_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+      "patch_sha256": "e3028dcdc655f9de3011671d5116565d62dff6e5b1e3102e6636de9021f4bd92",
+      "production_changed_files": {
+        "src/kernel/fire_control.cpp": "503e3539b08a07835dd9d41294e9ff760a8717bdd411deac38a19a8af5b89265",
+        "src/kernel/fire_control.hpp": "155c5dec84b95ccfec87ac7fbf6de9ebb20f42d6929075382d2dfe3850df8700",
+        "src/module/fire_control/trajectory_solution.cpp": "4f659f832fc094d3ff6a69427545000eda0ad5fb2e6201ab5d0acfb1286e0b7a"
+      },
+      "source_manifest_sha256": "543b1cca659fa6f8b5d67eb7a74d7d3b53fdd43630ede065e874872c653cb396"
+    },
+    "guarded_only": {
+      "variant": "candidate_guarded_only",
+      "baseline_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+      "patch_sha256": "0d3b6b78bdacb33f3b8765e247ce3ee984aaeb50f5e2ea741b2b6182c8305dac",
+      "production_changed_files": {
+        "src/module/tracker/model/robot.cpp": "c0595484f6a89f1782be66a0b3e6acac29d56684b307355b5cca942dd5f692e3",
+        "src/module/tracker/observation_consistency.hpp": "236d9013637570614c285e54229d6b690ffd1efe6223c353b37f13ddab986834",
+        "src/utility/math/projection_jacobian.hpp": "65083a47be74f1b9fb2205bd69e2c1d66bc6fe7497b8832d1a72d8f9ca6428e5"
+      },
+      "source_manifest_sha256": "a6c7a600b1267114b0f1a0a375f6c051ea26163e620e5f5d70f53a6c600a7305"
+    }
+  },
+  "cases": [
+    {
+      "block": "nominal",
+      "distance_m": 2.5,
+      "motion": "p4pi",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "seed": 1729,
+      "initial_target_yaw_rad": -0.4484310235209681,
+      "dynamic_phase_rad": 1.791768760247356,
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "pair_id": "nominal_2.5m_p4pi_none_s1729",
+      "variant_order": [
+        "user_07pitch_rebuilt",
+        "upstream_4f434095_rebuilt"
+      ],
+      "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202"
+    },
+    {
+      "block": "nominal",
+      "distance_m": 5.0,
+      "motion": "p2pi",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "seed": 8191,
+      "initial_target_yaw_rad": 1.1319212770654685,
+      "dynamic_phase_rad": 3.37130667367376,
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "pair_id": "nominal_5m_p2pi_none_s8191",
+      "variant_order": [
+        "upstream_4f434095_rebuilt",
+        "user_07pitch_rebuilt"
+      ],
+      "case_sha256": "88aa4a9a3583ad7d7696d61dbfe0eec59b08423b487bb9cfecfa230817e7c5e8"
+    }
+  ],
+  "execution_order": [
+    {
+      "pair_id": "nominal_2.5m_p4pi_none_s1729",
+      "variant": "muzzle_only"
+    },
+    {
+      "pair_id": "nominal_2.5m_p4pi_none_s1729",
+      "variant": "guarded_only"
+    },
+    {
+      "pair_id": "nominal_5m_p2pi_none_s8191",
+      "variant": "guarded_only"
+    },
+    {
+      "pair_id": "nominal_5m_p2pi_none_s8191",
+      "variant": "muzzle_only"
+    }
+  ],
+  "planned_new_episodes": 4,
+  "changes_allowed": "sourcegroup_only;sameframecamera/exposure/model/referenceconfig/40ms/geometry/scoring",
+  "statistics": "For each knowncase give all4 endpoints, restrictedfirstkillseconds(censor20s),firstlifeUIDcohort,tracking,firecounts; compute muzzle andguard simpleeffects and interaction Y11-Y10-Y01+Y00. Ifcensored,restricted-time differences arenottrue unobserved deathtimes. No significance or generalization.",
+  "stop": "Complete4newepisodes and2case2x2contrasts, or build/identity/protocol/safety blocker. No seed expansion or threshold tuning."
+}

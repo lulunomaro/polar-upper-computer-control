@@ -1,0 +1,11 @@
+# T3 diagnosis first: read-only fire-controller horizon trace
+
+This stage does not change T2 control behavior. T2 source, tests, closed-loop results and independent signoffs stay frozen. The purpose is to determine whether selected plate/window and the ultimately solved arrival time become inconsistent, before preregistering any T3 policy change.
+
+Use only three complete archived T2 camera streams: original case03 reversing, case05 whole-target vertical motion and case06 combined, seed131071. Every original control request, PNG, camera and own pose is replayed through the same formal native wrapper and detector. No renderer, feedback, target-truth input or threshold change. Original physical truth is allowed only in later analysis.
+
+A separately compiled macro-controlled fire_control.cpp adds stderr telemetry: control/model timestamp, initial kinematics, selection prediction horizon and predicted points, selected branch/index and pre-aim offset, per-iteration ballistic prediction horizon/points/attack/time, final command/attack/center and shooting decision. Existing T2 RobotModel transaction trace may also be enabled, from the identical source, to expose actual state/P at observation updates. Diagnostics must not alter the control clock, inputs, selection calls, solver stopping rule, state mutation or outputs.
+
+Qualification requires all21 native response fields on all2501 ticks of each stream to exactly match the original T2 archive. The outer driver envelope is archive metadata, not a native field. A failed equality check blocks use of the trace for causal attribution until diagnosed; preserve failures. Compiler syntax and warnings-as-errors run before compilation; if clangd/clang-tidy are absent, record that limitation and the compiler fallback rather than claiming they passed.
+
+Only after the trace closes this gap may an independent prospective T3 candidate be specified and implemented. A selection/arrival-time defect is a hypothesis, not established by impact-time nearest-armor geometry. Do not reuse the rejected pre-aim AND gate, tighten fire thresholds for score alone, or alter physics/adjudication. Test mechanism and lawful reversal/selection transitions before any new rendered episode.

@@ -1,0 +1,14 @@
+{
+  "old_seal_unchanged": "ddfc5eb654f791cff7df677cc21be0ad3453cf3ae71e5cca86d20989abd7a78c",
+  "superseded_path_mapping": {
+    "autoaim-adjacent-visibility-recovery-v1/micro_main.cpp": {
+      "original_sha256": "a1f02975826dae785720edcc8075ffa053ecbd6d2e13ef054343b83bc8da7022",
+      "preserved_original": "micro_main_initial.cpp",
+      "current_revision": "micro_main.cpp",
+      "current_sha256": "14306ed2013a613175baf659db6bd734c785e767b4335a398d2953b52916f41b",
+      "revision_record": "MICRO_FIXTURE_REV02.json"
+    }
+  },
+  "baseline_first_failure": "prerequisites/micro_baseline/events.jsonl",
+  "source_rules_and_three_actor_objects_unchanged_after_build": true
+}

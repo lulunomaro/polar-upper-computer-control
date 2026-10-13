@@ -1,0 +1,94 @@
+{
+  "source_items": 10383,
+  "streams": [
+    {
+      "stream": "development03",
+      "controls": 2501,
+      "tracking": 2389,
+      "shoot_intents": 488,
+      "raw_stderr_sha256": "240615b5cc7c65b4625ebf43babefbd5d3e77e862451318a626ca6bb5f2fd9b5",
+      "raw_stderr_bytes": 30403615
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "controls": 2501,
+      "tracking": 2441,
+      "shoot_intents": 571,
+      "raw_stderr_sha256": "b402f4c35fba583b2b8632153d2ff1ff595cdc1c718c2edc36c3e8aea46dec26",
+      "raw_stderr_bytes": 33030052
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "controls": 2501,
+      "tracking": 2326,
+      "shoot_intents": 363,
+      "raw_stderr_sha256": "28e202c290da3d7259ebd2cf6acb265ad07f458df1d43154c216b0772768720b",
+      "raw_stderr_bytes": 29159695
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "controls": 2501,
+      "tracking": 2416,
+      "shoot_intents": 556,
+      "raw_stderr_sha256": "ba048456f7235496d3e6e38c78bf587a6648143bdb70b957a0f15188345b59d6",
+      "raw_stderr_bytes": 32112107
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "controls": 2501,
+      "tracking": 2355,
+      "shoot_intents": 736,
+      "raw_stderr_sha256": "fe40e2f222847374862f4895d4658d11e2f47758b9ed459a6c4ac8089b7d6210",
+      "raw_stderr_bytes": 28907898
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "controls": 2501,
+      "tracking": 2409,
+      "shoot_intents": 271,
+      "raw_stderr_sha256": "33807bd76eb0b9157de1850a11e2fd4a551c5956c0435a04ec04d8dc1db5c06c",
+      "raw_stderr_bytes": 31228568
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "controls": 2501,
+      "tracking": 2359,
+      "shoot_intents": 385,
+      "raw_stderr_sha256": "6544f15815fa545b14cb47adf2b69df9267e5efa9d6e8e1b339f6b0d6c5594a3",
+      "raw_stderr_bytes": 29150180
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old",
+      "controls": 2501,
+      "tracking": 2425,
+      "shoot_intents": 454,
+      "raw_stderr_sha256": "f6281df2c17e0c67d62eba7e2f7e6b3d4defbdf35842832fb9a00aa14d1ad837",
+      "raw_stderr_bytes": 32318311
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined",
+      "controls": 2501,
+      "tracking": 2367,
+      "shoot_intents": 531,
+      "raw_stderr_sha256": "961f70852cd02bb89dd6a191a7a3d5b87f5d33f4c8df896124a692a16fe17628",
+      "raw_stderr_bytes": 30373730
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__old",
+      "controls": 2501,
+      "tracking": 2447,
+      "shoot_intents": 263,
+      "raw_stderr_sha256": "ad407b20bbca2e49aecd92a51b7fab83bb1de901d24844d58f5629f095f7091a",
+      "raw_stderr_bytes": 32377594
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+      "controls": 2501,
+      "tracking": 2436,
+      "shoot_intents": 294,
+      "raw_stderr_sha256": "e76868bc3710c567a44abc9b9e3857da1ec523a0c676e9ad946ba310814db6bf",
+      "raw_stderr_bytes": 31322835
+    }
+  ],
+  "scope": "Execution integrity only, not performance."
+}

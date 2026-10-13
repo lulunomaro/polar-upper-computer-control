@@ -1,0 +1,9 @@
+{
+  "diagnostic_leaf_differences_by_event": {
+    "tracker_frame": 8976,
+    "fire_horizon": 197389
+  },
+  "non_float_diagnostic_differences": [],
+  "all_recorded_non_numeric_fields_and_discrete_choices_unchanged": true,
+  "scope": "Structured records only; raw stderr retained; not a hardware timing test"
+}

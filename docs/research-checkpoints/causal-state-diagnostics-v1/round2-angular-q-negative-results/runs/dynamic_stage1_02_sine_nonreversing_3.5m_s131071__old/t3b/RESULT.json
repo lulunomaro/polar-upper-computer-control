@@ -1,0 +1,24 @@
+{
+  "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+  "variant": "t3b",
+  "requests": 2501,
+  "native_fields": 21,
+  "zero_detector_inference": true,
+  "exit_code": 0,
+  "elapsed_s": 13.750415891001467,
+  "tracking_outputs": 2416,
+  "shoot_intent_outputs": 473,
+  "event_counts": {
+    "model_initialization": 7,
+    "tracker_frame": 900,
+    "fire_horizon": 2416,
+    "model_prediction": 653,
+    "model_correction_trial": 893,
+    "model_association_candidate": 893,
+    "model_correction_commit": 653
+  },
+  "binary_sha256": "d782e2e82f4a52c7644597aed697a72046f4284d21b9205153e21e52b869e287",
+  "responses_sha256": "0f2811164cd65d3587b5a90acc77e0c5a2ebda666748cf5a680fe74737c587ca",
+  "events_sha256": "b60ee47723c8af428ed1591a91ecf0becb5015bf873ba7a1159a4c8d88475c27",
+  "development_t3b_full21_exact_gate": false
+}

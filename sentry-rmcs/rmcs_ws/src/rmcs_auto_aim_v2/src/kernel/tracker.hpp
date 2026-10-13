@@ -57,6 +57,8 @@ public:
     };
 
     explicit Tracker(const YAML::Node&);
+    // Isolate runtime-mode files for tests or separate tracker instances.
+    Tracker(const YAML::Node&, std::string runtime_mode_file);
 
     /// @brief:
     ///  设置自瞄意图，当关闭自瞄时，选取距离相机 X 轴最近的
@@ -88,6 +90,10 @@ public:
     auto store(std::span<const RuneBullseye>) -> void;
 
     auto execute(Timestamp) -> Trackable::Unique;
+
+    // True only if the selected target was initialized/corrected by this frame.
+    // A retained outpost/rune model (including prediction-only rune) is false.
+    auto observed_selected_target() const noexcept -> bool;
 
     auto addition() const -> const Addition&;
     auto frame_stats() const noexcept -> FrameStats;

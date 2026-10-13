@@ -1,0 +1,80 @@
+{
+  "status": "COMPLETED_NUMERIC_REPAIR_COMPARISON_NOT_PERFORMANCE_QUALIFICATION",
+  "requests_per_variant": 2501,
+  "native_fields_compared": 21,
+  "new_inference_calls": 0,
+  "new_renderer_or_physics_runs": 0,
+  "variants": [
+    {
+      "name": "baseline",
+      "elapsed_s": 12.711739926991868,
+      "exit_code": 0,
+      "responses": 2501,
+      "inference_calls": 0,
+      "binary_sha256": "37ccb783b53646aa351d24780953e921cea8f7c77485fa750e81c2dc9e6a9325",
+      "responses_sha256": "23aa5095fc5ea08bf20b39dc8b4279dd7c6534113545a6a9d84f2723da8472de",
+      "stderr_sha256": "92947a3f6e2210c956c6d0cff7ba203a46c5aca3a7469662bb41437691e18980",
+      "tracking_outputs": 2389,
+      "shoot_outputs": 409,
+      "command": [
+        "/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/bin/numeric_off",
+        "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_executor.yaml"
+      ]
+    },
+    {
+      "name": "candidate",
+      "elapsed_s": 12.419403186999261,
+      "exit_code": 0,
+      "responses": 2501,
+      "inference_calls": 0,
+      "binary_sha256": "083aa416a15f434e861aa34975caf8fad5c0b3a9c0ac309859b566350e0e0a81",
+      "responses_sha256": "7eb7deff03009a517267df63a135d6d41f90be3c4d48934d45da42129fd40702",
+      "stderr_sha256": "4d7775cf108a293eb76c5e9881b0f776f5f03c3ef4d72df5ba3f4decc562811b",
+      "tracking_outputs": 2389,
+      "shoot_outputs": 409,
+      "command": [
+        "/workspace/scratch/8fc313400f06/autoaim-covariance-symmetry-fix-v1/bin/candidate_numeric",
+        "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_executor.yaml"
+      ]
+    }
+  ],
+  "baseline_vs_original_t3b_image": {
+    "declared_protocol_differences_counts": {
+      "runner_identity": 2501,
+      "detector_executed": 900,
+      "inference_calls": 2498
+    },
+    "unexpected_different_response_count": 0,
+    "remaining_18_fields_bitwise_typed_exact": true
+  },
+  "baseline_vs_candidate": {
+    "responses_with_any_difference": 2254,
+    "native_field_leaf_difference_counts": {
+      "direction": 6762,
+      "robot_center": 6762
+    },
+    "maximum_absolute_numeric_difference_by_field": {
+      "direction": 1.7431302395953807e-07,
+      "robot_center": 1.0695725753961938e-06
+    },
+    "should_shoot_transitions": {
+      "0->0": 2092,
+      "1->1": 409
+    },
+    "raw_stdout_identical": false
+  },
+  "structured_stderr_comparison": {
+    "baseline_events": 3289,
+    "candidate_events": 3289,
+    "differing_event_pairs": 2815,
+    "unpaired_baseline_events": 0,
+    "unpaired_candidate_events": 0
+  },
+  "input_drift": [],
+  "limits": [
+    "Numerical low-bit differences are preserved, not rounded away.",
+    "Any unchanged shoot decisions describe fixed requests, not actual physical projectile/hit results.",
+    "T2 RobotModel repair tested with unchanged T3B fire/trajectory object set on the original T3B measurement stream.",
+    "No production deployment or global zero-difference guarantee."
+  ]
+}

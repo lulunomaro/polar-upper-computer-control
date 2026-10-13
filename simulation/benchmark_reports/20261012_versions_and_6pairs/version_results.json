@@ -1,0 +1,854 @@
+{
+  "schema": "portable-benchmark-version-history-v1",
+  "historical_original_v3": {
+    "status": "not_independently_recomputable",
+    "earlier_claim": "2.5m/+4pi first life16shots/15effective, elapsed2.20285s;5m24shots/4effective",
+    "evidence_limit": "Original final runner/binary/spec/raw UID ledger unavailable. Retained video is not enough for independent score calculation. Prior superiority conclusions withdrawn; not combined with new portable scores."
+  },
+  "portable_versions": [
+    {
+      "version": "portable-v1",
+      "scope": "Float-to-nanosecond adapter defect;0degree fixture;source40ms prediction versus immediate plant launch. Not a fair final ranking.",
+      "protocol_sha256": "eb4d34b7316b349f9cfd14310f793fafd9b81c034e7f25343b930057ccaeae2d",
+      "source_manifest_sha256": "924f0fd7036b21c1eae9b0196d9c89c192cad747087ceaca2927c2e20fdcbd71",
+      "candidate_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+      "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+      "rows": [
+        {
+          "variant": "upstream_4f434095_rebuilt",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": null,
+            "censor_time_s": 20.0,
+            "event": false,
+            "restricted_time_s": 20.0,
+            "time_s": null
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 13,
+              "impacts_after_window_end": 0,
+              "launched": 76,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 76,
+              "start_s": 2.0,
+              "valid_damage_hits": 13,
+              "valid_hits_per_launched": 0.17105263157894737,
+              "valid_hp_removed": 260.0
+            },
+            "own_first_life": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 13,
+              "impacts_after_window_end": 0,
+              "launched": 76,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 76,
+              "start_s": 2.0,
+              "valid_damage_hits": 13,
+              "valid_hits_per_launched": 0.17105263157894737,
+              "valid_hp_removed": 260.0
+            }
+          },
+          "tracking_fraction": 0.994,
+          "detector_positive_fraction": 0.7416666666666667,
+          "counts": {
+            "applied_fire_ticks": 590,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 901,
+            "detector_calls": 901,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 674,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_unavailable_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 534,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 590,
+            "target_age_provided_ticks": 1988,
+            "target_age_unavailable_ticks": 12,
+            "tracking_ticks": 1988
+          },
+          "asset_hashes": {
+            "autoaim_config": "8796b1538bf2f62b77147127684330adae9c722a5b78b5d57a8300ddd500c0e5",
+            "binary": "effa0be340f2bfd7e27342aa6a5bd628c2ed004e08fdbd663e4b1abef040de08",
+            "executor_yaml": "923bc443c443ce0cae21f772d06e5db9db1e9a2eb62cc81d6902d9e58facd763",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "3e9d166c66289f6613050a1ec597a29de76f3d481fe896f01ab0a56d5f81ba93"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-v1",
+          "protocol_id_present_in_original_summary": false,
+          "summary_sha256": "d8c12066f1cc871f4a32319a226dafb8817ca563a7d297ceace3b8c1c0b6af19",
+          "provenance_sha256": "e26bf962b1c2ad2019702898c83a705c6b9ef48a6ecde370006cccdec33e2bb3",
+          "scene_sha256": "8ad4cac0465dd828875a27d83d4f69b38f9bc92edd53c0c830eb7af1ea983905",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "d5e0ae7f01380b66bea41a48f3891b5d4fd528dddf6a2f0c450b64896ca77d63",
+            "contacts.json.gz": "3f855e2078be951797665023978f4e25c112b22cfc157115c154693ebe7be388",
+            "environment.jsonl.gz": "a19e6e7d9add0cdb0575606443a514ecdb3306f7710ea0204b23892a84b2bf63",
+            "launches.json.gz": "b532b8b28ef03c8f075a938c18842315a7660a26e15294edc3c6375fdd9ea52e",
+            "referee_events.json.gz": "9f081040a47f04f6a221a4d0c8b48c19744c93b314215879a68f9d6a496818ba",
+            "resolutions.json.gz": "dfdb08a646909edd65a2740e13cfedbe5eaa560e86825bd38620df249d837827"
+          }
+        },
+        {
+          "variant": "user_07pitch_rebuilt",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": null,
+            "censor_time_s": 20.0,
+            "event": false,
+            "restricted_time_s": 20.0,
+            "time_s": null
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 2,
+              "impacts_after_window_end": 0,
+              "launched": 61,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 61,
+              "start_s": 2.0,
+              "valid_damage_hits": 2,
+              "valid_hits_per_launched": 0.03278688524590164,
+              "valid_hp_removed": 40.0
+            },
+            "own_first_life": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 2,
+              "impacts_after_window_end": 0,
+              "launched": 61,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 61,
+              "start_s": 2.0,
+              "valid_damage_hits": 2,
+              "valid_hits_per_launched": 0.03278688524590164,
+              "valid_hp_removed": 40.0
+            }
+          },
+          "tracking_fraction": 0.9855,
+          "detector_positive_fraction": 0.7799442896935933,
+          "counts": {
+            "applied_fire_ticks": 242,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 898,
+            "detector_calls": 898,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 707,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 718,
+            "scoring_detector_calls": 718,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 560,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 242,
+            "target_age_provided_ticks": 1971,
+            "target_age_unavailable_ticks": 29,
+            "tracking_ticks": 1971
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "5f8f5ad8fa8085b7ae5df17b75d0a82cc8eb9a94225399f20a9d8a54829f60e5",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "0e6809428dc10e13dd887b6f5b9c358fc04cee3132c209a08870de66e72dfdb0"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-v1",
+          "protocol_id_present_in_original_summary": false,
+          "summary_sha256": "22d24b7063a865911a874f21b2d59d176ac59201f53a4890e0e57b10384126d9",
+          "provenance_sha256": "dbaa18fb0f7849f6177c60b560e5aa2d9ed96ed5cd7d9516566cd0bba72bc8ff",
+          "scene_sha256": "8ad4cac0465dd828875a27d83d4f69b38f9bc92edd53c0c830eb7af1ea983905",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "2a5f739562fb502404f07ec48fb93a225ed8da85cbd6c7e5af3e55b9b35ca1c4",
+            "contacts.json.gz": "8a4e9cba1a5cbc95d827a008c321bed62afe98908fea12d5234af86f8fafe19f",
+            "environment.jsonl.gz": "2734a5a588a6f52c2c0f23fa35424c15b01982c4d3977ede457a2468a1f7520e",
+            "launches.json.gz": "c010697f43a3e19b0bd298cf868b29bc3e2678bdded647648a93f3eaac9531e6",
+            "referee_events.json.gz": "e00ab07d7b0b188874d729612a928474294e6d8739fdb1c86ab63e24bb7edb55",
+            "resolutions.json.gz": "c98fd2d07a028b77c1f91b538b8929df89e8fb01da6d182c152452058fd708b7"
+          }
+        }
+      ]
+    },
+    {
+      "version": "portable-clock-v2",
+      "scope": "Integer-clock fix only;0degree fixture and40ms/0ms mismatch remain. Not historical v3.",
+      "protocol_sha256": "eb4d34b7316b349f9cfd14310f793fafd9b81c034e7f25343b930057ccaeae2d",
+      "source_manifest_sha256": "94bf93da06531dff5cef59811671932e7dfab21eea634f4ec89476bb1e8844ac",
+      "candidate_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+      "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+      "rows": [
+        {
+          "variant": "upstream_4f434095_rebuilt",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": null,
+            "censor_time_s": 20.0,
+            "event": false,
+            "restricted_time_s": 20.0,
+            "time_s": null
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 13,
+              "impacts_after_window_end": 0,
+              "launched": 76,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 76,
+              "start_s": 2.0,
+              "valid_damage_hits": 13,
+              "valid_hits_per_launched": 0.17105263157894737,
+              "valid_hp_removed": 260.0
+            },
+            "own_first_life": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 13,
+              "impacts_after_window_end": 0,
+              "launched": 76,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 76,
+              "start_s": 2.0,
+              "valid_damage_hits": 13,
+              "valid_hits_per_launched": 0.17105263157894737,
+              "valid_hp_removed": 260.0
+            }
+          },
+          "tracking_fraction": 0.9905,
+          "detector_positive_fraction": 0.7444444444444445,
+          "counts": {
+            "applied_fire_ticks": 609,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 901,
+            "detector_calls": 901,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 672,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_unavailable_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 536,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 609,
+            "target_age_provided_ticks": 1981,
+            "target_age_unavailable_ticks": 19,
+            "tracking_ticks": 1981
+          },
+          "asset_hashes": {
+            "autoaim_config": "8796b1538bf2f62b77147127684330adae9c722a5b78b5d57a8300ddd500c0e5",
+            "binary": "2fe33ca84c680a506949312f51a72b2a1ca5be01150455b0ec063426a96774c7",
+            "executor_yaml": "923bc443c443ce0cae21f772d06e5db9db1e9a2eb62cc81d6902d9e58facd763",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "d107d23cc94757ac6e4c2a7648f6db08f7fa4ffb095351d5745f289481d60e00"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-v1",
+          "protocol_id_present_in_original_summary": true,
+          "summary_sha256": "12b9464ee018560531cc68581912e4fd7e0e3c0efefcb1bc652ae7fbf7c81663",
+          "provenance_sha256": "3e1229a8f4376a16095075ccb70f548c07238c308163afb432048106e65a1c9e",
+          "scene_sha256": "8ad4cac0465dd828875a27d83d4f69b38f9bc92edd53c0c830eb7af1ea983905",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "e3399fbea8e7abf893e5fc26dd2cc5728eb1a5d640ec55f356fba02a7682b4a7",
+            "contacts.json.gz": "96fff5651a1236eef6b8c512f1435433d2095c54f53fa740e6b1b50e1aac47fc",
+            "environment.jsonl.gz": "13fff1c395fdd25853c06c330965b25417ca73de56886ff921bc6b4fb6c7c3fd",
+            "launches.json.gz": "c7c3beaad89d6f399d46fbfc7262888347a968f419879cf9840ec2f37c849b0f",
+            "referee_events.json.gz": "4f1d8da0efeb78144fdb74a77a1fccea3446c93daff27cce95a429e2b1fcddd4",
+            "resolutions.json.gz": "dd958faf5b88bbebde28e569dcd5ae800c3ff1e5d1652b4238351c5c5346b4e4"
+          }
+        },
+        {
+          "variant": "user_07pitch_rebuilt",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": null,
+            "censor_time_s": 20.0,
+            "event": false,
+            "restricted_time_s": 20.0,
+            "time_s": null
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 3,
+              "impacts_after_window_end": 1,
+              "launched": 61,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 61,
+              "start_s": 2.0,
+              "valid_damage_hits": 3,
+              "valid_hits_per_launched": 0.04918032786885246,
+              "valid_hp_removed": 60.0
+            },
+            "own_first_life": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 3,
+              "impacts_after_window_end": 1,
+              "launched": 61,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 61,
+              "start_s": 2.0,
+              "valid_damage_hits": 3,
+              "valid_hits_per_launched": 0.04918032786885246,
+              "valid_hp_removed": 60.0
+            }
+          },
+          "tracking_fraction": 0.98,
+          "detector_positive_fraction": 0.7958333333333333,
+          "counts": {
+            "applied_fire_ticks": 237,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 715,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 573,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 237,
+            "target_age_provided_ticks": 1960,
+            "target_age_unavailable_ticks": 40,
+            "tracking_ticks": 1960
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "1871d56f0a9ce822bd24ddd14a2e100b586baf07786c851edd923877ea2cfe05"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-v1",
+          "protocol_id_present_in_original_summary": true,
+          "summary_sha256": "2497c0ef918fb0ec89acc44a25887628399a52f6e01c73e60a0cabab5b53af4e",
+          "provenance_sha256": "7554296bc6ea3d7b1cbe49543d1a9929b8e64ecfe458ac6f7910347c0d754a31",
+          "scene_sha256": "8ad4cac0465dd828875a27d83d4f69b38f9bc92edd53c0c830eb7af1ea983905",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "bbd9f607af25bb0988f2889d568d9cab02dc7d484c1697ccbb41e8e1ecbeccd1",
+            "contacts.json.gz": "e60225aa7f9bbc6494c0b91b52a2597331a07dbb6aa6a45f5427b47f0ea9fb88",
+            "environment.jsonl.gz": "e7964bb91f43d92fd39ccabfc486bfa027744d907a0a9c2147530097e9fac34d",
+            "launches.json.gz": "a10a82fdf06a6914db607c1b0958fe1029263c3d6106297e48873c6393bc3a1f",
+            "referee_events.json.gz": "13749ee3a251e7a18763718601e486748c2b1380633dc001be75d45b0bb3e134",
+            "resolutions.json.gz": "6228aab7ed7d816528356818fa55d79db688ba98f6a7c0862fcc6de698790b50"
+          }
+        }
+      ]
+    },
+    {
+      "version": "portable-geometry-v3",
+      "scope": "15degree inward/56mm optical reference;40ms/0ms mismatch remains; synthetic detector corner domain unqualified.",
+      "protocol_sha256": "2144f64b109157e60c42d1f675110b8eebf8b35c2ee35cc87bfc5706f8706101",
+      "source_manifest_sha256": "94bf93da06531dff5cef59811671932e7dfab21eea634f4ec89476bb1e8844ac",
+      "candidate_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+      "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+      "rows": [
+        {
+          "variant": "upstream_4f434095_rebuilt",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": null,
+            "censor_time_s": 20.0,
+            "event": false,
+            "restricted_time_s": 20.0,
+            "time_s": null
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 3,
+              "impacts_after_window_end": 0,
+              "launched": 85,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 85,
+              "start_s": 2.0,
+              "valid_damage_hits": 3,
+              "valid_hits_per_launched": 0.03529411764705882,
+              "valid_hp_removed": 60.0
+            },
+            "own_first_life": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 3,
+              "impacts_after_window_end": 0,
+              "launched": 85,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 85,
+              "start_s": 2.0,
+              "valid_damage_hits": 3,
+              "valid_hits_per_launched": 0.03529411764705882,
+              "valid_hp_removed": 60.0
+            }
+          },
+          "tracking_fraction": 0.964,
+          "detector_positive_fraction": 0.6944444444444444,
+          "counts": {
+            "applied_fire_ticks": 531,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 901,
+            "detector_calls": 901,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 626,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_unavailable_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 500,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 531,
+            "target_age_provided_ticks": 1928,
+            "target_age_unavailable_ticks": 72,
+            "tracking_ticks": 1928
+          },
+          "asset_hashes": {
+            "autoaim_config": "8796b1538bf2f62b77147127684330adae9c722a5b78b5d57a8300ddd500c0e5",
+            "binary": "2fe33ca84c680a506949312f51a72b2a1ca5be01150455b0ec063426a96774c7",
+            "executor_yaml": "923bc443c443ce0cae21f772d06e5db9db1e9a2eb62cc81d6902d9e58facd763",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "6520a1c7af6c4dd25f134381918e60feef10d5d29e7c1909be8291bb6a3fa03d"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-geometry-v3",
+          "protocol_id_present_in_original_summary": true,
+          "summary_sha256": "49a0a1cd2893fec04a3a2543ed0aa05b5015a566f2868f639563e7a7b72a6d93",
+          "provenance_sha256": "518f282b7e137012a3431b7b1a236d726bb54583c7ea2b1db7696cc31ff52471",
+          "scene_sha256": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "579f6a1430580c8d157d329af42e4d04c193c7dd6ea6cbd996d3af7a3a89418b",
+            "contacts.json.gz": "230ce7930cf81683e42c89a3fad1d8653e863111a7758a19c5fdfb0d2e58a418",
+            "environment.jsonl.gz": "5567739481ae97ddf1962bbd3735d51c60940b918892a2973d1008a5eea9fa3c",
+            "launches.json.gz": "90fea91b8271ce6f887f501a5f174f7c43f343fc4ec6d3ad95d0d025c7af2322",
+            "referee_events.json.gz": "06cb46905e2dd9f6d2bcefd34e6cf7b7fd5494bae3574915f3241cb3bb4285c4",
+            "resolutions.json.gz": "c885187ab2ee897655ab58a142206d5c9fc9e718fb810b89e74ae224543a30d7"
+          }
+        },
+        {
+          "variant": "user_07pitch_rebuilt",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": null,
+            "censor_time_s": 20.0,
+            "event": false,
+            "restricted_time_s": 20.0,
+            "time_s": null
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 0,
+              "impacts_after_window_end": 0,
+              "launched": 66,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 66,
+              "start_s": 2.0,
+              "valid_damage_hits": 0,
+              "valid_hits_per_launched": 0.0,
+              "valid_hp_removed": 0.0
+            },
+            "own_first_life": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 0,
+              "impacts_after_window_end": 0,
+              "launched": 66,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 66,
+              "start_s": 2.0,
+              "valid_damage_hits": 0,
+              "valid_hits_per_launched": 0.0,
+              "valid_hp_removed": 0.0
+            }
+          },
+          "tracking_fraction": 0.982,
+          "detector_positive_fraction": 0.7569444444444444,
+          "counts": {
+            "applied_fire_ticks": 205,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 685,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 545,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 205,
+            "target_age_provided_ticks": 1964,
+            "target_age_unavailable_ticks": 36,
+            "tracking_ticks": 1964
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "3a1b79644f28489166100387c5342f75cd9444a879c29c8d89405dba2517c8f5"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-geometry-v3",
+          "protocol_id_present_in_original_summary": true,
+          "summary_sha256": "4b4a7c545b47489c8f05e47307bee10dc248cd57b62a1c18f8e5ea932a3daebd",
+          "provenance_sha256": "80207c6bec47a8424be9bab09229072a5622144778f6a4163b7bba541028bbd5",
+          "scene_sha256": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "004fae78e06c73566467dc3f54d299a70e13f965206774aa65ab81b60773080e",
+            "contacts.json.gz": "30b7f542b62fd743a58d706f5f32999e24b2605fb9994dc45b61f141b7f10456",
+            "environment.jsonl.gz": "5224ce1e0b5779596f9cba98388870ced9a257e575d477e26970f139c44965d1",
+            "launches.json.gz": "94499124be1e5ae7cdc0ed4067893b94214d708f76ae1760cef6ca8ebf314274",
+            "referee_events.json.gz": "b4eb673ed713d97cc342ed6112bd91282e681d0d551c7c57976f230eaccdc6be",
+            "resolutions.json.gz": "e6fa110c8c995ec4f0d8e2d0e9e6f29e5d239aff2449c8d9d31908777e653d6b"
+          }
+        }
+      ]
+    },
+    {
+      "version": "portable-timing-v4",
+      "scope": "Common40ms fire-level transport and lifecycle auditing;same15degree synthetic geometry; reference-parameter diagnostic, perception unqualified.",
+      "protocol_sha256": "210dac8f92242cc16a3dff13becfc4ae833ec4ac161561219eabab2d9fed410c",
+      "source_manifest_sha256": "94bf93da06531dff5cef59811671932e7dfab21eea634f4ec89476bb1e8844ac",
+      "candidate_commit": "40f7af130d076bcabab98613bd66745f81c7f643",
+      "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+      "rows": [
+        {
+          "variant": "upstream_4f434095_rebuilt",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": null,
+            "censor_time_s": 20.0,
+            "event": false,
+            "restricted_time_s": 20.0,
+            "time_s": null
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 1,
+              "impacts_after_window_end": 0,
+              "launched": 82,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 82,
+              "start_s": 2.0,
+              "valid_damage_hits": 1,
+              "valid_hits_per_launched": 0.012195121951219513,
+              "valid_hp_removed": 20.0
+            },
+            "own_first_life": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 1,
+              "impacts_after_window_end": 0,
+              "launched": 82,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 82,
+              "start_s": 2.0,
+              "valid_damage_hits": 1,
+              "valid_hits_per_launched": 0.012195121951219513,
+              "valid_hp_removed": 20.0
+            }
+          },
+          "tracking_fraction": 0.963,
+          "detector_positive_fraction": 0.7361111111111112,
+          "counts": {
+            "applied_fire_ticks": 520,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 901,
+            "detector_calls": 901,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 661,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_unavailable_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 530,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 528,
+            "target_age_provided_ticks": 1926,
+            "target_age_unavailable_ticks": 74,
+            "tracking_ticks": 1926
+          },
+          "asset_hashes": {
+            "autoaim_config": "8796b1538bf2f62b77147127684330adae9c722a5b78b5d57a8300ddd500c0e5",
+            "binary": "2fe33ca84c680a506949312f51a72b2a1ca5be01150455b0ec063426a96774c7",
+            "executor_yaml": "923bc443c443ce0cae21f772d06e5db9db1e9a2eb62cc81d6902d9e58facd763",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "1edfda15869838fd930d31ea608f370f42c6abbaa02f6c4239ab781ccf328dde"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-timing-v4",
+          "protocol_id_present_in_original_summary": true,
+          "summary_sha256": "244f980eac313e17c33d4f658bfeff1abbbb041b14dce4551c8fec63e36bdf48",
+          "provenance_sha256": "0f8c34fe0bad61afa7c2eb20825dc767bb958b30c7f994bfc7c48e2830485188",
+          "scene_sha256": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "c516fed96082064e09d77095f6fe8a43a28e8e1b1e7f2024de69f83f658a52f0",
+            "contacts.json.gz": "3f75178328017e52c2a68a5b53aa77f4d1cca8fd44cdd225a010a389bed5323a",
+            "environment.jsonl.gz": "33aff510df0f21fc0386cce28a05026433cd64e344971172fb3c1872da223ab3",
+            "fire_attempts.json.gz": "2e6dcb6cada6620b89629dd9e053fc991220dab5750a1edcd7533c65f9c43199",
+            "fire_transport.json.gz": "6bc7c21bb279b4b2ab536f47649d35439002f92eaf7e009c1d5dbcab8b4932d2",
+            "launches.json.gz": "f6eb132668cb9d2f4487f6a3057e4b27fe5af67190a27b62f1f577ae000abcc9",
+            "referee_events.json.gz": "1ef0f450db8511938a533f6ecf6e8021619448387a683cd6e9442982d496b9b3",
+            "resolutions.json.gz": "68ebd74ec6f653d4fb57f18032680b002b387b53bdc08e51522cc521929ce41d"
+          }
+        },
+        {
+          "variant": "user_07pitch_rebuilt",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "3cc6b5d026d4c6d3643876f42dd97a1ca614236ab6e019dc56abbe788b860202",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": 7.080282522,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 5.080282522,
+            "time_s": 5.080282522
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 51,
+              "impacts_after_window_end": 0,
+              "launched": 70,
+              "launches_while_target_dead": 18,
+              "launches_while_target_invulnerable": 23,
+              "resolved": 70,
+              "start_s": 2.0,
+              "valid_damage_hits": 15,
+              "valid_hits_per_launched": 0.21428571428571427,
+              "valid_hp_removed": 300.0
+            },
+            "own_first_life": {
+              "end_s": 7.080282522,
+              "geometric_armor_contacts": 20,
+              "impacts_after_window_end": 0,
+              "launched": 29,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 29,
+              "start_s": 2.0,
+              "valid_damage_hits": 15,
+              "valid_hits_per_launched": 0.5172413793103449,
+              "valid_hp_removed": 300.0
+            }
+          },
+          "tracking_fraction": 0.9885,
+          "detector_positive_fraction": 0.8472222222222222,
+          "counts": {
+            "applied_fire_ticks": 556,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 745,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 610,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 556,
+            "target_age_provided_ticks": 1977,
+            "target_age_unavailable_ticks": 23,
+            "tracking_ticks": 1977
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-timing-v4",
+          "protocol_id_present_in_original_summary": true,
+          "summary_sha256": "0262d797a0b8a1c5bf63fbd6195f2142688643b5e1e6ecb388150570c553bd67",
+          "provenance_sha256": "92ae9058656bda3e2a274acc92fdcec9806a6504f891996ec0fbb768da92d789",
+          "scene_sha256": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "5358c961a910b2a1b287538ac510a4c028c0a327ee0f7b7e12f3fa6251795a84",
+            "contacts.json.gz": "6611f96f81ed8e052c91be52c0f1330280a753c6e7143fb97234b96cb426c52a",
+            "environment.jsonl.gz": "937b55967fcd02148dd57c3cf208314dcd1a07920f731aafb5dc7e521989090c",
+            "fire_attempts.json.gz": "425a1ba50beb0c66ece041d80e3b76dc45d2022a750e1c955dfacd42d70bd75c",
+            "fire_transport.json.gz": "336178e4e539c71e97448f63d1df761c216cc1c3a5d26990608965b7a2fbff78",
+            "launches.json.gz": "0b40807dc5489c00570b79277c784b4d990502a360f51166f5b9c8c2c8075468",
+            "referee_events.json.gz": "f1cfb7a5c6a720b6d206cb143897e5043624a44666f95c0fca46f7f84d1c8306",
+            "resolutions.json.gz": "6185eec6ba188dc2ea6767c0045ce2f3d7ee05d29473b49d488e4e86e9efe8e9"
+          }
+        }
+      ]
+    },
+    {
+      "version": "portable-timing-v4-latest079a",
+      "scope": "Same public timing/geometry; combined source fixes; known-case development diagnostic, not unseen heldout.",
+      "protocol_sha256": "73f7d8b88953c9103c614522a2f0ac106933417e7d350451450651d0bb340e57",
+      "source_manifest_sha256": "c88504e72e7cca7d47cb23cd3c6ee4a2719b8d6e8904ad3212450002a70abb23",
+      "candidate_commit": "079a7fe29966fe467630f0c4ab8c3ed075edaad9",
+      "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+      "rows": [
+        {
+          "variant": "candidate_latest_079a7fe",
+          "pair_id": "nominal_2.5m_p4pi_none_s1729",
+          "case_sha256": "7a7b0cf9e833b0f3604d887d662f972054ce1b0fa669c1779684741b946c2f15",
+          "status": "completed",
+          "first_kill": {
+            "absolute_first_death_s": 9.20261236,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 7.20261236,
+            "time_s": 7.20261236
+          },
+          "windows": {
+            "full_registered": {
+              "end_s": 22.0,
+              "geometric_armor_contacts": 38,
+              "impacts_after_window_end": 0,
+              "launched": 62,
+              "launches_while_target_dead": 17,
+              "launches_while_target_invulnerable": 10,
+              "resolved": 62,
+              "start_s": 2.0,
+              "valid_damage_hits": 15,
+              "valid_hits_per_launched": 0.24193548387096775,
+              "valid_hp_removed": 300.0
+            },
+            "own_first_life": {
+              "end_s": 9.20261236,
+              "geometric_armor_contacts": 20,
+              "impacts_after_window_end": 1,
+              "launched": 35,
+              "launches_while_target_dead": 0,
+              "launches_while_target_invulnerable": 0,
+              "resolved": 35,
+              "start_s": 2.0,
+              "valid_damage_hits": 15,
+              "valid_hits_per_launched": 0.42857142857142855,
+              "valid_hp_removed": 300.0
+            }
+          },
+          "tracking_fraction": 0.9785,
+          "detector_positive_fraction": 0.8444444444444444,
+          "counts": {
+            "applied_fire_ticks": 579,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 758,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 608,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 579,
+            "target_age_provided_ticks": 1957,
+            "target_age_unavailable_ticks": 43,
+            "tracking_ticks": 1957
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+          },
+          "protocol_id": "portable-rmcs-distance-dr-timing-v4-code-diagnostic-v1",
+          "protocol_id_present_in_original_summary": true,
+          "summary_sha256": "8bc424edd434dd6d25f345b65e5a4175dc35d581842a2d553463453622a925f0",
+          "provenance_sha256": "c35ae6a9308952a295d3d18f176e6aecca6be5787552b4b0272609a82b957c36",
+          "scene_sha256": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16",
+          "small_event_sha256": {
+            "actor.jsonl.gz": "9228e9265a3d450c31497b7fe122b47ee040f69669ec6939ebf0621f79b31e10",
+            "contacts.json.gz": "4e34a706292c8d6bc1e771dd04e35cee3b07c6ce2b3a498e1591fbd3f6e0fcb2",
+            "environment.jsonl.gz": "14b927510615d7a2818daa4d45ea4967ce781dadcfc147667d70bae4a633c65a",
+            "fire_attempts.json.gz": "3240f483f9a79b4b98185c5f8ba4d52eaabf692a6f7592edfb207e478cfde88d",
+            "fire_transport.json.gz": "48473a6735613ca40882cfaec366f20e5cc1d7dffe7c1835e0f8953f6f7d853d",
+            "launches.json.gz": "0c6a629bb2ab8d24bd458a36e34adf54359f3bd1a50b424a221b4a561572638f",
+            "referee_events.json.gz": "baacd70cb3898a97cecabdfcf14238639c817c273cc968cf8785ce64f1ea0b17",
+            "resolutions.json.gz": "cc791101b3dfe78caf0d1b86eae8f0734c5586035678f3ef06e65ebeb6a7e794"
+          }
+        }
+      ]
+    }
+  ]
+}

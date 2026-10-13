@@ -1,0 +1,285 @@
+{
+  "scope": "One-frame analytical fixture/camera projection audit, no inference/render, no changes to existing phase-qualification gate",
+  "control_ns": 2340000000,
+  "exposure_ns": 2337500000,
+  "own_origin_world_m": [
+    4.448958206408572e-08,
+    -1.8000004204676796,
+    0.65
+  ],
+  "true_state_in_native_coordinate_frame": [
+    3.4999999555104178,
+    4.2046767956271935e-07,
+    -0.30000000000000004,
+    0,
+    0,
+    -0.0,
+    2.7339181562139645,
+    -1.869737473081777,
+    0.31,
+    0.26,
+    0
+  ],
+  "true_physical_plate_projections": [
+    {
+      "model_board": 0,
+      "prior_facing_angle_deg": 26.228198162842897,
+      "prior_visibility": "full",
+      "lightbars_upper_lower_px": [
+        [
+          754.0050659179688,
+          636.320068359375,
+          750.2503051757812,
+          667.8821411132812
+        ],
+        [
+          824.3265991210938,
+          640.2025146484375,
+          820.7061767578125,
+          672.4485473632812
+        ]
+      ],
+      "blue_eight_coordinate_squared_error_px2": 166837.65609078482
+    },
+    {
+      "model_board": 1,
+      "prior_facing_angle_deg": 70.41176402817591,
+      "prior_visibility": "partial",
+      "lightbars_upper_lower_px": [
+        [
+          972.6104125976562,
+          632.9156494140625,
+          979.9916381835938,
+          663.4329833984375
+        ],
+        [
+          996.7384643554688,
+          626.2904663085938,
+          1003.864501953125,
+          655.6594848632812
+        ]
+      ],
+      "blue_eight_coordinate_squared_error_px2": 29.51130947843194
+    },
+    {
+      "model_board": 2,
+      "prior_facing_angle_deg": 150.7220965134763,
+      "prior_visibility": "not_front_visible",
+      "lightbars_upper_lower_px": [
+        [
+          946.35205078125,
+          611.888427734375,
+          948.5548095703125,
+          637.7675170898438
+        ],
+        [
+          884.5296630859375,
+          609.1056518554688,
+          886.9825439453125,
+          634.552490234375
+        ]
+      ],
+      "blue_eight_coordinate_squared_error_px2": 29889.163420416415
+    },
+    {
+      "model_board": 3,
+      "prior_facing_angle_deg": 114.26632600307252,
+      "prior_visibility": "not_front_visible",
+      "lightbars_upper_lower_px": [
+        [
+          753.5147705078125,
+          614.5061645507812,
+          746.9741821289062,
+          641.1476440429688
+        ],
+        [
+          722.2779541015625,
+          620.224609375,
+          715.601806640625,
+          647.7982788085938
+        ]
+      ],
+      "blue_eight_coordinate_squared_error_px2": 263931.63330572844
+    }
+  ],
+  "detection_comparisons": [
+    {
+      "detector_color": 0,
+      "detector_id": 4,
+      "confidence": 0.9149009585380554,
+      "best_single_frame_evaluation_match": {
+        "physical_plate_index": 0,
+        "eight_coordinate_residual_px": [
+          3.39019775390625,
+          1.774658203125,
+          2.86688232421875,
+          -4.72100830078125,
+          -1.01995849609375,
+          4.57574462890625,
+          -1.1700439453125,
+          -2.41436767578125
+        ],
+        "squared_error_px2": 74.32571453601122,
+        "coordinate_RMS_px": 3.048067308476209
+      },
+      "all_four_physical_plate_errors": [
+        {
+          "physical_plate_index": 0,
+          "eight_coordinate_residual_px": [
+            3.39019775390625,
+            1.774658203125,
+            2.86688232421875,
+            -4.72100830078125,
+            -1.01995849609375,
+            4.57574462890625,
+            -1.1700439453125,
+            -2.41436767578125
+          ],
+          "squared_error_px2": 74.32571453601122,
+          "coordinate_RMS_px": 3.048067308476209
+        },
+        {
+          "physical_plate_index": 1,
+          "eight_coordinate_residual_px": [
+            -215.21514892578125,
+            5.1790771484375,
+            -226.87445068359375,
+            -0.2718505859375,
+            -173.43182373046875,
+            18.48779296875,
+            -184.328369140625,
+            14.37469482421875
+          ],
+          "squared_error_px2": 162420.44893564284,
+          "coordinate_RMS_px": 142.48703841737802
+        },
+        {
+          "physical_plate_index": 2,
+          "eight_coordinate_residual_px": [
+            -188.956787109375,
+            26.206298828125,
+            -195.4376220703125,
+            25.39361572265625,
+            -61.2230224609375,
+            35.672607421875,
+            -67.4464111328125,
+            35.481689453125
+          ],
+          "squared_error_px2": 86060.89939360693,
+          "coordinate_RMS_px": 103.71891063928923
+        },
+        {
+          "physical_plate_index": 3,
+          "eight_coordinate_residual_px": [
+            3.8804931640625,
+            23.58856201171875,
+            6.14300537109375,
+            22.01348876953125,
+            101.0286865234375,
+            24.55364990234375,
+            103.934326171875,
+            22.23590087890625
+          ],
+          "squared_error_px2": 23200.265356648713,
+          "coordinate_RMS_px": 53.851956042293295
+        }
+      ],
+      "not_used_for_actor_or_generation_gauge": true
+    },
+    {
+      "detector_color": 2,
+      "detector_id": 4,
+      "confidence": 0.7049732804298401,
+      "best_single_frame_evaluation_match": {
+        "physical_plate_index": 1,
+        "eight_coordinate_residual_px": [
+          3.23919677734375,
+          -0.21630859375,
+          2.27398681640625,
+          -2.8118896484375,
+          0.55645751953125,
+          1.23870849609375,
+          -0.680908203125,
+          -1.89385986328125
+        ],
+        "squared_error_px2": 29.51130947843194,
+        "coordinate_RMS_px": 1.9206544938650452
+      },
+      "all_four_physical_plate_errors": [
+        {
+          "physical_plate_index": 0,
+          "eight_coordinate_residual_px": [
+            221.84454345703125,
+            -3.6207275390625,
+            232.01531982421875,
+            -7.26104736328125,
+            172.96832275390625,
+            -12.67333984375,
+            182.4774169921875,
+            -18.68292236328125
+          ],
+          "squared_error_px2": 166837.65609078482,
+          "coordinate_RMS_px": 144.41158890943657
+        },
+        {
+          "physical_plate_index": 1,
+          "eight_coordinate_residual_px": [
+            3.23919677734375,
+            -0.21630859375,
+            2.27398681640625,
+            -2.8118896484375,
+            0.55645751953125,
+            1.23870849609375,
+            -0.680908203125,
+            -1.89385986328125
+          ],
+          "squared_error_px2": 29.51130947843194,
+          "coordinate_RMS_px": 1.9206544938650452
+        },
+        {
+          "physical_plate_index": 2,
+          "eight_coordinate_residual_px": [
+            29.49755859375,
+            20.8109130859375,
+            33.7108154296875,
+            22.85357666015625,
+            112.7652587890625,
+            18.42352294921875,
+            116.2010498046875,
+            19.213134765625
+          ],
+          "squared_error_px2": 29889.163420416415,
+          "coordinate_RMS_px": 61.12401678188412
+        },
+        {
+          "physical_plate_index": 3,
+          "eight_coordinate_residual_px": [
+            222.3348388671875,
+            18.19317626953125,
+            235.29144287109375,
+            19.47344970703125,
+            275.0169677734375,
+            7.3045654296875,
+            287.581787109375,
+            5.96734619140625
+          ],
+          "squared_error_px2": 263931.63330572844,
+          "coordinate_RMS_px": 181.63549808122875
+        }
+      ],
+      "not_used_for_actor_or_generation_gauge": true
+    }
+  ],
+  "limitations": [
+    "Analytical plant identity and captured own-camera transform are the existing frozen fixture assumptions.",
+    "This is one image-frame geometric evaluation, not global detector calibration or a learned/online physical label.",
+    "No GT projected coordinate, label, angular rate or score is provided to the actor.",
+    "All prior control-stage phase identity blockers remain, not retroactively waived."
+  ],
+  "source_hashes": {
+    "/workspace/scratch/8fc313400f06/autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071/case.json": "586c3fc08c38913cf94631206f2e14600d8673935187327d768821049a52950a",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/RECONSTRUCTED_234.json": "ecda8ca08f4c8d7f98a15db19ceb0fc75dcfedd7df85f46b863ce28ddaa0b8f9",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/reconstruct_234.py": "6c161a9202d642d8575947d636a6b098d666986c83971da14f182df7dc95ba2e",
+    "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/project_true_234.py": "8ef1de7d5aeb1dd1673daab37ca74a4c2f4dcfb866838d53ae3798cddbda809c"
+  }
+}

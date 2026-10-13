@@ -130,7 +130,13 @@ auto main() -> int {
             model = std::make_unique<OutpostModel>(noisy_armor);
         } else {
             model->predict(kDt);
-            model->correct(noisy_armor);
+            if (!model->correct(noisy_armor)) {
+                std::cerr << "[test] observation rejected; displaying prediction only\n";
+            }
+            if (model->diverged()) {
+                model.reset();
+                continue;
+            }
         }
 
         const auto estimated_state  = model->state();

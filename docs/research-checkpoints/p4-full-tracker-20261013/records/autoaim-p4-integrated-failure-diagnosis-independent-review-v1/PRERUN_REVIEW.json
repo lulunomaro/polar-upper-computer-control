@@ -1,0 +1,16 @@
+{
+  "status": "PASS_STATIC_PREREGISTERED_READ_ONLY_DIAGNOSIS",
+  "time_utc": "2026-10-12T23:31:03.635416+00:00",
+  "files": {
+    "CONTRACT.md": "b959c4b21939bf682891c34b614ebab3a1e0d9c6ac95ba409e3bc526ca45a131",
+    "analyze_rev03.py": "1a55fdc0d95196800a703fed9a8afe3802f2f412418fff5f68073d3178618057",
+    "test_analysis_rev03.py": "dac8efc0f83fcbc89716bc20c15230d2a585c7476df4cee741817d4205a7636b",
+    "PRE_RUN_SEAL_REV03.json": "6ba1638b2a3724ba2bf110b59c00926ce937cc958537b5f1c54931d9f9f732a4"
+  },
+  "independent_pure_tests": 14,
+  "issues_resolved": [
+    "Target omega/association/prior covariance joined only to genre4, other genres separately retained",
+    "Per-entry initialization checked at same frame and same genre; all-genre init log counts explicitly co-occurrence, not causal call attribution"
+  ],
+  "scope": "Short contract/source/negative-test review only. No bulk input hash/parsed-result audit at this stage. No new actor, inference, rendering or candidate threshold changes. Statistics remain observational; final numerical claims need output verification."
+}

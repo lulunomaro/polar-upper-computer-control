@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "episodes": 2,
+  "repeat_pairs": 1,
+  "source_snapshot_sha256": "e693f91c9237809953199e84d0359edc2b31534ee208c44728bf95cd1e476859",
+  "exact_repeat_sha256": "426b64e7967cf73b5c957582e343eb77f131600de10e5a0332538cb9c37104f8",
+  "scope": "Same-host source/archive/clock/geometry/UID/queue qualification, no favorable score gate; not optical/hardware validation"
+}

@@ -429,7 +429,12 @@ auto main() -> int {
                 } else {
                     model->predict(kDt);
                 }
-                model->correct(fake_armor2ds, fake_lightbars);
+                if (!model->correct(fake_armor2ds, fake_lightbars)) {
+                    std::println("[test] correction/reinitialization failed");
+                    model.reset();
+                    frame_index = 0;
+                    continue;
+                }
 
                 // 打印真值可见灯条（成对放 []）+ yaw
                 std::print("[true] ");

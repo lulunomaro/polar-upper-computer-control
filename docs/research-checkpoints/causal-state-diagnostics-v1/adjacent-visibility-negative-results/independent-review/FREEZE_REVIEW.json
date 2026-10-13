@@ -1,0 +1,13 @@
+{
+  "status": "PASS_FAILED_RULE_ARCHIVE",
+  "original_frozen_items": 115,
+  "raw_gzip_equivalents_verified": 16,
+  "historical_seal_mapping_verified": true,
+  "original_actor_objects_unchanged": true,
+  "large_gzip_chunked_paths": [
+    "prerequisites_rev02/motion_baseline/events.jsonl.gz",
+    "prerequisites_rev02/motion_candidate/events.jsonl.gz",
+    "prerequisites_rev02/motion_isolation/events.jsonl.gz"
+  ],
+  "single_file_direct_upload_for_these": false
+}

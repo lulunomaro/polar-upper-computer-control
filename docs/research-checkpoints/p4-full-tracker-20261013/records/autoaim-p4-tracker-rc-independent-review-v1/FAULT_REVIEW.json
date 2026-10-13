@@ -1,0 +1,30 @@
+{
+  "proposed": {
+    "controls": 110,
+    "full21_and_raw_state_exact": true,
+    "route": "original_cache",
+    "route_exposures": 39
+  },
+  "original": {
+    "controls": 110,
+    "full21_and_raw_state_exact": true,
+    "route": "original_direct",
+    "route_exposures": 39
+  },
+  "late_feature": {
+    "first_three_original_exact": true,
+    "error_request": 4,
+    "exit": 2,
+    "reason": "FeatureMismatch",
+    "no_control_after_fatal": true,
+    "selected_cache": "proposed_cache"
+  },
+  "late_key": {
+    "first_three_original_exact": true,
+    "error_request": 4,
+    "exit": 2,
+    "reason": "UnknownKey",
+    "no_control_after_fatal": true,
+    "selected_cache": "proposed_cache"
+  }
+}

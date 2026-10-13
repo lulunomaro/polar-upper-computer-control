@@ -1,0 +1,24 @@
+{
+  "status": "PASS_BOUNDED_NEGATIVE_RESULT",
+  "frozen_files": 13,
+  "saved_iterates_independently_recomputed": 17,
+  "max_projection_delta_px": 1.1368683772161603e-13,
+  "runs": {
+    "prior": {
+      "accepted_steps": 7,
+      "final_cost": 15.919907185069626,
+      "final_facing_deg": 77.4558158399852
+    },
+    "single_EKF": {
+      "accepted_steps": 8,
+      "final_cost": 15.919907185069585,
+      "final_facing_deg": 77.45581580704027
+    }
+  },
+  "new_optimizer_runs": 0,
+  "limits": [
+    "Two fixed starts in one frame; not proof no other solution exists.",
+    "Fixed prior/P and single measurement objective; no covariance/control candidate.",
+    "Old 70-degree gate remained binding for this registered experiment; later semantic critique does not reclassify it."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "cad_sha256": "dcc2141c6a2928493f9f95ba00eb103ccd15354433f81b03dbba9f58e92e7e49",
+  "rows": [
+    {
+      "solid": 4,
+      "center_local_yz_mm": [
+        -47.500001661364,
+        -52.120000000000005
+      ],
+      "definition": "Axis through circular 7.7mm front screw head, bbox center in height/lateral axes"
+    },
+    {
+      "solid": 5,
+      "center_local_yz_mm": [
+        47.49999833863999,
+        -52.120000000000005
+      ],
+      "definition": "Axis through circular 7.7mm front screw head, bbox center in height/lateral axes"
+    },
+    {
+      "solid": 6,
+      "center_local_yz_mm": [
+        -47.500000000004,
+        52.25000000000999
+      ],
+      "definition": "Axis through circular 7.7mm front screw head, bbox center in height/lateral axes"
+    },
+    {
+      "solid": 7,
+      "center_local_yz_mm": [
+        47.50000000000001,
+        52.25000000000999
+      ],
+      "definition": "Axis through circular 7.7mm front screw head, bbox center in height/lateral axes"
+    }
+  ]
+}

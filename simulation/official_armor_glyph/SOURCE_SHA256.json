@@ -1,0 +1,14 @@
+{
+  ".gitignore": "6175a7e3490caf4c215d5d920d7d82041948863fdfd709c9ce3b4f15f04fc24b",
+  "README_zh.md": "977dcaef47fb3566a311e577f3a663e3fcb9b5bc5ffdf6fe1e402715a43e0f6a",
+  "config/alignments.json": "c5c306f732432c2112c1bfca19a384c660435ff9d33ba97307e2beff73748479",
+  "config/pixel_registration_sensitivity.json": "2b2fb3d2461ebe8604de48b593d6893a19f21f55dfd5471ae6bcfb0b53e4553c",
+  "config/screw_axes.json": "99a7c59ff14de32ab05b0d8e4be2b0c9c4d8458a52c3863f8645b40823e67b22",
+  "requirements-mesh.txt": "de140f7aa2f51df91b5badbe1aa5b0b3d0cd0a456795a6fa0fe2069cbf87bcc1",
+  "requirements-outlines.txt": "f484a60eca957a50e40e74d31228a003f6bdaf1680a9f739147ed1bbcd3727c6",
+  "source/export_private_glyph.py": "9c02cd3a8f25ec27580b2ef02e6899324701a4e459ed26c8481a48e58fadc6dd",
+  "source/fetch_official_decals.py": "5b0f6a74ba82506b5a0039f86ec359b77b8e4d35a8b706bb873a08d42ba73b0d",
+  "source/official_glyphs.py": "a3fd2958eb0cad347967c56d66c055baa5cf14be6914c6a5c75ebad35bebfda7",
+  "source/prepare_private_outlines.py": "7a0befa23b854a6cf87e259888b8e95e1e16609e54b47fd3c5f4ba0d5251c93e",
+  "tests/test_glyphs.py": "67d39602056a21b6ea8a9b6b9c923bd2dfd4f100a118b0be9b4cfb055177f0a3"
+}

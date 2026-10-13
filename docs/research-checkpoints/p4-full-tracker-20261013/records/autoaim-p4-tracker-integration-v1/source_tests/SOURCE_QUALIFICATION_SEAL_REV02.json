@@ -1,0 +1,32 @@
+{
+  "status": "PASS_WHITESPACE_ONLY_REVISION",
+  "previous_seal": {
+    "path": "source_tests/SOURCE_QUALIFICATION_SEAL.json",
+    "sha256": "45d1ca5949f595296c198e661a19f471f3693a8d2e8ed247e1f11f41a93bd914",
+    "all_56_owned_hashes_reverified": true
+  },
+  "active_cache_tu": "source/p4_init_cache_rev02.cpp",
+  "old_cache_tu": "source/p4_init_cache.cpp",
+  "reason": "Production -Werror caught misleading indentation; whitespace-only revision, original source/logs remain unchanged. Actor build reuses prior successful main/tracker/PnP TUs by recorded hash.",
+  "files": {
+    "source/p4_init_cache_rev02.cpp": "718627259fcaf58f39b3ada6243df4f13a19e376f56322661c97c1bef658a16f",
+    "source_tests/check_format_rev02.py": "da27d7405a83c18643bb518013861bdb9ea55833058afd436337dde776d61cc2",
+    "source_tests/FORMAT_REV02.log": "df7482c2618a6a68167f2396448742e6e3a344297989473ab061563700b0779e",
+    "build-002/init_cache.log": "d95d151deeac4afb0ba0b5f7efe19a37f9209566a64f13cc63284eb4e865dfff",
+    "build-002/BUILD_FAILURE.json": "e93add42de9d298f61e18b22611576dd0573e1487c158b3ecb230b5a22cbe2c1",
+    "source_tests/format_rev02/compile_source.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_tests/format_rev02/RESULT.json": "890028e979a11f30251ca1b5c35e701274a0adcc28a7a6702b8b8b3caae0cd56",
+    "source_tests/format_rev02/production_werror.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_tests/format_rev02/run_source.stdout": "0ac75a2afb11a426f38598ad70ee4f1b476f1866a4bbb68c11aefea32b128927",
+    "source_tests/format_rev02/compile_source.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_tests/format_rev02/run_logic.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_tests/format_rev02/compile_logic.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_tests/format_rev02/run_source.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_tests/format_rev02/test_cache_logic": "8361dbe14cdcb94a869f201610e55f602cfbd7d3708d362bb545b337e54222a1",
+    "source_tests/format_rev02/test_cache_source": "8a6710543b0130366cc9c9b9dd0e9ee741d8aaa1a87ea2e1a5f4523661c8ed1a",
+    "source_tests/format_rev02/compile_logic.stderr": "38424cc5a868debabd652d0f76b625e4b05e112a156d5f482a0db9ba5095622c",
+    "source_tests/format_rev02/run_logic.stdout": "eea45b7fa21a2cd0cf17540557b80ab7c1a485e91f76fc5a8d810f9cc88bfe5f",
+    "source_tests/format_rev02/production_werror.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mechanical": "76 stub ASan/UBSan and 5980 native source-probe checks repeat; production flags syntax-only success"
+}

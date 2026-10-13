@@ -1,0 +1,89 @@
+{
+  "reason": "Initial harness lazy Eigen face expression referenced a temporary; evaluated Vector3d exactly as original motion fixture. No actor or rule changed.",
+  "compile": [
+    "/usr/bin/g++",
+    "-std=c++23",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-I/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/source",
+    "-I/workspace/scratch/8fc313400f06/autoaim-causal-state-diagnostics-v1/source",
+    "-I/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/shims",
+    "-I/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src",
+    "-I/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel",
+    "-isystem",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include",
+    "-isystem",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include/opencv4",
+    "-isystem",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include",
+    "-isystem",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/openvino_cpp/runtime/include",
+    "-isystem",
+    "/workspace/scratch/8fc313400f06/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/deps/usr/include/eigen3",
+    "-c",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/micro_main.cpp",
+    "-o",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/micro_main_rev02.o"
+  ],
+  "elapsed_s": 3.690531795989955,
+  "original_sha": "a1f02975826dae785720edcc8075ffa053ecbd6d2e13ef054343b83bc8da7022",
+  "source_sha": "14306ed2013a613175baf659db6bd734c785e767b4335a398d2953b52916f41b",
+  "links": [
+    {
+      "cmd": [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/micro_main_rev02.o",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/baseline.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/bin/micro_rev02_baseline"
+      ],
+      "binary_sha": "52fe28dd7efd7606b607795b6b801850012e218a08aac2c7ec476af764649826"
+    },
+    {
+      "cmd": [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/micro_main_rev02.o",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/candidate.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/bin/micro_rev02_candidate"
+      ],
+      "binary_sha": "f0c83f064a2464b27c132cfc8596dcd968d42ff5de46eeafd89820f22ea9c1de"
+    },
+    {
+      "cmd": [
+        "/usr/bin/g++",
+        "-fsanitize=address,undefined",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/micro_main_rev02.o",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/isolation.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_2.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_3.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_4.o",
+        "/workspace/scratch/8fc313400f06/tracking-prediction-review/guarded-clean-verification/model_5.o",
+        "/usr/lib/x86_64-linux-gnu/libopencv_calib3d.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libopencv_core.so.4.10.0",
+        "/usr/lib/x86_64-linux-gnu/libyaml-cpp.so.0.8.0",
+        "-o",
+        "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/bin/micro_rev02_isolation"
+      ],
+      "binary_sha": "0ada8c0ef214b2019b3f35a65a2808c76db58ee1c956002e7265fa3b33c2384a"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "lossless-gzip-chunks-v1",
+  "original_source_freeze_sha256": "38c85e9c6a2a75b28298f2b7df8d5f1d928a018bb21a259baaa3cf311db7074b",
+  "chunk_bytes": 4194304,
+  "files": {
+    "evidence_gzip/5637c96123a120281473697cd15b75ddba43856904413038fd2c636dd0e3a9bf.jsonl.gz": {
+      "sha256": "e23b9f7146949432defbf9beaa54aa37778598748ba16ae7d6603d2660d72caf",
+      "bytes": 23187790,
+      "parts": [
+        {
+          "path": "parts/be46e630e733816ce9fb980191feeea88bba655a5ead29062556deb13fd9f089.part",
+          "sha256": "be46e630e733816ce9fb980191feeea88bba655a5ead29062556deb13fd9f089",
+          "bytes": 4194304
+        },
+        {
+          "path": "parts/0d4853b91b80804e758b69b89bb3309abcc901d3e02f09df636df9623a2c283d.part",
+          "sha256": "0d4853b91b80804e758b69b89bb3309abcc901d3e02f09df636df9623a2c283d",
+          "bytes": 4194304
+        },
+        {
+          "path": "parts/bb825ad62db04c5ef34866e67c2715bc02fda41c33959f49513a8047db5ddfdd.part",
+          "sha256": "bb825ad62db04c5ef34866e67c2715bc02fda41c33959f49513a8047db5ddfdd",
+          "bytes": 4194304
+        },
+        {
+          "path": "parts/74ab6db61485a2b412cc0d817f14b14600acbc2a42df5b3f5d9123a250f096da.part",
+          "sha256": "74ab6db61485a2b412cc0d817f14b14600acbc2a42df5b3f5d9123a250f096da",
+          "bytes": 4194304
+        },
+        {
+          "path": "parts/ac39894cb6b8e4b4d8d9ff77a244ab07771d686bcb82cf406b0ed35202a90d99.part",
+          "sha256": "ac39894cb6b8e4b4d8d9ff77a244ab07771d686bcb82cf406b0ed35202a90d99",
+          "bytes": 4194304
+        },
+        {
+          "path": "parts/30d8a1d827f12b0d80f02ce8b507dc758226270158771cdc3779b2d468eadf3f.part",
+          "sha256": "30d8a1d827f12b0d80f02ce8b507dc758226270158771cdc3779b2d468eadf3f",
+          "bytes": 2216270
+        }
+      ]
+    }
+  }
+}

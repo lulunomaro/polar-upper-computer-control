@@ -1,0 +1,117 @@
+{
+  "scope": "Bounded correctness audit; one un-applied covariance alias patch proposal; no accuracy claim",
+  "files": [
+    {
+      "path": "ALIAS_BUILD.log",
+      "sha256": "03225a71456488481431bd0657dca45244d9e7d98f1d983e9e004866d6b474e7",
+      "bytes": 221
+    },
+    {
+      "path": "ALIAS_BUILD_RETRY.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "ALIAS_RESULT.log",
+      "sha256": "225cd3175d772c1eb010b7be76c4e1cd900b2307e79bf6675618d5cf3ea4139e",
+      "bytes": 217
+    },
+    {
+      "path": "DT_F_Q_RESULT.json",
+      "sha256": "67df3386080e000295688a62082e59e73d56f1b55608186c443238ebb9d6db8e",
+      "bytes": 2352
+    },
+    {
+      "path": "DT_F_Q_RESULT.log",
+      "sha256": "67df3386080e000295688a62082e59e73d56f1b55608186c443238ebb9d6db8e",
+      "bytes": 2352
+    },
+    {
+      "path": "JACOBIAN_BUILD.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "JACOBIAN_LINK.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "JACOBIAN_MANIFEST.json",
+      "sha256": "068c70d1f443c008900761608026417156d81b181cb47767725a4226fff98ff8",
+      "bytes": 3354
+    },
+    {
+      "path": "JACOBIAN_RESULT.log",
+      "sha256": "236cd5920000f29de8cc9d3c80cbac8db72ca705329a77b90302f2b64a7df7ad",
+      "bytes": 98
+    },
+    {
+      "path": "JACOBIAN_RUN.log",
+      "sha256": "806c4550aa47ce51e8f37118837989592c7538b89ac722e4af29fb70dde83bb6",
+      "bytes": 99
+    },
+    {
+      "path": "PROPOSED_SYMMETRY_ONLY.patch",
+      "sha256": "fa8f95250c600420d5ec8dcc658a6fd6cb69e8703c751d438f39e1145aa7f8ef",
+      "bytes": 648
+    },
+    {
+      "path": "REPORT_zh.md",
+      "sha256": "3be00274b1babb3419e1529f28a323d49fa17ff6005cb539df9fc39d939733d3",
+      "bytes": 5193
+    },
+    {
+      "path": "SOURCE_COMPARISON.json",
+      "sha256": "fae6c0b6dec2e21fe1c50c787320bbe237ffc420b2c8ab16ba17016ce68f7e9f",
+      "bytes": 2631
+    },
+    {
+      "path": "SOURCE_COMPARISON.log",
+      "sha256": "fae6c0b6dec2e21fe1c50c787320bbe237ffc420b2c8ab16ba17016ce68f7e9f",
+      "bytes": 2631
+    },
+    {
+      "path": "build_jacobian_micro.py",
+      "sha256": "cb92524bbecd02c9d8e9abfd9898d580b94d08472962c23b45ffe3fc83331b27",
+      "bytes": 5698
+    },
+    {
+      "path": "check_dt_F_Q.py",
+      "sha256": "04e3bb3c1f6797617c8178fb17a7935043ecdf5ec01041d223e519a341c4dd93",
+      "bytes": 4503
+    },
+    {
+      "path": "compare_local_sources.py",
+      "sha256": "29e646249690a677dd80942c6696df683f076c6e0f8fc7258bcd9a83c0360e6c",
+      "bytes": 3072
+    },
+    {
+      "path": "covariance_alias_test.cpp",
+      "sha256": "2f17370e77dd29c0275b946a7187345435021de1fed7318dea2710812bcafc0a",
+      "bytes": 900
+    },
+    {
+      "path": "jacobian_micro.cpp",
+      "sha256": "1540088df81194e60669eaaac744681331746539c292101f999762ce1e2ca373",
+      "bytes": 8131
+    }
+  ],
+  "local_binary_artifacts_excluded": [
+    {
+      "path": "covariance_alias_test",
+      "sha256": "a30c895244ba7ff0757037018597a43cdabccdedfe684026c904fdf53e62ed55",
+      "bytes": 17224
+    },
+    {
+      "path": "jacobian_micro",
+      "sha256": "65954f8da87cef4f277bcdb60b38ba82f72369d4b51228e65bf70240ff024993",
+      "bytes": 27728
+    },
+    {
+      "path": "jacobian_micro.o",
+      "sha256": "94d7b637fd5b3e261c5ea60782fd05b499876efbacfa886bb513d34b3b33b3d8",
+      "bytes": 25592
+    }
+  ]
+}

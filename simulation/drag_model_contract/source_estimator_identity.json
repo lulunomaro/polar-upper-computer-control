@@ -1,0 +1,10 @@
+{
+  "candidate": {
+    "path": "autoaim-benchmark-repro-timing-v4/headless_rebuild/candidate/src/module/fire_control/trajectory_solution.cpp",
+    "sha256": "4e22c7c868ac69425b7dbf96217c4c44065f6cabe779ddc91f6ca152b7c7609d"
+  },
+  "upstream": {
+    "path": "autoaim-benchmark-repro-timing-v4/headless_rebuild/upstream/src/module/fire_control/trajectory_solution.cpp",
+    "sha256": "404be0098c0fd80a0e6400746b7a89e0bc6ac9352aad5f616818d0497eb7d0fd"
+  }
+}

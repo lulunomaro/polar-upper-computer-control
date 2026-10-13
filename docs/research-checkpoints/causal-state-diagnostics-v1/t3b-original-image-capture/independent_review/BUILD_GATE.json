@@ -1,0 +1,8 @@
+{
+  "wrapper_stripped_byte_equal": true,
+  "original_wrapper_sha256": "f4b27666761c582ea0a568731d0475a7806b48ee34bc5f5e92aa7175886c2b7b",
+  "capture_wrapper_sha256": "4a273e30101e7cfaf6cd2c821bbc4baa56074ddd1169f489bdaa45493de00c9e",
+  "build_input_hash_count": 45,
+  "off_object_byte_equal": true,
+  "binary_sha256": "e8e42bb72b3d795a0ddcdda0c77af5b577b73674d87fb7383b5d1fd0c995c912"
+}

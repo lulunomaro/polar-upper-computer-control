@@ -1,0 +1,23 @@
+{
+  "status": "PASS_INDEPENDENT_POSTERIOR_GEOMETRY_AND_ORIGINAL_COST_FORMULAS",
+  "facing_degrees": 83.2918537737041,
+  "full_visible_threshold_degrees": 70,
+  "fit_cost": 11.339322534203529,
+  "motion_cost": 12.797699047678309,
+  "residuals_px": [
+    [
+      0.67364501953125,
+      -0.0511474609375,
+      -0.10247802734375,
+      -0.10693359375
+    ],
+    [
+      15.5133056640625,
+      1.4698486328125,
+      14.47967529296875,
+      0.78131103515625
+    ]
+  ],
+  "admitted_by_registered_rule": false,
+  "scope": "Unadmitted diagnostic costs only; no threshold change or new algorithm result."
+}

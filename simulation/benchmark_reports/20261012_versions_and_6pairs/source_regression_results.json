@@ -1,0 +1,1096 @@
+{
+  "schema": "source-regression-all-registered-results-v1",
+  "plan_sha256": "b5f19c89239f3fcb803e5741a7e5f351a6b892ce8e1281442142e009defa3320",
+  "analysis_script_sha256": "e1e285c87950e7a98533898ffdd30a464229abd7821ea756189ca8cace292a17",
+  "sources": [
+    "40f7af130d076bcabab98613bd66745f81c7f643",
+    "079a7fe29966fe467630f0c4ab8c3ed075edaad9"
+  ],
+  "completed_pairs": 6,
+  "planned_pairs": 6,
+  "score_window_absolute_seconds": [
+    2,
+    22
+  ],
+  "perception_validity": "unqualified",
+  "interpretation": [
+    "Each seed is one paired episode, not each bullet an independent trial.",
+    "Death absolute timestamp and elapsed score time are separate fields.",
+    "No kill remains right censored at20s; restricted times are capped observations, not imputed death times.",
+    "First-life fields include all launches before death; their later resolutions stay tied to launch UID.",
+    "Only2seeds per distance/motion stratum; descriptive ranges, no significance or universal superiority claim.",
+    "Nominal synthetic domain only; no DR or new official-CAD result mixed."
+  ],
+  "rows": [
+    {
+      "pair_id": "nominal_2.5m_p4pi_none_s2027",
+      "distance_m": 2.5,
+      "motion": "p4pi",
+      "seed": 2027,
+      "dr_label": "none",
+      "variants": {
+        "baseline": {
+          "status": "completed",
+          "summary_sha256": "24175cc7e4e6672176d37db5a1160c0b0f72999c34cc148de46624fd5179fa30",
+          "first_kill": {
+            "absolute_first_death_s": 7.332526558,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 5.332526558,
+            "time_s": 5.332526558
+          },
+          "first_life_launch_cohort": {
+            "end_s": 7.332526558,
+            "geometric_armor_contacts": 15,
+            "impacts_after_window_end": 0,
+            "launched": 31,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 31,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.4838709677419355,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 46,
+            "impacts_after_window_end": 0,
+            "launched": 68,
+            "launches_while_target_dead": 15,
+            "launches_while_target_invulnerable": 22,
+            "resolved": 68,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.22058823529411764,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.9865,
+          "detector_positive_fraction": 0.8027777777777778,
+          "counts": {
+            "applied_fire_ticks": 626,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 707,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 578,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 626,
+            "target_age_provided_ticks": 1973,
+            "target_age_unavailable_ticks": 27,
+            "tracking_ticks": 1973
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+          },
+          "wall_seconds": 275.8334039229958
+        },
+        "latest": {
+          "status": "completed",
+          "summary_sha256": "aa77549be4be63b9b733fcb2fcfddd6e21c704c06505dc79674d0e03dd71c128",
+          "first_kill": {
+            "absolute_first_death_s": 6.082578201,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 4.082578201,
+            "time_s": 4.082578201
+          },
+          "first_life_launch_cohort": {
+            "end_s": 6.082578201,
+            "geometric_armor_contacts": 16,
+            "impacts_after_window_end": 0,
+            "launched": 16,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 16,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.9375,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 64,
+            "impacts_after_window_end": 0,
+            "launched": 75,
+            "launches_while_target_dead": 27,
+            "launches_while_target_invulnerable": 32,
+            "resolved": 75,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.2,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.993,
+          "detector_positive_fraction": 0.8625,
+          "counts": {
+            "applied_fire_ticks": 618,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 762,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 621,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 618,
+            "target_age_provided_ticks": 1986,
+            "target_age_unavailable_ticks": 14,
+            "tracking_ticks": 1986
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+          },
+          "wall_seconds": 301.4639457769954
+        }
+      },
+      "paired_changes_latest_minus_baseline": {
+        "restricted_first_kill_time_s": -1.249948357,
+        "both_kills_observed": true,
+        "first_life_launched": -15,
+        "tracking_fraction": 0.00649999999999995
+      }
+    },
+    {
+      "pair_id": "nominal_2.5m_p4pi_none_s4099",
+      "distance_m": 2.5,
+      "motion": "p4pi",
+      "seed": 4099,
+      "dr_label": "none",
+      "variants": {
+        "baseline": {
+          "status": "completed",
+          "summary_sha256": "00f26a029882b4bee2f857a9d70c3a499cf30a1024f7bbfa7760959b5725cbfa",
+          "first_kill": {
+            "absolute_first_death_s": 12.902851839,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 10.902851839,
+            "time_s": 10.902851839
+          },
+          "first_life_launch_cohort": {
+            "end_s": 12.902851839,
+            "geometric_armor_contacts": 16,
+            "impacts_after_window_end": 0,
+            "launched": 33,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 33,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.45454545454545453,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 58,
+            "impacts_after_window_end": 0,
+            "launched": 80,
+            "launches_while_target_dead": 26,
+            "launches_while_target_invulnerable": 21,
+            "resolved": 80,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.1875,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.8225,
+          "detector_positive_fraction": 0.6875,
+          "counts": {
+            "applied_fire_ticks": 247,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 645,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 495,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 250,
+            "target_age_provided_ticks": 1645,
+            "target_age_unavailable_ticks": 355,
+            "tracking_ticks": 1645
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+          },
+          "wall_seconds": 290.9164443250047
+        },
+        "latest": {
+          "status": "completed",
+          "summary_sha256": "22a326723be5a05a73a5c4e4b1fbb61dd519c970a3e27f5a56e4599b69ee0e56",
+          "first_kill": {
+            "absolute_first_death_s": 12.402847169,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 10.402847169,
+            "time_s": 10.402847169
+          },
+          "first_life_launch_cohort": {
+            "end_s": 12.402847169,
+            "geometric_armor_contacts": 20,
+            "impacts_after_window_end": 0,
+            "launched": 35,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 35,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.42857142857142855,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 60,
+            "impacts_after_window_end": 0,
+            "launched": 83,
+            "launches_while_target_dead": 25,
+            "launches_while_target_invulnerable": 23,
+            "resolved": 83,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.18072289156626506,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.8625,
+          "detector_positive_fraction": 0.825,
+          "counts": {
+            "applied_fire_ticks": 254,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 734,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 594,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 254,
+            "target_age_provided_ticks": 1725,
+            "target_age_unavailable_ticks": 275,
+            "tracking_ticks": 1725
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+          },
+          "wall_seconds": 281.0309599960019
+        }
+      },
+      "paired_changes_latest_minus_baseline": {
+        "restricted_first_kill_time_s": -0.5000046700000009,
+        "both_kills_observed": true,
+        "first_life_launched": 2,
+        "tracking_fraction": 0.040000000000000036
+      }
+    },
+    {
+      "pair_id": "nominal_5m_p2pi_none_s8191",
+      "distance_m": 5.0,
+      "motion": "p2pi",
+      "seed": 8191,
+      "dr_label": "none",
+      "variants": {
+        "baseline": {
+          "status": "completed",
+          "summary_sha256": "51102019bcd6db8dccb61fa13503ee2bb785e9914fbdac6bf3144e5b52e0e8ff",
+          "first_kill": {
+            "absolute_first_death_s": 8.514183891,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 6.514183891,
+            "time_s": 6.514183891
+          },
+          "first_life_launch_cohort": {
+            "end_s": 8.514183891,
+            "geometric_armor_contacts": 16,
+            "impacts_after_window_end": 0,
+            "launched": 24,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 24,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.625,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 42,
+            "impacts_after_window_end": 1,
+            "launched": 61,
+            "launches_while_target_dead": 6,
+            "launches_while_target_invulnerable": 31,
+            "resolved": 61,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.2459016393442623,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.6695,
+          "detector_positive_fraction": 0.4166666666666667,
+          "counts": {
+            "applied_fire_ticks": 178,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 394,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 300,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 182,
+            "target_age_provided_ticks": 1339,
+            "target_age_unavailable_ticks": 661,
+            "tracking_ticks": 1339
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+          },
+          "wall_seconds": 253.76229083000362
+        },
+        "latest": {
+          "status": "completed",
+          "summary_sha256": "b0cf83ed26ab87a3dde136d5bc19a79e732d1ba66164f6089d4f71a8e6a8410a",
+          "first_kill": {
+            "absolute_first_death_s": 17.513833748,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 15.513833748,
+            "time_s": 15.513833748
+          },
+          "first_life_launch_cohort": {
+            "end_s": 17.513833748,
+            "geometric_armor_contacts": 18,
+            "impacts_after_window_end": 1,
+            "launched": 27,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 27,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.5555555555555556,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 19,
+            "impacts_after_window_end": 0,
+            "launched": 29,
+            "launches_while_target_dead": 2,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 29,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.5172413793103449,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.5925,
+          "detector_positive_fraction": 0.35138888888888886,
+          "counts": {
+            "applied_fire_ticks": 81,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 309,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 253,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 81,
+            "target_age_provided_ticks": 1185,
+            "target_age_unavailable_ticks": 815,
+            "tracking_ticks": 1185
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+          },
+          "wall_seconds": 253.8230186610017
+        }
+      },
+      "paired_changes_latest_minus_baseline": {
+        "restricted_first_kill_time_s": 8.999649857,
+        "both_kills_observed": true,
+        "first_life_launched": 3,
+        "tracking_fraction": -0.07699999999999996
+      }
+    },
+    {
+      "pair_id": "nominal_5m_p2pi_none_s65537",
+      "distance_m": 5.0,
+      "motion": "p2pi",
+      "seed": 65537,
+      "dr_label": "none",
+      "variants": {
+        "baseline": {
+          "status": "completed",
+          "summary_sha256": "2dd0e1555f78d6ca02e5cbb4e8e700ec7cecfed37c266ced2b1f3fcaccb2e22d",
+          "first_kill": {
+            "absolute_first_death_s": 9.794425949,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 7.794425949000001,
+            "time_s": 7.794425949000001
+          },
+          "first_life_launch_cohort": {
+            "end_s": 9.794425949,
+            "geometric_armor_contacts": 16,
+            "impacts_after_window_end": 0,
+            "launched": 34,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 34,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.4411764705882353,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 34,
+            "impacts_after_window_end": 1,
+            "launched": 68,
+            "launches_while_target_dead": 5,
+            "launches_while_target_invulnerable": 29,
+            "resolved": 68,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.22058823529411764,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.6555,
+          "detector_positive_fraction": 0.4125,
+          "counts": {
+            "applied_fire_ticks": 180,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 387,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 297,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 180,
+            "target_age_provided_ticks": 1311,
+            "target_age_unavailable_ticks": 689,
+            "tracking_ticks": 1311
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+          },
+          "wall_seconds": 258.9143284460006
+        },
+        "latest": {
+          "status": "completed",
+          "summary_sha256": "b3cdf4cce7187678fe2fdaf8c5a34c361e1cf05a251af93876ce87a4ceddd85a",
+          "first_kill": {
+            "absolute_first_death_s": 12.783939613,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 10.783939613,
+            "time_s": 10.783939613
+          },
+          "first_life_launch_cohort": {
+            "end_s": 12.783939613,
+            "geometric_armor_contacts": 17,
+            "impacts_after_window_end": 0,
+            "launched": 29,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 29,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.5172413793103449,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 25,
+            "impacts_after_window_end": 0,
+            "launched": 39,
+            "launches_while_target_dead": 3,
+            "launches_while_target_invulnerable": 7,
+            "resolved": 39,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.38461538461538464,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.5305,
+          "detector_positive_fraction": 0.26805555555555555,
+          "counts": {
+            "applied_fire_ticks": 97,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 271,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 193,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 97,
+            "target_age_provided_ticks": 1061,
+            "target_age_unavailable_ticks": 939,
+            "tracking_ticks": 1061
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+          },
+          "wall_seconds": 255.10708218999935
+        }
+      },
+      "paired_changes_latest_minus_baseline": {
+        "restricted_first_kill_time_s": 2.9895136639999986,
+        "both_kills_observed": true,
+        "first_life_launched": -5,
+        "tracking_fraction": -0.125
+      }
+    },
+    {
+      "pair_id": "nominal_3.5m_n2pi_none_s2027",
+      "distance_m": 3.5,
+      "motion": "n2pi",
+      "seed": 2027,
+      "dr_label": "none",
+      "variants": {
+        "baseline": {
+          "status": "completed",
+          "summary_sha256": "2cb22fa8e7e09561e1e1e24d747d1dc65cc4310859cd851c0ae1ed2ef465d14f",
+          "first_kill": {
+            "absolute_first_death_s": 7.165391409,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 5.165391409,
+            "time_s": 5.165391409
+          },
+          "first_life_launch_cohort": {
+            "end_s": 7.165391409,
+            "geometric_armor_contacts": 15,
+            "impacts_after_window_end": 1,
+            "launched": 19,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 19,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.7894736842105263,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 47,
+            "impacts_after_window_end": 0,
+            "launched": 75,
+            "launches_while_target_dead": 13,
+            "launches_while_target_invulnerable": 43,
+            "resolved": 75,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.2,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.8,
+          "detector_positive_fraction": 0.8805555555555555,
+          "counts": {
+            "applied_fire_ticks": 197,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 797,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 634,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 197,
+            "target_age_provided_ticks": 1600,
+            "target_age_unavailable_ticks": 400,
+            "tracking_ticks": 1600
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+          },
+          "wall_seconds": 285.27833887099405
+        },
+        "latest": {
+          "status": "completed",
+          "summary_sha256": "d37bc8a6349373bb0fe42d6334828385d0ba16dca6b6aa548d7c644e3e0b8b5f",
+          "first_kill": {
+            "absolute_first_death_s": 6.897392608,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 4.897392608,
+            "time_s": 4.897392608
+          },
+          "first_life_launch_cohort": {
+            "end_s": 6.897392608,
+            "geometric_armor_contacts": 15,
+            "impacts_after_window_end": 1,
+            "launched": 19,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 19,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.7894736842105263,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 36,
+            "impacts_after_window_end": 2,
+            "launched": 64,
+            "launches_while_target_dead": 7,
+            "launches_while_target_invulnerable": 38,
+            "resolved": 64,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.234375,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.772,
+          "detector_positive_fraction": 0.8611111111111112,
+          "counts": {
+            "applied_fire_ticks": 189,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 777,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 620,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 193,
+            "target_age_provided_ticks": 1544,
+            "target_age_unavailable_ticks": 456,
+            "tracking_ticks": 1544
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+          },
+          "wall_seconds": 279.6622396080056
+        }
+      },
+      "paired_changes_latest_minus_baseline": {
+        "restricted_first_kill_time_s": -0.26799880100000006,
+        "both_kills_observed": true,
+        "first_life_launched": 0,
+        "tracking_fraction": -0.028000000000000025
+      }
+    },
+    {
+      "pair_id": "nominal_3.5m_n2pi_none_s4099",
+      "distance_m": 3.5,
+      "motion": "n2pi",
+      "seed": 4099,
+      "dr_label": "none",
+      "variants": {
+        "baseline": {
+          "status": "completed",
+          "summary_sha256": "5729144def10983733f28ef56da83c22e785b5c6dd68811bd52de078d06c7c05",
+          "first_kill": {
+            "absolute_first_death_s": 8.565389991,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 6.565389991,
+            "time_s": 6.565389991
+          },
+          "first_life_launch_cohort": {
+            "end_s": 8.565389991,
+            "geometric_armor_contacts": 15,
+            "impacts_after_window_end": 0,
+            "launched": 20,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 20,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.75,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 50,
+            "impacts_after_window_end": 0,
+            "launched": 59,
+            "launches_while_target_dead": 38,
+            "launches_while_target_invulnerable": 1,
+            "resolved": 59,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.2542372881355932,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.9345,
+          "detector_positive_fraction": 0.8305555555555556,
+          "counts": {
+            "applied_fire_ticks": 304,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 757,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 598,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 304,
+            "target_age_provided_ticks": 1869,
+            "target_age_unavailable_ticks": 131,
+            "tracking_ticks": 1869
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+          },
+          "wall_seconds": 257.7607524579944
+        },
+        "latest": {
+          "status": "completed",
+          "summary_sha256": "e44630722ddc667c5b4cd5be0817a141beced2f5d7e4495bd865652491ee72be",
+          "first_kill": {
+            "absolute_first_death_s": 7.025251307,
+            "censor_time_s": 20.0,
+            "event": true,
+            "restricted_time_s": 5.025251307,
+            "time_s": 5.025251307
+          },
+          "first_life_launch_cohort": {
+            "end_s": 7.025251307,
+            "geometric_armor_contacts": 15,
+            "impacts_after_window_end": 1,
+            "launched": 18,
+            "launches_while_target_dead": 0,
+            "launches_while_target_invulnerable": 0,
+            "resolved": 18,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.8333333333333334,
+            "valid_hp_removed": 300.0
+          },
+          "full_launch_cohort": {
+            "end_s": 22.0,
+            "geometric_armor_contacts": 56,
+            "impacts_after_window_end": 0,
+            "launched": 68,
+            "launches_while_target_dead": 11,
+            "launches_while_target_invulnerable": 39,
+            "resolved": 68,
+            "start_s": 2.0,
+            "valid_damage_hits": 15,
+            "valid_hits_per_launched": 0.22058823529411764,
+            "valid_hp_removed": 300.0
+          },
+          "tracking_fraction": 0.749,
+          "detector_positive_fraction": 0.8458333333333333,
+          "counts": {
+            "applied_fire_ticks": 171,
+            "captures": 2001,
+            "delivered_frames": 901,
+            "detector_3d_count_provided": 900,
+            "detector_calls": 900,
+            "detector_opportunities": 901,
+            "detector_positive_calls": 759,
+            "fire_on_completed_negative_observation": 0,
+            "fire_while_control_clamped": 0,
+            "fire_with_stale_target": 0,
+            "fire_without_tracking": 0,
+            "observation_contract_provided_ticks": 2000,
+            "scoring_captures": 1600,
+            "scoring_delivered_frames": 720,
+            "scoring_detector_3d_count_provided": 720,
+            "scoring_detector_calls": 720,
+            "scoring_detector_opportunities": 720,
+            "scoring_detector_positive_calls": 609,
+            "scoring_ticks": 2000,
+            "source_fire_ticks": 171,
+            "target_age_provided_ticks": 1498,
+            "target_age_unavailable_ticks": 502,
+            "tracking_ticks": 1498
+          },
+          "asset_hashes": {
+            "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+            "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+            "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+            "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+            "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+          },
+          "wall_seconds": 266.1377045830013
+        }
+      },
+      "paired_changes_latest_minus_baseline": {
+        "restricted_first_kill_time_s": -1.5401386840000004,
+        "both_kills_observed": true,
+        "first_life_launched": -2,
+        "tracking_fraction": -0.1855
+      }
+    }
+  ],
+  "strata": [
+    {
+      "distance_m": 2.5,
+      "motion": "p4pi",
+      "completed_pairs": 2,
+      "variants": {
+        "baseline": {
+          "observed_kills": 2,
+          "right_censored_at_20s": 0,
+          "restricted_first_kill_seconds_min_median_max": [
+            5.332526558,
+            8.117689198499999,
+            10.902851839
+          ],
+          "first_life_shots_min_max": [
+            31,
+            33
+          ]
+        },
+        "latest": {
+          "observed_kills": 2,
+          "right_censored_at_20s": 0,
+          "restricted_first_kill_seconds_min_median_max": [
+            4.082578201,
+            7.242712684999999,
+            10.402847169
+          ],
+          "first_life_shots_min_max": [
+            16,
+            35
+          ]
+        }
+      },
+      "paired_restricted_time_change_min_median_max": [
+        -1.249948357,
+        -0.8749765135000005,
+        -0.5000046700000009
+      ]
+    },
+    {
+      "distance_m": 5.0,
+      "motion": "p2pi",
+      "completed_pairs": 2,
+      "variants": {
+        "baseline": {
+          "observed_kills": 2,
+          "right_censored_at_20s": 0,
+          "restricted_first_kill_seconds_min_median_max": [
+            6.514183891,
+            7.15430492,
+            7.794425949000001
+          ],
+          "first_life_shots_min_max": [
+            24,
+            34
+          ]
+        },
+        "latest": {
+          "observed_kills": 2,
+          "right_censored_at_20s": 0,
+          "restricted_first_kill_seconds_min_median_max": [
+            10.783939613,
+            13.148886680499999,
+            15.513833748
+          ],
+          "first_life_shots_min_max": [
+            27,
+            29
+          ]
+        }
+      },
+      "paired_restricted_time_change_min_median_max": [
+        2.9895136639999986,
+        5.994581760499999,
+        8.999649857
+      ]
+    },
+    {
+      "distance_m": 3.5,
+      "motion": "n2pi",
+      "completed_pairs": 2,
+      "variants": {
+        "baseline": {
+          "observed_kills": 2,
+          "right_censored_at_20s": 0,
+          "restricted_first_kill_seconds_min_median_max": [
+            5.165391409,
+            5.8653907,
+            6.565389991
+          ],
+          "first_life_shots_min_max": [
+            19,
+            20
+          ]
+        },
+        "latest": {
+          "observed_kills": 2,
+          "right_censored_at_20s": 0,
+          "restricted_first_kill_seconds_min_median_max": [
+            4.897392608,
+            4.961321957499999,
+            5.025251307
+          ],
+          "first_life_shots_min_max": [
+            18,
+            19
+          ]
+        }
+      },
+      "paired_restricted_time_change_min_median_max": [
+        -1.5401386840000004,
+        -0.9040687425000002,
+        -0.26799880100000006
+      ]
+    }
+  ]
+}

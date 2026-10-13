@@ -1,0 +1,5488 @@
+{
+  "scope": "Diagnostic only: preserve original 5ms projectile integrator/chords, independently sample rotating tilted plane distance at 10us within +/-15ms of reported flighttime; no helper/original oracle threshold changes.",
+  "n": 234,
+  "recoverable_sampled_crossings": 80,
+  "still_failed": 154,
+  "rows": [
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 5,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514326,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515197185,
+      "endpoint_to_solved_point_m": 0.0007166907977545727,
+      "plane_distance_at_time_out": -0.00019271958027481235,
+      "local_min_distance": -0.06852928768799026,
+      "local_max_distance": -1.3875224163097313e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 5,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214602392,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411176846e-05,
+      "local_min_distance": -0.06992445462585621,
+      "local_max_distance": 0.00027642855218761074,
+      "dense_chord_crossings": [
+        {
+          "time": 0.0745242858678172,
+          "lateral": -0.004125788387333896,
+          "vertical": 0.0003193705821020558,
+          "front": true,
+          "normal_distance_derivative_mps": -0.544154083475228
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 11,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514326,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515197185,
+      "endpoint_to_solved_point_m": 0.0007166907977545727,
+      "plane_distance_at_time_out": -0.00019271958027481235,
+      "local_min_distance": -0.06852928768799026,
+      "local_max_distance": -1.387522416307975e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 11,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214602392,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411176846e-05,
+      "local_min_distance": -0.06992445462585621,
+      "local_max_distance": 0.00027642855218761074,
+      "dense_chord_crossings": [
+        {
+          "time": 0.0745242858678172,
+          "lateral": -0.004125788387333896,
+          "vertical": 0.0003193705821020558,
+          "front": true,
+          "normal_distance_derivative_mps": -0.544154083475228
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 11,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514326,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515197185,
+      "endpoint_to_solved_point_m": 0.0007166907977545727,
+      "plane_distance_at_time_out": -0.00019271958027481235,
+      "local_min_distance": -0.06852928768799026,
+      "local_max_distance": -1.387522416307975e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 11,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214602392,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411176846e-05,
+      "local_min_distance": -0.06992445462585621,
+      "local_max_distance": 0.00027642855218761074,
+      "dense_chord_crossings": [
+        {
+          "time": 0.0745242858678172,
+          "lateral": -0.004125788387333896,
+          "vertical": 0.0003193705821020558,
+          "front": true,
+          "normal_distance_derivative_mps": -0.544154083475228
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 17,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.07272535775865026,
+      "time_out": 0.07252958997514326,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515197185,
+      "endpoint_to_solved_point_m": 0.0007166907977545727,
+      "plane_distance_at_time_out": -0.00019271958027481235,
+      "local_min_distance": -0.06852928768798992,
+      "local_max_distance": -1.3875224163097313e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 17,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214602392,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411176846e-05,
+      "local_min_distance": -0.06992445462585621,
+      "local_max_distance": 0.00027642855218761074,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07452428586781723,
+          "lateral": -0.004125788387333449,
+          "vertical": 0.0003193705821020503,
+          "front": true,
+          "normal_distance_derivative_mps": -0.54415408367013
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 23,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514326,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515196237,
+      "endpoint_to_solved_point_m": 0.0007166907977545727,
+      "plane_distance_at_time_out": -0.0001927195802748567,
+      "local_min_distance": -0.0685292876879903,
+      "local_max_distance": -1.387522416311336e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 23,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856074,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214603309,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411179698e-05,
+      "local_min_distance": -0.06992445462585638,
+      "local_max_distance": 0.00027642855218767623,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07452428586781723,
+          "lateral": -0.004125788387333223,
+          "vertical": 0.00031937058210193217,
+          "front": true,
+          "normal_distance_derivative_mps": -0.544154083734911
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 23,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514326,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515196237,
+      "endpoint_to_solved_point_m": 0.0007166907977545727,
+      "plane_distance_at_time_out": -0.0001927195802748567,
+      "local_min_distance": -0.0685292876879903,
+      "local_max_distance": -1.387522416311336e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 23,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856074,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214603309,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411179698e-05,
+      "local_min_distance": -0.06992445462585638,
+      "local_max_distance": 0.00027642855218767623,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07452428586781723,
+          "lateral": -0.004125788387333223,
+          "vertical": 0.00031937058210193217,
+          "front": true,
+          "normal_distance_derivative_mps": -0.544154083734911
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 5,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.07289794449079665,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961392264,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245302948,
+      "local_min_distance": -0.0609701368555996,
+      "local_max_distance": -0.00017760226499686835,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 5,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.07496513551715045,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665748484,
+      "endpoint_to_solved_point_m": 0.00015914129130602708,
+      "plane_distance_at_time_out": -9.162594273037314e-05,
+      "local_min_distance": -0.062431418168136396,
+      "local_max_distance": -5.570741837174435e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 11,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.07289794449079665,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961392264,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245302948,
+      "local_min_distance": -0.0609701368555996,
+      "local_max_distance": -0.00017760226499686835,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 11,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.07496513551715044,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665748484,
+      "endpoint_to_solved_point_m": 0.0001591412913061381,
+      "plane_distance_at_time_out": -9.162594273037314e-05,
+      "local_min_distance": -0.062431418168136674,
+      "local_max_distance": -5.570741837174435e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 11,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.07289794449079665,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961392264,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245302948,
+      "local_min_distance": -0.0609701368555996,
+      "local_max_distance": -0.00017760226499686835,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 11,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.07496513551715044,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665748484,
+      "endpoint_to_solved_point_m": 0.0001591412913061381,
+      "plane_distance_at_time_out": -9.162594273037314e-05,
+      "local_min_distance": -0.062431418168136674,
+      "local_max_distance": -5.570741837174435e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 17,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.07289794449079665,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961392147,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.0001776285824530027,
+      "local_min_distance": -0.06097013685559957,
+      "local_max_distance": -0.00017760226499683528,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 17,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.07496513551715045,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665760617,
+      "endpoint_to_solved_point_m": 0.00015914129130602708,
+      "plane_distance_at_time_out": -9.162594273036092e-05,
+      "local_min_distance": -0.062431418168136396,
+      "local_max_distance": -5.570741837175227e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 23,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.07289794449079663,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961390979,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245298579,
+      "local_min_distance": -0.06097013685559985,
+      "local_max_distance": -0.00017760226499681815,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 23,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.07496513551715044,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665736347,
+      "endpoint_to_solved_point_m": 0.00015914129130613808,
+      "plane_distance_at_time_out": -9.162594273038536e-05,
+      "local_min_distance": -0.062431418168136674,
+      "local_max_distance": -5.570741837174804e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 23,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.07289794449079663,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961390979,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245298579,
+      "local_min_distance": -0.06097013685559985,
+      "local_max_distance": -0.00017760226499681815,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 23,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.07496513551715044,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665736347,
+      "endpoint_to_solved_point_m": 0.00015914129130613808,
+      "plane_distance_at_time_out": -9.162594273038536e-05,
+      "local_min_distance": -0.062431418168136674,
+      "local_max_distance": -5.570741837174804e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 0,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.0730433199133753,
+      "time_out": 0.07301404562618784,
+      "endpoint_to_moving_plate_center_m": 0.0007202948649599249,
+      "endpoint_to_solved_point_m": 0.0007179113885993927,
+      "plane_distance_at_time_out": 0.00012925560085102526,
+      "local_min_distance": -0.01038055321533735,
+      "local_max_distance": 0.010086668592274228,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 6,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.0730433199133753,
+      "time_out": 0.07301404562618784,
+      "endpoint_to_moving_plate_center_m": 0.0007202948649599249,
+      "endpoint_to_solved_point_m": 0.0007179113885993927,
+      "plane_distance_at_time_out": 0.00012925560085102526,
+      "local_min_distance": -0.01038055321533735,
+      "local_max_distance": 0.010086668592274228,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 6,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.0730433199133753,
+      "time_out": 0.07301404562618784,
+      "endpoint_to_moving_plate_center_m": 0.0007202948649599249,
+      "endpoint_to_solved_point_m": 0.0007179113885993927,
+      "plane_distance_at_time_out": 0.00012925560085102526,
+      "local_min_distance": -0.01038055321533735,
+      "local_max_distance": 0.010086668592274228,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 12,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.0730433199133753,
+      "time_out": 0.07301404562618784,
+      "endpoint_to_moving_plate_center_m": 0.0007202948649599249,
+      "endpoint_to_solved_point_m": 0.0007179113885993927,
+      "plane_distance_at_time_out": 0.00012925560085102526,
+      "local_min_distance": -0.010380553215337426,
+      "local_max_distance": 0.010086668592274308,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 18,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.0730433199133753,
+      "time_out": 0.07301404562618784,
+      "endpoint_to_moving_plate_center_m": 0.0007202948649599249,
+      "endpoint_to_solved_point_m": 0.0007179113885993927,
+      "plane_distance_at_time_out": 0.00012925560085102526,
+      "local_min_distance": -0.010380553215337426,
+      "local_max_distance": 0.010086668592274308,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 18,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.0730433199133753,
+      "time_out": 0.07301404562618784,
+      "endpoint_to_moving_plate_center_m": 0.0007202948649599249,
+      "endpoint_to_solved_point_m": 0.0007179113885993927,
+      "plane_distance_at_time_out": 0.00012925560085102526,
+      "local_min_distance": -0.010380553215337426,
+      "local_max_distance": 0.010086668592274308,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 1,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.07289794449079665,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961392264,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.0001776285824530296,
+      "local_min_distance": -0.060970136855599585,
+      "local_max_distance": -0.00017760226499686195,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 1,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.07496513551715045,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665748484,
+      "endpoint_to_solved_point_m": 0.00015914129130602708,
+      "plane_distance_at_time_out": -9.162594273037325e-05,
+      "local_min_distance": -0.06243141816813633,
+      "local_max_distance": -5.570741837174847e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 1,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.07289794449079665,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961392264,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.0001776285824530296,
+      "local_min_distance": -0.060970136855599585,
+      "local_max_distance": -0.00017760226499686195,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 1,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.07496513551715045,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665748484,
+      "endpoint_to_solved_point_m": 0.00015914129130602708,
+      "plane_distance_at_time_out": -9.162594273037325e-05,
+      "local_min_distance": -0.06243141816813633,
+      "local_max_distance": -5.570741837174847e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 7,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.07289794449079663,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.00093094089613919,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245294594,
+      "local_min_distance": -0.06097013685559934,
+      "local_max_distance": -0.00017760226499677809,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 7,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.07496513551715045,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665748484,
+      "endpoint_to_solved_point_m": 0.00015914129130602708,
+      "plane_distance_at_time_out": -9.162594273037325e-05,
+      "local_min_distance": -0.062431418168135897,
+      "local_max_distance": -5.5707418371748636e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 13,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.07289794449079663,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.00093094089613919,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245294594,
+      "local_min_distance": -0.06097013685559934,
+      "local_max_distance": -0.00017760226499677809,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 13,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.07496513551715045,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665748484,
+      "endpoint_to_solved_point_m": 0.00015914129130602708,
+      "plane_distance_at_time_out": -9.162594273037325e-05,
+      "local_min_distance": -0.06243141816813654,
+      "local_max_distance": -5.5707418371748636e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 13,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.07289794449079663,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.00093094089613919,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245294594,
+      "local_min_distance": -0.06097013685559934,
+      "local_max_distance": -0.00017760226499677809,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 13,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.07496513551715045,
+      "time_out": 0.07486794843485232,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665748484,
+      "endpoint_to_solved_point_m": 0.00015914129130602708,
+      "plane_distance_at_time_out": -9.162594273037325e-05,
+      "local_min_distance": -0.06243141816813654,
+      "local_max_distance": -5.5707418371748636e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 19,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.07289794449079665,
+      "time_out": 0.07271006888482964,
+      "endpoint_to_moving_plate_center_m": 0.0009309408961392147,
+      "endpoint_to_solved_point_m": 0.000717154028541205,
+      "plane_distance_at_time_out": -0.00017762858245300292,
+      "local_min_distance": -0.060970136855599405,
+      "local_max_distance": -0.00017760226499682872,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 19,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.07496513551715045,
+      "time_out": 0.07486794843485234,
+      "endpoint_to_moving_plate_center_m": 0.00042246621665727147,
+      "endpoint_to_solved_point_m": 0.00015914129130602708,
+      "plane_distance_at_time_out": -9.16259427303837e-05,
+      "local_min_distance": -0.06243141816813606,
+      "local_max_distance": -5.570741837178333e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 1,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514326,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515197185,
+      "endpoint_to_solved_point_m": 0.0007166907977545727,
+      "plane_distance_at_time_out": -0.00019271958027481252,
+      "local_min_distance": -0.06852928768799005,
+      "local_max_distance": -1.3875224163093193e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 1,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.00044074662146024047,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.43672141117952e-05,
+      "local_min_distance": -0.06992445462585622,
+      "local_max_distance": 0.00027642855218761747,
+      "dense_chord_crossings": [
+        {
+          "time": 0.0745242858678172,
+          "lateral": 0.004125788387333895,
+          "vertical": 0.0003193705821020563,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5441540834665544
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 1,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514326,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515197185,
+      "endpoint_to_solved_point_m": 0.0007166907977545727,
+      "plane_distance_at_time_out": -0.00019271958027481252,
+      "local_min_distance": -0.06852928768799005,
+      "local_max_distance": -1.3875224163093193e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 1,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.00044074662146024047,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.43672141117952e-05,
+      "local_min_distance": -0.06992445462585622,
+      "local_max_distance": 0.00027642855218761747,
+      "dense_chord_crossings": [
+        {
+          "time": 0.0745242858678172,
+          "lateral": 0.004125788387333895,
+          "vertical": 0.0003193705821020563,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5441540834665544
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 7,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514328,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515195174,
+      "endpoint_to_solved_point_m": 0.0007166907977546281,
+      "plane_distance_at_time_out": -0.00019271958027477018,
+      "local_min_distance": -0.0685292876879901,
+      "local_max_distance": -1.3875224163057632e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 7,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214602392,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411176858e-05,
+      "local_min_distance": -0.06992445462585599,
+      "local_max_distance": 0.00027642855218763774,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07452428586781731,
+          "lateral": 0.004125788387331216,
+          "vertical": 0.0003193705821016005,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5441540835088382
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 13,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514328,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515195174,
+      "endpoint_to_solved_point_m": 0.0007166907977546281,
+      "plane_distance_at_time_out": -0.00019271958027477018,
+      "local_min_distance": -0.0685292876879901,
+      "local_max_distance": -1.3875224163057632e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 13,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214602392,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411176858e-05,
+      "local_min_distance": -0.06992445462585599,
+      "local_max_distance": 0.00027642855218763774,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07452428586781731,
+          "lateral": 0.004125788387331216,
+          "vertical": 0.0003193705821016005,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5441540835088382
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 13,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.07272535775865024,
+      "time_out": 0.07252958997514328,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515195174,
+      "endpoint_to_solved_point_m": 0.0007166907977546281,
+      "plane_distance_at_time_out": -0.00019271958027477018,
+      "local_min_distance": -0.0685292876879901,
+      "local_max_distance": -1.3875224163057632e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 13,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214602392,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411176858e-05,
+      "local_min_distance": -0.06992445462585599,
+      "local_max_distance": 0.00027642855218763774,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07452428586781731,
+          "lateral": 0.004125788387331216,
+          "vertical": 0.0003193705821016005,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5441540835088382
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 19,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.07272535775865026,
+      "time_out": 0.07252958997514328,
+      "endpoint_to_moving_plate_center_m": 0.0009546430515196396,
+      "endpoint_to_solved_point_m": 0.0007166907977546281,
+      "plane_distance_at_time_out": -0.00019271958027478612,
+      "local_min_distance": -0.06852928768798944,
+      "local_max_distance": -1.387522416309276e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 19,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.07478766652617985,
+      "time_out": 0.07468499345856075,
+      "endpoint_to_moving_plate_center_m": 0.0004407466214602392,
+      "endpoint_to_solved_point_m": 0.00015868434373469533,
+      "plane_distance_at_time_out": -9.436721411176858e-05,
+      "local_min_distance": -0.06992445462585599,
+      "local_max_distance": 0.00027642855218763774,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07452428586781731,
+          "lateral": 0.004125788387331216,
+          "vertical": 0.0003193705821016005,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5441540835088382
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 2,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.07062475171726285,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.001216265844025149,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163274746,
+      "local_min_distance": -0.04499693845590937,
+      "local_max_distance": 0.000752229238826476,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591247,
+          "lateral": -0.012977339670972518,
+          "vertical": 0.0026758993036546525,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591850742239
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 2,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.07009412622930632,
+      "time_out": 0.06958727650174214,
+      "endpoint_to_moving_plate_center_m": 0.0020416178171553936,
+      "endpoint_to_solved_point_m": 0.0002645127833760718,
+      "plane_distance_at_time_out": -0.0008998547358453405,
+      "local_min_distance": -0.04558636131479248,
+      "local_max_distance": 8.20645210280258e-05,
+      "dense_chord_crossings": [
+        {
+          "time": 0.0729117712047952,
+          "lateral": 0.08401085680509718,
+          "vertical": -0.008354621447917213,
+          "front": true,
+          "normal_distance_derivative_mps": -0.21974932316513227
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 8,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.07062475171726285,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.0012162658440251807,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275274,
+      "local_min_distance": -0.04499693845590942,
+      "local_max_distance": 0.0007522292388264231,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591244,
+          "lateral": -0.012977339670973649,
+          "vertical": 0.0026758993036547713,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591852520331
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 8,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.07062475171726285,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.0012162658440251807,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275274,
+      "local_min_distance": -0.04499693845590942,
+      "local_max_distance": 0.0007522292388264231,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591244,
+          "lateral": -0.012977339670973649,
+          "vertical": 0.0026758993036547713,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591852520331
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 14,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.07062475171726285,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.0012162658440251807,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275274,
+      "local_min_distance": -0.04499693845590942,
+      "local_max_distance": 0.0007522292388264231,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591244,
+          "lateral": -0.012977339670973649,
+          "vertical": 0.0026758993036547713,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591852520331
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 14,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.07009412622930632,
+      "time_out": 0.06958727650174214,
+      "endpoint_to_moving_plate_center_m": 0.0020416178171553936,
+      "endpoint_to_solved_point_m": 0.0002645127833760718,
+      "plane_distance_at_time_out": -0.0008998547358453405,
+      "local_min_distance": -0.04558636131479248,
+      "local_max_distance": 8.20645210280258e-05,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07291177120479506,
+          "lateral": 0.08401085680509351,
+          "vertical": -0.00835462144791687,
+          "front": true,
+          "normal_distance_derivative_mps": -0.21974932344702483
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 20,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.07062475171726285,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.0012162658440254698,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275085,
+      "local_min_distance": -0.04499693845590937,
+      "local_max_distance": 0.000752229238826427,
+      "dense_chord_crossings": [
+        {
+          "time": 0.0698523006759125,
+          "lateral": -0.012977339670971843,
+          "vertical": 0.0026758993036545453,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591849321934
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 20,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.07062475171726285,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.0012162658440254698,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275085,
+      "local_min_distance": -0.04499693845590937,
+      "local_max_distance": 0.000752229238826427,
+      "dense_chord_crossings": [
+        {
+          "time": 0.0698523006759125,
+          "lateral": -0.012977339670971843,
+          "vertical": 0.0026758993036545453,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591849321934
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 4,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.07062475171726286,
+      "time_out": 0.07033999917599974,
+      "endpoint_to_moving_plate_center_m": 0.0012162658440251323,
+      "endpoint_to_solved_point_m": 0.0007102201527385491,
+      "plane_distance_at_time_out": -0.00035899841632751583,
+      "local_min_distance": -0.044996938455909435,
+      "local_max_distance": 0.0007522292388263889,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591253,
+          "lateral": 0.012977339670971606,
+          "vertical": 0.0026758993036544738,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591847820314
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 4,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.07062475171726286,
+      "time_out": 0.07033999917599974,
+      "endpoint_to_moving_plate_center_m": 0.0012162658440251323,
+      "endpoint_to_solved_point_m": 0.0007102201527385491,
+      "plane_distance_at_time_out": -0.00035899841632751583,
+      "local_min_distance": -0.044996938455909435,
+      "local_max_distance": 0.0007522292388263889,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591253,
+          "lateral": 0.012977339670971606,
+          "vertical": 0.0026758993036544738,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591847820314
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 10,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.07062475171726286,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.001216265844025341,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275444,
+      "local_min_distance": -0.044996938455909206,
+      "local_max_distance": 0.0007522292388264708,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591239,
+          "lateral": 0.012977339670975009,
+          "vertical": 0.002675899303655001,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591849530727
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 10,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.07009412622930632,
+      "time_out": 0.06958727650174218,
+      "endpoint_to_moving_plate_center_m": 0.0020416178171550454,
+      "endpoint_to_solved_point_m": 0.0002645127833760441,
+      "plane_distance_at_time_out": -0.0008998547358451207,
+      "local_min_distance": -0.04558636131479245,
+      "local_max_distance": 8.206452102824977e-05,
+      "dense_chord_crossings": [
+        {
+          "time": 0.07291177120479592,
+          "lateral": -0.08401085680511541,
+          "vertical": -0.008354621447919026,
+          "front": true,
+          "normal_distance_derivative_mps": -0.21974932296563907
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 16,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.07062475171726286,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.001216265844025822,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275958,
+      "local_min_distance": -0.044996938455909206,
+      "local_max_distance": 0.00075222923882629,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591239,
+          "lateral": 0.012977339670975009,
+          "vertical": 0.002675899303655001,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591849530727
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 16,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.07062475171726286,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.001216265844025822,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275958,
+      "local_min_distance": -0.044996938455909206,
+      "local_max_distance": 0.00075222923882629,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591239,
+          "lateral": 0.012977339670975009,
+          "vertical": 0.002675899303655001,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591849530727
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 22,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.07062475171726286,
+      "time_out": 0.07033999917599973,
+      "endpoint_to_moving_plate_center_m": 0.001216265844025822,
+      "endpoint_to_solved_point_m": 0.0007102201527386047,
+      "plane_distance_at_time_out": -0.0003589984163275958,
+      "local_min_distance": -0.044996938455909206,
+      "local_max_distance": 0.00075222923882629,
+      "dense_chord_crossings": [
+        {
+          "time": 0.06985230067591239,
+          "lateral": 0.012977339670975009,
+          "vertical": 0.002675899303655001,
+          "front": true,
+          "normal_distance_derivative_mps": -0.6577591849530727
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 2.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 22,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.07009412622930632,
+      "time_out": 0.06958727650174218,
+      "endpoint_to_moving_plate_center_m": 0.0020416178171550454,
+      "endpoint_to_solved_point_m": 0.0002645127833760441,
+      "plane_distance_at_time_out": -0.0008998547358451207,
+      "local_min_distance": -0.04558636131479245,
+      "local_max_distance": 8.206452102824977e-05,
+      "dense_chord_crossings": [
+        {
+          "time": 0.072911771204796,
+          "lateral": -0.08401085680511836,
+          "vertical": -0.008354621447919193,
+          "front": true,
+          "normal_distance_derivative_mps": -0.21974932270109374
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 2,
+        "geometry": 0,
+        "velocity": 0,
+        "index": 0
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243250697,
+      "endpoint_to_solved_point_m": 0.0009530446667679132,
+      "plane_distance_at_time_out": 0.0002460442625201845,
+      "local_min_distance": -0.07682890006323496,
+      "local_max_distance": 0.0012190885586368032,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027892,
+          "lateral": 0.005036839126729931,
+          "vertical": 0.000370521258246068,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302814517957
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 2,
+        "geometry": 1,
+        "velocity": 0,
+        "index": 0
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243250697,
+      "endpoint_to_solved_point_m": 0.0009530446667679132,
+      "plane_distance_at_time_out": 0.0002460442625201845,
+      "local_min_distance": -0.07682890006323496,
+      "local_max_distance": 0.0012190885586368032,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027892,
+          "lateral": 0.005036839126729931,
+          "vertical": 0.000370521258246068,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302814517957
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 8,
+        "geometry": 0,
+        "velocity": 0,
+        "index": 3
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243250697,
+      "endpoint_to_solved_point_m": 0.0009530446667679132,
+      "plane_distance_at_time_out": 0.00024604426252018463,
+      "local_min_distance": -0.07682890006323491,
+      "local_max_distance": 0.0012190885586368144,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027892,
+          "lateral": 0.005036839126729931,
+          "vertical": 0.0003705212582460683,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302814732088
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 8,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.1389537346139655,
+      "time_out": 0.13845396349862826,
+      "endpoint_to_moving_plate_center_m": 0.002160660208616994,
+      "endpoint_to_solved_point_m": 0.0003633563142328383,
+      "plane_distance_at_time_out": -0.0008747060610210577,
+      "local_min_distance": -0.06883275213665349,
+      "local_max_distance": -0.0007957143861141417,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 8,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.14037636599658582,
+      "time_out": 0.1399835960288054,
+      "endpoint_to_moving_plate_center_m": 0.001662228358320152,
+      "endpoint_to_solved_point_m": 6.899282559951586e-05,
+      "plane_distance_at_time_out": -0.00022444187000334056,
+      "local_min_distance": -0.07055100837697793,
+      "local_max_distance": -7.284348854664598e-06,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 14,
+        "geometry": 0,
+        "velocity": 0,
+        "index": 2
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243250697,
+      "endpoint_to_solved_point_m": 0.0009530446667679132,
+      "plane_distance_at_time_out": 0.00024604426252018463,
+      "local_min_distance": -0.07682890006323491,
+      "local_max_distance": 0.0012190885586368144,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027892,
+          "lateral": 0.005036839126729931,
+          "vertical": 0.0003705212582460683,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302814732088
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 14,
+        "geometry": 1,
+        "velocity": 0,
+        "index": 2
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243250697,
+      "endpoint_to_solved_point_m": 0.0009530446667679132,
+      "plane_distance_at_time_out": 0.00024604426252018463,
+      "local_min_distance": -0.07682890006323491,
+      "local_max_distance": 0.0012190885586368144,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027892,
+          "lateral": 0.005036839126729931,
+          "vertical": 0.0003705212582460683,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302814732088
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 20,
+        "geometry": 0,
+        "velocity": 0,
+        "index": 1
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243251675,
+      "endpoint_to_solved_point_m": 0.0009530446667680243,
+      "plane_distance_at_time_out": 0.00024604426252021336,
+      "local_min_distance": -0.07682890006323488,
+      "local_max_distance": 0.0012190885586368433,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027898,
+          "lateral": 0.005036839126731263,
+          "vertical": 0.0003705212582460803,
+          "front": true,
+          "normal_distance_derivative_mps": -1.156330281288488
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 20,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.1389537346139655,
+      "time_out": 0.1384539634986283,
+      "endpoint_to_moving_plate_center_m": 0.0021606602086169974,
+      "endpoint_to_solved_point_m": 0.0003633563142328383,
+      "plane_distance_at_time_out": -0.0008747060610210661,
+      "local_min_distance": -0.06883275213665326,
+      "local_max_distance": -0.0007957143861141268,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -12.1,
+        "phase_index": 20,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.14037636599658582,
+      "time_out": 0.1399835960288054,
+      "endpoint_to_moving_plate_center_m": 0.001662228358320152,
+      "endpoint_to_solved_point_m": 6.899282559951586e-05,
+      "plane_distance_at_time_out": -0.00022444187000334056,
+      "local_min_distance": -0.07055100837697793,
+      "local_max_distance": -7.284348854664598e-06,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 2,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.00010267259674612125,
+      "local_min_distance": -0.06960985825794623,
+      "local_max_distance": 0.00022278635630969702,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13919331182417766,
+          "lateral": -0.0051175250900487275,
+          "vertical": 0.0015060209954710518,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48996979763127996
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 2,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.00010267259674612125,
+      "local_min_distance": -0.06960985825794623,
+      "local_max_distance": 0.00022278635630969702,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13919331182417766,
+          "lateral": -0.0051175250900487275,
+          "vertical": 0.0015060209954710518,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48996979763127996
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 8,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.0001026725967461212,
+      "local_min_distance": -0.06960985825794616,
+      "local_max_distance": 0.00022278635630970352,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13919331182417766,
+          "lateral": -0.0051175250900487275,
+          "vertical": 0.0015060209954710514,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48996979770175314
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 8,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.13934602543241556,
+      "time_out": 0.13887161874080295,
+      "endpoint_to_moving_plate_center_m": 0.0020047875475656565,
+      "endpoint_to_solved_point_m": 0.0003628473609049075,
+      "plane_distance_at_time_out": -0.0008266540616029826,
+      "local_min_distance": -0.06832715295189765,
+      "local_max_distance": -0.0007080538534941881,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 14,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.0001026725967461212,
+      "local_min_distance": -0.06960985825794616,
+      "local_max_distance": 0.00022278635630970352,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13919331182417766,
+          "lateral": -0.0051175250900487275,
+          "vertical": 0.0015060209954710514,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48996979770175314
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 14,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.0001026725967461212,
+      "local_min_distance": -0.06960985825794616,
+      "local_max_distance": 0.00022278635630970352,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13919331182417766,
+          "lateral": -0.0051175250900487275,
+          "vertical": 0.0015060209954710514,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48996979770175314
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 20,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.0001026725967461212,
+      "local_min_distance": -0.06960985825794616,
+      "local_max_distance": 0.00022278635630970352,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13919331182417766,
+          "lateral": -0.0051175250900487275,
+          "vertical": 0.0015060209954710514,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4899697977022952
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 20,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.1393460254324156,
+      "time_out": 0.13887161874080295,
+      "endpoint_to_moving_plate_center_m": 0.002004787547565691,
+      "endpoint_to_solved_point_m": 0.0003628473609049075,
+      "plane_distance_at_time_out": -0.0008266540616030496,
+      "local_min_distance": -0.0683271529518977,
+      "local_max_distance": -0.000708053853494255,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -6.283185307179586,
+        "phase_index": 4,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.13853014787205345,
+      "time_out": 0.13840521342271664,
+      "endpoint_to_moving_plate_center_m": 0.0005086074665125022,
+      "endpoint_to_solved_point_m": 0.00036341501104313994,
+      "plane_distance_at_time_out": -0.00014672918472732663,
+      "local_min_distance": -0.03975835899342026,
+      "local_max_distance": 0.00030573494099223617,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13808670901056014,
+          "lateral": -0.007968886462671437,
+          "vertical": 0.001001428897048008,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4156792182330836
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -6.283185307179586,
+        "phase_index": 4,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.14011490626029913,
+      "time_out": 0.14002919020086538,
+      "endpoint_to_moving_plate_center_m": 0.0002901173120556303,
+      "endpoint_to_solved_point_m": 6.952947799710472e-05,
+      "plane_distance_at_time_out": -6.240747866465994e-05,
+      "local_min_distance": -0.03964019650227476,
+      "local_max_distance": 0.00041954859861410024,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13990555808590405,
+          "lateral": -0.0031281792370510815,
+          "vertical": 2.8855133704849036e-05,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48457028580237443
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -6.283185307179586,
+        "phase_index": 16,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.13853014787205345,
+      "time_out": 0.13840521342271664,
+      "endpoint_to_moving_plate_center_m": 0.0005086074665125064,
+      "endpoint_to_solved_point_m": 0.00036341501104308443,
+      "plane_distance_at_time_out": -0.0001467291847274212,
+      "local_min_distance": -0.039758358993420354,
+      "local_max_distance": 0.00030573494099213485,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13808670901055986,
+          "lateral": -0.007968886462678126,
+          "vertical": 0.0010014288970484982,
+          "front": true,
+          "normal_distance_derivative_mps": -0.41567921843108185
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": -6.283185307179586,
+        "phase_index": 16,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.1401149062602991,
+      "time_out": 0.14002919020086538,
+      "endpoint_to_moving_plate_center_m": 0.0002901173120556277,
+      "endpoint_to_solved_point_m": 6.952947799721576e-05,
+      "plane_distance_at_time_out": -6.240747866460637e-05,
+      "local_min_distance": -0.03964019650227476,
+      "local_max_distance": 0.00041954859861410024,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13990555808590405,
+          "lateral": -0.003128179237050639,
+          "vertical": 2.8855133704857872e-05,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4845702860832463
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 0,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.13983214441957773,
+      "time_out": 0.1397619033102332,
+      "endpoint_to_moving_plate_center_m": 0.0009673282608738495,
+      "endpoint_to_solved_point_m": 0.0009570729946448959,
+      "plane_distance_at_time_out": 0.0001120133379576587,
+      "local_min_distance": -0.004122117929155476,
+      "local_max_distance": 0.003800000968207477,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 0,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.1394373678806078,
+      "time_out": 0.13940643880896908,
+      "endpoint_to_moving_plate_center_m": 0.0003674244245106331,
+      "endpoint_to_solved_point_m": 0.00036217989770763454,
+      "plane_distance_at_time_out": 3.398868076251489e-05,
+      "local_min_distance": -0.01640800774444023,
+      "local_max_distance": 0.015917509308632654,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 6,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.13983214441957773,
+      "time_out": 0.1397619033102332,
+      "endpoint_to_moving_plate_center_m": 0.0009673282608738495,
+      "endpoint_to_solved_point_m": 0.0009570729946448959,
+      "plane_distance_at_time_out": 0.0001120133379576587,
+      "local_min_distance": -0.004122117929155476,
+      "local_max_distance": 0.003800000968207477,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 6,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.13983214441957773,
+      "time_out": 0.1397619033102332,
+      "endpoint_to_moving_plate_center_m": 0.0009673282608738495,
+      "endpoint_to_solved_point_m": 0.0009570729946448959,
+      "plane_distance_at_time_out": 0.0001120133379576587,
+      "local_min_distance": -0.004122117929155476,
+      "local_max_distance": 0.003800000968207477,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 12,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.13983214441957773,
+      "time_out": 0.1397619033102332,
+      "endpoint_to_moving_plate_center_m": 0.0009673282608738495,
+      "endpoint_to_solved_point_m": 0.0009570729946448959,
+      "plane_distance_at_time_out": 0.0001120133379576587,
+      "local_min_distance": -0.004122117929155556,
+      "local_max_distance": 0.003800000968207555,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 12,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.1394373678806078,
+      "time_out": 0.13940643880896908,
+      "endpoint_to_moving_plate_center_m": 0.0003674244245106331,
+      "endpoint_to_solved_point_m": 0.00036217989770763454,
+      "plane_distance_at_time_out": 3.398868076251489e-05,
+      "local_min_distance": -0.01640800774444031,
+      "local_max_distance": 0.015917509308632734,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 18,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.13983214441957773,
+      "time_out": 0.1397619033102332,
+      "endpoint_to_moving_plate_center_m": 0.0009673282608738495,
+      "endpoint_to_solved_point_m": 0.0009570729946448959,
+      "plane_distance_at_time_out": 0.0001120133379576587,
+      "local_min_distance": -0.004122117929155556,
+      "local_max_distance": 0.003800000968207555,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 18,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.13983214441957773,
+      "time_out": 0.1397619033102332,
+      "endpoint_to_moving_plate_center_m": 0.0009673282608738495,
+      "endpoint_to_solved_point_m": 0.0009570729946448959,
+      "plane_distance_at_time_out": 0.0001120133379576587,
+      "local_min_distance": -0.004122117929155556,
+      "local_max_distance": 0.003800000968207555,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 6.283185307179586,
+        "phase_index": 8,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.13853014787205348,
+      "time_out": 0.13840521342271664,
+      "endpoint_to_moving_plate_center_m": 0.0005086074665125387,
+      "endpoint_to_solved_point_m": 0.00036341501104313994,
+      "plane_distance_at_time_out": -0.0001467291847273936,
+      "local_min_distance": -0.03975835899342016,
+      "local_max_distance": 0.000305734940992131,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13808670901056008,
+          "lateral": 0.00796888646267322,
+          "vertical": 0.0010014288970481265,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4156792185006105
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 6.283185307179586,
+        "phase_index": 8,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.14011490626029913,
+      "time_out": 0.14002919020086538,
+      "endpoint_to_moving_plate_center_m": 0.00029011731205587414,
+      "endpoint_to_solved_point_m": 6.952947799710472e-05,
+      "plane_distance_at_time_out": -6.240747866457061e-05,
+      "local_min_distance": -0.03964019650227455,
+      "local_max_distance": 0.00041954859861413244,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13990555808590438,
+          "lateral": 0.0031281792370426087,
+          "vertical": 2.885513370418486e-05,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48457028602812174
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 6.283185307179586,
+        "phase_index": 20,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.13853014787205345,
+      "time_out": 0.13840521342271664,
+      "endpoint_to_moving_plate_center_m": 0.0005086074665124809,
+      "endpoint_to_solved_point_m": 0.00036341501104308443,
+      "plane_distance_at_time_out": -0.00014672918472737455,
+      "local_min_distance": -0.03975835899342013,
+      "local_max_distance": 0.0003057349409921676,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13808670901056008,
+          "lateral": 0.007968886462673217,
+          "vertical": 0.0010014288970480638,
+          "front": true,
+          "normal_distance_derivative_mps": -0.41567921862068585
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 6.283185307179586,
+        "phase_index": 20,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.14011490626029913,
+      "time_out": 0.14002919020086538,
+      "endpoint_to_moving_plate_center_m": 0.0002901173120556303,
+      "endpoint_to_solved_point_m": 6.952947799710472e-05,
+      "plane_distance_at_time_out": -6.240747866465988e-05,
+      "local_min_distance": -0.039640196502274655,
+      "local_max_distance": 0.000419548598614079,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13990555808590405,
+          "lateral": 0.003128179237050639,
+          "vertical": 2.885513370485825e-05,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4845702860832463
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 4,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.00010267259674612136,
+      "local_min_distance": -0.06960985825794601,
+      "local_max_distance": 0.00022278635630969062,
+      "dense_chord_crossings": [
+        {
+          "time": 0.1391933118241777,
+          "lateral": 0.0051175250900478385,
+          "vertical": 0.0015060209954708844,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4899697977020242
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 4,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.1393460254324156,
+      "time_out": 0.13887161874080295,
+      "endpoint_to_moving_plate_center_m": 0.0020047875475660663,
+      "endpoint_to_solved_point_m": 0.0003628473609049075,
+      "plane_distance_at_time_out": -0.0008266540616030357,
+      "local_min_distance": -0.06832715295189787,
+      "local_max_distance": -0.0007080538534942299,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 10,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.00010267259674612136,
+      "local_min_distance": -0.06960985825794601,
+      "local_max_distance": 0.00022278635630969062,
+      "dense_chord_crossings": [
+        {
+          "time": 0.1391933118241777,
+          "lateral": 0.0051175250900478385,
+          "vertical": 0.0015060209954708844,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48996979772397925
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 10,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.00010267259674612136,
+      "local_min_distance": -0.06960985825794601,
+      "local_max_distance": 0.00022278635630969062,
+      "dense_chord_crossings": [
+        {
+          "time": 0.1391933118241777,
+          "lateral": 0.0051175250900478385,
+          "vertical": 0.0015060209954708844,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48996979772397925
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 16,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.00010267259674612136,
+      "local_min_distance": -0.06960985825794601,
+      "local_max_distance": 0.00022278635630969062,
+      "dense_chord_crossings": [
+        {
+          "time": 0.1391933118241777,
+          "lateral": 0.005117525090048281,
+          "vertical": 0.0015060209954708811,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4899697977020242
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 16,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.1393460254324156,
+      "time_out": 0.13887161874080295,
+      "endpoint_to_moving_plate_center_m": 0.0020047875475660663,
+      "endpoint_to_solved_point_m": 0.0003628473609049075,
+      "plane_distance_at_time_out": -0.0008266540616030357,
+      "local_min_distance": -0.06832715295189787,
+      "local_max_distance": -0.0007080538534942299,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 22,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.00010267259674612136,
+      "local_min_distance": -0.06960985825794601,
+      "local_max_distance": 0.00022278635630969062,
+      "dense_chord_crossings": [
+        {
+          "time": 0.1391933118241777,
+          "lateral": 0.005117525090048281,
+          "vertical": 0.0015060209954708811,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4899697977020242
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 22,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.13956379221377072,
+      "time_out": 0.13938306288619676,
+      "endpoint_to_moving_plate_center_m": 0.0011120133439765604,
+      "endpoint_to_solved_point_m": 0.0009529183818606008,
+      "plane_distance_at_time_out": -0.00010267259674612136,
+      "local_min_distance": -0.06960985825794601,
+      "local_max_distance": 0.00022278635630969062,
+      "dense_chord_crossings": [
+        {
+          "time": 0.1391933118241777,
+          "lateral": 0.005117525090048281,
+          "vertical": 0.0015060209954708811,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4899697977020242
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 4,
+        "geometry": 0,
+        "velocity": 0,
+        "index": 3
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243251686,
+      "endpoint_to_solved_point_m": 0.0009530446667680243,
+      "plane_distance_at_time_out": 0.00024604426252018637,
+      "local_min_distance": -0.07682890006323473,
+      "local_max_distance": 0.0012190885586368203,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027898,
+          "lateral": -0.005036839126731264,
+          "vertical": 0.00037052125824607964,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302811549956
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 4,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.1389537346139655,
+      "time_out": 0.13845396349862826,
+      "endpoint_to_moving_plate_center_m": 0.0021606602086170225,
+      "endpoint_to_solved_point_m": 0.0003633563142328383,
+      "plane_distance_at_time_out": -0.0008747060610211123,
+      "local_min_distance": -0.06883275213665374,
+      "local_max_distance": -0.0007957143861141242,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 4,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.14037636599658582,
+      "time_out": 0.1399835960288054,
+      "endpoint_to_moving_plate_center_m": 0.001662228358320152,
+      "endpoint_to_solved_point_m": 6.899282559951586e-05,
+      "plane_distance_at_time_out": -0.00022444187000334123,
+      "local_min_distance": -0.07055100837697768,
+      "local_max_distance": -7.284348854676091e-06,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 10,
+        "geometry": 0,
+        "velocity": 0,
+        "index": 2
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243251686,
+      "endpoint_to_solved_point_m": 0.0009530446667680243,
+      "plane_distance_at_time_out": 0.00024604426252018637,
+      "local_min_distance": -0.07682890006323473,
+      "local_max_distance": 0.0012190885586368203,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027898,
+          "lateral": -0.005036839126731264,
+          "vertical": 0.00037052125824607964,
+          "front": true,
+          "normal_distance_derivative_mps": -1.156330281266804
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 10,
+        "geometry": 1,
+        "velocity": 0,
+        "index": 2
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243251686,
+      "endpoint_to_solved_point_m": 0.0009530446667680243,
+      "plane_distance_at_time_out": 0.00024604426252018637,
+      "local_min_distance": -0.07682890006323473,
+      "local_max_distance": 0.0012190885586368203,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027898,
+          "lateral": -0.005036839126731264,
+          "vertical": 0.00037052125824607964,
+          "front": true,
+          "normal_distance_derivative_mps": -1.156330281266804
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 16,
+        "geometry": 0,
+        "velocity": 0,
+        "index": 1
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243251686,
+      "endpoint_to_solved_point_m": 0.0009530446667680243,
+      "plane_distance_at_time_out": 0.00024604426252018637,
+      "local_min_distance": -0.07682890006323473,
+      "local_max_distance": 0.0012190885586368203,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027898,
+          "lateral": -0.005036839126731264,
+          "vertical": 0.00037052125824607964,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302811549956
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 16,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.1389537346139655,
+      "time_out": 0.1384539634986283,
+      "endpoint_to_moving_plate_center_m": 0.0021606602086169974,
+      "endpoint_to_solved_point_m": 0.0003633563142328383,
+      "plane_distance_at_time_out": -0.0008747060610210669,
+      "local_min_distance": -0.06883275213665296,
+      "local_max_distance": -0.000795714386114109,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 16,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.14037636599658582,
+      "time_out": 0.1399835960288054,
+      "endpoint_to_moving_plate_center_m": 0.001662228358320152,
+      "endpoint_to_solved_point_m": 6.899282559951586e-05,
+      "plane_distance_at_time_out": -0.00022444187000334123,
+      "local_min_distance": -0.07055100837697768,
+      "local_max_distance": -7.284348854676091e-06,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 22,
+        "geometry": 0,
+        "velocity": 0,
+        "index": 0
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243251686,
+      "endpoint_to_solved_point_m": 0.0009530446667680243,
+      "plane_distance_at_time_out": 0.00024604426252018637,
+      "local_min_distance": -0.07682890006323473,
+      "local_max_distance": 0.0012190885586368203,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027898,
+          "lateral": -0.005036839126731264,
+          "vertical": 0.00037052125824607964,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302811549956
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.2,
+        "omega": 12.1,
+        "phase_index": 22,
+        "geometry": 1,
+        "velocity": 0,
+        "index": 0
+      },
+      "time_in": 0.1393844307754804,
+      "time_out": 0.13917473583954465,
+      "endpoint_to_moving_plate_center_m": 0.0010797277243251686,
+      "endpoint_to_solved_point_m": 0.0009530446667680243,
+      "plane_distance_at_time_out": 0.00024604426252018637,
+      "local_min_distance": -0.07682890006323473,
+      "local_max_distance": 0.0012190885586368203,
+      "dense_chord_crossings": [
+        {
+          "time": 0.13939949359027898,
+          "lateral": -0.005036839126731264,
+          "vertical": 0.00037052125824607964,
+          "front": true,
+          "normal_distance_derivative_mps": -1.1563302811549956
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 2,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397933,
+      "local_min_distance": -0.0693891365053971,
+      "local_max_distance": -0.0016033867677264619,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 2,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397933,
+      "local_min_distance": -0.0693891365053971,
+      "local_max_distance": -0.0016033867677264619,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 8,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397942,
+      "local_min_distance": -0.06938913650539696,
+      "local_max_distance": -0.0016033867677264632,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 14,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397942,
+      "local_min_distance": -0.06938913650539696,
+      "local_max_distance": -0.0016033867677264632,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 14,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397942,
+      "local_min_distance": -0.06938913650539696,
+      "local_max_distance": -0.0016033867677264632,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 20,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397942,
+      "local_min_distance": -0.06938913650539696,
+      "local_max_distance": -0.0016033867677264307,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 4,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242577,
+      "endpoint_to_moving_plate_center_m": 0.0012498280016591803,
+      "endpoint_to_solved_point_m": 0.000953523707821531,
+      "plane_distance_at_time_out": -0.00022183049675207983,
+      "local_min_distance": -0.03374870397119738,
+      "local_max_distance": -0.00021394482233131826,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 4,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.14092736503192457,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592295833,
+      "endpoint_to_solved_point_m": 0.00015448573323067108,
+      "plane_distance_at_time_out": -0.00011700070018567914,
+      "local_min_distance": -0.03527688722332429,
+      "local_max_distance": -3.529444693294114e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 4,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.13829686133230876,
+      "time_out": 0.13787975183499768,
+      "endpoint_to_moving_plate_center_m": 0.0016438751515192773,
+      "endpoint_to_solved_point_m": 0.0003640381636481903,
+      "plane_distance_at_time_out": -0.0007112332090845189,
+      "local_min_distance": -0.04574017812438053,
+      "local_max_distance": 0.0004048494822442487,
+      "dense_chord_crossings": [
+        {
+          "time": 0.14228257453647347,
+          "lateral": 0.11123034316854129,
+          "vertical": -0.008409018571537497,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4857696876839744
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 10,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242577,
+      "endpoint_to_moving_plate_center_m": 0.0012498280016592037,
+      "endpoint_to_solved_point_m": 0.000953523707821531,
+      "plane_distance_at_time_out": -0.00022183049675213388,
+      "local_min_distance": -0.03374870397119738,
+      "local_max_distance": -0.00021394482233131826,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 10,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.14092736503192457,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592295833,
+      "endpoint_to_solved_point_m": 0.00015448573323067108,
+      "plane_distance_at_time_out": -0.00011700070018567914,
+      "local_min_distance": -0.03527688722332429,
+      "local_max_distance": -3.529444693294114e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 10,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242577,
+      "endpoint_to_moving_plate_center_m": 0.0012498280016592037,
+      "endpoint_to_solved_point_m": 0.000953523707821531,
+      "plane_distance_at_time_out": -0.00022183049675213388,
+      "local_min_distance": -0.03374870397119738,
+      "local_max_distance": -0.00021394482233131826,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 10,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.14092736503192457,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592295833,
+      "endpoint_to_solved_point_m": 0.00015448573323067108,
+      "plane_distance_at_time_out": -0.00011700070018567914,
+      "local_min_distance": -0.03527688722332429,
+      "local_max_distance": -3.529444693294114e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 16,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242577,
+      "endpoint_to_moving_plate_center_m": 0.0012498280016591803,
+      "endpoint_to_solved_point_m": 0.000953523707821531,
+      "plane_distance_at_time_out": -0.00022183049675207983,
+      "local_min_distance": -0.0337487039711977,
+      "local_max_distance": -0.00021394482233131826,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 16,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.14092736503192457,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592293015,
+      "endpoint_to_solved_point_m": 0.00015448573323067108,
+      "plane_distance_at_time_out": -0.0001170007001857168,
+      "local_min_distance": -0.03527688722332429,
+      "local_max_distance": -3.529444693294114e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 16,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.13829686133230876,
+      "time_out": 0.13787975183499768,
+      "endpoint_to_moving_plate_center_m": 0.0016438751515192773,
+      "endpoint_to_solved_point_m": 0.0003640381636481903,
+      "plane_distance_at_time_out": -0.0007112332090845189,
+      "local_min_distance": -0.04574017812438053,
+      "local_max_distance": 0.0004048494822442487,
+      "dense_chord_crossings": [
+        {
+          "time": 0.14228257453647342,
+          "lateral": 0.11123034316853948,
+          "vertical": -0.008409018571537417,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48576968729488545
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 22,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242577,
+      "endpoint_to_moving_plate_center_m": 0.0012498280016591803,
+      "endpoint_to_solved_point_m": 0.000953523707821531,
+      "plane_distance_at_time_out": -0.00022183049675207983,
+      "local_min_distance": -0.0337487039711977,
+      "local_max_distance": -0.00021394482233131826,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 22,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.14092736503192457,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592293015,
+      "endpoint_to_solved_point_m": 0.00015448573323067108,
+      "plane_distance_at_time_out": -0.0001170007001857168,
+      "local_min_distance": -0.03527688722332429,
+      "local_max_distance": -3.529444693294114e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 22,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242577,
+      "endpoint_to_moving_plate_center_m": 0.0012498280016591803,
+      "endpoint_to_solved_point_m": 0.000953523707821531,
+      "plane_distance_at_time_out": -0.00022183049675207983,
+      "local_min_distance": -0.0337487039711977,
+      "local_max_distance": -0.00021394482233131826,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 22,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.14092736503192457,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592293015,
+      "endpoint_to_solved_point_m": 0.00015448573323067108,
+      "plane_distance_at_time_out": -0.0001170007001857168,
+      "local_min_distance": -0.03527688722332429,
+      "local_max_distance": -3.529444693294114e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 0,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.1395999478784567,
+      "time_out": 0.13961005831277454,
+      "endpoint_to_moving_plate_center_m": 0.0009529891688121832,
+      "endpoint_to_solved_point_m": 0.0009527746179389411,
+      "plane_distance_at_time_out": 0.0002661280702364469,
+      "local_min_distance": -0.022421151947855548,
+      "local_max_distance": 0.022388662897835077,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 6,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.1395999478784567,
+      "time_out": 0.13961005831277454,
+      "endpoint_to_moving_plate_center_m": 0.0009529891688121832,
+      "endpoint_to_solved_point_m": 0.0009527746179389411,
+      "plane_distance_at_time_out": 0.0002661280702364469,
+      "local_min_distance": -0.022421151947855548,
+      "local_max_distance": 0.022388662897835077,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 6,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.1395999478784567,
+      "time_out": 0.13961005831277454,
+      "endpoint_to_moving_plate_center_m": 0.0009529891688121832,
+      "endpoint_to_solved_point_m": 0.0009527746179389411,
+      "plane_distance_at_time_out": 0.0002661280702364469,
+      "local_min_distance": -0.022421151947855548,
+      "local_max_distance": 0.022388662897835077,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 12,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.1395999478784567,
+      "time_out": 0.13961005831277454,
+      "endpoint_to_moving_plate_center_m": 0.0009529891688121832,
+      "endpoint_to_solved_point_m": 0.0009527746179389411,
+      "plane_distance_at_time_out": 0.0002661280702364469,
+      "local_min_distance": -0.022421151947855624,
+      "local_max_distance": 0.02238866289783516,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 18,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.1395999478784567,
+      "time_out": 0.13961005831277454,
+      "endpoint_to_moving_plate_center_m": 0.0009529891688121832,
+      "endpoint_to_solved_point_m": 0.0009527746179389411,
+      "plane_distance_at_time_out": 0.0002661280702364469,
+      "local_min_distance": -0.022421151947855624,
+      "local_max_distance": 0.02238866289783516,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 18,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.1395999478784567,
+      "time_out": 0.13961005831277454,
+      "endpoint_to_moving_plate_center_m": 0.0009529891688121832,
+      "endpoint_to_solved_point_m": 0.0009527746179389411,
+      "plane_distance_at_time_out": 0.0002661280702364469,
+      "local_min_distance": -0.022421151947855624,
+      "local_max_distance": 0.02238866289783516,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 2,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242583,
+      "endpoint_to_moving_plate_center_m": 0.001249828001658639,
+      "endpoint_to_solved_point_m": 0.0009535237078214199,
+      "plane_distance_at_time_out": -0.00022183049675211783,
+      "local_min_distance": -0.0337487039711976,
+      "local_max_distance": -0.00021394482233133083,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 2,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.1409273650319246,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592295833,
+      "endpoint_to_solved_point_m": 0.00015448573323056006,
+      "plane_distance_at_time_out": -0.00011700070018567906,
+      "local_min_distance": -0.03527688722332422,
+      "local_max_distance": -3.529444693294526e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 2,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242583,
+      "endpoint_to_moving_plate_center_m": 0.001249828001658639,
+      "endpoint_to_solved_point_m": 0.0009535237078214199,
+      "plane_distance_at_time_out": -0.00022183049675211783,
+      "local_min_distance": -0.0337487039711976,
+      "local_max_distance": -0.00021394482233133083,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 2,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.1409273650319246,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592295833,
+      "endpoint_to_solved_point_m": 0.00015448573323056006,
+      "plane_distance_at_time_out": -0.00011700070018567906,
+      "local_min_distance": -0.03527688722332422,
+      "local_max_distance": -3.529444693294526e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 8,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242583,
+      "endpoint_to_moving_plate_center_m": 0.001249828001658639,
+      "endpoint_to_solved_point_m": 0.0009535237078214199,
+      "plane_distance_at_time_out": -0.000221830496752118,
+      "local_min_distance": -0.033748703971196996,
+      "local_max_distance": -0.00021394482233130427,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 8,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.1409273650319246,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592298682,
+      "endpoint_to_solved_point_m": 0.00015448573323056006,
+      "plane_distance_at_time_out": -0.00011700070018569474,
+      "local_min_distance": -0.03527688722332379,
+      "local_max_distance": -3.5294446932967704e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 8,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.13829686133230878,
+      "time_out": 0.13787975183499768,
+      "endpoint_to_moving_plate_center_m": 0.0016438751515196776,
+      "endpoint_to_solved_point_m": 0.0003640381636481903,
+      "plane_distance_at_time_out": -0.0007112332090845708,
+      "local_min_distance": -0.045740178124381144,
+      "local_max_distance": 0.0004048494822442819,
+      "dense_chord_crossings": [
+        {
+          "time": 0.14228257453647347,
+          "lateral": -0.11123034316854082,
+          "vertical": -0.008409018571537513,
+          "front": true,
+          "normal_distance_derivative_mps": -0.4857696867905918
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 14,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242583,
+      "endpoint_to_moving_plate_center_m": 0.001249828001658639,
+      "endpoint_to_solved_point_m": 0.0009535237078214199,
+      "plane_distance_at_time_out": -0.000221830496752118,
+      "local_min_distance": -0.033748703971196996,
+      "local_max_distance": -0.00021394482233130427,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 14,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.1409273650319246,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592298682,
+      "endpoint_to_solved_point_m": 0.00015448573323056006,
+      "plane_distance_at_time_out": -0.00011700070018569474,
+      "local_min_distance": -0.03527688722332379,
+      "local_max_distance": -3.5294446932967704e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 14,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242583,
+      "endpoint_to_moving_plate_center_m": 0.001249828001658639,
+      "endpoint_to_solved_point_m": 0.0009535237078214199,
+      "plane_distance_at_time_out": -0.000221830496752118,
+      "local_min_distance": -0.033748703971196996,
+      "local_max_distance": -0.00021394482233130427,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 14,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.1409273650319246,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592298682,
+      "endpoint_to_solved_point_m": 0.00015448573323056006,
+      "plane_distance_at_time_out": -0.00011700070018569474,
+      "local_min_distance": -0.03527688722332379,
+      "local_max_distance": -3.5294446932967704e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 20,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.1385247487316608,
+      "time_out": 0.13828175914242583,
+      "endpoint_to_moving_plate_center_m": 0.001249828001658639,
+      "endpoint_to_solved_point_m": 0.0009535237078214199,
+      "plane_distance_at_time_out": -0.000221830496752118,
+      "local_min_distance": -0.03374870397119767,
+      "local_max_distance": -0.00021394482233132964,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 20,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.1409273650319246,
+      "time_out": 0.14077890470727686,
+      "endpoint_to_moving_plate_center_m": 0.0005856521592295833,
+      "endpoint_to_solved_point_m": 0.00015448573323056006,
+      "plane_distance_at_time_out": -0.00011700070018567899,
+      "local_min_distance": -0.03527688722332379,
+      "local_max_distance": -3.5294446932967704e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 20,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.13829686133230878,
+      "time_out": 0.13787975183499768,
+      "endpoint_to_moving_plate_center_m": 0.0016438751515193244,
+      "endpoint_to_solved_point_m": 0.0003640381636481903,
+      "plane_distance_at_time_out": -0.0007112332090845998,
+      "local_min_distance": -0.045740178124380804,
+      "local_max_distance": 0.00040484948224423894,
+      "dense_chord_crossings": [
+        {
+          "time": 0.14228257453647342,
+          "lateral": -0.11123034316853948,
+          "vertical": -0.008409018571537395,
+          "front": true,
+          "normal_distance_derivative_mps": -0.48576968682434174
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 4,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397964,
+      "local_min_distance": -0.0693891365053972,
+      "local_max_distance": -0.001603386767726461,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 10,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397964,
+      "local_min_distance": -0.0693891365053972,
+      "local_max_distance": -0.001603386767726461,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 10,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.13924480375023598,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.0052516347928997535,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.0016363466143397964,
+      "local_min_distance": -0.0693891365053972,
+      "local_max_distance": -0.001603386767726461,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 16,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.139244803750236,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.005251634792899786,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.00163634661433987,
+      "local_min_distance": -0.06938913650539727,
+      "local_max_distance": -0.001603386767726502,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 22,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.139244803750236,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.005251634792899786,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.00163634661433987,
+      "local_min_distance": -0.06938913650539727,
+      "local_max_distance": -0.001603386767726502,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 3.5,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 22,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.139244803750236,
+      "time_out": 0.13828170143163737,
+      "endpoint_to_moving_plate_center_m": 0.005251634792899786,
+      "endpoint_to_solved_point_m": 0.0009535237354761319,
+      "plane_distance_at_time_out": -0.00163634661433987,
+      "local_min_distance": -0.06938913650539727,
+      "local_max_distance": -0.001603386767726502,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 1,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.2518008625151008,
+      "time_out": 0.2513771056697966,
+      "endpoint_to_moving_plate_center_m": 0.0017828451145150959,
+      "endpoint_to_solved_point_m": 3.494865788984211e-05,
+      "plane_distance_at_time_out": -0.000829689327225242,
+      "local_min_distance": -0.07654797341850479,
+      "local_max_distance": -2.1243215107353736e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": -11.9,
+        "phase_index": 13,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.2518008625151008,
+      "time_out": 0.2513771056697966,
+      "endpoint_to_moving_plate_center_m": 0.0017828451145150959,
+      "endpoint_to_solved_point_m": 3.494865788984211e-05,
+      "plane_distance_at_time_out": -0.0008296893272252423,
+      "local_min_distance": -0.0765479734185049,
+      "local_max_distance": -2.1243215107362193e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": -6.283185307179586,
+        "phase_index": 7,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.2523572185776596,
+      "time_out": 0.25225572771600724,
+      "endpoint_to_moving_plate_center_m": 0.00028298839325268944,
+      "endpoint_to_solved_point_m": 4.4392741623221985e-05,
+      "plane_distance_at_time_out": -0.00020761254646310074,
+      "local_min_distance": -0.036799265263145226,
+      "local_max_distance": -1.3539987472108642e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": -6.283185307179586,
+        "phase_index": 19,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.2523572185776596,
+      "time_out": 0.25225572771600724,
+      "endpoint_to_moving_plate_center_m": 0.00028298839325208906,
+      "endpoint_to_solved_point_m": 4.4392741623221985e-05,
+      "plane_distance_at_time_out": -0.00020761254646310375,
+      "local_min_distance": -0.036799265263145226,
+      "local_max_distance": -1.3539987472108642e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 0,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.252379185171212,
+      "time_out": 0.2523147309883951,
+      "endpoint_to_moving_plate_center_m": 0.0001365465229173934,
+      "endpoint_to_solved_point_m": 4.502873865856261e-05,
+      "plane_distance_at_time_out": -0.00013617021055576124,
+      "local_min_distance": -0.0065288555311368915,
+      "local_max_distance": 0.0057079851219506705,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": 0.0,
+        "phase_index": 12,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.252379185171212,
+      "time_out": 0.2523147309883951,
+      "endpoint_to_moving_plate_center_m": 0.0001365465229173934,
+      "endpoint_to_solved_point_m": 4.502873865856261e-05,
+      "plane_distance_at_time_out": -0.00013617021055576124,
+      "local_min_distance": -0.0065288555311369696,
+      "local_max_distance": 0.00570798512195075,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": 6.283185307179586,
+        "phase_index": 5,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.2523572185776596,
+      "time_out": 0.2522557277160073,
+      "endpoint_to_moving_plate_center_m": 0.0002829883932513644,
+      "endpoint_to_solved_point_m": 4.439274162319422e-05,
+      "plane_distance_at_time_out": -0.00020761254646293898,
+      "local_min_distance": -0.03679926526314507,
+      "local_max_distance": -1.3539987471936875e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": 6.283185307179586,
+        "phase_index": 17,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.2523572185776596,
+      "time_out": 0.2522557277160073,
+      "endpoint_to_moving_plate_center_m": 0.0002829883932513644,
+      "endpoint_to_solved_point_m": 4.439274162319422e-05,
+      "plane_distance_at_time_out": -0.00020761254646293898,
+      "local_min_distance": -0.03679926526314507,
+      "local_max_distance": -1.3539987471960944e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 11,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.2518008625151008,
+      "time_out": 0.2513771056697966,
+      "endpoint_to_moving_plate_center_m": 0.0017828451145151254,
+      "endpoint_to_solved_point_m": 3.494865788984211e-05,
+      "plane_distance_at_time_out": -0.0008296893272252967,
+      "local_min_distance": -0.07654797341850506,
+      "local_max_distance": -2.1243215107346364e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.2,
+        "omega": 11.9,
+        "phase_index": 23,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.2518008625151008,
+      "time_out": 0.2513771056697966,
+      "endpoint_to_moving_plate_center_m": 0.0017828451145158774,
+      "endpoint_to_solved_point_m": 3.494865788984211e-05,
+      "plane_distance_at_time_out": -0.0008296893272252421,
+      "local_min_distance": -0.0765479734185044,
+      "local_max_distance": -2.124321510735699e-05,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 1,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488647,
+      "endpoint_to_moving_plate_center_m": 0.004971317629052816,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.0015243625610780243,
+      "local_min_distance": -0.0889982393170457,
+      "local_max_distance": 0.0005610761813275414,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": -0.039523847244345864,
+          "vertical": 0.004117838369685623,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562931189303
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 7,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488642,
+      "endpoint_to_moving_plate_center_m": 0.004971317629053641,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.001524362561078042,
+      "local_min_distance": -0.08899823931704538,
+      "local_max_distance": 0.0005610761813275412,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": -0.03952384724434587,
+          "vertical": 0.0041178383696855204,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562933910648
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 7,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488642,
+      "endpoint_to_moving_plate_center_m": 0.004971317629053641,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.001524362561078042,
+      "local_min_distance": -0.08899823931704538,
+      "local_max_distance": 0.0005610761813275412,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": -0.03952384724434587,
+          "vertical": 0.0041178383696855204,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562933910648
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 13,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488642,
+      "endpoint_to_moving_plate_center_m": 0.004971317629053666,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.0015243625610780972,
+      "local_min_distance": -0.08899823931704541,
+      "local_max_distance": 0.0005610761813275132,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2486766500231477,
+          "lateral": -0.039523847244348535,
+          "vertical": 0.004117838369685669,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562934016276
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 19,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488642,
+      "endpoint_to_moving_plate_center_m": 0.004971317629053641,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.00152436256107804,
+      "local_min_distance": -0.08899823931704541,
+      "local_max_distance": 0.0005610761813275132,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314765,
+          "lateral": -0.039523847244349423,
+          "vertical": 0.00411783836968577,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562929646941
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -12.1,
+        "phase_index": 19,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488642,
+      "endpoint_to_moving_plate_center_m": 0.004971317629053641,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.00152436256107804,
+      "local_min_distance": -0.08899823931704541,
+      "local_max_distance": 0.0005610761813275132,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314765,
+          "lateral": -0.039523847244349423,
+          "vertical": 0.00411783836968577,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562929646941
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 1,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.0045045345817765915,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944873,
+      "local_min_distance": -0.07282807635179235,
+      "local_max_distance": -0.0011493966108498113,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 1,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.2522726777831966,
+      "endpoint_to_moving_plate_center_m": 0.003716469553177309,
+      "endpoint_to_solved_point_m": 0.00017628838206284087,
+      "plane_distance_at_time_out": -0.0004246596420472055,
+      "local_min_distance": -0.0753644924251624,
+      "local_max_distance": 0.0001422334066501554,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565747,
+          "lateral": -0.022361414415612135,
+          "vertical": 0.0002493805313561644,
+          "front": true,
+          "normal_distance_derivative_mps": -0.39942451521209527
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 7,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.0045045345817765915,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944864,
+      "local_min_distance": -0.07282807635179245,
+      "local_max_distance": -0.0011493966108498048,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 7,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.2522726777831966,
+      "endpoint_to_moving_plate_center_m": 0.003716469553177309,
+      "endpoint_to_solved_point_m": 0.00017628838206284087,
+      "plane_distance_at_time_out": -0.00042465964204720476,
+      "local_min_distance": -0.07536449242516244,
+      "local_max_distance": 0.00014223340665016408,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565747,
+          "lateral": -0.022361414415612135,
+          "vertical": 0.00024938053135616317,
+          "front": true,
+          "normal_distance_derivative_mps": -0.3994245152110111
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 7,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.0045045345817765915,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944864,
+      "local_min_distance": -0.07282807635179245,
+      "local_max_distance": -0.0011493966108498048,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 7,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.2522726777831966,
+      "endpoint_to_moving_plate_center_m": 0.003716469553177309,
+      "endpoint_to_solved_point_m": 0.00017628838206284087,
+      "plane_distance_at_time_out": -0.00042465964204720476,
+      "local_min_distance": -0.07536449242516244,
+      "local_max_distance": 0.00014223340665016408,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565747,
+          "lateral": -0.022361414415612135,
+          "vertical": 0.00024938053135616317,
+          "front": true,
+          "normal_distance_derivative_mps": -0.3994245152110111
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 13,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.004504534581776568,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944326,
+      "local_min_distance": -0.07282807635179257,
+      "local_max_distance": -0.0011493966108498043,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 13,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.2522726777831966,
+      "endpoint_to_moving_plate_center_m": 0.0037164695531765085,
+      "endpoint_to_solved_point_m": 0.00017628838206284087,
+      "plane_distance_at_time_out": -0.0004246596420472687,
+      "local_min_distance": -0.07536449242516255,
+      "local_max_distance": 0.00014223340665014717,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565747,
+          "lateral": -0.022361414415612135,
+          "vertical": 0.000249380531356163,
+          "front": true,
+          "normal_distance_derivative_mps": -0.39942451521209527
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 19,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.004504534581775786,
+      "endpoint_to_solved_point_m": 0.0008709552509294505,
+      "plane_distance_at_time_out": -0.001408923982694561,
+      "local_min_distance": -0.07282807635179267,
+      "local_max_distance": -0.001149396610849808,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 19,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.25227267778319656,
+      "endpoint_to_moving_plate_center_m": 0.003716469553178023,
+      "endpoint_to_solved_point_m": 0.0001762883820626188,
+      "plane_distance_at_time_out": -0.00042465964204719305,
+      "local_min_distance": -0.07536449242516187,
+      "local_max_distance": 0.00014223340665025038,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565748,
+          "lateral": -0.02236141441560946,
+          "vertical": 0.00024938053135581926,
+          "front": true,
+          "normal_distance_derivative_mps": -0.3994245150695738
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 19,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.004504534581775786,
+      "endpoint_to_solved_point_m": 0.0008709552509294505,
+      "plane_distance_at_time_out": -0.001408923982694561,
+      "local_min_distance": -0.07282807635179267,
+      "local_max_distance": -0.001149396610849808,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -11.9,
+        "phase_index": 19,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.25227267778319656,
+      "endpoint_to_moving_plate_center_m": 0.003716469553178023,
+      "endpoint_to_solved_point_m": 0.0001762883820626188,
+      "plane_distance_at_time_out": -0.00042465964204719305,
+      "local_min_distance": -0.07536449242516187,
+      "local_max_distance": 0.00014223340665025038,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565748,
+          "lateral": -0.02236141441560946,
+          "vertical": 0.00024938053135581926,
+          "front": true,
+          "normal_distance_derivative_mps": -0.3994245150695738
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 1,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943197,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.0001618260357375332,
+      "local_min_distance": -0.04134911239975913,
+      "local_max_distance": 0.00048645564623827215,
+      "dense_chord_crossings": [
+        {
+          "time": 0.25597441237728547,
+          "lateral": 0.09723821494349195,
+          "vertical": -0.00909021636177711,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719198767398
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 1,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 0
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943197,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.0001618260357375332,
+      "local_min_distance": -0.04134911239975913,
+      "local_max_distance": 0.00048645564623827215,
+      "dense_chord_crossings": [
+        {
+          "time": 0.25597441237728547,
+          "lateral": 0.09723821494349195,
+          "vertical": -0.00909021636177711,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719198767398
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 7,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 3
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943197,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.0001618260357375333,
+      "local_min_distance": -0.041349112399758886,
+      "local_max_distance": 0.00048645564623823724,
+      "dense_chord_crossings": [
+        {
+          "time": 0.25597441237728547,
+          "lateral": 0.09723821494349195,
+          "vertical": -0.009090216361777103,
+          "front": true,
+          "normal_distance_derivative_mps": -0.531271919668573
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 13,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943197,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.0001618260357375333,
+      "local_min_distance": -0.041349112399758886,
+      "local_max_distance": 0.00048645564623828213,
+      "dense_chord_crossings": [
+        {
+          "time": 0.25597441237728547,
+          "lateral": 0.09723821494349195,
+          "vertical": -0.009090216361777103,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719200849066
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 13,
+        "geometry": 1,
+        "velocity": 3,
+        "index": 2
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943197,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.0001618260357375333,
+      "local_min_distance": -0.041349112399758886,
+      "local_max_distance": 0.00048645564623828213,
+      "dense_chord_crossings": [
+        {
+          "time": 0.25597441237728547,
+          "lateral": 0.09723821494349195,
+          "vertical": -0.009090216361777103,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719200849066
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": -6.283185307179586,
+        "phase_index": 19,
+        "geometry": 0,
+        "velocity": 3,
+        "index": 1
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943197,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.00016182603573753287,
+      "local_min_distance": -0.041349112399758886,
+      "local_max_distance": 0.00048645564623823724,
+      "dense_chord_crossings": [
+        {
+          "time": 0.25597441237728535,
+          "lateral": 0.09723821494349016,
+          "vertical": -0.009090216361776805,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719200849066
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 0,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.25211316857247185,
+      "time_out": 0.25206958260989243,
+      "endpoint_to_moving_plate_center_m": 0.0008628357155375228,
+      "endpoint_to_solved_point_m": 0.0008584209500772656,
+      "plane_distance_at_time_out": 0.00013797407709084363,
+      "local_min_distance": -0.009908585719336147,
+      "local_max_distance": 0.00963239598149281,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 0,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.2520572115956015,
+      "time_out": 0.2520354299833154,
+      "endpoint_to_moving_plate_center_m": 6.052640463928686e-05,
+      "endpoint_to_solved_point_m": 4.2020128926500356e-05,
+      "plane_distance_at_time_out": -5.2954452097627227e-05,
+      "local_min_distance": -0.017151218688943416,
+      "local_max_distance": 0.016486087201398724,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 6,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.25211316857247185,
+      "time_out": 0.25206958260989243,
+      "endpoint_to_moving_plate_center_m": 0.0008628357155375228,
+      "endpoint_to_solved_point_m": 0.0008584209500772656,
+      "plane_distance_at_time_out": 0.00013797407709084363,
+      "local_min_distance": -0.009908585719336147,
+      "local_max_distance": 0.00963239598149281,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 6,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.25211316857247185,
+      "time_out": 0.25206958260989243,
+      "endpoint_to_moving_plate_center_m": 0.0008628357155375228,
+      "endpoint_to_solved_point_m": 0.0008584209500772656,
+      "plane_distance_at_time_out": 0.00013797407709084363,
+      "local_min_distance": -0.009908585719336147,
+      "local_max_distance": 0.00963239598149281,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 12,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.25211316857247185,
+      "time_out": 0.25206958260989243,
+      "endpoint_to_moving_plate_center_m": 0.0008628357155375228,
+      "endpoint_to_solved_point_m": 0.0008584209500772656,
+      "plane_distance_at_time_out": 0.00013797407709084363,
+      "local_min_distance": -0.009908585719336227,
+      "local_max_distance": 0.00963239598149289,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 12,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.2520572115956015,
+      "time_out": 0.2520354299833154,
+      "endpoint_to_moving_plate_center_m": 6.052640463928686e-05,
+      "endpoint_to_solved_point_m": 4.2020128926500356e-05,
+      "plane_distance_at_time_out": -5.2954452097627227e-05,
+      "local_min_distance": -0.017151218688943495,
+      "local_max_distance": 0.016486087201398804,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 18,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.25211316857247185,
+      "time_out": 0.25206958260989243,
+      "endpoint_to_moving_plate_center_m": 0.0008628357155375228,
+      "endpoint_to_solved_point_m": 0.0008584209500772656,
+      "plane_distance_at_time_out": 0.00013797407709084363,
+      "local_min_distance": -0.009908585719336227,
+      "local_max_distance": 0.00963239598149289,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 0.0,
+        "phase_index": 18,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.25211316857247185,
+      "time_out": 0.25206958260989243,
+      "endpoint_to_moving_plate_center_m": 0.0008628357155375228,
+      "endpoint_to_solved_point_m": 0.0008584209500772656,
+      "plane_distance_at_time_out": 0.00013797407709084363,
+      "local_min_distance": -0.009908585719336227,
+      "local_max_distance": 0.00963239598149289,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 5,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007947339,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.00016182603573753167,
+      "local_min_distance": -0.041349112399759136,
+      "local_max_distance": 0.0004864556462382622,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2559744123772856,
+          "lateral": -0.09723821494349462,
+          "vertical": -0.009090216361777379,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719191546612
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 11,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007947339,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.00016182603573753167,
+      "local_min_distance": -0.041349112399759136,
+      "local_max_distance": 0.00048645564623830685,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2559744123772856,
+          "lateral": -0.09723821494349462,
+          "vertical": -0.009090216361777401,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719196880886
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 11,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007947339,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.00016182603573753167,
+      "local_min_distance": -0.041349112399759136,
+      "local_max_distance": 0.00048645564623830685,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2559744123772856,
+          "lateral": -0.09723821494349462,
+          "vertical": -0.009090216361777401,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719196880886
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 17,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.25200844499350383,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943197,
+      "endpoint_to_solved_point_m": 0.0008590513166311653,
+      "plane_distance_at_time_out": -0.00016182603573753308,
+      "local_min_distance": -0.041349112399759136,
+      "local_max_distance": 0.0004864556462382622,
+      "dense_chord_crossings": [
+        {
+          "time": 0.25597441237728547,
+          "lateral": -0.09723821494349194,
+          "vertical": -0.009090216361777115,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719198203614
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 23,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.2520084449935039,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943364,
+      "endpoint_to_solved_point_m": 0.0008590513166312764,
+      "plane_distance_at_time_out": -0.0001618260357373171,
+      "local_min_distance": -0.04134911239975885,
+      "local_max_distance": 0.000486455646238486,
+      "dense_chord_crossings": [
+        {
+          "time": 0.255974412377286,
+          "lateral": -0.09723821494350529,
+          "vertical": -0.009090216361778257,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719194644637
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 6.283185307179586,
+        "phase_index": 23,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.2522071479531248,
+      "time_out": 0.2520084449935039,
+      "endpoint_to_moving_plate_center_m": 0.0010706989007943364,
+      "endpoint_to_solved_point_m": 0.0008590513166312764,
+      "plane_distance_at_time_out": -0.0001618260357373171,
+      "local_min_distance": -0.04134911239975885,
+      "local_max_distance": 0.000486455646238486,
+      "dense_chord_crossings": [
+        {
+          "time": 0.255974412377286,
+          "lateral": -0.09723821494350529,
+          "vertical": -0.009090216361778257,
+          "front": true,
+          "normal_distance_derivative_mps": -0.5312719194644637
+        }
+      ],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 5,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.0045045345817765915,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944881,
+      "local_min_distance": -0.07282807635179243,
+      "local_max_distance": -0.0011493966108498178,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 5,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.2522726777831966,
+      "endpoint_to_moving_plate_center_m": 0.003716469553177309,
+      "endpoint_to_solved_point_m": 0.00017628838206284087,
+      "plane_distance_at_time_out": -0.00042465964204720623,
+      "local_min_distance": -0.07536449242516241,
+      "local_max_distance": 0.00014223340665016321,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565747,
+          "lateral": 0.02236141441561213,
+          "vertical": 0.0002493805313561659,
+          "front": true,
+          "normal_distance_derivative_mps": -0.39942451521317945
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 5,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.0045045345817765915,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944881,
+      "local_min_distance": -0.07282807635179243,
+      "local_max_distance": -0.0011493966108498178,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 5,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 2
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.2522726777831966,
+      "endpoint_to_moving_plate_center_m": 0.003716469553177309,
+      "endpoint_to_solved_point_m": 0.00017628838206284087,
+      "plane_distance_at_time_out": -0.00042465964204720623,
+      "local_min_distance": -0.07536449242516241,
+      "local_max_distance": 0.00014223340665016321,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565747,
+          "lateral": 0.02236141441561213,
+          "vertical": 0.0002493805313561659,
+          "front": true,
+          "normal_distance_derivative_mps": -0.39942451521317945
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 11,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.0045045345817765915,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944881,
+      "local_min_distance": -0.07282807635179243,
+      "local_max_distance": -0.0011493966108498178,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 11,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 1
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.2522726777831966,
+      "endpoint_to_moving_plate_center_m": 0.003716469553177309,
+      "endpoint_to_solved_point_m": 0.00017628838206284087,
+      "plane_distance_at_time_out": -0.00042465964204720623,
+      "local_min_distance": -0.07536449242516241,
+      "local_max_distance": 0.00014223340665012809,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565748,
+          "lateral": 0.022361414415610344,
+          "vertical": 0.00024938053135581205,
+          "front": true,
+          "normal_distance_derivative_mps": -0.39942451478442864
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 17,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.004504534581776568,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944311,
+      "local_min_distance": -0.07282807635179243,
+      "local_max_distance": -0.0011493966108497926,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 17,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.25227267778319656,
+      "endpoint_to_moving_plate_center_m": 0.003716469553178027,
+      "endpoint_to_solved_point_m": 0.0001762883820626188,
+      "plane_distance_at_time_out": -0.00042465964204724813,
+      "local_min_distance": -0.07536449242516124,
+      "local_max_distance": 0.00014223340665023087,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565748,
+          "lateral": 0.02236141441560946,
+          "vertical": 0.0002493805313558221,
+          "front": true,
+          "normal_distance_derivative_mps": -0.39942451478442864
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 17,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.2508473267271623,
+      "endpoint_to_moving_plate_center_m": 0.004504534581776568,
+      "endpoint_to_solved_point_m": 0.0008709552509295615,
+      "plane_distance_at_time_out": -0.0014089239826944311,
+      "local_min_distance": -0.07282807635179243,
+      "local_max_distance": -0.0011493966108497926,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 17,
+        "geometry": 1,
+        "velocity": 6,
+        "index": 0
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.25227267778319656,
+      "endpoint_to_moving_plate_center_m": 0.003716469553178027,
+      "endpoint_to_solved_point_m": 0.0001762883820626188,
+      "plane_distance_at_time_out": -0.00042465964204724813,
+      "local_min_distance": -0.07536449242516124,
+      "local_max_distance": 0.00014223340665023087,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565748,
+          "lateral": 0.02236141441560946,
+          "vertical": 0.0002493805313558221,
+          "front": true,
+          "normal_distance_derivative_mps": -0.39942451478442864
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 23,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.2516847869957634,
+      "time_out": 0.25084732672716237,
+      "endpoint_to_moving_plate_center_m": 0.00450453458177493,
+      "endpoint_to_solved_point_m": 0.0008709552509295061,
+      "plane_distance_at_time_out": -0.0014089239826944116,
+      "local_min_distance": -0.07282807635179243,
+      "local_max_distance": -0.0011493966108497458,
+      "dense_chord_crossings": [],
+      "diagnostic_matching_crossing": false
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 11.9,
+        "phase_index": 23,
+        "geometry": 0,
+        "velocity": 6,
+        "index": 3
+      },
+      "time_in": 0.2529785784551688,
+      "time_out": 0.2522726777831966,
+      "endpoint_to_moving_plate_center_m": 0.003716469553177305,
+      "endpoint_to_solved_point_m": 0.00017628838206284087,
+      "plane_distance_at_time_out": -0.0004246596420471565,
+      "local_min_distance": -0.07536449242516227,
+      "local_max_distance": 0.00014223340665017135,
+      "dense_chord_crossings": [
+        {
+          "time": 0.2515630477565749,
+          "lateral": 0.02236141441560678,
+          "vertical": 0.00024938053135557787,
+          "front": true,
+          "normal_distance_derivative_mps": -0.39942451533791384
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 5,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488647,
+      "endpoint_to_moving_plate_center_m": 0.004971317629052816,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.0015243625610780254,
+      "local_min_distance": -0.0889982393170459,
+      "local_max_distance": 0.000561076181327583,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": 0.039523847244345864,
+          "vertical": 0.004117838369685621,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562930386992
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 5,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 2
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488647,
+      "endpoint_to_moving_plate_center_m": 0.004971317629052816,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.0015243625610780254,
+      "local_min_distance": -0.0889982393170459,
+      "local_max_distance": 0.000561076181327583,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": 0.039523847244345864,
+          "vertical": 0.004117838369685621,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562930386992
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 11,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 1
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488647,
+      "endpoint_to_moving_plate_center_m": 0.004971317629052816,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.0015243625610780254,
+      "local_min_distance": -0.0889982393170459,
+      "local_max_distance": 0.000561076181327583,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": 0.039523847244345864,
+          "vertical": 0.004117838369685621,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562934734643
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 17,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488647,
+      "endpoint_to_moving_plate_center_m": 0.004971317629052043,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.001524362561078112,
+      "local_min_distance": -0.0889982393170459,
+      "local_max_distance": 0.000561076181327583,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": 0.039523847244345864,
+          "vertical": 0.004117838369685621,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562930386992
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 17,
+        "geometry": 1,
+        "velocity": 4,
+        "index": 0
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488647,
+      "endpoint_to_moving_plate_center_m": 0.004971317629052043,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.001524362561078112,
+      "local_min_distance": -0.0889982393170459,
+      "local_max_distance": 0.000561076181327583,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": 0.039523847244345864,
+          "vertical": 0.004117838369685621,
+          "front": true,
+          "normal_distance_derivative_mps": -0.8026562930386992
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    },
+    {
+      "grid": {
+        "d": 6.0,
+        "radius": 0.4,
+        "omega": 12.1,
+        "phase_index": 23,
+        "geometry": 0,
+        "velocity": 4,
+        "index": 3
+      },
+      "time_in": 0.25087392543992454,
+      "time_out": 0.24997402674488647,
+      "endpoint_to_moving_plate_center_m": 0.004971317629052829,
+      "endpoint_to_solved_point_m": 0.0008785480461655504,
+      "plane_distance_at_time_out": -0.001524362561078057,
+      "local_min_distance": -0.08899823931704506,
+      "local_max_distance": 0.0005610761813275932,
+      "dense_chord_crossings": [
+        {
+          "time": 0.24867665002314776,
+          "lateral": 0.03952384724434675,
+          "vertical": 0.004117838369685629,
+          "front": true,
+          "normal_distance_derivative_mps": -0.802656293471296
+        }
+      ],
+      "diagnostic_matching_crossing": true
+    }
+  ]
+}

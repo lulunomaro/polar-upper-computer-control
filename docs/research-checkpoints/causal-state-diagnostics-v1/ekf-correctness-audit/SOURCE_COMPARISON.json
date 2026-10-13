@@ -1,0 +1,30 @@
+{
+  "scope": "Pinned local upstream source compared, no network lookup or upstream freshness claim",
+  "upstream_repository": "Alliance-Algorithm/rmcs_auto_aim_v2",
+  "upstream_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+  "upstream_robot_file_matches_frozen_source_manifest": true,
+  "upstream_robot_sha256": "d59478a240b77cf5c293a74b38e6c13f2895a9a300a5d888958c96d843d4315f",
+  "current_t2_robot_sha256": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+  "F_entries_upstream_and_current_identical": true,
+  "Q_per_call_formula_present_in_both": true,
+  "symmetrization_alias_line_present_in_both": true,
+  "upstream_alias_line": 492,
+  "current_alias_line": 537,
+  "original_noise_units_documented_as_per_second": false,
+  "current_changes_relevant_to_scope": [
+    "Distorted projection Jacobian is the already-fixed current implementation; upstream used pinhole approximation.",
+    "Current predict/correct adds bounded-state clamps and symmetric allowed angular speed; the interior CV F and Q-per-call expression remain inherited.",
+    "Current tracker discards a failed correction after prediction, updates stamps only for accepted model, and rebuilds after gaps >0.25 s. No new double-dt error found in the checked trace."
+  ],
+  "new_patch_applied_to_production": false,
+  "files": {
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/SOURCE_MANIFEST.json": "c88504e72e7cca7d47cb23cd3c6ee4a2719b8d6e8904ad3212450002a70abb23",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.cpp": "d59478a240b77cf5c293a74b38e6c13f2895a9a300a5d888958c96d843d4315f",
+    "association-trusted-prior-candidate/source/module/tracker/model/robot.cpp": "4e7ac62e766f2f6b045f7cc94be8bc4c590ca1475d64519d2533a462dc1ef75e",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/tracker.cpp": "2a70d1f9a252a2f1169a916b3da48b13a9058f7bc1e7f76e763bbc764ff66981",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/angle.hpp": "dd884814591cc1a18b5096d5d5ae5bf724b7b7a10bc869fe00af11b3f7d8c35c",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/projection_jacobian.hpp": "65083a47be74f1b9fb2205bd69e2c1d66bc6fe7497b8832d1a72d8f9ca6428e5",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/robot.cpp": "9250060582a0215af94b2225b8efefaee05e889683a2e0471352eb4d7b31d75a",
+    "autoaim-ekf-correctness-audit-v1/compare_local_sources.py": "29e646249690a677dd80942c6696df683f076c6e0f8fc7258bcd9a83c0360e6c"
+  }
+}

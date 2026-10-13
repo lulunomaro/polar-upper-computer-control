@@ -1,0 +1,64 @@
+{
+  "actual_dt_checks": 605,
+  "actual_dt_range_s": [
+    0.025,
+    0.1875
+  ],
+  "actual_phase_prediction_max_residual_rad": 0.0,
+  "actual_prior_state_continuity_max_error": 0.0,
+  "interior_F_finite_difference_coefficients": 3025,
+  "interior_F_max_error": 3.857024977182988e-10,
+  "angle_wrap": "angular-manifold differences tested around plus/minus pi; not raw Euclidean jump mistaken for derivative bug",
+  "Q_exact_source_per_predict_call": {
+    "one_100ms_call_Q": [
+      [
+        0.0001,
+        0.0
+      ],
+      [
+        0.0,
+        0.2
+      ]
+    ],
+    "two_50ms_calls_accumulated_Q": [
+      [
+        0.0007000000000000001,
+        0.010000000000000002
+      ],
+      [
+        0.010000000000000002,
+        0.4
+      ]
+    ],
+    "dt_zero_still_adds_Q": true,
+    "classification": "Inherited discrete per-update noise model; rate dependence proven, but no config spectral-density/per-second contract. Not enough evidence to declare missing dt scaling an implementation bug or to change tuned Q."
+  },
+  "clamp_F_note": "At saturation F is the unclamped CV derivative, not the true derivative of the clamped state map. This is a bounded-state EKF approximation; no claim it causes the observed reversal.",
+  "existing_saved_covariance_asymmetry": [
+    {
+      "separate_fixed_input_case": "03_sine_reversing",
+      "matrices": 812,
+      "nonzero_asymmetry": 809,
+      "max_abs_asymmetry": 7.105427357601002e-15,
+      "trace_sha256": "e964fcd23a77c755079fa897945f8a6c64707e4f13266c4043c02881b594a964"
+    },
+    {
+      "separate_fixed_input_case": "05_whole_target_vertical_sine",
+      "matrices": 825,
+      "nonzero_asymmetry": 825,
+      "max_abs_asymmetry": 1.3322676295501878e-15,
+      "trace_sha256": "fb3e95f92c96367358a5f452a88a9cf1a4ce46c9538a794c2b249a10c1c562d1"
+    },
+    {
+      "separate_fixed_input_case": "06_combined",
+      "matrices": 851,
+      "nonzero_asymmetry": 849,
+      "max_abs_asymmetry": 1.4432899320127035e-15,
+      "trace_sha256": "3b0c39931ca5a0c6f9f52943c6a356f72a035d11416ef170cf19c8be686887a5"
+    }
+  ],
+  "files": {
+    "autoaim-causal-t3b-diagnostic-replay-v1/capture/events.jsonl": "8cd9bb4066d6222bd72de679a68b886b12d9940a899f0cc4a823b442866a915d",
+    "autoaim-ekf-independent-review-v1/check_dt_F_Q.py": "04e3bb3c1f6797617c8178fb17a7935043ecdf5ec01041d223e519a341c4dd93"
+  }
+}

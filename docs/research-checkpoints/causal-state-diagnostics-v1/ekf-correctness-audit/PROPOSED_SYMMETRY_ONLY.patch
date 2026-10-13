@@ -1,0 +1,11 @@
+--- a/src/module/tracker/model/robot.cpp
++++ b/src/module/tracker/model/robot.cpp
+@@ -534,7 +534,7 @@
+         posterior_covariance.noalias() = complement * prior_covariance * complement.transpose();
+         posterior_covariance +=
+             (kalman_gain * context.noise_observation * kalman_gain.transpose()).eval();
+-        posterior_covariance = 0.5 * (posterior_covariance + posterior_covariance.transpose());
++        posterior_covariance = (0.5 * (posterior_covariance + posterior_covariance.transpose())).eval();
+ 
+         context.posteriors_state      = posterior_state;
+         context.posteriors_covariance = posterior_covariance;

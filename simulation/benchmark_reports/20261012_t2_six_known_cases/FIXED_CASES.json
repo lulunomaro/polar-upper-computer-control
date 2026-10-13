@@ -1,0 +1,355 @@
+{
+  "formal_cases_unchanged": [
+    {
+      "pair_id": "dynamic_stage1_01_constant_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "constant",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 6.283185307179586,
+        "rotation_rate_amplitude_rad_s": 0.0,
+        "rotation_frequency_hz": 0.0,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.0,
+        "vertical_frequency_hz": 0.0,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "variant_order": [
+        "baseline_40f7",
+        "combined_079a"
+      ],
+      "case_sha256": "3f066a4d52b2794a673d2dc86a705ab63f59dd680ad9f7ed05ce319a82d51272"
+    },
+    {
+      "pair_id": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "sine_nonreversing",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 6.283185307179586,
+        "rotation_rate_amplitude_rad_s": 3.141592653589793,
+        "rotation_frequency_hz": 0.35,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.0,
+        "vertical_frequency_hz": 0.0,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "variant_order": [
+        "combined_079a",
+        "baseline_40f7"
+      ],
+      "case_sha256": "0d2f0a4424c32f407f4698b1efe580dacfb10c459bd97c91c9a6facebbdbf210"
+    },
+    {
+      "pair_id": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "sine_reversing",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 0.0,
+        "rotation_rate_amplitude_rad_s": 9.42477796076938,
+        "rotation_frequency_hz": 0.35,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.0,
+        "vertical_frequency_hz": 0.0,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "variant_order": [
+        "baseline_40f7",
+        "combined_079a"
+      ],
+      "case_sha256": "c0e41aa781e97c39a73e0ff26dfb7f860dca3dd79c09c50203705323012eab68"
+    },
+    {
+      "pair_id": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "alternating_plate_heights",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 6.283185307179586,
+        "rotation_rate_amplitude_rad_s": 0.0,
+        "rotation_frequency_hz": 0.0,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.0,
+        "vertical_frequency_hz": 0.0,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.025,
+          -0.025,
+          0.025,
+          -0.025
+        ]
+      },
+      "variant_order": [
+        "combined_079a",
+        "baseline_40f7"
+      ],
+      "case_sha256": "599e3c6f643dca99e6e042d091d49c10b86d554a48c13cc9680a7c632ed12d89"
+    },
+    {
+      "pair_id": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "whole_target_vertical_sine",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 6.283185307179586,
+        "rotation_rate_amplitude_rad_s": 0.0,
+        "rotation_frequency_hz": 0.0,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.03,
+        "vertical_frequency_hz": 0.4,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "variant_order": [
+        "baseline_40f7",
+        "combined_079a"
+      ],
+      "case_sha256": "2c300710c7988b6e7b140c60eefe323eca636fc030b132388ce6b0812c1dec08"
+    },
+    {
+      "pair_id": "dynamic_stage1_06_combined_3.5m_s131071",
+      "block": "dynamic_stage1",
+      "mechanism": "combined",
+      "distance_m": 3.5,
+      "seed": 131071,
+      "initial_target_yaw_rad": -0.49652976545891203,
+      "dynamic_phase_rad": 4.484057189754965,
+      "motion": "analytic_dynamic_v1",
+      "dr_label": "none",
+      "dr": {
+        "brightness": 1.0,
+        "noise_sigma": 0.0,
+        "blur_sigma": 0.0,
+        "latency_ms": 0.0,
+        "drop_probability": 0.0,
+        "focal_scale": 1.0,
+        "servo_scale": 1.0,
+        "speed_mps": 22.5
+      },
+      "warmup_s": 2.0,
+      "scoring_end_s": 22.0,
+      "settlement_end_s": 25.01,
+      "trajectory": {
+        "clock_unit": "integer_nanoseconds",
+        "time_origin_ns": 0,
+        "rotation_rate_bias_rad_s": 0.0,
+        "rotation_rate_amplitude_rad_s": 9.42477796076938,
+        "rotation_frequency_hz": 0.35,
+        "rotation_phase_rad": 4.484057189754965,
+        "vertical_amplitude_m": 0.03,
+        "vertical_frequency_hz": 0.4,
+        "vertical_phase_rad": 3.383282693075992,
+        "plate_height_offsets_m": [
+          0.025,
+          -0.025,
+          0.025,
+          -0.025
+        ]
+      },
+      "variant_order": [
+        "combined_079a",
+        "baseline_40f7"
+      ],
+      "case_sha256": "39d3ea501aae9adba7d8c3e920432798c8b847d38232ef4a495f0d2613bc213f"
+    }
+  ],
+  "native_case_unchanged": {
+    "pair_id": "dynamic_stage1_06_combined_3.5m_s131071_native_qualification",
+    "block": "dynamic_stage1",
+    "mechanism": "combined",
+    "distance_m": 3.5,
+    "seed": 131071,
+    "initial_target_yaw_rad": -0.49652976545891203,
+    "dynamic_phase_rad": 4.484057189754965,
+    "motion": "analytic_dynamic_v1",
+    "dr_label": "none",
+    "dr": {
+      "brightness": 1.0,
+      "noise_sigma": 0.0,
+      "blur_sigma": 0.0,
+      "latency_ms": 0.0,
+      "drop_probability": 0.0,
+      "focal_scale": 1.0,
+      "servo_scale": 1.0,
+      "speed_mps": 22.5
+    },
+    "warmup_s": 0.5,
+    "scoring_end_s": 3.0,
+    "settlement_end_s": 6.01,
+    "trajectory": {
+      "clock_unit": "integer_nanoseconds",
+      "time_origin_ns": 0,
+      "rotation_rate_bias_rad_s": 0.0,
+      "rotation_rate_amplitude_rad_s": 9.42477796076938,
+      "rotation_frequency_hz": 0.35,
+      "rotation_phase_rad": 4.484057189754965,
+      "vertical_amplitude_m": 0.03,
+      "vertical_frequency_hz": 0.4,
+      "vertical_phase_rad": 3.383282693075992,
+      "plate_height_offsets_m": [
+        0.025,
+        -0.025,
+        0.025,
+        -0.025
+      ]
+    },
+    "variant_order": [
+      "combined_079a",
+      "baseline_40f7"
+    ],
+    "parent_case_sha256": "39d3ea501aae9adba7d8c3e920432798c8b847d38232ef4a495f0d2613bc213f",
+    "qualification_only": true,
+    "case_sha256": "0abb92ba6b571d49f49f54da94c0ef5a7fb02350c7ba9e05dfda6895603c1929"
+  },
+  "actual_candidate_execution_order": [
+    {
+      "pair_id": "dynamic_stage1_01_constant_3.5m_s131071",
+      "case_sha256": "3f066a4d52b2794a673d2dc86a705ab63f59dd680ad9f7ed05ce319a82d51272"
+    },
+    {
+      "pair_id": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071",
+      "case_sha256": "0d2f0a4424c32f407f4698b1efe580dacfb10c459bd97c91c9a6facebbdbf210"
+    },
+    {
+      "pair_id": "dynamic_stage1_03_sine_reversing_3.5m_s131071",
+      "case_sha256": "c0e41aa781e97c39a73e0ff26dfb7f860dca3dd79c09c50203705323012eab68"
+    },
+    {
+      "pair_id": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071",
+      "case_sha256": "599e3c6f643dca99e6e042d091d49c10b86d554a48c13cc9680a7c632ed12d89"
+    },
+    {
+      "pair_id": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "case_sha256": "2c300710c7988b6e7b140c60eefe323eca636fc030b132388ce6b0812c1dec08"
+    },
+    {
+      "pair_id": "dynamic_stage1_06_combined_3.5m_s131071",
+      "case_sha256": "39d3ea501aae9adba7d8c3e920432798c8b847d38232ef4a495f0d2613bc213f"
+    }
+  ],
+  "candidate_role": "t2_trusted_prior"
+}

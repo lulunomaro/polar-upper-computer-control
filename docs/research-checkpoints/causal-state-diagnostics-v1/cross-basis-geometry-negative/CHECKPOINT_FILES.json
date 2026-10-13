@@ -1,0 +1,318 @@
+{
+  "scope": "Independent offline cross-basis diagnostic, negative prediction result, original candidate gate unchanged",
+  "core": [
+    {
+      "path": "CONTRACT.md",
+      "sha256": "7ad1dbe49ef58f90276ebc725a1c27635c706769876ba547ab854a9a398f6fd9",
+      "bytes": 10506
+    },
+    {
+      "path": "ERROR_CONTRIBUTIONS.json",
+      "sha256": "0f8b4c74a04e5ed8d7a63fbf9d44ab352001ca365fd1f4466a33c843285d14ec",
+      "bytes": 79449
+    },
+    {
+      "path": "ERROR_CONTRIBUTIONS.log",
+      "sha256": "ffb802ec186ad3e341ebb8e656729b7d7f8a8cfd75f89dc0df47a7fcbdf659cc",
+      "bytes": 14052
+    },
+    {
+      "path": "EVALUATION_REV02.log",
+      "sha256": "050a1ddbe049d0757ac3f064573fb5644327de430f96a537c1155b18be6d455c",
+      "bytes": 3006
+    },
+    {
+      "path": "LIMITATIONS.md",
+      "sha256": "4fdfff8ae920efe33c0f10101be7bf55134d8f8a67911b3e05e2fbd3fd808dbe",
+      "bytes": 2350
+    },
+    {
+      "path": "MECHANISM_TESTS.log",
+      "sha256": "451fa7a746e5894ea88d5dcfb011a1a00f3a66b9f369550d665c06329a9ca0d3",
+      "bytes": 1167
+    },
+    {
+      "path": "PRE_EVALUATION_SEAL.json",
+      "sha256": "f83e9c097f81e1f631ecb628c5ffaa5702a48abf4f0e578cfa0a9d492efe4e83",
+      "bytes": 14721
+    },
+    {
+      "path": "PRE_EVALUATION_SEAL_REV02.json",
+      "sha256": "5393c7bf5964be6fee1f01f31fd25456428ace58e520e1d1453b5bb5f0537f37",
+      "bytes": 15103
+    },
+    {
+      "path": "README.md",
+      "sha256": "aa9c4e24837006cb0fbb58af9d668a904f6c33270dbfce34bd1b0b7f8068765b",
+      "bytes": 6057
+    },
+    {
+      "path": "RECONSTRUCTION.log",
+      "sha256": "4a0144c3004b138bf3a43e63212e82d512cc3912dda34548474aaa08217f5475",
+      "bytes": 971
+    },
+    {
+      "path": "RECONSTRUCTION_AMENDMENT_REV02.md",
+      "sha256": "2aa1fc8ba7a41c959f550f9757cadd1851fd0b7cca059426c2b73711684b019f",
+      "bytes": 1060
+    },
+    {
+      "path": "RECONSTRUCTION_RESULT_REV02.json",
+      "sha256": "f0bfbceb63f58287cfd5d73cd893125538693aba9bd80a7258642dd26980d143",
+      "bytes": 14768
+    },
+    {
+      "path": "RECONSTRUCTION_REV02.log",
+      "sha256": "b307a15687b0ac460b854a2aad88d3dde896fce99b9fc0b0821213198f8ffa4e",
+      "bytes": 9839
+    },
+    {
+      "path": "RECORDED_EGO_ORIGIN_RANGE.json",
+      "sha256": "bf8d7c8f3de515264a9962d3dfa71a0c01ecd58bfce26ec4390fd96367f917af",
+      "bytes": 2769
+    },
+    {
+      "path": "RESULT.json",
+      "sha256": "992459216b5522f3531a3db05c2bbfad0667f4c3bb4f905be9f2006e915e2abe",
+      "bytes": 279480
+    },
+    {
+      "path": "decompose_geometry.py",
+      "sha256": "92084f07c6864a3675bd39a2ba9c103d2a9bce59ecbfa3c6f706b8fd44861729",
+      "bytes": 4448
+    },
+    {
+      "path": "evaluate.py",
+      "sha256": "172a2c350054053a6bf3c0c21425d0a1d402591e1c510e564a7edf74881cf7cc",
+      "bytes": 12058
+    },
+    {
+      "path": "evaluate_rev02.py",
+      "sha256": "4bc0af1f19d5bf64c7a27157ba9e83fccc9f185f723f36e416ad1008fba0ff42",
+      "bytes": 11962
+    },
+    {
+      "path": "geometry.py",
+      "sha256": "4f15d6fd1e0608ec746599cf501ac1a32c4b6dfb4b3556df37d17927632c8dfc",
+      "bytes": 3754
+    },
+    {
+      "path": "tests/test_geometry.py",
+      "sha256": "2267f4c4c42fcda0767b57a4e939490fbc7311d2706924297efeb37ca8ec9c68",
+      "bytes": 3479
+    }
+  ],
+  "derived_rows": [
+    {
+      "path": "results/development03/EXPOSURE_ROWS.json",
+      "sha256": "b3215bdebc1b74bf754555b41c34a6706b1ff256756507a80621ce2b58a312c5",
+      "bytes": 3499003
+    },
+    {
+      "path": "results/development03/FORECAST_ROWS.json",
+      "sha256": "fb5e0893030d44af8bbf305c1364420f8fc4ef0cf6d0124ee9e45d31c9dd2f8c",
+      "bytes": 13583855
+    },
+    {
+      "path": "results/development03/LOCAL_ANCHORS.json",
+      "sha256": "a3d489e78e32165efce14b38f3964a0a35f87394e5f08b493b7fba5630009dbb",
+      "bytes": 3901
+    },
+    {
+      "path": "results/development03/ORIGINAL_SHOT_ROWS.json",
+      "sha256": "ab29040ff4d472819743d9019e481f2430b9cf57ab6901633ad4ceb8ab1bbe39",
+      "bytes": 409053
+    },
+    {
+      "path": "results/development03/OWN_RECORDED_GEOMETRY.json",
+      "sha256": "9f463e7442e6e3e2ec25b01160f55841b3f4a2260b74336f42a0f1611543ca94",
+      "bytes": 5270588
+    },
+    {
+      "path": "results/development03/SUMMARY.json",
+      "sha256": "7d5f875774f4fbc6d2af4785526a02fe5be87bcb0eaa7aa17ea1da7b5411b09c",
+      "bytes": 136588
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__combined/EXPOSURE_ROWS.json",
+      "sha256": "8cb02fbb7369f392cf7d8bd786835a46b0f9848719a6abd98a13882f1eed94ec",
+      "bytes": 3317735
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__combined/FORECAST_ROWS.json",
+      "sha256": "f219ad819b2d8a347484440eacb0713f269ee0a45524d89d447fbf3220b2fa33",
+      "bytes": 13896253
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__combined/LOCAL_ANCHORS.json",
+      "sha256": "4525e825f37d84badf3b73ce1629f6497024bceeff874222396afa590aba826c",
+      "bytes": 2598
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__combined/ORIGINAL_SHOT_ROWS.json",
+      "sha256": "e2aba31c5fe4d727f5802f29bc79ed26573ad2fa71fd1ce9b8d81cf2a970d3e0",
+      "bytes": 423283
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__combined/OWN_RECORDED_GEOMETRY.json",
+      "sha256": "44d7f503e61308e39c5dc3188c01a2fbe1ef65f8e1bc7e1b1e960653881bd74e",
+      "bytes": 5376867
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__combined/SUMMARY.json",
+      "sha256": "b2956aa72b4683d442645c240b0d19d33cb35df087b478f9255d58e8167e458b",
+      "bytes": 15708
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__old/EXPOSURE_ROWS.json",
+      "sha256": "4cd5bdc20663eda0c8d04988c980929ab7ade611813aa3becb0a864a5def6dd8",
+      "bytes": 3966913
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__old/FORECAST_ROWS.json",
+      "sha256": "0f48cc30babcbe92af0ff7dd76671970fcd959ae2c955d8a450f4155df25f2c7",
+      "bytes": 14513781
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__old/LOCAL_ANCHORS.json",
+      "sha256": "ac791ece353916bc480f5555fac41b625fa8c9fa5a775e201a6b84187077cfcb",
+      "bytes": 2610
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__old/ORIGINAL_SHOT_ROWS.json",
+      "sha256": "7255c3598e5c3c0e952858b47f3240a6b45d2ea5b1705184241d9939a2e03341",
+      "bytes": 416098
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__old/OWN_RECORDED_GEOMETRY.json",
+      "sha256": "4410dd4d17d67c547af596f74cb03aa94c46c9b235b2828cc216dfa727995eda",
+      "bytes": 5618808
+    },
+    {
+      "path": "results/dynamic_stage1_01_constant_3.5m_s131071__old/SUMMARY.json",
+      "sha256": "2d6ee24c9bc46cd33579f190940a444c4968c06051c3037f5a95cf3ebc91a1ac",
+      "bytes": 15637
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/EXPOSURE_ROWS.json",
+      "sha256": "b68ce4dfee6e64c1ee776c218577020e3ee46f60ce912ceb7e150798fc667297",
+      "bytes": 3232025
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/FORECAST_ROWS.json",
+      "sha256": "2026efa30a95930f45cac3c339bf97d49ac70ae557bd4bc6e71cee7f34d85bd2",
+      "bytes": 13982831
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/LOCAL_ANCHORS.json",
+      "sha256": "d6cd612e1440358cb9d1028091138e92790a8c38fe4dfe3c071cb4e85d272766",
+      "bytes": 2610
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/ORIGINAL_SHOT_ROWS.json",
+      "sha256": "b492e2242b799f0dc5e47fa0c63ca0063e9d57da7fcd24f39b6514aa42e95768",
+      "bytes": 547502
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/OWN_RECORDED_GEOMETRY.json",
+      "sha256": "ec650f2af70de51f3a082d769a52fdc0da9d07282a11f5d5714c25816f56e2eb",
+      "bytes": 5411940
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined/SUMMARY.json",
+      "sha256": "506b03dcd3b78663d5a7e03f5ec4d3e0587ba83c072c0a3e58be2d7be44a0a40",
+      "bytes": 15621
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/EXPOSURE_ROWS.json",
+      "sha256": "5bd6c2396f28e5ab10c9cfd4304cffd1dabbbf8b1fd9d4439cf37ba219e9692d",
+      "bytes": 3790563
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/FORECAST_ROWS.json",
+      "sha256": "678978a871193fc186cde5ff132882c0784b70cbda5aeb2c9d01a9a98a687aa7",
+      "bytes": 14166862
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/LOCAL_ANCHORS.json",
+      "sha256": "b3626dffd359a812dabd278ba19040c9630614066f16dde8695f8883740ed299",
+      "bytes": 5223
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/ORIGINAL_SHOT_ROWS.json",
+      "sha256": "4e6c9946036b9ceeb9996792809f0eb1c11b51ca6c77fed27c42d0871e626334",
+      "bytes": 389402
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/OWN_RECORDED_GEOMETRY.json",
+      "sha256": "b20b293e87853748269072c1a7eec2e5ce1a33a7fb9b36826d56e232de9fc417",
+      "bytes": 5493831
+    },
+    {
+      "path": "results/dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old/SUMMARY.json",
+      "sha256": "a9310180d9b6f0ad2b450c64c3438d20cffa538c5443221aeec99ab8f6065c28",
+      "bytes": 20014
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/EXPOSURE_ROWS.json",
+      "sha256": "80f013e524019e29ee977397060ffeb9560b55a8f0ed7befd781014aa69f458b",
+      "bytes": 3279793
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/FORECAST_ROWS.json",
+      "sha256": "8ea1fca89c877c3093604f7e70d7385175cfab9cce4ffbca25cb990cc2a2e883",
+      "bytes": 14045974
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/LOCAL_ANCHORS.json",
+      "sha256": "7d2a8042c221704a9fe359119d48adb8c1741cbde96333ece4c55d8822c9c016",
+      "bytes": 2620
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/ORIGINAL_SHOT_ROWS.json",
+      "sha256": "9c3a74b1d7431c9db98f1cd515564665d42c963da94144bd7059a2bea9c4c0e2",
+      "bytes": 409440
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/OWN_RECORDED_GEOMETRY.json",
+      "sha256": "47aed77100c333a3caab73bcd9f4497b69b19c41707e2c677d3bc250441348ed",
+      "bytes": 5439764
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined/SUMMARY.json",
+      "sha256": "7558f33e626cc1c393a6e8be1067d381567e3afa731e2269e5873b240ec65d19",
+      "bytes": 15695
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/EXPOSURE_ROWS.json",
+      "sha256": "b9c6e12a994d40ae497e80d3de86b478157b969318f3e94418079b4f9ce67f6b",
+      "bytes": 3588596
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/FORECAST_ROWS.json",
+      "sha256": "76d329b2c05d24e943472ccda6d2ebb5b6cf78cb4f153a245dbc2346dec72f41",
+      "bytes": 14325439
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/LOCAL_ANCHORS.json",
+      "sha256": "fbaaeb72920850cfcb0387813a33c4b918d03d76f75dec58f3ed58b216bdca24",
+      "bytes": 2624
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/ORIGINAL_SHOT_ROWS.json",
+      "sha256": "5f07338c0c2810ac9803584d45d9655ff5395cde6f6a251f66e25805551bfb89",
+      "bytes": 356872
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/OWN_RECORDED_GEOMETRY.json",
+      "sha256": "33fb95192c328de47d7bb9051317e7949a16237df84e38466a97306485ff7b3a",
+      "bytes": 5547528
+    },
+    {
+      "path": "results/dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old/SUMMARY.json",
+      "sha256": "8e6af862a18d932a65d33f1b4232c34d7c6a5fa93fe71e1f2f22351fee700575",
+      "bytes": 15660
+    }
+  ],
+  "private_input_assets": "Existing frozen request/event/case/launch files identified in PRE_EVALUATION_SEAL_REV02; no inputs or assets included"
+}

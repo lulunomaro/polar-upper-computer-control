@@ -1,0 +1,275 @@
+{
+  "selection_rule": "For each T2 case after first full-response divergence, retain three largest conditional-command armor gaps and two smallest; this explanatory ranking is not an evaluation/score filter. All first-life shots remain in full diagnostics.",
+  "rows": [
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 5.0,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "large_command_gap",
+      "uid": "0:31",
+      "decision_s": 7.0,
+      "launch_s": 7.04,
+      "impact_s": 7.163123352261775,
+      "actual_min_gap_m": 0.13536909447660214,
+      "command_min_gap_m": 0.16474469229691907,
+      "command_to_launch_deg": 0.6567763748541302,
+      "launch_yaw_el_delta_deg": [
+        -0.6578713406156975,
+        0.005577666107365212
+      ],
+      "center": [
+        3.8008808887609193,
+        -0.053955924390838225,
+        -0.3093205411781573
+      ]
+    },
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 5.0,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "large_command_gap",
+      "uid": "0:29",
+      "decision_s": 6.75,
+      "launch_s": 6.79,
+      "impact_s": 6.91381783104275,
+      "actual_min_gap_m": 0.1660505585274013,
+      "command_min_gap_m": 0.16128036860145534,
+      "command_to_launch_deg": 0.16767325415208092,
+      "launch_yaw_el_delta_deg": [
+        -0.16280008338496235,
+        0.04115511690692116
+      ],
+      "center": [
+        3.937881845956781,
+        -0.03808349494516616,
+        -0.3127761394353955
+      ]
+    },
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 5.0,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "large_command_gap",
+      "uid": "0:25",
+      "decision_s": 5.98,
+      "launch_s": 6.02,
+      "impact_s": 6.143977958371784,
+      "actual_min_gap_m": 0.1122381073225075,
+      "command_min_gap_m": 0.15228847984921398,
+      "command_to_launch_deg": 0.9240390752319373,
+      "launch_yaw_el_delta_deg": [
+        -0.865133474594952,
+        -0.3299512272598918
+      ],
+      "center": [
+        3.728781268880103,
+        -0.012005623243691026,
+        -0.32485954114733756
+      ]
+    },
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 5.0,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "command_overlap",
+      "uid": "0:22",
+      "decision_s": 5.42,
+      "launch_s": 5.46,
+      "impact_s": 5.586167265997147,
+      "actual_min_gap_m": 0.00519666229299875,
+      "command_min_gap_m": -0.0084,
+      "command_to_launch_deg": 0.8383291476057103,
+      "launch_yaw_el_delta_deg": [
+        0.8157742096151939,
+        0.20400825478082316
+      ],
+      "center": [
+        3.3014057985267087,
+        0.030942596366401592,
+        -0.3130726232321405
+      ]
+    },
+    {
+      "case": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 5.0,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "command_overlap",
+      "uid": "0:37",
+      "decision_s": 7.69,
+      "launch_s": 7.73,
+      "impact_s": 7.858017858470736,
+      "actual_min_gap_m": 0.0027296029932296646,
+      "command_min_gap_m": -0.0084,
+      "command_to_launch_deg": 0.4860462361227415,
+      "launch_yaw_el_delta_deg": [
+        0.41339005842087606,
+        0.25750923222538735
+      ],
+      "center": [
+        3.3186227987428834,
+        0.08407543123587577,
+        -0.30861489741649356
+      ]
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 2.7,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "large_command_gap",
+      "uid": "0:28",
+      "decision_s": 8.75,
+      "launch_s": 8.79,
+      "impact_s": 8.913242469237057,
+      "actual_min_gap_m": 0.14500460177382402,
+      "command_min_gap_m": 0.1778333071907701,
+      "command_to_launch_deg": 0.694767992718419,
+      "launch_yaw_el_delta_deg": [
+        0.6916128004828567,
+        0.08292448185674406
+      ],
+      "center": [
+        3.5628335276109637,
+        -0.011402024437468756,
+        -0.33302027147795893
+      ]
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 2.7,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "large_command_gap",
+      "uid": "0:3",
+      "decision_s": 2.95,
+      "launch_s": 2.99,
+      "impact_s": 3.114403950262274,
+      "actual_min_gap_m": 0.1284055786349536,
+      "command_min_gap_m": 0.15695299059405746,
+      "command_to_launch_deg": 0.5890881079454425,
+      "launch_yaw_el_delta_deg": [
+        -0.5897319968372668,
+        -0.028470984317376925
+      ],
+      "center": [
+        3.236598388128506,
+        0.28772934696512564,
+        -0.2763021044137264
+      ]
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 2.7,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "large_command_gap",
+      "uid": "0:21",
+      "decision_s": 6.62,
+      "launch_s": 6.66,
+      "impact_s": 6.786168431672964,
+      "actual_min_gap_m": 0.10027520775427173,
+      "command_min_gap_m": 0.15524562604895434,
+      "command_to_launch_deg": 1.3779512284689877,
+      "launch_yaw_el_delta_deg": [
+        1.2876798337768203,
+        -0.49518762309155173
+      ],
+      "center": [
+        3.952566138939478,
+        -0.22003729944696393,
+        -0.32023261423599614
+      ]
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 2.7,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "command_overlap",
+      "uid": "0:19",
+      "decision_s": 6.5,
+      "launch_s": 6.54,
+      "impact_s": 6.6669640591565305,
+      "actual_min_gap_m": 0.016129278430323857,
+      "command_min_gap_m": -0.0084,
+      "command_to_launch_deg": 0.6577274764902452,
+      "launch_yaw_el_delta_deg": [
+        0.6058500551026984,
+        -0.25798732385397444
+      ],
+      "center": [
+        3.7028084378696873,
+        -0.1788768912916115,
+        -0.29890061405547774
+      ]
+    },
+    {
+      "case": "dynamic_stage1_06_combined_3.5m_s131071",
+      "first_response_divergence": {
+        "time_s": 2.7,
+        "fields": [
+          "direction",
+          "robot_center"
+        ]
+      },
+      "category": "command_overlap",
+      "uid": "0:15",
+      "decision_s": 4.75,
+      "launch_s": 4.79,
+      "impact_s": 4.917141062906169,
+      "actual_min_gap_m": 0.0036184608106153565,
+      "command_min_gap_m": -0.001020292768358676,
+      "command_to_launch_deg": 0.848950027584736,
+      "launch_yaw_el_delta_deg": [
+        -0.8503488075235213,
+        -0.0025883140945376602
+      ],
+      "center": [
+        3.5547850352709043,
+        0.12254191995957772,
+        -0.27630331148733217
+      ]
+    }
+  ]
+}

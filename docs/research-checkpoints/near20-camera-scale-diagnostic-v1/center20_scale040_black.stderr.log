@@ -1,0 +1,2 @@
+hwloc/linux: failed to find sysfs cpu topology directory, aborting linux discovery.
+[NEAR20_DETECTOR] rows=25200 cols=22 max_conf=0.626124203 min_conf=0.5 score_threshold=0.699999988 above_min=2 nms_kept=0 top_genre=4 top_color=2 scale=0.444444448 roi_x=0 roi_y=0 top_corners=[215.84375,222.777344,407.65625,228.578125,405.71875,283.421875,211.484375,282.894531]

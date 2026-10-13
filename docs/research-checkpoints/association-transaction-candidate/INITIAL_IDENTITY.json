@@ -1,0 +1,11 @@
+{
+  "contract_sha256": "660d43fef85db94c2bd10466bc9079b07e507656648c64212630ab3d2224f558",
+  "inherited_files": {
+    "association-shadow-audit/INPUT_IDENTITIES.json": "25985e97926cc6707aaaba47b86836ee16bcc8ee176cfae1f52bc2faa50a5478",
+    "association-shadow-audit/POLICY_SEAL.json": "eb6eca4c6f0f952a5ac9601e6f16a8a2f15f8e6c291baa8125dee1c703c1b9c5",
+    "association-shadow-audit/RESULT_SUMMARY.json": "d2f5fd28c348669fcadb82340627f90819f421feada802b3c8f6dc381c46a107",
+    "association-shadow-audit/independent_review/FINAL_REVIEW_SIGNOFF.json": "4f04d9c63d2c53138e51417db02414276d02e174ebf134e98f0da2da37fc6cec",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/robot.cpp": "c0595484f6a89f1782be66a0b3e6acac29d56684b307355b5cca942dd5f692e3",
+    "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/robot.hpp": "bef7db80c23bf973f865e4717bcc9220c3ca01f1c5a8b0f671b8d5ff049bc87a"
+  }
+}

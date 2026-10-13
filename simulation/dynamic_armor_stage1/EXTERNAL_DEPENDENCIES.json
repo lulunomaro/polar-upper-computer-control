@@ -1,0 +1,27 @@
+{
+  "schema": "dynamic-source-only-external-dependencies-v1",
+  "standalone_execution": false,
+  "required_external_base": "Previously approved, user-owned frozen v4 benchmark source and already provisioned compatible Python runtime must be supplied separately. This publication does not distribute a base runner, vendor engine, native actor executable/source, model/config, mesh assets, or official CAD.",
+  "required_base_directories": [
+    "benchmark",
+    "vendor/rm_match",
+    "geometry_revision",
+    "timing_revision"
+  ],
+  "selected_exact_dependency_sha256": {
+    "benchmark/fire_transport.py": "67acf6df87331aa9956aeb978c3a46d53b2297a8f342928029ae4d0ae623e985",
+    "benchmark/plant.py": "6ef1383ce9cdcb9419f54c685c2eb2a22bdf5f3ea90a8a85248f603a58891ebb",
+    "benchmark/scene.py": "db14c62e8ca607ce78c244a9b0c846da858b406f75190a87520d44200e90297d",
+    "geometry_revision/nominal_armor.py": "985d6e583d2366cc4b51af54662ddb4ebf36dd5241689ae0c29d1c349ff46f68",
+    "vendor/rm_match/match_engine.py": "673bf075d96c830cd6b4ae23521841edf8c92bd05a736dc784913950fd396a40"
+  },
+  "not_included": [
+    "Expanded scene XML and mesh vertices",
+    "Original large per-tick motion archives",
+    "Native actors or ONNX weights",
+    "Private Library identifiers, download links or credentials"
+  ],
+  "source_only_scope": "New dynamic fixture generators, math/physical qualification tests, preregistration, compact result summaries, recorded failures and file hashes.",
+  "full_evidence_zip_sha256": "b07da3433cbb6a913de05f102b57ca794ab8ffc56198d29f2674bd0b32bc45c3",
+  "path_layout": "Keep these two top-level directories as siblings. Supply the approved base directory as a third sibling or pass DYNAMIC_BASE_ROOT for unit tests and --base-root for qualification tools. A full independent native actor run additionally requires a separately authorized integrated runner, qualification/freeze and assets."
+}

@@ -1,0 +1,4 @@
+{"event":"micro_case","case":"unchanged"}
+{"event":"model_initialization","control_ns":1000000000,"time_basis":"adapter_clock","genre":0,"model_point_count":4,"instance_epoch":1,"basis_epoch":0,"commits":0,"identity_valid":true,"speculative":false,"reason":"new_model_init","accepted":false,"selected":0,"candidate_count":0,"update_count":0,"correction_consistent":false,"theta_before":0,"omega_before":0,"theta_after":0,"omega_after":0}
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  seed init

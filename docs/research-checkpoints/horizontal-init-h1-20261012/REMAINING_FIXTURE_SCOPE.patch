@@ -1,0 +1,20 @@
+--- original_runner_stopped
++++ remaining_original_fixtures
+@@ -23,7 +23,7 @@
+ ap=argparse.ArgumentParser();ap.add_argument('stage',choices=['isolation','candidate','fixtures']);a=ap.parse_args();gate()
+ if not json.loads((R/'FOCUS_RESULT.json').read_text())['passed']:raise RuntimeError('Mechanism not established')
+ m=json.loads((R/'BUILD_MANIFEST_REV02.json').read_text());head=W/'autoaim-benchmark-repro-timing-v4-latest/headless_rebuild';spec=json.loads((head/'configs/candidate_spec.json').read_text());env={**os.environ,**spec['environment'],'AUTOAIM_CONFIG':str(head/'configs/candidate.yaml'),'ASAN_OPTIONS':'detect_leaks=0','UBSAN_OPTIONS':'halt_on_error=1','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','MKL_NUM_THREADS':'1'}
+-streams=json.loads((Q/'INPUTS.json').read_text())['streams'];records=[]
++streams=json.loads((Q/'INPUTS.json').read_text())['streams'];records=[json.loads((R/'fixtures'/('recorded_'+v)/'RESULT.json').read_text()) for v in ['isolation','candidate']]
+ if a.stage=='candidate':
+  if not json.loads((R/'ISOLATION_RESULT.json').read_text())['passed']:raise RuntimeError('isolation failed')
+ if a.stage in ('isolation','candidate'):
+@@ -39,7 +39,7 @@
+   if not ok:raise RuntimeError('Failed fixed stream; stop attribution')
+  dump(R/(a.stage.upper()+'_RESULT.json'),{'passed':all(x['passed']for x in records),'runs':records})
+ else:
+- for kind in ['recorded','lifecycle','motion']:
++ for kind in ['lifecycle','motion']:
+   for v in ['isolation','candidate']:
+    out=R/'fixtures'/(kind+'_'+v);out.mkdir(parents=True);args=[]
+    if kind=='recorded':args=[str(W/'tracking-prediction-review/guarded_source/test/tracker_projection/fixtures/initial_association.json')]

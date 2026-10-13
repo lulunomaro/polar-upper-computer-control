@@ -1,0 +1,264 @@
+{
+  "scope": "Seven single raw renders, ten total CPU detector calls (three diagnostic exact repeats), twenty exploratory and fifteen exact independent synthetic-corner native cases. No real hardware or closed loop.",
+  "result": "Under this synthetic appearance, first failing stage at centred20/30cm is detector confidence below unchanged .5; .5m passes detector/PnP/single.",
+  "input640": {
+    "scaled": [
+      640,
+      480
+    ],
+    "padding_bottom": 160,
+    "roi_enabled": false,
+    "same_scale_all_distances": true
+  },
+  "distance_summaries": [
+    {
+      "name": "center20",
+      "core_projected_width_px": 1179.1267166137695,
+      "core_projected_height_px": 489.87030029296875,
+      "input640_width_px": 524.0563184950087,
+      "input640_height_px": 217.72013346354166,
+      "corners_inside_tracker_margin": true,
+      "ideal_corner_pnp_pass": true,
+      "ideal_corner_single_track": true
+    },
+    {
+      "name": "center30",
+      "core_projected_width_px": 783.6001892089844,
+      "core_projected_height_px": 325.54815673828125,
+      "input640_width_px": 348.2667507595486,
+      "input640_height_px": 144.68806966145834,
+      "corners_inside_tracker_margin": true,
+      "ideal_corner_pnp_pass": true,
+      "ideal_corner_single_track": true
+    },
+    {
+      "name": "center50",
+      "core_projected_width_px": 468.5544738769531,
+      "core_projected_height_px": 194.66180419921875,
+      "input640_width_px": 208.24643283420139,
+      "input640_height_px": 86.516357421875,
+      "corners_inside_tracker_margin": true,
+      "ideal_corner_pnp_pass": true,
+      "ideal_corner_single_track": true
+    }
+  ],
+  "image_boundary_root_offsets_m": {
+    "left_0": -0.012907515203014981,
+    "left_10": -0.011755698919213388,
+    "right_0": 0.017087569941045343,
+    "right_10": 0.01594087384078493
+  },
+  "margin_only_native_cases": [
+    {
+      "name": "margin_only_left",
+      "offset_m": -0.012331607061114185,
+      "corners": [
+        [
+          5.001204013824463,
+          319.9865417480469
+        ],
+        [
+          1184.1376953125,
+          319.1507568359375
+        ],
+        [
+          1184.1376953125,
+          810.0136108398438
+        ],
+        [
+          5.001204013824463,
+          809.1777954101562
+        ]
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": false,
+        "should_shoot": false,
+        "direction": [
+          null,
+          null,
+          null
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          null,
+          null,
+          null
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 0,
+          "accepted3d": 0,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 1,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": null,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": false,
+        "observation_shoot_allowed": false,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                5.001204013824463,
+                319.9865417480469
+              ],
+              [
+                1184.1376953125,
+                319.1507568359375
+              ],
+              [
+                1184.1376953125,
+                810.0136108398438
+              ],
+              [
+                5.001204013824463,
+                809.1777954101562
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.19550001017009777,
+              0.012331596870553102,
+              -1.3716871354041427e-09
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "margin_only_right",
+      "offset_m": 0.016514221890915136,
+      "corners": [
+        [
+          254.76876831054688,
+          318.979736328125
+        ],
+        [
+          1433.998046875,
+          320.0177307128906
+        ],
+        [
+          1433.998046875,
+          809.1466064453125
+        ],
+        [
+          254.76876831054688,
+          810.1846313476562
+        ]
+      ],
+      "response": {
+        "status": "ok",
+        "runner_identity": "rmcs-near20-single-diagnostic-v1",
+        "time_s": 1,
+        "clock_time_ns": 1000000000,
+        "tracking": false,
+        "should_shoot": false,
+        "direction": [
+          null,
+          null,
+          null
+        ],
+        "direction_frame": "world",
+        "robot_center": [
+          null,
+          null,
+          null
+        ],
+        "detector_executed": false,
+        "inference_calls": 0,
+        "frame_accepted": true,
+        "frame_stats": {
+          "raw2d": 1,
+          "accepted2d": 0,
+          "accepted3d": 0,
+          "rejected_color": 0,
+          "rejected_genre": 0,
+          "rejected_margin": 1,
+          "rejected_clipped": 0
+        },
+        "pose_estimated3d": 1,
+        "target_age_s": null,
+        "completed_result_event": true,
+        "result_exposure_time_s": 1,
+        "completed_result_observed_now": false,
+        "observation_shoot_allowed": false,
+        "runtime_mode_observed_config": "single",
+        "runtime_mode_state_api": null,
+        "diagnostic_armors2d": [
+          {
+            "genre": 4,
+            "color": 2,
+            "confidence": 0.8999999761581421,
+            "corners": [
+              [
+                254.76876831054688,
+                318.979736328125
+              ],
+              [
+                1433.998046875,
+                320.0177307128906
+              ],
+              [
+                1433.998046875,
+                809.1466064453125
+              ],
+              [
+                254.76876831054688,
+                810.1846313476562
+              ]
+            ]
+          }
+        ],
+        "diagnostic_armors3d": [
+          {
+            "id": 0,
+            "translation": [
+              0.19550000508505183,
+              -0.01651423262700227,
+              -1.2393481433893323e-09
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "known_other_failure": "Full valid2D with camera pose +/-60deg in these fixed hypotheses gives PnP0 from original +15deg +/-40 pitch pruning. This is not measured user camera orientation.",
+  "unknowns": [
+    "Real camera intrinsic calibration resolution/ROI association",
+    "Real defocus and exposure/gain",
+    "Actual target image and chosen runtime mode",
+    "Actual small-gimbal camera/world rotation and axes",
+    "Training-set scale distribution and whether synthetic glyph/material domain matches real plate"
+  ],
+  "sources": {
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/armor_detection.cpp": "7928296d46394354ea500d962e0f749db225c7d55400554ac345ec366748a550",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/detector/models/shenzhen.hpp": "a4df0e24959f0ef81f862f10d5d3beff619ee875069e035f659edfe246704846",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/robot/armor.hpp": "c0ece052246fddd0a74d040618c13a7a61f1426ce3cb51a19b1be038375241d6",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/tracker.cpp": "2a70d1f9a252a2f1169a916b3da48b13a9058f7bc1e7f76e763bbc764ff66981",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/pose_estimator.cpp": "e688b450571953f4c3626f85bdac02e0b59c91526ca98229c6eb481a1835e850",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/utility/math/solve_pnp/pnp_solution.cpp": "537f97231dfbaba8c1c51ddbee2b2d1bbf780c2735740d381018b34cfcb05934",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/command_safety.hpp": "04e99c83ec3b98f93d9f407493df797f02f521874a91677138cae156bd8348fc",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/kernel/observation_events.hpp": "0f1f4bdfe24e49d1af8af4fa4a9e766d3267b360c950b852e35ccaa94b1228fd",
+    "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/models/shenzhen-0526.onnx": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255"
+  }
+}

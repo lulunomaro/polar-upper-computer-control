@@ -1,0 +1,35 @@
+{
+  "baseline_runner_sha256": "536431f80404750dea2697f469494bef523f8636cba0a7e15253d6ff6acd3fb6",
+  "client_control_uses_only_packet": true,
+  "dynamic_runner_sha256": "92c8aecfbec73aecfabcded097e95a1dc3c916cf54a43799179118b572fd044d",
+  "dynamic_snapshot_call_count": 1,
+  "dynamic_snapshot_only_inside_truthlog": true,
+  "frame_and_packet_constructs_ast_identical_to_frozen_baseline": true,
+  "limitations": [
+    "Read-only static boundary audit, not native protocol execution or sandbox/filesystem isolation proof.",
+    "Any later runner edit invalidates the recorded dynamic runner hash and requires re-audit.",
+    "Runtime actor requests and delivered camera bytes must be retained and audited during actual source episodes."
+  ],
+  "schema": "rmcs-dynamic-native-boundary-ast-v1",
+  "source_envelope_fields": {
+    "frame": [
+      "schema",
+      "episode",
+      "frame_id",
+      "exposure_timestamp_ns",
+      "capture_time_s",
+      "own_referee_id",
+      "own_team",
+      "image",
+      "camera",
+      "own"
+    ],
+    "packet": [
+      "episode",
+      "control_time_ns",
+      "frame"
+    ]
+  },
+  "source_sha256": "56caa2d66d0f81ff237c073949574f70140d77e6c573349a4d3a7df33d2cf0a9",
+  "status": "PASS_STATIC_CODE_AUDIT"
+}

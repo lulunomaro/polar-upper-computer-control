@@ -1,0 +1,44 @@
+{
+  "status": "PASS_SINGLE_FRAME_MECHANISM_AND_ORIGINAL_T2_ISOLATION",
+  "original_response_bytes_exact": true,
+  "requests": 2501,
+  "native_fields": 21,
+  "independent_full_state_snapshots": 605,
+  "independent_full_state_sha256": "496a62ecc6f5f19a08b7e6d74d36b82d49183ba791686fe8bfac6f05c8cd3d45",
+  "scores": [
+    [
+      73.70561662316322,
+      247.6964233442543
+    ],
+    [
+      null,
+      null
+    ],
+    [
+      11.339322534203529,
+      12.797699047678309
+    ]
+  ],
+  "unique_pareto_winner_index": 2,
+  "extra_anchor": 3,
+  "isolation_committed_original_index": 0,
+  "new_geometry": [
+    {
+      "event": "observation_recovery_geometry",
+      "control_ns": 2340000000,
+      "anchor": 3,
+      "observed_index": 0,
+      "confidence": 0.7049732804298401,
+      "front": true,
+      "depth": true,
+      "projected_complete": true,
+      "complete_accepted": true,
+      "regular": true,
+      "consistent": true
+    }
+  ],
+  "limits": [
+    "Counterfactual trial support only, not candidate trajectory performance",
+    "All seven stream isolation/evaluation remain separately required"
+  ]
+}

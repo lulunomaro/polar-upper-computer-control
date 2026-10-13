@@ -1,0 +1,16 @@
+{
+  "model": "Sensitivity only, NOT measured physical confidence interval",
+  "hole_coordinate_perturbation_px": 1,
+  "combinations": 256,
+  "glyph_height_range_mm_from_holes": [
+    100.66134110383774,
+    101.87062515711929
+  ],
+  "additional_two_endpoint_bbox_1px_each_height_margin_mm": 0.6231198990448451,
+  "unmodeled": [
+    "manufacturing tolerances",
+    "printed sticker hole clearance vs screw-head axis",
+    "2025 vs real supplied decal revision",
+    "unknown nonuniform JPEG rescale or rasterization"
+  ]
+}

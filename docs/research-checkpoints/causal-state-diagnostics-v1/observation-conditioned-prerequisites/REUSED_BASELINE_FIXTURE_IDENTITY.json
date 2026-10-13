@@ -1,0 +1,12 @@
+{
+  "files": {
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/prerequisites_rev02/micro_baseline/events.jsonl": "445fe821e5aabb52b0068d8b33d13834e85f81ff926877acc75f09a6c94e6189",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/prerequisites_rev02/micro_baseline/stdout.log": "b1aa0f5e825558416029eef33a2d8ec231e5b78117e2df82434474808ba8f999",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/prerequisites_rev02/recorded_baseline/events.jsonl": "79bdd0276bedae2cbcf31a8aa48612440b6ef0eef42b5b0cc10965de6caae60b",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/prerequisites_rev02/recorded_baseline/stdout.log": "a481c9144185edbc6a8de940f59d3b03e56d7c12c41ec98188393581bc735f3e",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/prerequisites_rev02/lifecycle_baseline/events.jsonl": "0c39b1d562b2ecec50467ec9a316aac9e4734ad15d3268b83635d9a18fe1728b",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/prerequisites_rev02/lifecycle_baseline/stdout.log": "567875c929fbd12e26ce778cb2ba83ee1f5f0724833e2caa3eebd30cd7b67760",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/prerequisites_rev02/motion_baseline/events.jsonl": "5a07da2a696a5cb88979424eef8b63b0cce112f945ebaed87a409da4a8c9f9d6",
+    "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/prerequisites_rev02/motion_baseline/stdout.log": "9b7380ffb3c8b1d955d41e60a5e8c7af4d486a5fd626c4085e51bd269f1b07f9"
+  }
+}

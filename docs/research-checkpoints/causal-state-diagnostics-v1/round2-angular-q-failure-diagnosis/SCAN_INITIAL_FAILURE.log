@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/scan_existing.py", line 4, in <module>
+    assocs={v:{(x['control_ns'],x['trial_index']):x for x in xs if x['event']=='model_association_candidate'and x.get('genre',4)==4}for v,xs in inputs.items()};diffs=[];first_basis=None;first_selection=None;first_state=None
+                                ~^^^^^^^^^^^^^^^
+KeyError: 'trial_index'

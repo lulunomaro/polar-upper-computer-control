@@ -1,0 +1,65 @@
+{
+  "any_full_visible_consistent_decreasing_solution": false,
+  "runs": {
+    "prior": {
+      "stop": "no_valid_strictly_decreasing_step",
+      "n": 7,
+      "full_visible_iterates": [],
+      "start_cost": 1399.052298611196,
+      "final": {
+        "iteration": 7,
+        "accepted_alpha": 1.0,
+        "prior_cost": 14.120642881784224,
+        "fit_cost": 1.7992643032854014,
+        "total_cost": 15.919907185069626,
+        "original_float32_fit_cost": 1.799257556069642,
+        "facing_deg": 77.4558158399852,
+        "full_visible_under70": false,
+        "each_lightbar_consistent": true,
+        "lightbar_energies_float64": [
+          0.6317180509870048,
+          1.1675462522983966
+        ],
+        "lightbar_energies_float32": [
+          0.6317181630060076,
+          1.1675393930636344
+        ],
+        "max_float64_float32_pixel_difference": 2.764377677522134e-05,
+        "gradient_infinity_norm_half_cost": 2.1632128976989407e-08,
+        "original_state_bounds_valid": true,
+        "positive_depth": true
+      },
+      "omega": 0.9927552252892418
+    },
+    "single_EKF": {
+      "stop": "no_valid_strictly_decreasing_step",
+      "n": 8,
+      "full_visible_iterates": [],
+      "start_cost": 24.13703175955008,
+      "final": {
+        "iteration": 8,
+        "accepted_alpha": 1.0,
+        "prior_cost": 14.120642896934903,
+        "fit_cost": 1.7992642881346816,
+        "total_cost": 15.919907185069585,
+        "original_float32_fit_cost": 1.799257556069642,
+        "facing_deg": 77.45581580704027,
+        "full_visible_under70": false,
+        "each_lightbar_consistent": true,
+        "lightbar_energies_float64": [
+          0.6317180459014257,
+          1.1675462422332559
+        ],
+        "lightbar_energies_float32": [
+          0.6317181630060076,
+          1.1675393930636344
+        ],
+        "max_float64_float32_pixel_difference": 2.7644519150271663e-05,
+        "gradient_infinity_norm_half_cost": 1.8406749405924794e-09,
+        "original_state_bounds_valid": true,
+        "positive_depth": true
+      },
+      "omega": 0.9927552229217369
+    }
+  }
+}

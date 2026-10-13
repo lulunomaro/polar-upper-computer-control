@@ -1,10 +1,12 @@
 #include "robot.hpp"
+#include "module/tracker/observation_consistency.hpp"
 
 #include "utility/clock.hpp"
 #include "utility/math/angle.hpp"
 #include "utility/math/camera.hpp"
 #include "utility/math/conversion.hpp"
 #include "utility/math/reprojection.hpp"
+#include "utility/math/projection_jacobian.hpp"
 #include "utility/math/robot.hpp"
 #include "utility/math/solve_pnp/pnp_solution.hpp"
 #include "utility/robot/constant.hpp"
@@ -219,6 +221,7 @@ struct RobotModel::Impl {
 
     Timestamp init_timestamp = Clock::now();
     std::size_t update_count = 0;
+    bool correction_consistent = false;
     ArmorGenre genre { DeviceId::UNKNOWN };
     ArmorColor color { ArmorColor::DARK };
 
@@ -250,19 +253,13 @@ private:
         jacobian.setZero();
 
         const auto projection_jacobian =
-            [=](const Eigen::Vector3d& point) -> std::optional<Eigen::Matrix<double, 2, 3>> {
-            constexpr auto kMinZ = 0.1;
-
-            const auto point_camera = util::ros2opencv_position(point);
-            const auto depth        = point_camera.z();
-            if (depth < kMinZ) return std::nullopt;
-
-            auto jacobian_pixel_camera = Eigen::Matrix<double, 2, 3> { };
-            jacobian_pixel_camera << fx / depth, 0, -fx * point_camera.x() / (depth * depth), 0,
-                fy / depth, -fy * point_camera.y() / (depth * depth);
+            [this, fx, fy](const Eigen::Vector3d& point) -> std::optional<Eigen::Matrix<double, 2, 3>> {
+            const auto jacobian_pixel_camera = util::projection_jacobian(
+                util::ros2opencv_position(point), fx, fy, camera_feature.distort_coeff);
+            if (!jacobian_pixel_camera) return std::nullopt;
             auto jacobian_camera_ros = Eigen::Matrix3d { };
             jacobian_camera_ros << 0, -1, 0, 0, 0, -1, 1, 0, 0;
-            return jacobian_pixel_camera * jacobian_camera_ros;
+            return *jacobian_pixel_camera * jacobian_camera_ros;
         };
 
         auto theta_jacobian = [&](int id, bool is_upper) {
@@ -354,6 +351,7 @@ public:
     auto init(std::span<const Armor2d> armors2d) noexcept -> bool {
         constexpr auto kPitch = kPredictedOtherArmorPitch;
 
+        correction_consistent = false;
         genre = DeviceId::UNKNOWN;
         color = ArmorColor::DARK;
 
@@ -563,7 +561,8 @@ public:
         return solution.solve_armors();
     }
 
-    auto correct(std::span<const Armor2d> armors, std::span<const Lightbar2d> lightbars) noexcept {
+    auto correct(std::span<const Armor2d> armors, std::span<const Lightbar2d> lightbars) noexcept -> bool {
+        correction_consistent = false;
         const auto& state = context.posteriors_state;
         observable.update(
             {
@@ -577,6 +576,7 @@ public:
             int assigned_id;
             Eigen::Vector2d upper;
             Eigen::Vector2d lower;
+            bool accepted = false;
         };
         auto sorted = std::vector<SortedEntry> { };
 
@@ -621,8 +621,7 @@ public:
         // 可见性预测与当前完整板都无法关联时，不能继续保留上次航迹并
         // 假装本帧已校正；从当前观测重建，下一帧再进入 EKF。
         if (!anchor_armor) {
-            init(armors);
-            return;
+            return init(armors);
         }
 
         // Step 2: 收集全部观测灯条，按 upper.x 排序
@@ -675,18 +674,17 @@ public:
         // Step 4: EKF update + 填 tracked
         addition.tracked.clear();
         int accepted_updates = 0;
-        for (const auto& entry : sorted) {
-            if (update(entry.upper, entry.lower, entry.assigned_id))
-                ++accepted_updates;
+        for (auto& entry : sorted) {
+            entry.accepted = update(entry.upper, entry.lower, entry.assigned_id);
+            if (entry.accepted) ++accepted_updates;
             addition.tracked.push_back(
                 { entry.assigned_id, Point2d { entry.upper.x(), entry.upper.y() } });
         }
 
         // 一整帧的预测关联都被拒绝：说明当前 EKF 已经和观测偏离太远。
         // 直接用本帧观测重开航迹，不让 old state 继续污染下一帧。
-        if (accepted_updates == 0 && !armors.empty()) {
-            init(armors);
-            return;
+        if (accepted_updates == 0) {
+            return init(armors);
         }
 
         for (auto&& [index, armor] : std::views::enumerate(addition.armors)) {
@@ -704,14 +702,30 @@ public:
             armor.br = { static_cast<float>(lower[r].x()), static_cast<float>(lower[r].y()) };
             armor.bl = { static_cast<float>(lower[l].x()), static_cast<float>(lower[l].y()) };
         }
+        // Check the final posterior against every actually accepted lightbar.
+        // Earlier lightbars can be moved away again by later sequential updates.
+        // Readiness affects output only; state, covariance and update count keep
+        // advancing so fast motion can recover through the direct fallback.
+        correction_consistent = true;
+        for (const auto& entry : sorted) {
+            if (!entry.accepted) continue;
+            const auto upper = entry.upper - observable.upper2d[entry.assigned_id];
+            const auto lower = entry.lower - observable.lower2d[entry.assigned_id];
+            if (!util::posterior_observation_consistent(
+                    { upper.x(), upper.y(), lower.x(), lower.y() }, config.noise_observation)) {
+                correction_consistent = false;
+                break;
+            }
+        }
         update_count += 1;
+        return true;
     }
 
     auto converge() const -> bool {
         constexpr auto kMinUpdate = std::size_t { 10 };
         constexpr auto kMaxCovXY  = 1.0;
 
-        if (update_count < kMinUpdate) return false;
+        if (update_count < kMinUpdate || !correction_consistent) return false;
 
         const auto& cov = context.posteriors_covariance;
         if (cov(kStateX, kStateX) > kMaxCovXY) return false;
@@ -772,8 +786,8 @@ auto RobotModel::update_transform(const Transform& t) noexcept -> void {
 auto RobotModel::predict(double dt) noexcept -> void { pimpl->predict(dt); }
 
 auto RobotModel::correct(
-    std::span<const Armor2d> armors, std::span<const Lightbar2d> lightbars) noexcept -> void {
-    pimpl->correct(armors, lightbars);
+    std::span<const Armor2d> armors, std::span<const Lightbar2d> lightbars) noexcept -> bool {
+    return pimpl->correct(armors, lightbars);
 }
 
 auto RobotModel::state() const noexcept -> State { return pimpl->context.get_state(); }

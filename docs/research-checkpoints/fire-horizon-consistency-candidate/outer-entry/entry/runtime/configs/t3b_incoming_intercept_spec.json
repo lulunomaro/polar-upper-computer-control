@@ -1,0 +1,51 @@
+{
+  "protocol_id": "portable-rmcs-dynamic-kinematic-stage1-v1",
+  "id": "dynamic_t3b_incoming_intercept",
+  "runner_identity": "rmcs-sync-rebuild-v2",
+  "binary": "<WORKSPACE>/fire-horizon-consistency-candidate/t3b/formal_actor/rmcs_formal_t3b",
+  "executor_yaml": "<WORKSPACE>/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate_executor.yaml",
+  "autoaim_config": "<WORKSPACE>/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/configs/candidate.yaml",
+  "model_share": "<WORKSPACE>/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/models",
+  "sha256": {
+    "binary": "8bef53f30e09a5349ce0811c55e7eb0c164b10a9d203ab065ef6d0ed135f3ca3",
+    "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+    "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+    "runtime_mode": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1"
+  },
+  "model_sha256": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "source_identity": {
+    "baseline": "frozen formal T2",
+    "formal_build_manifest_sha256": "538797a7bccb0b15f594597d5166a2b9bee3c5cebde0a3c222e0db26893259b3",
+    "scope": "Formal T3B actor, no diagnostic or preserve-original macros. Minimal module rebuild, NOT full clean rebuild. Original formal wrapper/detector/tracker objects reused; T2 robot object identical; only fire_control and trajectory_solution translation units recompiled. Incoming helper is header-only."
+  },
+  "adapter_contract": {
+    "synchronous": true,
+    "clock": "required int64 control_time_ns; lossless nanosecond Clock; echo clock_time_ns",
+    "image": "bgr8 1440x1080 from frame.image.path",
+    "exposure_pose": "frame.own.pitchlink_to_world_quaternion_wxyz",
+    "armor_only": true,
+    "native_component_threads": false,
+    "native_visualization": false,
+    "target_truth_input": false,
+    "calibration": "frame.camera supplied nominal calibration",
+    "direction_axes": "world; origin is own yaw axis",
+    "runtime_mode": "multi_ekf; exact isolated cwd tracking_mode content required"
+  },
+  "known_asymmetry": {
+    "both_variants_support_muzzle_offset": true,
+    "configured_muzzle_offset_pitchlink_m": [
+      0.38,
+      0.0,
+      0.0
+    ],
+    "note": "The old source applies this origin only on its fallback path; the combined source contains the accepted full origin/convergence repair. Source behavior is not rewritten by this fixture."
+  },
+  "runtime_mode_contents": "multi_ekf\n",
+  "runtime_mode_sha256": "852a0ea1e8382760798af7c834cf2d2aaca86ef3a339ffd09aa03aca8263cbe1",
+  "original_spec_sha256": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+}

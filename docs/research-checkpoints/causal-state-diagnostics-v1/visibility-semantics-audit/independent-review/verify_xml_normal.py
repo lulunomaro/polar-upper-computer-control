@@ -1,0 +1,16 @@
+from pathlib import Path
+import json,math,hashlib,xml.etree.ElementTree as E,sys
+import numpy as np
+W=Path(__file__).resolve().parent.parent;O=Path(__file__).resolve().parent;run=W/'autoaim-t3b-stage1-regression/formal_results/dynamic_stage1_03_sine_reversing_3.5m_s131071';spec=json.load(open(run/'case.json'));p=json.load(open(run/'provenance.json'));scene=run/'scene.xml';assert hashlib.sha256(scene.read_bytes()).hexdigest()==p['scene_sha256']
+req=next(json.loads(l)for l in open(W/'autoaim-angular-continuous-q-candidate-v1/inputs/development03.jsonl')if json.loads(l)['control_time_ns']==2340000000);own=req['frame']['own'];ns=json.load(open(W/'autoaim-continuous-q-failure-diagnosis-v1/RECONSTRUCTED_234.json'))['exposure_ns']
+sys.path.insert(0,str(W/'autoaim-t2-stage1-regression/runtime'));from dynamic_revision.motion import motion_spec,sample_at_ns
+truth=sample_at_ns(motion_spec(spec),ns);a=truth['theta_rad'];rz=np.array([[math.cos(a),-math.sin(a),0],[math.sin(a),math.cos(a),0],[0,0,1]])
+def quat(q):
+ w,x,y,z=q;return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+camrot=quat(own['pitchlink_to_world_quaternion_wxyz']);camera=np.array(own['yaw_origin_world_m'])+camrot@own['camera_position_pitchlink_m'];target=E.parse(scene).getroot().find('.//body[@name="blue_infantry__robot"]');base=np.fromstring(target.get('pos'),sep=' ');base[2]+=truth['center_lift_m'];left=target.find('./body[@name="blue_infantry__visual_left"]');c=base+rz@np.fromstring(left.get('pos'),sep=' ');rot=rz@quat(np.fromstring(left.get('quat'),sep=' '));normal=rot[:,0];direction=(camera-c)/np.linalg.norm(camera-c);angle=math.degrees(math.acos(np.clip(normal@direction,-1,1)));assert 70<angle<90
+cores=[]
+for g in left.findall('geom'):
+ if not g.get('material','').endswith('_luminous_core'):continue
+ local=np.fromstring(g.get('fromto'),sep=' ').reshape(2,3);world=np.array([c+rot@x for x in local]);opt=np.array(own['camera_optical_from_pitchlink_rotation'])@camrot.T@(world-camera).T;cores.append({'local_endpoints':local.tolist(),'positive_optical_depths_m':opt[2].tolist()});assert np.all(opt[2]>0)
+known=json.load(open(W/'autoaim-q-failure-independent-review-v1/PROJECTION_REVIEW.json'));best=next(x for x in known['results']if x['plate']=='left')
+out={'status':'PASS_ONE_FRAME_XML_NORMAL_AND_CURRENT_MEASUREMENT','exposure_ns':ns,'facing_degrees':angle,'normal_world':normal.tolist(),'plate_center_world_m':c.tolist(),'camera_center_world_m':camera.tolist(),'dot_normal_toward_camera':float(normal@direction),'two_luminous_cores':cores,'matching_BLUE_nominal_RMS_px':best['nominal_landmark_coordinate_rms_px'],'matching_BLUE_luminous_core_extrema_RMS_px':best['luminous_core_axial_extreme_rms_px'],'inference':'The hard 70 degree full-board threshold is not a necessary condition for this complete observed board. Angle-only source policy does not perform occlusion testing.','limits':['One archived simulation frame, not universal optical visibility or real camera calibration.','No conclusion that all 70-90 degree or back-facing detections are safe.','Ground truth pose and plate identity are offline diagnosis only.','Previously rejected registered rules remain rejected.']};(O/'XML_NORMAL_REVIEW.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2))

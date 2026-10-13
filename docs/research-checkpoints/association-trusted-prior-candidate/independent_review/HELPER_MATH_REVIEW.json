@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "random_seed": 190019,
+  "full_correlated_P_cases": 200,
+  "scale_equivariance_cases": 6,
+  "invalid_covariance_cases": 5,
+  "maximum_relative_cost_error": 2.4381872087439437e-13,
+  "helper_sha256": "bbde3ed785d47c4c46c2356960ace782ccce06a076c30212e92e672957432faa",
+  "method": "C++ LLT quadratic cost compared independently against numpy.linalg.solve of complete correlated prior covariance, shortest wrapped angular difference; no diagonal approximation or inverse."
+}

@@ -1,0 +1,82 @@
+{
+  "scope": "Four transformed synthetic diagnostic images ONLY. Not raw-camera performance, physical pose, tracking or hardware qualification.",
+  "created_utc": "2026-10-12T16:27:26.491806+00:00",
+  "source_freeze_expected": "64b3a7aa49284948c0e8be09998694be790fbcf9a171fe4fdb3fc1b83c72aa56",
+  "source_sha256": {
+    "frames/center20.png": "113bce7ce2dec026bbce21ac3dd438dffca6d638b9402b9a4369abb5425996d3",
+    "frames/center50.png": "e061e2f2b2e377b3e9f5ce029f16c7a0f54870c2329eda6837114ed7a371e98d",
+    "SOURCE_FREEZE.json": "64b3a7aa49284948c0e8be09998694be790fbcf9a171fe4fdb3fc1b83c72aa56",
+    "config.yaml": "0d3b47083e5803de8bbe584eb490bf75940fc45082d546ea4f8d5760566a727e",
+    "armor_detection_trace.o": "f216ecc7c64b249655d0b64a43f0326d4f58a63f1375203714cefdd334d01e08",
+    "native_single_trace": "02cd6f60e9c4bda2d932690731d482a43b6396a80dba5bbf84a6579e50c8f2ea",
+    "main.cpp": "3f670b8b1ce2885c7ca3af60bec79e63bd2cdcbf7a4f99ba11fb501d80f5a673"
+  },
+  "model_sha256": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+  "model_bytes": 4359932,
+  "output_resolution": [
+    1440,
+    1080
+  ],
+  "scale_center_source_xy": [
+    701.3056440882832,
+    564.5821718351237
+  ],
+  "interpolation": "OpenCV INTER_LINEAR; warpAffine default inverse mapping of forward matrix [s,0,(1-s)*cx;0,s,(1-s)*cy]",
+  "outside_fill_bgr": [
+    0,
+    0,
+    0
+  ],
+  "gray_background_bgr": [
+    114,
+    114,
+    114
+  ],
+  "gray_mask": "Only pixels exactly BGR (0,0,0) in 8-connected components touching any image boundary; never change nonzero foreground pixels",
+  "cases": [
+    {
+      "name": "center20_scale040_black",
+      "source": "center20",
+      "scale": 0.4,
+      "background": "black"
+    },
+    {
+      "name": "center50_scale250_black",
+      "source": "center50",
+      "scale": 2.5,
+      "background": "black"
+    },
+    {
+      "name": "center20_scale100_gray",
+      "source": "center20",
+      "scale": 1.0,
+      "background": "gray"
+    },
+    {
+      "name": "center20_scale040_gray",
+      "source": "center20",
+      "scale": 0.4,
+      "background": "gray"
+    }
+  ],
+  "inference_budget": 4,
+  "backend": "CPU",
+  "preprocessing": "Unchanged source 640x640; 1440x1080 full frame -> 640x480 top-left with 160 bottom black rows",
+  "unchanged_thresholds": {
+    "min_confidence": 0.5,
+    "score_threshold": 0.7,
+    "nms_threshold": 0.3
+  },
+  "measurements": [
+    "highest raw sigmoid confidence",
+    "above_min candidates",
+    "NMS kept candidates",
+    "2D detector results"
+  ],
+  "prohibited_claims": [
+    "transformed image is a 20cm physical capture",
+    "original K valid for transformed physical PnP",
+    "real user root cause proven",
+    "training-scale coverage known"
+  ]
+}

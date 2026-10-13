@@ -1,0 +1,80 @@
+0 0.0 subs 0 same rows 361 omega 0.19993155429081733 0.19993155429081733 center 0.033388589404199476 0.033388589404199476 ready 351 351
+0 12.566370614359172 subs 0 same rows 361 omega 0.207126742670773 0.207126742670773 center 0.005872321262199987 0.005872321262199987 ready 351 351
+0 -12.566370614359172 subs 1 same rows 183 omega 0.7813242657436883 1.3190728530534346 center 0.01071863994401056 0.012063136393001911 ready 344 342
+1 0.0 subs 0 same rows 361 omega 0.25583526903759646 0.25583526903759646 center 0.03682761278157033 0.03682761278157033 ready 351 351
+1 12.566370614359172 subs 0 same rows 361 omega 0.24552350920871477 0.24552350920871477 center 0.007563494405950412 0.007563494405950412 ready 351 351
+1 -12.566370614359172 subs 1 same rows 183 omega 0.8142572618923951 1.3493349207105887 center 0.013828664058756393 0.01428297116232053 ready 345 341
+2 0.0 subs 0 same rows 361 omega 0.7523856467269063 0.7523856467269063 center 0.06442204837042732 0.06442204837042732 ready 350 350
+2 12.566370614359172 subs 1 same rows 182 omega 1.050258617051031 0.6972412951659681 center 0.02296743498898136 0.02094339947197315 ready 342 344
+2 -12.566370614359172 subs 1 same rows 187 omega 1.628160952779093 1.6072331684316497 center 0.034575565270721094 0.036130065453928745 ready 336 339
+3 0.0 subs 0 same rows 361 omega 0.199315735617752 0.199315735617752 center 0.0333523559165181 0.0333523559165181 ready 351 351
+3 12.566370614359172 subs 0 same rows 361 omega 0.20687020593628416 0.20687020593628416 center 0.00585315162935973 0.00585315162935973 ready 351 351
+3 -12.566370614359172 subs 1 same rows 183 omega 0.780650274893979 1.3177426191850226 center 0.010762697114453657 0.0121693346977875 ready 344 342
+4 0.0 subs 0 same rows 361 omega 0.25524988699169476 0.25524988699169476 center 0.036576212353591625 0.036576212353591625 ready 351 351
+4 12.566370614359172 subs 0 same rows 361 omega 0.2453577291126706 0.2453577291126706 center 0.007544957127526224 0.007544957127526224 ready 351 351
+4 -12.566370614359172 subs 1 same rows 183 omega 0.8135401725896626 1.347858149520695 center 0.013751484445348319 0.01429753660802906 ready 345 341
+5 0.0 subs 0 same rows 361 omega 0.7511726192122956 0.7511726192122956 center 0.0640919549565486 0.0640919549565486 ready 350 350
+5 12.566370614359172 subs 1 same rows 182 omega 1.0497744649575673 0.697276580094793 center 0.022882351688492973 0.02090456669116102 ready 342 344
+5 -12.566370614359172 subs 1 same rows 187 omega 1.6265791653142865 1.6060822023986432 center 0.03445564323656488 0.03608206207341845 ready 336 339
+scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.298273 one_plate=361 two_plate=0
+scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.284241 one_plate=187 two_plate=174
+scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.315217 one_plate=186 two_plate=175
+scenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.806917 one_plate=361 two_plate=0
+scenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.499565 one_plate=187 two_plate=174
+scenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.522389 one_plate=186 two_plate=175
+scenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.64517 one_plate=361 two_plate=0
+scenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.66022 one_plate=187 two_plate=174
+scenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.6326 one_plate=186 two_plate=175
+scenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.297605 one_plate=361 two_plate=0
+scenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.283551 one_plate=187 two_plate=174
+scenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.313581 one_plate=186 two_plate=175
+scenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.805491 one_plate=361 two_plate=0
+scenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.496096 one_plate=187 two_plate=174
+scenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.521038 one_plate=186 two_plate=175
+scenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.63995 one_plate=361 two_plate=0
+scenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.65043 one_plate=187 two_plate=174
+scenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.62848 one_plate=186 two_plate=175
+DIAGNOSTIC completed checks=23880 accuracy_assertion_failures=1405 readiness_false=2
+
+{
+  "recorded": {
+    "baseline": {
+      "stdout": "PASS checks=17\n",
+      "transactions": 0,
+      "substitutions": 0,
+      "sha256": "33e8793845cd0df0518b512926b1d3964c1e55628327d807e6df979e282065c1"
+    },
+    "isolation": {
+      "stdout": "PASS checks=17\n",
+      "transactions": 55,
+      "substitutions": 0,
+      "sha256": "f10ad9c9c9889c3cd88dd404bee0f00cf015e6a2284d41b363a691ce39286213"
+    },
+    "candidate": {
+      "stdout": "PASS checks=17\n",
+      "transactions": 55,
+      "substitutions": 0,
+      "sha256": "f10ad9c9c9889c3cd88dd404bee0f00cf015e6a2284d41b363a691ce39286213"
+    }
+  },
+  "lifecycle": {
+    "baseline": {
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "transactions": 0,
+      "substitutions": 0,
+      "sha256": "814885158b847b32838ee57d03a83fc3238cab055b3a902a72703ffbedc8f9a1"
+    },
+    "isolation": {
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "transactions": 76,
+      "substitutions": 0,
+      "sha256": "cb643fd4ff3b15fe5caba317c7765ba313feafc351eb1792d28a8d52eec9ccc4"
+    },
+    "candidate": {
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "transactions": 76,
+      "substitutions": 0,
+      "sha256": "cb643fd4ff3b15fe5caba317c7765ba313feafc351eb1792d28a8d52eec9ccc4"
+    }
+  }
+}

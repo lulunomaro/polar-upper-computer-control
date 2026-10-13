@@ -1,0 +1,15 @@
+{
+  "README.md": "73637dc035acf9d29e13105dffa3c773af34b0bbf2a05fa46795c040cfc88c04",
+  "archive_index.json": "91952cc9b8f4971bf7c2fe9e95d95543d5f6d624aaf6097994b232bcef2f2718",
+  "audit_status.json": "a9664ffdaadd98df34832f669fd5b1865d9029087a6144d194cf9ba3a20713c3",
+  "factorial_results.csv": "242b9ddbd7f807b5d3149b69bce1b547cff2d872dab8034fe5bde475fd62830a",
+  "factorial_results.json": "b356bce3b573699cd2913c2506df51b9db8b008f3f3d167e9dd04d80b9b7f336",
+  "registration/ABLATION_REGISTRATION.json": "1c6f019108b16ad7056e636b5421284881aba4ff9b3ef85bf2aa17701730791f",
+  "registration/REFERENCE_ENDPOINT_LOCK.json": "95d1ba3542e8426f8f56a630684b2eeb16f765a1ec0789f6b2c8b6450ab3fea8",
+  "registration/SCENE_EQUALITY_CHECK.json": "0e78a94674f60b1a3cd82230c4c713bbd1602f384a1e032bf2a85364928c4233",
+  "reproduce/analyze_factorial_ablation.py": "a7b30fe81d88a1c3be074f7c9b9f5c9034f629be1cf03ac41ad1d85addac4c96",
+  "reproduce/independent_auditors/verify_uid_lifecycle_evidence_v3.py": "1c601392b36fbf455e5f5049a3dda02436d729f032f16b99f2e41bbb55e47c27",
+  "reproduce/verify_fire_transport_saved.py": "0190f243c99e2ccea490b574399d9d86d6f4ad2d7851d46feeba1808a46c5663",
+  "source_identity.json": "0346866c2508356e0d13674d0a8199372c04905594bfcac4e0ee1f83408e9dc5",
+  "timing_audit_new_runs.json": "66e3c466851a13af0cf9014e7e9ca08f94a7f2e27df35dbd6f934f49dc56024f"
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+private_downloads/
+private_meshes/
+private_mesh_manifest.json
+private_comparison*/
+results/
+*.STEP
+*.step
+*.stp
+*.obj
+*.stl
+*.onnx

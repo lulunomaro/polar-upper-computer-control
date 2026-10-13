@@ -1,0 +1,4 @@
+{
+  "initial_manifest_attempt": "KeyError exposure_time_ns; actual frame field is exposure_timestamp_ns",
+  "impact": "Manifest only failed before any actor/build; existing selected input copies and raw event extracts preserved unchanged. Final counts read the actual field."
+}

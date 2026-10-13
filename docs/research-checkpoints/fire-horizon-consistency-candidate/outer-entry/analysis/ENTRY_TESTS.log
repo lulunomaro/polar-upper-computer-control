@@ -1,0 +1,13 @@
+test_assets_unchanged_beyond_actor (__main__.EntryIdentity.test_assets_unchanged_beyond_actor) ... ok
+test_exact_two_cases_and_qualification (__main__.EntryIdentity.test_exact_two_cases_and_qualification) ... ok
+test_fixture_byte_exact (__main__.EntryIdentity.test_fixture_byte_exact) ... ok
+test_macro_off_binary_and_inputs (__main__.EntryIdentity.test_macro_off_binary_and_inputs) ... ok
+test_role_only_registry_change (__main__.EntryIdentity.test_role_only_registry_change) ... ok
+test_role_only_validator_change (__main__.EntryIdentity.test_role_only_validator_change) ... ok
+test_t2_only_baseline (__main__.EntryIdentity.test_t2_only_baseline) ... ok
+test_unmodified_auditors (__main__.EntryIdentity.test_unmodified_auditors) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.059s
+
+OK

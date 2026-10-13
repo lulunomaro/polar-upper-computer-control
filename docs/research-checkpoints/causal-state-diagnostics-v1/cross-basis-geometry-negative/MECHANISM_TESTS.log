@@ -1,0 +1,19 @@
+test_all_permutations (test_geometry.Tests.test_all_permutations) ... ok
+test_asymmetric_angle_only (test_geometry.Tests.test_asymmetric_angle_only) ... ok
+test_collapse_not_four_nearest (test_geometry.Tests.test_collapse_not_four_nearest) ... ok
+test_complete_quarter_relabel (test_geometry.Tests.test_complete_quarter_relabel) ... ok
+test_identity (test_geometry.Tests.test_identity) ... ok
+test_lifecycle (test_geometry.Tests.test_lifecycle) ... ok
+test_locked_assignment_does_not_follow_phase (test_geometry.Tests.test_locked_assignment_does_not_follow_phase) ... ok
+test_missing (test_geometry.Tests.test_missing) ... ok
+test_negative_horizon (test_geometry.Tests.test_negative_horizon) ... ok
+test_nonfinite (test_geometry.Tests.test_nonfinite) ... ok
+test_normal_flip_not_hidden (test_geometry.Tests.test_normal_flip_not_hidden) ... ok
+test_symmetric_quarter_turn (test_geometry.Tests.test_symmetric_quarter_turn) ... ok
+test_translation (test_geometry.Tests.test_translation) ... ok
+test_wrap_same_geometry (test_geometry.Tests.test_wrap_same_geometry) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.007s
+
+OK

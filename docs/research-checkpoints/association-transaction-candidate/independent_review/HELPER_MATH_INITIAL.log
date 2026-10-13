@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "@WORKSPACE@/association-transaction-candidate/independent_review/check_helper_math.py", line 20, in <module>
+    if b is None:assert a is None,(name,a)
+                        ^^^^^^^^^
+AssertionError: ('tiny_relative_asymmetry', 1.1e+21)

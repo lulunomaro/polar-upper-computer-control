@@ -1,0 +1,79 @@
+{
+  "scope": "PrivatePR6 terminal two-case T3B audit result",
+  "files": [
+    {
+      "path": "RESULTS_FINAL.json",
+      "sha256": "07b5e253d4d904f376a7c7c4e681a4e63d915808dc61dfae30c765986994220d",
+      "source_path": "autoaim-t3b-stage1-analysis/RESULTS_FINAL.json",
+      "source_sha256": "07b5e253d4d904f376a7c7c4e681a4e63d915808dc61dfae30c765986994220d",
+      "path_redacted": false
+    },
+    {
+      "path": "SUMMARY_zh.txt",
+      "sha256": "ff741c58e796a817f04ec44b8c4a312d5fe10f952e6f496a561e51bdcbd5b40f",
+      "source_path": "autoaim-t3b-stage1-analysis/SUMMARY_zh.txt",
+      "source_sha256": "ff741c58e796a817f04ec44b8c4a312d5fe10f952e6f496a561e51bdcbd5b40f",
+      "path_redacted": false
+    },
+    {
+      "path": "summarize_t3b.py",
+      "sha256": "a650613d5405d97296f3d4932799b0261ece1bd888ebe18a7433b1aa6c56d0ed",
+      "source_path": "autoaim-t3b-stage1-analysis/summarize_t3b.py",
+      "source_sha256": "a650613d5405d97296f3d4932799b0261ece1bd888ebe18a7433b1aa6c56d0ed",
+      "path_redacted": false
+    },
+    {
+      "path": "test_summary_integrity.py",
+      "sha256": "f6da69cf624f592329eb09f046848e16a5158dcb4f035773b0b164fde3601fd0",
+      "source_path": "autoaim-t3b-stage1-analysis/test_summary_integrity.py",
+      "source_sha256": "f6da69cf624f592329eb09f046848e16a5158dcb4f035773b0b164fde3601fd0",
+      "path_redacted": false
+    },
+    {
+      "path": "SUMMARY_TESTS_FINAL.log",
+      "sha256": "81c78e5d5087be0603fe3d3ac719c4533db89d939e7c7d2d1427e5416d45ee41",
+      "source_path": "autoaim-t3b-stage1-analysis/SUMMARY_TESTS_FINAL.log",
+      "source_sha256": "81c78e5d5087be0603fe3d3ac719c4533db89d939e7c7d2d1427e5416d45ee41",
+      "path_redacted": false
+    },
+    {
+      "path": "FORMAL_CASE03_RAW_REVIEW.json",
+      "sha256": "431167ffe22c74607b24d930efa6f9f1df56d86a2133aef3e58a29e848193eb2",
+      "source_path": "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE03_RAW_REVIEW.json",
+      "source_sha256": "ac862178e0f2e0eeef8ea6dd131611024b4d32233c4ac66bf78268b8fa60e0a3",
+      "path_redacted": true
+    },
+    {
+      "path": "FORMAL_CASE03_COMPARISON.json",
+      "sha256": "86e85865bece749a5acb2f7d939a06533f40e08d6aa00cb8d1bef74f6d3c3bf8",
+      "source_path": "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE03_COMPARISON.json",
+      "source_sha256": "86e85865bece749a5acb2f7d939a06533f40e08d6aa00cb8d1bef74f6d3c3bf8",
+      "path_redacted": false
+    },
+    {
+      "path": "FORMAL_CASE05_RAW_REVIEW.json",
+      "sha256": "62b479c7939f11a53d4a31d2a482a2cca8b8a18d24bdb03ed20bd5e3f595daec",
+      "source_path": "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE05_RAW_REVIEW.json",
+      "source_sha256": "0d050d500d262afd4d8b45fadcd28b87b3525f32ea0846485c8f9c8f5c3da7eb",
+      "path_redacted": true
+    },
+    {
+      "path": "FORMAL_CASE05_COMPARISON.json",
+      "sha256": "0f67e1aca3fc620293dcc13125e95e8ee34d266f9c239efd79eccd2a01d0a961",
+      "source_path": "autoaim-t3b-stage1-regression/independent_review/FORMAL_CASE05_COMPARISON.json",
+      "source_sha256": "0f67e1aca3fc620293dcc13125e95e8ee34d266f9c239efd79eccd2a01d0a961",
+      "path_redacted": false
+    },
+    {
+      "path": "FINAL_REVIEW_SIGNOFF.json",
+      "sha256": "ce7978bc8b2baac084c8745abe65dce51a11133e152014807c0fb59af7851f09",
+      "source_path": "autoaim-t3b-stage1-regression/independent_review/FINAL_REVIEW_SIGNOFF.json",
+      "source_sha256": "ce7978bc8b2baac084c8745abe65dce51a11133e152014807c0fb59af7851f09",
+      "path_redacted": false
+    },
+    {
+      "path": "README.txt",
+      "sha256": "1618be953b2d52c99d397f6404e3bad21be2bf77558816e45277aa2844486f59"
+    }
+  ]
+}

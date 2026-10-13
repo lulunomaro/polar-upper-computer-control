@@ -1,0 +1,5 @@
+dynamic_stage1_03_sine_reversing_3.5m_s131071__combined 604 {'direction': 2240, 'robot_center': 2240, 'should_shoot': 328}
+dynamic_stage1_01_constant_3.5m_s131071__old 682 {'should_shoot': 138, 'direction': 784, 'robot_center': 784}
+dynamic_stage1_01_constant_3.5m_s131071__combined 570 {'should_shoot': 73, 'direction': 1801, 'robot_center': 1801}
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old 653 {'direction': 703, 'robot_center': 703, 'should_shoot': 115}
+dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined 557 {}

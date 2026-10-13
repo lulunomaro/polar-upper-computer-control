@@ -1,0 +1,53 @@
+{
+  "reviewed_at_utc": "2026-10-12T16:23:30Z",
+  "status": "PASS_LIMITED_SYNTHETIC_DIAGNOSIS_NOT_REAL_HARDWARE_CAUSE",
+  "build_entries_hashed": 41,
+  "raw_render_images_and_scenes_hashed": 7,
+  "render_requests_have_no_injected_detections": true,
+  "model_sha256": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+  "model_bytes": 4359932,
+  "backend": "CPU",
+  "network_input": [
+    640,
+    640
+  ],
+  "source_image": [
+    1440,
+    1080
+  ],
+  "calibration_resolution_association": "assumed, not independently measured",
+  "centered_detection_max_confidence": {
+    "0.20m": 0.0414622687,
+    "0.30m": 0.269710124,
+    "0.50m": 0.771843493
+  },
+  "first_rejection": "20/30cm synthetic centered images fail unchanged 0.5 confidence prefilter, before NMS, PnP or tracker image-margin filtering",
+  "diagnostic_repeats": "Three diagnostic detector repeats have byte-identical saved stdout; diagnostic patch only logs prefilter/NMS statistics",
+  "geometry_isolation": "Original exact 20cm physical face-plane geometry with injected ideal 2D tips passes PnP and single; independent cases show 20mm lateral clipping and margin-only rejections. These are downstream isolation tests, not detector successes.",
+  "continuous_geometry_warning": "Original exploratory 20-case shared actor retains previous tracking state after bad current observations. Do not use tracking flag alone to claim current-frame acceptance. Later independent per-case processes avoid this ambiguity.",
+  "not_established": [
+    "real user's 20cm failure cause",
+    "NUC current runtime model/backend equality",
+    "defocus or exposure-blur behavior",
+    "closed-loop dynamic tracking",
+    "new hit rate"
+  ],
+  "old_git_data_independent_recount": {
+    "path": "build_artifacts/near_fast_20260923/v15_pitch/frame_v26.csv",
+    "blob": "69102f02ab63e0a1d0474c37a3b34d06b4bd2179",
+    "rows": 2059,
+    "no_valid_2d": 366,
+    "raw_zero": 169,
+    "clipped": 151,
+    "margin": 46,
+    "accepted2d_without_3d": 0,
+    "image_queued": 2059,
+    "scope": "September 23 report documents approximately 60cm; no committed corresponding original image files located, image_queued does not verify saved image bytes"
+  },
+  "freeze_sha256": "64b3a7aa49284948c0e8be09998694be790fbcf9a171fe4fdb3fc1b83c72aa56",
+  "frozen_entries_verified": 122,
+  "frozen_entries_hash_failures": [],
+  "publication_scan_flags": [],
+  "deployment_model_identity_note": "Current deployment_20261012 manifest declares b53470, matching local actual model; earlier10:54 archive416 declaration is a different snapshot. Live NUC loaded model/backend/hot parameters remain unverified.",
+  "detector_source_identity_note": "Production079a override SHA0ce756f0afb452164db4add77bed0f44640384c067fc06059bf5b812dd0c2b68 is CRLF; converting only CRLF to LF exactly matches local7928296d46394354ea500d962e0f749db225c7d55400554ac345ec366748a550."
+}

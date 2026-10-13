@@ -1,0 +1,139 @@
+{
+  "scope": "Original motion accuracy assertion failures must remain visible; exit0 not accuracy qualification",
+  "runs": [
+    {
+      "fixture": "recorded",
+      "variant": "isolation",
+      "exit": 0,
+      "elapsed_s": 0.19303339799807873,
+      "stdout": "PASS checks=17\n",
+      "original_event_equal": true,
+      "baseline_exact": true,
+      "event_checks": {
+        "original_event_sha256": "79bdd0276bedae2cbcf31a8aa48612440b6ef0eef42b5b0cc10965de6caae60b",
+        "counts": {
+          "init_geometry": 5,
+          "model_initialization": 3,
+          "model_prediction": 54,
+          "transaction_decision": 55,
+          "model_correction_trial": 57,
+          "model_association_candidate": 57,
+          "full_model_state": 110,
+          "model_correction_commit": 55
+        }
+      }
+    },
+    {
+      "fixture": "recorded",
+      "variant": "candidate",
+      "exit": 1,
+      "elapsed_s": 0.13454987200384494,
+      "stdout": "",
+      "original_event_equal": false,
+      "baseline_exact": false,
+      "event_checks": {
+        "original_event_sha256": "1d5b083f4c3351bbb6babf9a0f16a4b676b4a0ee2d3939bc6789d5de82d4fad3",
+        "counts": {
+          "init_geometry": 4,
+          "model_initialization": 2,
+          "model_prediction": 20,
+          "transaction_decision": 20,
+          "model_correction_trial": 20,
+          "model_association_candidate": 20,
+          "full_model_state": 40,
+          "model_correction_commit": 20
+        }
+      }
+    },
+    {
+      "fixture": "lifecycle",
+      "variant": "isolation",
+      "exit": 0,
+      "elapsed_s": 0.3050091110053472,
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "original_event_equal": true,
+      "baseline_exact": true,
+      "event_checks": {
+        "original_event_sha256": "0c39b1d562b2ecec50467ec9a316aac9e4734ad15d3268b83635d9a18fe1728b",
+        "counts": {
+          "model_initialization": 7,
+          "init_geometry": 4,
+          "model_prediction": 74,
+          "transaction_decision": 76,
+          "model_correction_trial": 76,
+          "model_association_candidate": 76,
+          "full_model_state": 152,
+          "model_correction_commit": 76
+        }
+      }
+    },
+    {
+      "fixture": "lifecycle",
+      "variant": "candidate",
+      "exit": 0,
+      "elapsed_s": 0.2552375150116859,
+      "stdout": "PASS existing Robot lifecycle checks=90\n",
+      "original_event_equal": false,
+      "baseline_exact": false,
+      "event_checks": {
+        "original_event_sha256": "6884137c432fb9cc9a2855551c35894f796efdc32da5b5bd18cd310f83b5400c",
+        "counts": {
+          "model_initialization": 7,
+          "init_geometry": 4,
+          "model_prediction": 74,
+          "transaction_decision": 76,
+          "model_correction_trial": 76,
+          "model_association_candidate": 76,
+          "full_model_state": 152,
+          "model_correction_commit": 76
+        }
+      }
+    },
+    {
+      "fixture": "motion",
+      "variant": "isolation",
+      "exit": 0,
+      "elapsed_s": 27.09837386800791,
+      "stdout": "scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.298273 one_plate=361 two_plate=0\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.284241 one_plate=187 two_plate=174\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.362672 one_plate=186 two_plate=175\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.806917 one_plate=361 two_plate=0\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.499565 one_plate=187 two_plate=174\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.541535 one_plate=186 two_plate=175\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.64517 one_plate=361 two_plate=0\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.62081 one_plate=187 two_plate=174\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.62148 one_plate=186 two_plate=175\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.297605 one_plate=361 two_plate=0\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.283551 one_plate=187 two_plate=174\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.360999 one_plate=186 two_plate=175\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.805491 one_plate=361 two_plate=0\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.496096 one_plate=187 two_plate=174\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.538694 one_plate=186 two_plate=175\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.63995 one_plate=361 two_plate=0\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.61235 one_plate=187 two_plate=174\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.6176 one_plate=186 two_plate=175\nDIAGNOSTIC completed checks=23880 accuracy_assertion_failures=1406 readiness_false=2\n",
+      "original_event_equal": true,
+      "baseline_exact": true,
+      "event_checks": {
+        "original_event_sha256": "a8baae9fb03fc5667ae7c9a25dfe66107c49340464e87d65b1e95c15baa0df34",
+        "counts": {
+          "math_input": 6498,
+          "init_geometry": 18,
+          "model_initialization": 18,
+          "model_prediction": 6480,
+          "transaction_decision": 6480,
+          "model_correction_trial": 10192,
+          "model_association_candidate": 10192,
+          "full_model_state": 12960,
+          "model_correction_commit": 6480
+        }
+      }
+    },
+    {
+      "fixture": "motion",
+      "variant": "candidate",
+      "exit": 0,
+      "elapsed_s": 22.486358198002563,
+      "stdout": "scenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.298272 one_plate=361 two_plate=0\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.284237 one_plate=187 two_plate=174\nscenario=0 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.362676 one_plate=186 two_plate=175\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.807099 one_plate=361 two_plate=0\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.49968 one_plate=187 two_plate=174\nscenario=1 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.541915 one_plate=186 two_plate=175\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.64265 one_plate=361 two_plate=0\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.61932 one_plate=187 two_plate=174\nscenario=2 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.62497 one_plate=186 two_plate=175\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=0 max_speed_error=0.297608 one_plate=361 two_plate=0\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.283554 one_plate=187 two_plate=174\nscenario=3 noise_sigma=0 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.360997 one_plate=186 two_plate=175\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=0 max_speed_error=0.805655 one_plate=361 two_plate=0\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=0.496202 one_plate=187 two_plate=174\nscenario=4 noise_sigma=1.5 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=0.539086 one_plate=186 two_plate=175\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=0 max_speed_error=2.63737 one_plate=361 two_plate=0\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=12.5664 max_speed_error=1.61085 one_plate=187 two_plate=174\nscenario=5 noise_sigma=6 camera_rotated=1 translating=1 speed=-12.5664 max_speed_error=1.62114 one_plate=186 two_plate=175\nDIAGNOSTIC completed checks=23880 accuracy_assertion_failures=1406 readiness_false=4\n",
+      "original_event_equal": false,
+      "baseline_exact": false,
+      "event_checks": {
+        "original_event_sha256": "3d70c5d84dfabb80c58290b37e150180cde40e876f2f95c4345bb7f16c570454",
+        "counts": {
+          "math_input": 6498,
+          "init_geometry": 18,
+          "model_initialization": 18,
+          "model_prediction": 6480,
+          "transaction_decision": 6480,
+          "model_correction_trial": 10191,
+          "model_association_candidate": 10191,
+          "full_model_state": 12960,
+          "model_correction_commit": 6480
+        }
+      }
+    }
+  ]
+}

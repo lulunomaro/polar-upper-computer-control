@@ -1,0 +1,26 @@
+{
+  "status": "PASS_PINNED_ORIGINAL_VISIBILITY_POLICY_SOURCE",
+  "repository": "Alliance-Algorithm/rmcs_auto_aim_v2",
+  "commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+  "remote_raw_cpp_and_hpp_equal_local": true,
+  "header_config_full_degrees": 70,
+  "header_config_partial_degrees": 90,
+  "observable_initial_full_degrees_before_config": 60,
+  "configured_thresholds_copied_into_observable": true,
+  "angle_policy_block_identical_to_current_T2": true,
+  "source_behavior": "below full: both visible; between full and partial: exactly one selected by normal/side geometry; at or beyond partial: none",
+  "no_scene_occlusion_test_in_this_policy": true,
+  "interpretation": "70 degrees is a conservative angle-based modeling heuristic for complete association, not a proven necessary physical four-corner visibility condition. The observed one-frame counterexample is sufficient to refute necessity in this fixture, not to justify all side/back-facing hypotheses.",
+  "sources": [
+    {
+      "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.cpp",
+      "sha256": "d59478a240b77cf5c293a74b38e6c13f2895a9a300a5d888958c96d843d4315f",
+      "url": "https://github.com/Alliance-Algorithm/rmcs_auto_aim_v2/blob/4f4340956a989b0d3ecd4fbd94b1e72a301293cd/src/module/tracker/model/robot.cpp"
+    },
+    {
+      "path": "autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/upstream/src/module/tracker/model/robot.hpp",
+      "sha256": "6a1490e0380779b08c7530a96d88813b4973da02fd0b8e9b3808c08df5b8b05b",
+      "url": "https://github.com/Alliance-Algorithm/rmcs_auto_aim_v2/blob/4f4340956a989b0d3ecd4fbd94b1e72a301293cd/src/module/tracker/model/robot.hpp"
+    }
+  ]
+}

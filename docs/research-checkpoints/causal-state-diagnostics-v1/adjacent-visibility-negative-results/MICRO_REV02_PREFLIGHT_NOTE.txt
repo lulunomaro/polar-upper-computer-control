@@ -1,0 +1,1 @@
+First revised runner correctly refused the changed fixture source against original seal before execution. Runner now permits exactly MICRO_FIXTURE_REV02 declared source and checks revised binary hashes; all actor/object identities continue verified under original BUILD_MANIFEST.

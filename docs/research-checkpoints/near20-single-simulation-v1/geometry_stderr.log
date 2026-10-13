@@ -1,0 +1,3 @@
+hwloc/linux: failed to find sysfs cpu topology directory, aborting linux discovery.
+observations frames=1 empty2d=1 single=0 no_detection=0 filtered=1 pnp_missing=0 last_raw2d=1 kept2d=0 kept3d=0
+rejected color=0 genre=0 margin_band=0 clipped=1 last_genre=UNKNOWN

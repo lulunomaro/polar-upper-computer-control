@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/8fc313400f06/autoaim-continuous-q-failure-diagnosis-v1/project_true_234.py", line 13, in <module>
+    if own['base_odom_xyyaw'][2]!=0 or any(spec.plate_height_offsets_m):raise RuntimeError('This evaluator is only the fixed zero-base-yaw case03 frame with equal plate heights')
+                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: This evaluator is only the fixed zero-base-yaw case03 frame with equal plate heights

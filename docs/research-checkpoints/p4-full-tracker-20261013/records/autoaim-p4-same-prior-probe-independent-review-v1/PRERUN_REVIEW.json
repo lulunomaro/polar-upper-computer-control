@@ -1,0 +1,20 @@
+{
+  "status": "PASS_FIXED_TWO_ARM_PRERUN",
+  "source_seal_sha256": "1b83cc2983b8990c54f5281e6a28d966aebdd3c2ab20336e8a86bca98efb8846",
+  "time_utc": "2026-10-12T23:50:49.776081+00:00",
+  "frozen_items_verified": 10412,
+  "independent_pure_tests": 14,
+  "prefix_byte_exact_original_requests": 1388,
+  "total_two_arm_requests": 2776,
+  "max_wall_seconds_per_arm": 90,
+  "algorithm_object_changes": 0,
+  "wrapper_main_only": true,
+  "review": [
+    "Exact timestamp/exposure-only override requires eligible original RC proposal and usable original init cache",
+    "Identity all21/raw deterministic events/fullP/frontend/cache semantics exact; only five declared timing values and one probe event exempt",
+    "Intervention history through13.83 exact;13.84 prior11-state/covariance/camera/K/D/R and prediction identity exact required",
+    "13.87 registered no_change/original_cache checked, not forced; every trial/posterior saved",
+    "Original frozen source, thresholds, parameters and data untouched; no GT selection"
+  ],
+  "scope": "Only registered identity then single_original arm. Identity failure aborts intervention. No third arm, NN, GL, new candidate or performance claim."
+}

@@ -1,0 +1,257 @@
+{
+  "access": "Archives are separately retained. Filenames and SHA256 identify them; this index grants no public access.",
+  "archives": [
+    {
+      "file_name": "dynamic_stage1_native_qualification_raw_logs_and_identity.zip",
+      "sha256": "69fa8f28d3c65b291f184c4a2cf832637438f9de4e0ede972a9aae3d173d9d9d"
+    },
+    {
+      "file_name": "dynamic_stage1_native_qualification_baseline_40f7_repeat1_inputs_part01.zip",
+      "sha256": "b0dc415d02971b39acb6702f6d3bdd29ad1ad505dc15cdcd41f32b838752cde0"
+    },
+    {
+      "file_name": "dynamic_stage1_native_qualification_baseline_40f7_repeat2_inputs_part01.zip",
+      "sha256": "3ffe1df8e26d24310c5db36f16c431b5e1f6ddcf22e3f6150fcc21c5bdb651e4"
+    },
+    {
+      "file_name": "dynamic_stage1_native_qualification_combined_079a_repeat1_inputs_part01.zip",
+      "sha256": "574e11ad0d432f67f3c2e8c7f5a0453a5639213e33fee08e026e40915e25b753"
+    },
+    {
+      "file_name": "dynamic_stage1_native_qualification_combined_079a_repeat2_inputs_part01.zip",
+      "sha256": "3dbfdc1070f0cf2f6b3030538cd20522fc1d9c908263cfc96c4c65f9fb65ca7e"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_raw_logs_and_identity.zip",
+      "sha256": "6f71a655efc0e4a69b818dd62d0b559bd6f870cfd11a52752130ce70a3005fa7"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_dynamic_baseline_40f7_inputs_part01.zip",
+      "sha256": "ddd6f883e7e51b892a6a4d567f09d6f8d88d9a171dbf97cb12a7e81512df4742"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_dynamic_baseline_40f7_inputs_part02.zip",
+      "sha256": "50038724e2ee829c850a749819128428997515e3f8f9b64f2d283de432b6d30d"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_dynamic_baseline_40f7_inputs_part03.zip",
+      "sha256": "6d76af09ddd2876c3dd41953cb1809e53f706c70e6194e91abdf5606208c4d99"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_dynamic_baseline_40f7_inputs_part04.zip",
+      "sha256": "0e685d7f32ee5f8d687c3c3b000487555d074779f59d5b2ecc859fb87fa62827"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_dynamic_combined_079a_inputs_part01.zip",
+      "sha256": "98c2718edd2744d801cb3307f94765d7fc33efb13c906ffd4d89ef0a75574990"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_dynamic_combined_079a_inputs_part02.zip",
+      "sha256": "abcafd099f06175a08f5936526d4d257cdbed5d641350dc297d4727d6b1785e9"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_dynamic_combined_079a_inputs_part03.zip",
+      "sha256": "8a627e7a5fdd0d770bb99c69478c7a7dcf1ac5761bec131971f1231fac144797"
+    },
+    {
+      "file_name": "dynamic_stage1_01_constant_3.5m_s131071_dynamic_combined_079a_inputs_part04.zip",
+      "sha256": "da3ad11fb9e992cbc3576ab80d3a862d6aab85b59d1b85eccbc724b5a59100c6"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_raw_logs_and_identity.zip",
+      "sha256": "29193ac254fa27585e3dc4de278d71d03b45270f855d3c3fe2227fc89ac5dc07"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_dynamic_baseline_40f7_inputs_part01.zip",
+      "sha256": "21107d4b5a3ab3cc19c7af5fff1ee44a09311e3b72d82d9290a2348748203aaa"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_dynamic_baseline_40f7_inputs_part02.zip",
+      "sha256": "1dee68d299ec1b1270a90b62b7de5134146e90dc2783003aa8c502d4633291a4"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_dynamic_baseline_40f7_inputs_part03.zip",
+      "sha256": "5b8ae171722f0b9852e95b2d119ce6360a261c9b4358d8c1e152c9262f050e64"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_dynamic_baseline_40f7_inputs_part04.zip",
+      "sha256": "a98147d8051e2b2a671cb6980d9df76515ccc46eecb49245a34c7dbefecf7979"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_dynamic_combined_079a_inputs_part01.zip",
+      "sha256": "cf50f398712e5a5d46f2414954bdafa8f2d850b928f960ada53c6ae57cd96a10"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_dynamic_combined_079a_inputs_part02.zip",
+      "sha256": "c2d5fb881779e0b610aaa8e1bc740622cebb961bdb850f5eea901f24ee920700"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_dynamic_combined_079a_inputs_part03.zip",
+      "sha256": "98ddd5cad6f74ef0342773f36f7913809e3a4960ccecd85dcc4548e677f7417b"
+    },
+    {
+      "file_name": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071_dynamic_combined_079a_inputs_part04.zip",
+      "sha256": "bebf2a4cc38be4ab7afae290385f22f1b4ccab36f62b0f1b9fe5d93e4462573c"
+    },
+    {
+      "file_name": "dynamic_stage1_03_sine_reversing_3.5m_s131071_raw_logs_and_identity.zip",
+      "sha256": "a1db4557fb70c4b8ca4536629811bb2afb5c8a093a62f5a2d94254131b8b84a4"
+    },
+    {
+      "file_name": "dynamic_stage1_03_sine_reversing_3.5m_s131071_dynamic_baseline_40f7_inputs_part01.zip",
+      "sha256": "5cabd492d300ab7bb202e0429a1a984282b2f12f22da0bbe2847014be66e0541"
+    },
+    {
+      "file_name": "dynamic_stage1_03_sine_reversing_3.5m_s131071_dynamic_baseline_40f7_inputs_part02.zip",
+      "sha256": "8936d6dc3dc06178886925ea25547ac031ae6736889127c15824de8efd2e202e"
+    },
+    {
+      "file_name": "dynamic_stage1_03_sine_reversing_3.5m_s131071_dynamic_baseline_40f7_inputs_part03.zip",
+      "sha256": "7c92fecc5fe99006ba7ffb8d4d6f742712e9820727db66443c8ee09577e0c23e"
+    },
+    {
+      "file_name": "dynamic_stage1_03_sine_reversing_3.5m_s131071_dynamic_combined_079a_inputs_part01.zip",
+      "sha256": "07f3a72264eaba82218ebe2d6b7d5113a3f789b7c4e52270b4c1940d100c2a73"
+    },
+    {
+      "file_name": "dynamic_stage1_03_sine_reversing_3.5m_s131071_dynamic_combined_079a_inputs_part02.zip",
+      "sha256": "ba4c99ffe3976341c88c784504eb93ce9c7cee5a71f4c44fcde12a24caddf725"
+    },
+    {
+      "file_name": "dynamic_stage1_03_sine_reversing_3.5m_s131071_dynamic_combined_079a_inputs_part03.zip",
+      "sha256": "9d3e77841c3a51d64383c15d85128ed1ef941ff69bc1f836644884a9666ffc6f"
+    },
+    {
+      "file_name": "dynamic_stage1_03_sine_reversing_3.5m_s131071_dynamic_combined_079a_inputs_part04.zip",
+      "sha256": "3a61d48f3e8fcf9f4a446d21a30131a74a3b25c7d09fa0e74ca112cad755ce47"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_raw_logs_and_identity.zip",
+      "sha256": "9ed90191993945485aeae5d64b78d0724ddea082bd6f8602ec8ff9161a01f74e"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_dynamic_baseline_40f7_inputs_part01.zip",
+      "sha256": "41f90fad866387bdae32156435bee39316f3da2186b1ad55d3da466ce07a26a8"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_dynamic_baseline_40f7_inputs_part02.zip",
+      "sha256": "46ac206c53f06cbf0469d8f862b76e25fb53ce3358f4e4fc9a3f2d0190153cd5"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_dynamic_baseline_40f7_inputs_part03.zip",
+      "sha256": "6c6cd7d73323dd82878a6baf7959f5bc949baf7400ae214e2660c1db02252b2e"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_dynamic_baseline_40f7_inputs_part04.zip",
+      "sha256": "6c52336eb7456ff82fcfec6518f604faf105f8d74864c0f15f12593f6a108e05"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_dynamic_combined_079a_inputs_part01.zip",
+      "sha256": "051e18dde453c53f20080a8de6c11364a8a3b3c5f52c937a6e98a47a3c40cf93"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_dynamic_combined_079a_inputs_part02.zip",
+      "sha256": "672eda432d411486f2a91c94fe54c84c5638e6f81f108a6931a0ad941f718bf5"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_dynamic_combined_079a_inputs_part03.zip",
+      "sha256": "213ff7be726a92e9ce2d42eea53e51b325ef768a60573d736a3f47b9a5b52be0"
+    },
+    {
+      "file_name": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071_dynamic_combined_079a_inputs_part04.zip",
+      "sha256": "c706e4732559fffc9a536e4156b2e9171249bebe28adc8c8938c784beff3da21"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_raw_logs_and_identity.zip",
+      "sha256": "dfc8c2a88d120b7bd819bd0ba66ba28da396399712e87255a211e46e5f33a0af"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_dynamic_baseline_40f7_inputs_part01.zip",
+      "sha256": "1d17164c5c83ba2dd49237dc104b7107809a80bb182d911937ca6812a06c6df1"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_dynamic_baseline_40f7_inputs_part02.zip",
+      "sha256": "da64921eacd33c6f2378849a2781e7fe8020e6973d0de9ecb0e2fba29c51f792"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_dynamic_baseline_40f7_inputs_part03.zip",
+      "sha256": "372186a8d6b49eeb0d1ec9ea1da6c25152727032810f0f4ecc4bebfdbc4d90dc"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_dynamic_baseline_40f7_inputs_part04.zip",
+      "sha256": "208cf5797f776826115948d09b94f16057c0effaf61f2caf964dc8b593fca621"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_dynamic_combined_079a_inputs_part01.zip",
+      "sha256": "492c5cf52633fd445566be9cd770a685a110a24a896c462eb03d0d65fb9a2230"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_dynamic_combined_079a_inputs_part02.zip",
+      "sha256": "495cd7fef83a7e9425a187cd7d5e52bc1be57d5665fe32762c177bdd5b6d8441"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_dynamic_combined_079a_inputs_part03.zip",
+      "sha256": "e9fd4b4bc4cf746d4e0111bddd638a139d74577e0697b3632a7ab5bb8afa7d31"
+    },
+    {
+      "file_name": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071_dynamic_combined_079a_inputs_part04.zip",
+      "sha256": "f0adbfc420c5761f69bd9cf517e8607c0bc87097442be00de32efecedb534432"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_raw_logs_and_identity.zip",
+      "sha256": "03864ad352e960bc23adb3e30bac9bf991dd7b82e2e19c2bc9bc5f0ed3ff0c45"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_dynamic_baseline_40f7_inputs_part01.zip",
+      "sha256": "df884b59c70bc6496a47af739b247baa91d67594f916bf8b86b8e4166e466b87"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_dynamic_baseline_40f7_inputs_part02.zip",
+      "sha256": "5789fba8cb00109c3c0540564bcbc9499601a9bed9a939b9aa58f1e50361e993"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_dynamic_baseline_40f7_inputs_part03.zip",
+      "sha256": "7c1750e590902d0490ee800778ffb72ef412f401eff7c4eb74e878236e3e7fa0"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_dynamic_baseline_40f7_inputs_part04.zip",
+      "sha256": "8bf37bf339d5520998585caa718a90be9cfb1e36f4004d6e050c86aad5dc457f"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_dynamic_combined_079a_inputs_part01.zip",
+      "sha256": "6170d949c71c551d744a996a89bc4fcb1b3f2e97815d24b1da503e2aca532fad"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_dynamic_combined_079a_inputs_part02.zip",
+      "sha256": "edd00846cb84c9ea7d8c286936b2a5b7774bf4faab37dd5fdcd38ed528f4d611"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_dynamic_combined_079a_inputs_part03.zip",
+      "sha256": "48a44b497a74ebaa26eb1eb5558688637335cf135ffe3317a7f09a61169eed95"
+    },
+    {
+      "file_name": "dynamic_stage1_06_combined_3.5m_s131071_dynamic_combined_079a_inputs_part04.zip",
+      "sha256": "0eeb988396cdd906f5dc84df05a6200d49d076aa53dca1a619065537831d4d6f"
+    },
+    {
+      "file_name": "自瞄40毫秒对齐首配对_完整源码原始日志_29发15有效.zip",
+      "sha256": "ebf68b411ee79e7521c9bf6379b819446d30f8a04882b5319ef73f491af46a39"
+    },
+    {
+      "file_name": "新源码079a7fe首例回归_完整源码与事件_首杀35发15有效.zip",
+      "sha256": "4f6506d07f73992169f27613a67046922d2e8d897c4ce3ef5b329be8d25feed8"
+    },
+    {
+      "file_name": "Portable_reproduction_entry_v2_and_strict_comparator.zip",
+      "sha256": "7e5f7ff035803a862f587063f77d3001f83f9f30811814e15d1dd4ee43fed31b"
+    },
+    {
+      "file_name": "Dynamic_armor_stage1_CPU_qualification_sources_and_evidence.zip",
+      "sha256": "b07da3433cbb6a913de05f102b57ca794ab8ffc56198d29f2674bd0b32bc45c3"
+    },
+    {
+      "file_name": "Dynamic_stage1_pre_native_source_protocol_and_CPU_evidence.zip",
+      "sha256": "dbbc53459871568938dabceb53d864a0819bf312db7756481858915d4c7c310f"
+    }
+  ]
+}

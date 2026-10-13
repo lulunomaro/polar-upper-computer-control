@@ -1,0 +1,6 @@
+{
+  "base": "@WORKSPACE@/autoaim-benchmark-repro-timing-v4-latest/headless_rebuild/candidate/src/module/tracker/model/robot.cpp",
+  "base_sha256": "c0595484f6a89f1782be66a0b3e6acac29d56684b307355b5cca942dd5f692e3",
+  "candidate_sha256": "5b0c8b1b9b3b6d7ffddfd7e90c65f013f6aa188d10ed797f518a43e04eca033a",
+  "helper_sha256": "968bf5a47c19be262edf618632f5139425bf605222019b26f62d768ae42839b6"
+}

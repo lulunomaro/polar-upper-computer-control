@@ -1,0 +1,21 @@
+{
+  "contact_count": 120,
+  "contact_rows_omitted_from_source_only_publication": true,
+  "limitations": [
+    "Normal-incidence local collision tests only; not a detector/aim benchmark or proof for every grazing contact.",
+    "Static-floor zero HP, repeated-UID rejection, original40ms launch and settlement are additionally covered by unit tests.",
+    "The preserved endpoint chord velocity is a step-mean approximation. Contacts within its stated error bound of a referee normal-speed threshold can differ from a continuous-trajectory oracle."
+  ],
+  "max_relative_normal_speed_error_m_s": 0.003107421096810725,
+  "max_time_error_s": 2.5720148233432383e-08,
+  "native_actor_runs": 0,
+  "original_contact_evidence_sha256": "47da72244225c8d7bbff475866da59fffa7c215bf02bdb6b293f2d1913f40ac7",
+  "plan_sha256": "5c7922c402bfe0970f64a374bff399768abe237b2f3087eb3133e69a11dfc674",
+  "qualification_source_sha256": "81da7e3b9f6f17cc7522fc48cc1b988a2f12e7e490010d836353ef1ebbae3c08",
+  "rendered_frames": 0,
+  "retained_contact_count": 120,
+  "schema": "rmcs-analytic-local-contact-oracle-v1",
+  "scored_source_episodes": 0,
+  "setup": "Evaluator-only local state initialization at registered phase/zero-crossing states; injected diagnostic projectiles, not source aim or scoring.",
+  "status": "PASS"
+}

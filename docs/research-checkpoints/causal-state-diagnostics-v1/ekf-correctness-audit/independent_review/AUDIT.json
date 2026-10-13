@@ -1,0 +1,19 @@
+{
+  "status": "PASS_BOUNDED_CORRECTNESS_EVIDENCE",
+  "frozen_texts": 19,
+  "freeze_sha256": "238695c2f8e44b8208d8c6207d883fcfdc6b5a0767f5dab87f8ac7c294169335",
+  "upstream_fixed_commit": "4f4340956a989b0d3ecd4fbd94b1e72a301293cd",
+  "upstream_repository": "Alliance-Algorithm/rmcs_auto_aim_v2",
+  "upstream_remote_read_matches": true,
+  "upstream_robot_sha256": "d59478a240b77cf5c293a74b38e6c13f2895a9a300a5d888958c96d843d4315f",
+  "inherited_alias_line": true,
+  "eval_candidate_micro_rerun_pass": true,
+  "H_exact_method_extraction": true,
+  "H_micro_rerun_pass": true,
+  "dt_F_Q_saved_result_recomputed": true,
+  "dt_checks": 605,
+  "F_coefficients": 3025,
+  "Q_missing_dt_is_proven_bug": false,
+  "new_tracking_or_hitrate_evidence": false,
+  "production_patch_applied": false
+}

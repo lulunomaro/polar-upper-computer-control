@@ -1,0 +1,5 @@
+{
+  "clangd": null,
+  "clang_tidy": null,
+  "fallback": "g++ -fsyntax-only and warning-as-error compilation"
+}

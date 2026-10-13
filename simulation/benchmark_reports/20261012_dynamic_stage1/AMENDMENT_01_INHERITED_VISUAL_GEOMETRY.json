@@ -1,0 +1,27 @@
+{
+  "schema": "dynamic-pre-run-qualification-scope-amendment-v1",
+  "registered_utc": "2026-10-12T03:34:59.944564+00:00",
+  "original_plan_sha256": "5c7922c402bfe0970f64a374bff399768abe237b2f3087eb3133e69a11dfc674",
+  "closed_loop_episodes_executed": 0,
+  "case_values_changed": false,
+  "source_or_hit_rules_changed": false,
+  "reason": "Independent physical geometry qualification found inherited non-colliding cover/chassis visual overlap already present in the unchanged v4 fixture.",
+  "inherited_limitation": {
+    "cover_chassis_radial_overlap_m_approx": 0.003722,
+    "inside_cover_vertices_per_plate": 4,
+    "visual_mesh_contype": 0,
+    "visual_mesh_conaffinity": 0,
+    "action": "Preserve original visual mesh; do not optimize using detector or hit scores."
+  },
+  "qualified_scope": "No new penetration for physical collision boxes; actual visual/collision plate body transforms move together. This does not assert that every non-colliding visual mesh is non-overlapping or camera-domain realistic.",
+  "physical_qualification_evidence": {
+    "file_name": "qualification.json",
+    "sha256": "e629c156739e92cc795708874e3e0edf8fff4584f11956a60da095c5a34318c8",
+    "six_case_min_plate_chassis_radial_clearance_m": 0.012374920941658651,
+    "minimum_lifting_chassis_floor_clearance_m": 0.020000002592392763,
+    "actual_analytic_pose_velocity_max_residual_upper_bound": 3.11e-15,
+    "full_duration_per_case_s": 25.01,
+    "endpoint_samples_per_case": 50021
+  },
+  "scope_status": "mathematical and physical-transform qualification only; native closed-loop smoke and optical domain remain separate gates"
+}

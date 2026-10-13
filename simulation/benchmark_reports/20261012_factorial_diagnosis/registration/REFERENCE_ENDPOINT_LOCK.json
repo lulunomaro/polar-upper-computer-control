@@ -1,0 +1,111 @@
+{
+  "schema": "known-factorial-reference-endpoints-v1",
+  "registered_utc": "2026-10-12T02:46:24.634609+00:00",
+  "source_plan_sha256": "1c6f019108b16ad7056e636b5421284881aba4ff9b3ef85bf2aa17701730791f",
+  "endpoints": {
+    "nominal_2.5m_p4pi_none_s1729": {
+      "baseline": {
+        "variant": "user_07pitch_rebuilt",
+        "files": {
+          "summary.json": "0262d797a0b8a1c5bf63fbd6195f2142688643b5e1e6ecb388150570c553bd67",
+          "provenance.json": "92ae9058656bda3e2a274acc92fdcec9806a6504f891996ec0fbb768da92d789",
+          "case.json": "11d0f8c4f9174685c1a0a3af24bba5d3b3494bb24f8c348960ad6f28f517fa56",
+          "scene.xml": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16",
+          "actor.jsonl.gz": "5358c961a910b2a1b287538ac510a4c028c0a327ee0f7b7e12f3fa6251795a84",
+          "environment.jsonl.gz": "937b55967fcd02148dd57c3cf208314dcd1a07920f731aafb5dc7e521989090c",
+          "launches.json.gz": "0b40807dc5489c00570b79277c784b4d990502a360f51166f5b9c8c2c8075468",
+          "resolutions.json.gz": "6185eec6ba188dc2ea6767c0045ce2f3d7ee05d29473b49d488e4e86e9efe8e9",
+          "contacts.json.gz": "6611f96f81ed8e052c91be52c0f1330280a753c6e7143fb97234b96cb426c52a",
+          "referee_events.json.gz": "f1cfb7a5c6a720b6d206cb143897e5043624a44666f95c0fca46f7f84d1c8306",
+          "fire_transport.json.gz": "336178e4e539c71e97448f63d1df761c216cc1c3a5d26990608965b7a2fbff78",
+          "fire_attempts.json.gz": "425a1ba50beb0c66ece041d80e3b76dc45d2022a750e1c955dfacd42d70bd75c"
+        },
+        "expected_assets": {
+          "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+          "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+          "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+          "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+          "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+        },
+        "reference_execution_lock_sha256": "cf84e30087c54568cfd7fc3bb58e4bd9b6583e3b0e072719210fd46a11204873"
+      },
+      "combined": {
+        "variant": "candidate_latest_079a7fe",
+        "files": {
+          "summary.json": "8bc424edd434dd6d25f345b65e5a4175dc35d581842a2d553463453622a925f0",
+          "provenance.json": "c35ae6a9308952a295d3d18f176e6aecca6be5787552b4b0272609a82b957c36",
+          "case.json": "7f09ef1fa6e62971533686dddc64a31892d41467aaf4d6cb84c7e1fefdefa318",
+          "scene.xml": "2569a313ea9912a2c123a82093508344749fb6ff79fc39ceb643f2107920fc16",
+          "actor.jsonl.gz": "9228e9265a3d450c31497b7fe122b47ee040f69669ec6939ebf0621f79b31e10",
+          "environment.jsonl.gz": "14b927510615d7a2818daa4d45ea4967ce781dadcfc147667d70bae4a633c65a",
+          "launches.json.gz": "0c6a629bb2ab8d24bd458a36e34adf54359f3bd1a50b424a221b4a561572638f",
+          "resolutions.json.gz": "cc791101b3dfe78caf0d1b86eae8f0734c5586035678f3ef06e65ebeb6a7e794",
+          "contacts.json.gz": "4e34a706292c8d6bc1e771dd04e35cee3b07c6ce2b3a498e1591fbd3f6e0fcb2",
+          "referee_events.json.gz": "baacd70cb3898a97cecabdfcf14238639c817c273cc968cf8785ce64f1ea0b17",
+          "fire_transport.json.gz": "48473a6735613ca40882cfaec366f20e5cc1d7dffe7c1835e0f8953f6f7d853d",
+          "fire_attempts.json.gz": "3240f483f9a79b4b98185c5f8ba4d52eaabf692a6f7592edfb207e478cfde88d"
+        },
+        "expected_assets": {
+          "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+          "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+          "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+          "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+          "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+        },
+        "reference_execution_lock_sha256": "03912540acb941fd62d0ddb9a24716d8df19dba4316cfb3e325db5fc58e73d95"
+      }
+    },
+    "nominal_5m_p2pi_none_s8191": {
+      "baseline": {
+        "variant": "user_07pitch_rebuilt",
+        "files": {
+          "summary.json": "51102019bcd6db8dccb61fa13503ee2bb785e9914fbdac6bf3144e5b52e0e8ff",
+          "provenance.json": "6029693b5a45cf1ef30fa0d98d3587045bd2f39384ee12ed9cd528d2d6dc4ae2",
+          "case.json": "2013089b40840355b1ed9550ef227045b62bef5b9b8bfba7dc22dbc8a6f89f31",
+          "scene.xml": "ed69f12da9f5dcadf9100104facaf6e36d1b0005b08b14f59fda325502d254ed",
+          "actor.jsonl.gz": "d83ea4ff517cefb08fd27a20ab0aaa8365e59056a51d84131e44962cf8664838",
+          "environment.jsonl.gz": "2357b528e97fb84d54591ec4caf4da33d4da7d1c46c4dc07e7e7eb4d37edc636",
+          "launches.json.gz": "58f1ea90bca053fe02a0d211833df5654d9e0b9f324ef5624e1363c9aab5f57f",
+          "resolutions.json.gz": "fae2d2fcd93f628a5268ec04eb6eef4b9145b651e89ada365ac76a000cf85a08",
+          "contacts.json.gz": "40510fe4d2701860f8d0743fab41902354700645fc755c25ea621a4c18bcfdec",
+          "referee_events.json.gz": "aefc03f88b345d5ab74efebc0bc4198013d773a085fa95f64ed484942f538529",
+          "fire_transport.json.gz": "53cadb6273adff73c8ccd09043b5b86805a86118694dc4c1624408c8bce8df12",
+          "fire_attempts.json.gz": "0f6ff7fdd99556923bed73807d6acd675d09b26c59b9e17b68773dc18137ce6f"
+        },
+        "expected_assets": {
+          "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+          "binary": "70ad294ff8be702804ebd1e3f98048d0a13b9e74894d8b28615886a83eda0fcb",
+          "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+          "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+          "spec": "34ecd16ac9fc6c0001e87a62847d567022292d0660a791907be71b5052d2577b"
+        },
+        "reference_execution_lock_sha256": "cf84e30087c54568cfd7fc3bb58e4bd9b6583e3b0e072719210fd46a11204873"
+      },
+      "combined": {
+        "variant": "candidate_latest_079a7fe",
+        "files": {
+          "summary.json": "b0cf83ed26ab87a3dde136d5bc19a79e732d1ba66164f6089d4f71a8e6a8410a",
+          "provenance.json": "0d0353f584943908d731f6e910c6f82cbbeabbf3fc831dcb3024a8dcb8a7287a",
+          "case.json": "dc88b87cb55b4e09a872d2d03b844ac0f13530187eadede981a34e9d34f1fcfe",
+          "scene.xml": "ed69f12da9f5dcadf9100104facaf6e36d1b0005b08b14f59fda325502d254ed",
+          "actor.jsonl.gz": "3497f35ecdc828b80ecfede4ac34a5cfb7a7b18fc913d82e9e39785b39c62c5e",
+          "environment.jsonl.gz": "e1a86af903e10091134e565415bd8c5996498c4395641e7880d56133c33204a1",
+          "launches.json.gz": "7876f907055482d549397c8e96293f9768e2831df2aae830decb9b115c3d6d10",
+          "resolutions.json.gz": "3e62b72e3ae0fca3f70ab5b23db2216f775d62de355849562faff58b234b935a",
+          "contacts.json.gz": "9731e95bbcb92ad643ec97918a42c0d13d0dd6e5cedca5359bcb3cf73e723583",
+          "referee_events.json.gz": "c15c231b87a48208fc158afc92d63547572f8735f7c21100439382234b94fa07",
+          "fire_transport.json.gz": "ec7cb3ac249bd2fc3c5948b2f07f3a53d4e2d5c5b7ad80fec88d690614c90314",
+          "fire_attempts.json.gz": "5ba37c160e11c85976753f2056bbeb5f6503900a8115757a749ead25960b1c13"
+        },
+        "expected_assets": {
+          "autoaim_config": "0303337ed0600ab3cdf5dc9a464d076430cfeb6280633fa28573409692231b4d",
+          "binary": "a35355c8c1f6daccdc55297656e3289520a7adbe3584ddf40145f61ca951a8be",
+          "executor_yaml": "2a1164d28c626d672bc5e2f800e1726779306444f54bdd5bf2d6fcbeebaee308",
+          "model": "b53470b42a5778aca8f3382ebe3c623482599cbf8ebad2e9a0dcc0c7f42c9255",
+          "spec": "17abb081575afe8464557a55003508a6075e6204ff4f1b60216a8d05b416fd31"
+        },
+        "reference_execution_lock_sha256": "03912540acb941fd62d0ddb9a24716d8df19dba4316cfb3e325db5fc58e73d95"
+      }
+    }
+  }
+}

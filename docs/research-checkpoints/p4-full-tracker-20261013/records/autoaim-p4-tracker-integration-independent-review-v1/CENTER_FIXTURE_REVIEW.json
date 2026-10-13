@@ -1,0 +1,19 @@
+{
+  "status": "PASS_FIXED_NO_ANCHOR_CACHE_MECHANISM",
+  "modes": {
+    "direct": {
+      "model_sha": "28dac81c7c05629339061a041b135240a276a7a6fbc65c629ef35ed8b51e843d",
+      "committed_no_anchor_rebuilds": 1,
+      "trial_records": 1,
+      "fresh_state_covariance_counters_exact": true
+    },
+    "cache": {
+      "model_sha": "28dac81c7c05629339061a041b135240a276a7a6fbc65c629ef35ed8b51e843d",
+      "committed_no_anchor_rebuilds": 1,
+      "trial_records": 1,
+      "fresh_state_covariance_counters_exact": true
+    }
+  },
+  "prebuild_sha256": "3bc71c1a07a84f0e4a333d171c840fc7bcbb320ddb7c0462d5010be6716a72ff",
+  "scope": "One discontinuous synthetic camera/scene state boundary, not feasible motion or tracking performance. Previous pi failed coverage preserved."
+}

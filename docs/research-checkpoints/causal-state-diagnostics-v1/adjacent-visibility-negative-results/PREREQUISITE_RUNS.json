@@ -1,0 +1,16 @@
+[
+  {
+    "fixture": "micro",
+    "variant": "baseline",
+    "cmd": [
+      "/workspace/scratch/8fc313400f06/autoaim-adjacent-visibility-recovery-v1/bin/micro_baseline"
+    ],
+    "exit": -6,
+    "elapsed_s": 0.016231076995609328,
+    "stdout": "",
+    "hashes": {
+      "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "events.jsonl": "691c94c577a0814fce5ed77178dcb96a25b0a57d75b63b04e1651a614ec6ebab"
+    }
+  }
+]

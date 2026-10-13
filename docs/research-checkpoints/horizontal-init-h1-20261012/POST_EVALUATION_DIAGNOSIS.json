@@ -1,0 +1,1123 @@
+{
+  "scope": "Post-result read-only explanation, not a new gate or unique causal intervention. No threshold or model changed.",
+  "noisy_readiness_focus": {
+    "t2": {
+      "(2, -12.566370614359172, 318)": {
+        "csv": [
+          2.505208635927399,
+          0.5933722722908737,
+          -0.3522958700970142,
+          -0.2206458191088608,
+          0.49927927999948535,
+          0.0013402344442336868,
+          -0.497784217551475,
+          12.991246593290997,
+          0.23088176505945934,
+          0.23370954904332528,
+          0.00021171366899612812,
+          1.0
+        ],
+        "update_count": 318,
+        "consistent": true,
+        "Pxy_diag": [
+          0.00028417682748937083,
+          5.5734970601800665e-05
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 1.2250011042226105,
+            "raw_squared_pixel_residual": 49.000044168904424
+          },
+          {
+            "id": 5,
+            "energy": 0.20032868664711714,
+            "raw_squared_pixel_residual": 8.013147465884686
+          },
+          {
+            "id": 6,
+            "energy": 1.905084415152669,
+            "raw_squared_pixel_residual": 76.20337660610676
+          },
+          {
+            "id": 7,
+            "energy": 3.5894563286565244,
+            "raw_squared_pixel_residual": 143.57825314626098
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9833333333,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 9,
+          "basis_epoch": 1,
+          "commits": 318,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 318,
+          "correction_consistent": true,
+          "theta_before": -0.506115447736831,
+          "omega_before": 12.771514054822124,
+          "theta_after": -0.497784217551475,
+          "omega_after": 12.991246593290997
+        },
+        "R": 40
+      },
+      "(2, -12.566370614359172, 319)": {
+        "csv": [
+          2.508495360255818,
+          0.6091082208827064,
+          -0.3522238574011634,
+          -0.025805730588685294,
+          0.5503226415448867,
+          0.0013523245999485032,
+          -0.14867290457431556,
+          12.809742189170622,
+          0.2309053643020314,
+          0.23357101341189512,
+          0.0005124803144800065,
+          1.0
+        ],
+        "update_count": 319,
+        "consistent": true,
+        "Pxy_diag": [
+          0.0003093142871748409,
+          3.5211264893637e-05
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 1.6517011972377076,
+            "raw_squared_pixel_residual": 66.0680478895083
+          },
+          {
+            "id": 5,
+            "energy": 13.273561283573509,
+            "raw_squared_pixel_residual": 530.9424513429403
+          },
+          {
+            "id": 6,
+            "energy": 4.20355207817629,
+            "raw_squared_pixel_residual": 168.1420831270516
+          },
+          {
+            "id": 7,
+            "energy": 4.493528435565532,
+            "raw_squared_pixel_residual": 179.74113742262125
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9861111111,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 9,
+          "basis_epoch": 1,
+          "commits": 319,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 319,
+          "correction_consistent": true,
+          "theta_before": -0.13691625662672513,
+          "omega_before": 12.991246593290997,
+          "theta_after": -0.14867290457431556,
+          "omega_after": 12.809742189170622
+        },
+        "R": 40
+      },
+      "(2, -12.566370614359172, 320)": {
+        "csv": [
+          2.520288885902583,
+          0.6172059712190207,
+          -0.35229989512026544,
+          0.2065381400099483,
+          0.3611421925952373,
+          0.0013208495861223336,
+          0.21943181463840455,
+          13.0727650588407,
+          0.23095629852750316,
+          0.23359306244571273,
+          0.0005018781541244988,
+          1.0
+        ],
+        "update_count": 320,
+        "consistent": true,
+        "Pxy_diag": [
+          0.00041112698150269243,
+          0.0001783314090216354
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 3.6557632602984085,
+            "raw_squared_pixel_residual": 146.23053041193634
+          },
+          {
+            "id": 5,
+            "energy": 0.455979816801846,
+            "raw_squared_pixel_residual": 18.23919267207384
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9888888888,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 9,
+          "basis_epoch": 1,
+          "commits": 320,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 320,
+          "correction_consistent": true,
+          "theta_before": 0.20715326734709058,
+          "omega_before": 12.809742189170622,
+          "theta_after": 0.21943181463840455,
+          "omega_after": 13.0727650588407
+        },
+        "R": 40
+      },
+      "(5, -12.566370614359172, 318)": {
+        "csv": [
+          2.504914457008687,
+          0.5932564032205397,
+          -0.3522381899157465,
+          -0.22075995243001006,
+          0.4993341623721774,
+          0.00135439050558273,
+          -0.4979100641626845,
+          12.992061611271454,
+          0.23088968966720927,
+          0.23365601759409466,
+          0.00020923808639896325,
+          1.0
+        ],
+        "update_count": 318,
+        "consistent": true,
+        "Pxy_diag": [
+          0.00028245545465740063,
+          5.554638902753371e-05
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 1.2220205291174353,
+            "raw_squared_pixel_residual": 48.88082116469741
+          },
+          {
+            "id": 5,
+            "energy": 0.2003229681868106,
+            "raw_squared_pixel_residual": 8.012918727472425
+          },
+          {
+            "id": 6,
+            "energy": 1.9049364217557012,
+            "raw_squared_pixel_residual": 76.19745687022805
+          },
+          {
+            "id": 7,
+            "energy": 3.590164820756763,
+            "raw_squared_pixel_residual": 143.60659283027053
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9833333333,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 18,
+          "basis_epoch": 1,
+          "commits": 318,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 318,
+          "correction_consistent": true,
+          "theta_before": -0.5064870449113686,
+          "omega_before": 12.768053375597935,
+          "theta_after": -0.4979100641626845,
+          "omega_after": 12.992061611271454
+        },
+        "R": 40
+      },
+      "(5, -12.566370614359172, 319)": {
+        "csv": [
+          2.5082050350213585,
+          0.6090015485678483,
+          -0.352166969369566,
+          -0.025807376839534713,
+          0.5503887790066226,
+          0.0013661368987844243,
+          -0.14868824044506315,
+          12.811739675493202,
+          0.23091409706532953,
+          0.23351757506704704,
+          0.0005088935667073571,
+          1.0
+        ],
+        "update_count": 319,
+        "consistent": true,
+        "Pxy_diag": [
+          0.00030763647919447687,
+          3.513910010752908e-05
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 1.6472302510635928,
+            "raw_squared_pixel_residual": 65.88921004254371
+          },
+          {
+            "id": 5,
+            "energy": 13.268942715134472,
+            "raw_squared_pixel_residual": 530.7577086053789
+          },
+          {
+            "id": 6,
+            "energy": 4.203945264685899,
+            "raw_squared_pixel_residual": 168.15781058743596
+          },
+          {
+            "id": 7,
+            "energy": 4.486402208916843,
+            "raw_squared_pixel_residual": 179.45608835667372
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9861111111,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 18,
+          "basis_epoch": 1,
+          "commits": 319,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 319,
+          "correction_consistent": true,
+          "theta_before": -0.13701946384958855,
+          "omega_before": 12.992061611271454,
+          "theta_after": -0.14868824044506315,
+          "omega_after": 12.811739675493202
+        },
+        "R": 40
+      },
+      "(5, -12.566370614359172, 320)": {
+        "csv": [
+          2.519987984396033,
+          0.6171121537773813,
+          -0.3522424583717338,
+          0.2064736745416974,
+          0.3615201278121599,
+          0.0013346284335691793,
+          0.2193917432553078,
+          13.073412026515857,
+          0.23096477685513722,
+          0.23353967788531288,
+          0.0004984855882452122,
+          1.0
+        ],
+        "update_count": 320,
+        "consistent": true,
+        "Pxy_diag": [
+          0.00040926523331331986,
+          0.0001781525363584849
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 3.658002805849537,
+            "raw_squared_pixel_residual": 146.3201122339815
+          },
+          {
+            "id": 5,
+            "energy": 0.458166232611984,
+            "raw_squared_pixel_residual": 18.32664930447936
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9888888888,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 18,
+          "basis_epoch": 1,
+          "commits": 320,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 320,
+          "correction_consistent": true,
+          "theta_before": 0.2071934172075258,
+          "omega_before": 12.811739675493202,
+          "theta_after": 0.2193917432553078,
+          "omega_after": 13.073412026515857
+        },
+        "R": 40
+      }
+    },
+    "candidate": {
+      "(2, -12.566370614359172, 318)": {
+        "csv": [
+          2.5058760782772125,
+          0.5936050495533577,
+          -0.3524125125203642,
+          -0.2206974831616948,
+          0.5002542393772578,
+          0.0013532748308583485,
+          -0.497716045717497,
+          12.992445183336843,
+          0.23089947982893186,
+          0.23387261446844762,
+          0.00022686863130927474,
+          1.0
+        ],
+        "update_count": 318,
+        "consistent": true,
+        "Pxy_diag": [
+          0.0002844202513085963,
+          5.578071425911648e-05
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 1.2220124009298161,
+            "raw_squared_pixel_residual": 48.88049603719264
+          },
+          {
+            "id": 5,
+            "energy": 0.20207666011992842,
+            "raw_squared_pixel_residual": 8.083066404797137
+          },
+          {
+            "id": 6,
+            "energy": 1.8982586565427482,
+            "raw_squared_pixel_residual": 75.93034626170993
+          },
+          {
+            "id": 7,
+            "energy": 3.5884038855321707,
+            "raw_squared_pixel_residual": 143.53615542128682
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9833333333,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 9,
+          "basis_epoch": 1,
+          "commits": 318,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 318,
+          "correction_consistent": true,
+          "theta_before": -0.5061020789966539,
+          "omega_before": 12.771843720643462,
+          "theta_after": -0.497716045717497,
+          "omega_after": 12.992445183336843
+        },
+        "R": 40
+      },
+      "(2, -12.566370614359172, 319)": {
+        "csv": [
+          2.509136091136839,
+          0.6093678332317439,
+          -0.352340589724216,
+          -0.026371957323469752,
+          0.5511699783595829,
+          0.0013649067208281072,
+          -0.1483917798699274,
+          12.813847506403086,
+          0.23092358457896348,
+          0.2337323632342968,
+          0.000526936602009204,
+          0.0
+        ],
+        "update_count": 319,
+        "consistent": false,
+        "Pxy_diag": [
+          0.0003095893345386022,
+          3.5226067622010243e-05
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 1.6510169073473662,
+            "raw_squared_pixel_residual": 66.04067629389465
+          },
+          {
+            "id": 5,
+            "energy": 13.28220528718084,
+            "raw_squared_pixel_residual": 531.2882114872336
+          },
+          {
+            "id": 6,
+            "energy": 4.21345078991726,
+            "raw_squared_pixel_residual": 168.53803159669042
+          },
+          {
+            "id": 7,
+            "energy": 4.495368018839509,
+            "raw_squared_pixel_residual": 179.81472075358033
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9861111111,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 9,
+          "basis_epoch": 1,
+          "commits": 319,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 319,
+          "correction_consistent": false,
+          "theta_before": -0.13681479062480695,
+          "omega_before": 12.992445183336843,
+          "theta_after": -0.1483917798699274,
+          "omega_after": 12.813847506403086
+        },
+        "R": 40
+      },
+      "(2, -12.566370614359172, 320)": {
+        "csv": [
+          2.520890129785571,
+          0.6174687789386034,
+          -0.35241517872555733,
+          0.2056529465274829,
+          0.3615280336734962,
+          0.0013337659402325262,
+          0.21988266150632652,
+          13.077837214862706,
+          0.2309744741418325,
+          0.2337539243219744,
+          0.000516216477692812,
+          1.0
+        ],
+        "update_count": 320,
+        "consistent": true,
+        "Pxy_diag": [
+          0.00041148272660145784,
+          0.0001783523065070486
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 3.654268672503531,
+            "raw_squared_pixel_residual": 146.17074690014124
+          },
+          {
+            "id": 5,
+            "energy": 0.45197751503437755,
+            "raw_squared_pixel_residual": 18.079100601375103
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9888888888,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 9,
+          "basis_epoch": 1,
+          "commits": 320,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 320,
+          "correction_consistent": true,
+          "theta_before": 0.20754842864126938,
+          "omega_before": 12.813847506403086,
+          "theta_after": 0.21988266150632652,
+          "omega_after": 13.077837214862706
+        },
+        "R": 40
+      },
+      "(5, -12.566370614359172, 318)": {
+        "csv": [
+          2.5055767986477124,
+          0.5934894190265978,
+          -0.3523543367782969,
+          -0.2208155017264727,
+          0.500315098910944,
+          0.0013674149099036418,
+          -0.4978394842411032,
+          12.993264411487804,
+          0.23090513750040387,
+          0.23381980063409474,
+          0.00022482326407044989,
+          1.0
+        ],
+        "update_count": 318,
+        "consistent": true,
+        "Pxy_diag": [
+          0.0002826949718100844,
+          5.559132854857861e-05
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 1.2190157192293554,
+            "raw_squared_pixel_residual": 48.76062876917422
+          },
+          {
+            "id": 5,
+            "energy": 0.20204877632204443,
+            "raw_squared_pixel_residual": 8.081951052881777
+          },
+          {
+            "id": 6,
+            "energy": 1.898115819040686,
+            "raw_squared_pixel_residual": 75.92463276162744
+          },
+          {
+            "id": 7,
+            "energy": 3.5892092102207243,
+            "raw_squared_pixel_residual": 143.56836840882897
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9833333333,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 18,
+          "basis_epoch": 1,
+          "commits": 318,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 318,
+          "correction_consistent": true,
+          "theta_before": -0.506466701963675,
+          "omega_before": 12.76845716039605,
+          "theta_after": -0.4978394842411032,
+          "omega_after": 12.993264411487804
+        },
+        "R": 40
+      },
+      "(5, -12.566370614359172, 319)": {
+        "csv": [
+          2.5088410057333794,
+          0.6092611579506868,
+          -0.35228322554004293,
+          -0.02637147001216067,
+          0.551232659509568,
+          0.0013786986701858676,
+          -0.1484053896208167,
+          12.815840164585671,
+          0.2309300657427206,
+          0.23367964227600152,
+          0.0005237750084810238,
+          0.0
+        ],
+        "update_count": 319,
+        "consistent": false,
+        "Pxy_diag": [
+          0.00030790753663584997,
+          3.5153413245147276e-05
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 1.6465278106043115,
+            "raw_squared_pixel_residual": 65.86111242417246
+          },
+          {
+            "id": 5,
+            "energy": 13.277639126032591,
+            "raw_squared_pixel_residual": 531.1055650413036
+          },
+          {
+            "id": 6,
+            "energy": 4.213862311281264,
+            "raw_squared_pixel_residual": 168.55449245125055
+          },
+          {
+            "id": 7,
+            "energy": 4.488146512862295,
+            "raw_squared_pixel_residual": 179.5258605144918
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9861111111,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 18,
+          "basis_epoch": 1,
+          "commits": 319,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 2,
+          "update_count": 319,
+          "correction_consistent": false,
+          "theta_before": -0.13691547281088645,
+          "omega_before": 12.993264411487804,
+          "theta_after": -0.1484053896208167,
+          "omega_after": 12.815840164585671
+        },
+        "R": 40
+      },
+      "(5, -12.566370614359172, 320)": {
+        "csv": [
+          2.520584610047737,
+          0.6173744718662509,
+          -0.35235727313528836,
+          0.20559207630774334,
+          0.3618926297372599,
+          0.001347523052107881,
+          0.2198448996676458,
+          13.078493302001133,
+          0.23098070139955962,
+          0.23370125921976345,
+          0.0005132496998108762,
+          1.0
+        ],
+        "update_count": 320,
+        "consistent": true,
+        "Pxy_diag": [
+          0.00040961714625162,
+          0.0001781713176775283
+        ],
+        "accepted_lightbar_residuals": [
+          {
+            "id": 4,
+            "energy": 3.6565277558751403,
+            "raw_squared_pixel_residual": 146.26111023500562
+          },
+          {
+            "id": 5,
+            "energy": 0.45411327239125965,
+            "raw_squared_pixel_residual": 18.164530895650387
+          }
+        ],
+        "actual_commit": {
+          "event": "model_correction_commit",
+          "control_ns": 9888888888,
+          "time_basis": "adapter_clock",
+          "genre": 4,
+          "model_point_count": 4,
+          "instance_epoch": 18,
+          "basis_epoch": 1,
+          "commits": 320,
+          "identity_valid": true,
+          "speculative": false,
+          "reason": "measurement_correction",
+          "accepted": true,
+          "selected": 0,
+          "candidate_count": 1,
+          "update_count": 320,
+          "correction_consistent": true,
+          "theta_before": 0.207590170506563,
+          "omega_before": 12.815840164585671,
+          "theta_after": 0.2198448996676458,
+          "omega_after": 13.078493302001133
+        },
+        "R": 40
+      }
+    }
+  },
+  "existing_posterior_bound": 13.2767041359876,
+  "height_case_old_forecast_mean_squared_delta_m2": {
+    "centroid_x_m2": 0.0006684073095603246,
+    "centroid_y_m2": -1.1585585071415569e-05,
+    "centroid_z_m2": 7.271461565132461e-06,
+    "radius_mismatch_m2": 4.90199377776578e-06,
+    "angular_alignment_m2": -6.052799762538573e-06,
+    "alternating_height_m2": 4.160766300302677e-08,
+    "total_m2": 0.0006629839877322699
+  },
+  "height_case_old_conclusion": "Dominated by centroid world-x contribution, not alternating-height mismatch; same initial PnP but old/combined camera histories differ. This does not uniquely prove a calibration or detector error.",
+  "recorded_supplement_lifecycle": {
+    "baseline": [
+      {
+        "event": "model_initialization",
+        "control_ns": 30000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commits": 0,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "new_model_init",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 0,
+        "omega_before": 0,
+        "theta_after": 3.03105822757238,
+        "omega_after": 0
+      },
+      {
+        "event": "model_initialization",
+        "control_ns": 30000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 2,
+        "basis_epoch": 1,
+        "commits": 0,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "new_model_init",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 0,
+        "omega_before": 0,
+        "theta_after": 3.03105822757238,
+        "omega_after": 0
+      },
+      {
+        "event": "model_correction_commit",
+        "control_ns": 450000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 2,
+        "commits": 11,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "reinit_zero_accepted_corrections",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 1,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 1.5671157515786924,
+        "omega_before": -16.448622367631256,
+        "theta_after": 3.0739269176749136,
+        "omega_after": 0
+      },
+      {
+        "event": "model_correction_commit",
+        "control_ns": 450000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 2,
+        "basis_epoch": 2,
+        "commits": 11,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "reinit_zero_accepted_corrections",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 1,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 1.5671157515786924,
+        "omega_before": -16.448622367631256,
+        "theta_after": 3.0739269176749136,
+        "omega_after": 0
+      },
+      {
+        "event": "model_initialization",
+        "control_ns": 1100000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 3,
+        "commits": 28,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "external_reinitialization",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": -2.1179288650292607,
+        "omega_before": 12.042365061161268,
+        "theta_after": -2.293986859915752,
+        "omega_after": 0
+      }
+    ],
+    "isolation": [
+      {
+        "event": "model_initialization",
+        "control_ns": 30000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commits": 0,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "new_model_init",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 0,
+        "omega_before": 0,
+        "theta_after": 3.03105822757238,
+        "omega_after": 0
+      },
+      {
+        "event": "model_initialization",
+        "control_ns": 30000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 2,
+        "basis_epoch": 1,
+        "commits": 0,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "new_model_init",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 0,
+        "omega_before": 0,
+        "theta_after": 3.03105822757238,
+        "omega_after": 0
+      },
+      {
+        "event": "model_correction_commit",
+        "control_ns": 450000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 2,
+        "commits": 11,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "reinit_zero_accepted_corrections",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 1,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 1.5671157515786924,
+        "omega_before": -16.448622367631256,
+        "theta_after": 3.0739269176749136,
+        "omega_after": 0
+      },
+      {
+        "event": "model_correction_commit",
+        "control_ns": 450000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 2,
+        "basis_epoch": 2,
+        "commits": 11,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "reinit_zero_accepted_corrections",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 1,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 1.5671157515786924,
+        "omega_before": -16.448622367631256,
+        "theta_after": 3.0739269176749136,
+        "omega_after": 0
+      },
+      {
+        "event": "model_initialization",
+        "control_ns": 1100000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 3,
+        "commits": 28,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "external_reinitialization",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": -2.1179288650292607,
+        "omega_before": 12.042365061161268,
+        "theta_after": -2.293986859915752,
+        "omega_after": 0
+      }
+    ],
+    "candidate": [
+      {
+        "event": "model_initialization",
+        "control_ns": 30000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 1,
+        "commits": 0,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "new_model_init",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 0,
+        "omega_before": 0,
+        "theta_after": 3.03105822757238,
+        "omega_after": 0
+      },
+      {
+        "event": "model_initialization",
+        "control_ns": 30000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 2,
+        "basis_epoch": 1,
+        "commits": 0,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "new_model_init",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 0,
+        "omega_before": 0,
+        "theta_after": 3.03105822757238,
+        "omega_after": 0
+      },
+      {
+        "event": "model_correction_commit",
+        "control_ns": 170000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 2,
+        "commits": 3,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "reinit_zero_accepted_corrections",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 1,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 2.399108415716754,
+        "omega_before": -6.798841300094184,
+        "theta_after": -2.4572855474844064,
+        "omega_after": 0
+      },
+      {
+        "event": "model_correction_commit",
+        "control_ns": 170000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 2,
+        "basis_epoch": 2,
+        "commits": 3,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "reinit_zero_accepted_corrections",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 1,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 2.399108415716754,
+        "omega_before": -6.798841300094184,
+        "theta_after": -2.4572855474844064,
+        "omega_after": 0
+      },
+      {
+        "event": "model_initialization",
+        "control_ns": 1100000000,
+        "time_basis": "adapter_clock",
+        "genre": 4,
+        "model_point_count": 4,
+        "instance_epoch": 1,
+        "basis_epoch": 3,
+        "commits": 28,
+        "identity_valid": true,
+        "speculative": false,
+        "reason": "external_reinitialization",
+        "accepted": true,
+        "selected": 0,
+        "candidate_count": 0,
+        "update_count": 0,
+        "correction_consistent": false,
+        "theta_before": 2.5878951150659195,
+        "omega_before": 12.004855814845401,
+        "theta_after": -2.293986859915752,
+        "omega_after": 0
+      }
+    ]
+  },
+  "recorded_reset_counting_note": "The harness keeps two identical model clones. Both gain the same0.17s internal reset; do not count them as two independent scenarios. Explicit end-of-test reinitialization is separate."
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "official-am02-semantic-measurements-v1",
+  "cad_sha256": "dcc2141c6a2928493f9f95ba00eb103ccd15354433f81b03dbba9f58e92e7e49",
+  "units": "millimetres unless explicitly _m",
+  "source_axes": "CAD X depth/outward, Y height, Z lateral",
+  "canonical_transform": "x=(X-Xfront)/1000, y=-(Z-Zcenter)/1000, z=(Y-Ycenter)/1000",
+  "canonical_origin_cad_mm": [
+    -7.906971083203127,
+    63.896179637390006,
+    -45.00439633276
+  ],
+  "plate_thickness_mm": 3.000000100126874,
+  "plate_height_mm": 125.0,
+  "plate_width_mm": 135.0,
+  "lenses": [
+    {
+      "solid_index": 2,
+      "front_planar_face_index": 53,
+      "front_face_normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "front_face_bbox_mm": [
+        -10.606971183388662,
+        37.10009708896001,
+        18.334704129099975,
+        -10.606971183274975,
+        90.82226218582119,
+        22.89560449798557
+      ],
+      "front_face_bbox_height_mm": 53.722165096861175,
+      "front_face_bbox_width_mm": 4.560900368885594,
+      "front_face_area_mm2": 230.9815410955676,
+      "front_face_centroid_cad_mm": [
+        -10.606971183329998,
+        63.96117963738616,
+        20.66828393767501
+      ],
+      "front_face_centroid_local_m": [
+        -0.0027000001001268713,
+        -0.065672680270435,
+        6.499999999615369e-05
+      ],
+      "whole_part_bbox_height_mm": 59.607185394979986,
+      "whole_part_bbox_width_mm": 12.00000010000508,
+      "frontmost_surface_relative_plate_front_mm": -2.700000000088261
+    },
+    {
+      "solid_index": 3,
+      "front_planar_face_index": 53,
+      "front_face_normal": [
+        1.0,
+        0.0,
+        -0.0
+      ],
+      "front_face_bbox_mm": [
+        -10.606971183388662,
+        37.10009708895882,
+        -112.90439550214559,
+        -10.606971183274975,
+        90.82226218582,
+        -108.34349513325998
+      ],
+      "front_face_bbox_height_mm": 53.722165096861175,
+      "front_face_bbox_width_mm": 4.560900368885612,
+      "front_face_area_mm2": 230.98154109556833,
+      "front_face_centroid_cad_mm": [
+        -10.606971183329998,
+        63.961179637393855,
+        -110.677074941835
+      ],
+      "front_face_centroid_local_m": [
+        -0.0027000001001268713,
+        0.06567267860907501,
+        6.500000000384887e-05
+      ],
+      "whole_part_bbox_height_mm": 59.607185394979986,
+      "whole_part_bbox_width_mm": 12.000000100005082,
+      "frontmost_surface_relative_plate_front_mm": -2.7000000000882682
+    }
+  ],
+  "front_face_centroid_lateral_separation_mm": 131.34535887951,
+  "old_nominal_diffuser_front_relative_plate_mm": 5.0,
+  "old_minus_official_front_mm": 7.700000000088261,
+  "interpretation": "Planar front-face metrics and whole-part bbox are distinct. Neither is established as 0526 training label or actual luminous area. Do not replace native 135x56mm PnP points with these metrics.",
+  "cad_colors": "Contains RGB surface style values, mostly shared by lenses/housing/screws. Not measured albedo, transparency or emission; no optical calibration."
+}

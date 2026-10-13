@@ -1,0 +1,30 @@
+{
+  "status": "PASS_SOURCE_CACHE_ONLY_INTEGRATED_R0_RI_PENDING",
+  "source_seal_sha256": "45d1ca5949f595296c198e661a19f471f3693a8d2e8ed247e1f11f41a93bd914",
+  "owned_files": 56,
+  "reference_files": 196,
+  "independent_stub_checks": 76,
+  "read_author_probe": {
+    "frames": 176,
+    "paired_calls": 474,
+    "actual_source_solves": 948,
+    "checks": 5980,
+    "all_success": true
+  },
+  "input_manifest_review": "e92c3804d6ce2bcb063295925ff103dd2f0fae4a1b0e7b1dccfd0ba5d70004c9",
+  "source_findings": [
+    "prepared per-object <=2N avoids filtered span mismatch",
+    "immutable frame/feature/default flag binding plus actual original-width selector",
+    "source lookup before init mutation is nonthrowing/allocation-free",
+    "late sticky fault requires wrapper exit before control; no second update rollback",
+    "RobotModel full state/P plus init state logging, no uninitialized addition read",
+    "ordinary empty/no-width/false distinguish fatal unknown/stale/ambiguous"
+  ],
+  "remaining": [
+    "Integrated build identity and old fixture OFF tests",
+    "Actual cache ON initial/timeout/internal reinit and speculative coverage",
+    "Real late-fatal wrapper no-action check",
+    "All eleven R0/RI responses/state/cache/lifecycle equality",
+    "RC/NN/GL forbidden until separate signoff"
+  ]
+}

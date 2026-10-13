@@ -1,0 +1,2 @@
+dynamic_stage1_03_sine_reversing_3.5m_s131071__combined isolation {'transactions': 604, 'trials': 822, 'whole_state_covariance_continuations': 601, 'eligible_scores': 783, 'suggested_substitutions': 16}
+dynamic_stage1_03_sine_reversing_3.5m_s131071__combined candidate {'transactions': 604, 'trials': 816, 'whole_state_covariance_continuations': 603, 'eligible_scores': 805, 'suggested_substitutions': 16, 'actual_substitutions': 16}
