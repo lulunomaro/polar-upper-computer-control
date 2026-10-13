@@ -1,0 +1,11 @@
+--- 
++++ 
+@@ -25,7 +25,7 @@
+   child=subprocess.Popen(command,stdin=stdin,stdout=stdout,stderr=subprocess.PIPE,env=env,cwd=events.parent,start_new_session=True)
+   thread=threading.Thread(target=pump,args=(child.stderr,),daemon=True);thread.start()
+   if cancelled:cancelled_error(cancelled)
+-  try:record['exit']=child.wait(timeout=300)
++  try:record['exit']=child.wait(timeout=90)
+   except subprocess.TimeoutExpired:record['timeout']=True;kill(signal.SIGTERM)
+   if 'exit'not in record:
+    try:record['exit']=child.wait(timeout=2)

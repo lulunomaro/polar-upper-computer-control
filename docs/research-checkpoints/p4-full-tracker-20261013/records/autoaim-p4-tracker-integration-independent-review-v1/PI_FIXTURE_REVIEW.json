@@ -1,0 +1,21 @@
+{
+  "status": "FAIL_NO_ANCHOR_COVERAGE_PRESERVED",
+  "independent_parity_pass": true,
+  "modes": {
+    "direct": {
+      "model_sha": "d1e539091ca3894422be598efd66f1112e215cee53ec7f33a82d2f180e4078cf",
+      "noanchor": 0,
+      "zero_accepted_events": 2,
+      "guard_hits": 0,
+      "fresh_state_and_P_exact": true
+    },
+    "cache": {
+      "model_sha": "d1e539091ca3894422be598efd66f1112e215cee53ec7f33a82d2f180e4078cf",
+      "noanchor": 0,
+      "zero_accepted_events": 2,
+      "guard_hits": 3,
+      "fresh_state_and_P_exact": true
+    }
+  },
+  "scope": "Fixed pi fixture did not exercise desired branch; no replacement or candidate qualification"
+}

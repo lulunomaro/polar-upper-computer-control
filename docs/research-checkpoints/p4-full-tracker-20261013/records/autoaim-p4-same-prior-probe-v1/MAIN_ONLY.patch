@@ -1,0 +1,33 @@
+--- autoaim-p4-tracker-rc-v1/wrapper/main.cpp
++++ autoaim-p4-same-prior-probe-v1/wrapper/main.cpp
+@@ -86,6 +86,12 @@
+         if(!selected)throw std::runtime_error("P4_INTEGRATION_MODE must be R0, RI or RC");
+         integration_mode=selected;
+         if(integration_mode!="R0"&&integration_mode!="RI"&&integration_mode!="RC")throw std::runtime_error("Only explicit integration modes supported");
++#ifdef RMCS_P4_FIXED_PROBE
++        const char* probe_arm=std::getenv("P4_FIXED_PROBE_ARM");
++        if(integration_mode!="RC" || !probe_arm ||
++           (std::string(probe_arm)!="identity" && std::string(probe_arm)!="single_original"))
++            throw std::runtime_error("Fixed probe requires RC and one explicit sealed arm");
++#endif
+         cv::setNumThreads(1);
+         auto cfg=YAML::LoadFile(config_path.string());
+         estimator_config=YAML::Clone(cfg["pose_estimator"]);
+@@ -246,6 +252,17 @@
+ #endif
+                     init_decision=p4transaction::decide(*original_init,*proposed_init,identity,feature,frontend.original2d,frontend.proposed2d,frontend.changed);
+                     use_proposed=integration_mode=="RC"&&frontend.decision.commit&&init_decision.commit;
++#ifdef RMCS_P4_FIXED_PROBE
++                    if(control_ns==13840000000LL) {
++                        if(exposure_ns!=13837500000LL || !use_proposed || !init_decision.original_usable)
++                            throw std::runtime_error("Fixed probe event not eligible; stop without replacement");
++                        const std::string probe_arm=std::getenv("P4_FIXED_PROBE_ARM");
++                        if(probe_arm=="single_original") use_proposed=false;
++                        std::cerr<<"{\"event\":\"p4_fixed_probe\",\"control_ns\":"<<control_ns
++                            <<",\"exposure_ns\":"<<exposure_ns<<",\"arm\":"<<escaped(probe_arm)
++                            <<",\"eligible\":true,\"selected_frame\":"<<escaped(use_proposed?"proposed":"original")<<"}\n";
++                    }
++#endif
+                     const auto*selected_cache=use_proposed?&*proposed_init:(init_decision.original_usable?&*original_init:nullptr);
+                     std::cerr<<"{\"event\":\"p4_init_transaction\",\"control_ns\":"<<control_ns<<",\"original_usable\":"<<(init_decision.original_usable?"true":"false")
+                      <<",\"commit\":"<<(init_decision.commit?"true":"false")<<",\"newly_accepted\":"<<init_decision.newly_accepted<<",\"reason\":"<<escaped(init_decision.reason)

@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "control_ns": 13840000000,
+      "event": "p4_preflight",
+      "allowed_selection_fields": [],
+      "all_other_values_typed_IEEE_exact": true
+    },
+    {
+      "control_ns": 13840000000,
+      "event": "p4_frontend",
+      "allowed_selection_fields": [
+        "selected_frame"
+      ],
+      "all_other_values_typed_IEEE_exact": true
+    },
+    {
+      "control_ns": 13840000000,
+      "event": "p4_init_transaction",
+      "allowed_selection_fields": [
+        "frame_selected",
+        "cache_selected"
+      ],
+      "all_other_values_typed_IEEE_exact": true
+    },
+    {
+      "control_ns": 13870000000,
+      "event": "p4_preflight",
+      "allowed_selection_fields": [],
+      "all_other_values_typed_IEEE_exact": true
+    },
+    {
+      "control_ns": 13870000000,
+      "event": "p4_frontend",
+      "allowed_selection_fields": [],
+      "all_other_values_typed_IEEE_exact": true
+    },
+    {
+      "control_ns": 13870000000,
+      "event": "p4_init_transaction",
+      "allowed_selection_fields": [],
+      "all_other_values_typed_IEEE_exact": true
+    }
+  ],
+  "status": "PASS_BOTH_FRAME_INPUTS_AND_TABLES"
+}

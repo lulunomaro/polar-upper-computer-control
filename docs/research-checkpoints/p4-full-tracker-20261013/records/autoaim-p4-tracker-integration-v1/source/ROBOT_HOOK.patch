@@ -1,0 +1,89 @@
+--- frozen_T2_diagnostic/robot.cpp
++++ P4_integration/robot.cpp
+@@ -3,6 +3,7 @@
+ #include <cstdio>
+ #endif
+ #include "module/tracker/model/robot.hpp"
++#include "p4_init_cache.hpp"
+ #include "module/tracker/association_transaction.hpp"
+ #ifdef RMCS_ASSOCIATION_TRANSACTION_TRACE
+ #include <cstdio>
+@@ -247,6 +248,29 @@
+         for(int i=0;i<4;++i){const auto& a=addition.armors[i];std::fprintf(stderr,"%s[%d,%d,%d,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g]",i?",":"",static_cast<int>(a.genre),static_cast<int>(a.color),static_cast<int>(a.shape),static_cast<double>(a.confidence),static_cast<double>(a.tl.x),static_cast<double>(a.tl.y),static_cast<double>(a.tr.x),static_cast<double>(a.tr.y),static_cast<double>(a.br.x),static_cast<double>(a.br.y),static_cast<double>(a.bl.x),static_cast<double>(a.bl.y),static_cast<double>(a.center.x),static_cast<double>(a.center.y));}
+         std::fprintf(stderr,"]}\n");
+     }
++    void p4_init_full_state(const char* label) const noexcept {
++        std::fprintf(stderr,"{\"event\":\"p4_init_full_state\",\"label\":\"%s\",\"control_ns\":%lld,\"init_ns\":%lld,\"count\":%zu,\"consistent\":%s,\"genre\":%d,\"color\":%d,\"state\":[", label,
++            static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now().time_since_epoch()).count()),
++            static_cast<long long>(std::chrono::duration_cast<std::chrono::nanoseconds>(init_timestamp.time_since_epoch()).count()),update_count,correction_consistent?"true":"false",static_cast<int>(genre),static_cast<int>(color));
++        for(int i=0;i<11;++i)std::fprintf(stderr,"%s%.17g",i?",":"",context.posteriors_state[i]);
++        std::fprintf(stderr,"],\"P\":[");
++        for(int i=0;i<121;++i)std::fprintf(stderr,"%s%.17g",i?",":"",context.posteriors_covariance(i/11,i%11));
++        std::fprintf(stderr,"],\"Q\":[");
++        for(int i=0;i<121;++i)std::fprintf(stderr,"%s%.17g",i?",":"",context.noise_process(i/11,i%11));
++        std::fprintf(stderr,"],\"R\":[");
++        for(int i=0;i<16;++i)std::fprintf(stderr,"%s%.17g",i?",":"",context.noise_observation(i/4,i%4));
++        const auto q=camera_feature.orientation.make<Eigen::Quaterniond>();const auto p=camera_feature.translation.make<Eigen::Vector3d>();
++        std::fprintf(stderr,"],\"camera_pose\":[%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g],\"K\":[",q.w(),q.x(),q.y(),q.z(),p.x(),p.y(),p.z());
++        for(int i=0;i<9;++i)std::fprintf(stderr,"%s%.17g",i?",":"",camera_feature.camera_matrix[i/3][i%3]);
++        std::fprintf(stderr,"],\"D\":[");for(int i=0;i<5;++i)std::fprintf(stderr,"%s%.17g",i?",":"",camera_feature.distort_coeff[i]);
++        std::fprintf(stderr,"],\"observable\":[");
++        for(int i=0;i<8;++i)std::fprintf(stderr,"%s[%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%s,%s]",i?",":"",observable.upper2d[i].x(),observable.upper2d[i].y(),observable.lower2d[i].x(),observable.lower2d[i].y(),observable.upper3d[i].x(),observable.upper3d[i].y(),observable.upper3d[i].z(),observable.lower3d[i].x(),observable.lower3d[i].y(),observable.lower3d[i].z(),observable.visible[i]?"true":"false",observable.projection_valid[i]?"true":"false");
++        std::fprintf(stderr,"],\"addition_armors_available\":false");
++#ifdef RMCS_CAUSAL_STATE_TRACE
++        std::fprintf(stderr,",\"instance_epoch\":%llu,\"basis_epoch\":%llu,\"commits\":%llu,\"speculative\":%s",static_cast<unsigned long long>(audit_state.instance),static_cast<unsigned long long>(audit_state.basis),static_cast<unsigned long long>(audit_state.commits),audit_state.trial?"true":"false");
++#endif
++        std::fprintf(stderr,"}\n");
++    }
+ #endif
+ 
+     Config config { };
+@@ -407,6 +431,8 @@
+     }
+ 
+     auto init(std::span<const Armor2d> armors2d) noexcept -> bool {
++        const auto p4_cached = p4init::lookup(armors2d,camera_feature);
++        if(p4_cached.fatal) return false; // sticky fatal checked by wrapper; never a rollback
+ #ifdef RMCS_CAUSAL_STATE_TRACE
+         const auto audit_theta=context.posteriors_state[kStateA],audit_omega=context.posteriors_state[kStateW];
+         bool audit_success=false;
+@@ -425,22 +451,17 @@
+         genre = armors2d[0].genre;
+         color = armors2d[0].color;
+ 
+-        const Armor2d* best_armor2d = nullptr;
+-        {
+-            auto best_width = 0.0;
+-            for (const auto& armor2d : armors2d) {
+-                const auto w = std::abs(armor2d.tr.x - armor2d.tl.x);
+-                if (w <= best_width) continue;
+-                best_width   = w;
+-                best_armor2d = &armor2d;
+-            }
+-            if (!best_armor2d) return false;
+-        }
++        const auto p4_widest = p4init::widest_index(armors2d);
++        if(!p4_widest) return false;
++        const Armor2d* best_armor2d = &armors2d[*p4_widest];
+ 
+         auto pnp          = util::RobustPnpSolution { };
+         pnp.input.feature = camera_feature;
+         pnp.input.armor2d = *best_armor2d;
+-        if (!pnp.solve()) return false;
++        if(p4_cached.active) {
++            if(!p4_cached.selected || !p4_cached.selected->success) return false;
++            pnp.result = *p4_cached.selected->result;
++        } else if (!pnp.solve()) return false;
+ 
+         const auto best_armor3d = pnp.result.armor3d;
+ 
+@@ -482,6 +503,9 @@
+         init_timestamp = Clock::now();
+ #ifdef RMCS_CAUSAL_STATE_TRACE
+         audit_state.initialized();audit_success=true;
++#endif
++#ifdef RMCS_FULL_MODEL_STATE_TRACE
++        p4_init_full_state("success");
+ #endif
+         return true;
+     }

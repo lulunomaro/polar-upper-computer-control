@@ -1,0 +1,1391 @@
+{
+  "scope": "Recorded offline host timings with extensive diagnostics, no NN. Not realtime or hardware latency qualification. Supplemental accounting only; no promotion gate changes.",
+  "streams": [
+    {
+      "stream": "development03",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.334545454999898,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2054,
+        "mean": 2.2822222222222224,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 353460.513,
+        "mean": 392.73390333333333,
+        "p50": 340.0815,
+        "p95": 830.9110000000001,
+        "max": 4184.062
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 198143.264,
+        "mean": 220.15918222222223,
+        "p50": 191.32299999999998,
+        "p95": 414.865,
+        "max": 6734.096
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 49374.645,
+        "mean": 54.86071666666667,
+        "p50": 49.8395,
+        "p95": 118.959,
+        "max": 2131.188
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 215825.454,
+        "mean": 239.80606,
+        "p50": 231.08749999999998,
+        "p95": 517.93,
+        "max": 2554.634
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "accepted": 407,
+        "no_change": 493
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 8,
+      "late_faults": 0
+    },
+    {
+      "stream": "development03",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.30914109601872,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2054,
+        "mean": 2.2822222222222224,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 350837.099,
+        "mean": 389.81899888888887,
+        "p50": 340.187,
+        "p95": 820.184,
+        "max": 2511.038
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 189710.867,
+        "mean": 210.7898522222222,
+        "p50": 188.6335,
+        "p95": 389.957,
+        "max": 1148.609
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 43334.277,
+        "mean": 48.14919666666667,
+        "p50": 48.132000000000005,
+        "p95": 104.837,
+        "max": 1408.369
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 215394.767,
+        "mean": 239.32751888888887,
+        "p50": 229.871,
+        "p95": 537.298,
+        "max": 1812.818
+      },
+      "frame_selected": {
+        "proposed": 407,
+        "original": 493
+      },
+      "cache_selected": {
+        "proposed_cache": 407,
+        "original_cache": 493
+      },
+      "table_reasons": {
+        "accepted": 407,
+        "no_change": 493
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 8,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.99249097998836,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2216,
+        "mean": 2.462222222222222,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 373751.44,
+        "mean": 415.27937777777777,
+        "p50": 344.198,
+        "p95": 799.774,
+        "max": 2519.6310000000003
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 221588.486,
+        "mean": 246.20942888888888,
+        "p50": 217.66750000000002,
+        "p95": 426.301,
+        "max": 2645.131
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 51711.157,
+        "mean": 57.45684111111111,
+        "p50": 53.4105,
+        "p95": 120.171,
+        "max": 879.874
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 229254.423,
+        "mean": 254.72713666666667,
+        "p50": 233.05599999999998,
+        "p95": 519.792,
+        "max": 2211.519
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "no_change": 494,
+        "accepted": 406
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 10,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__old",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.600456682004733,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2216,
+        "mean": 2.462222222222222,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 363494.314,
+        "mean": 403.88257111111113,
+        "p50": 343.4765,
+        "p95": 788.4680000000001,
+        "max": 2293.2
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 203489.651,
+        "mean": 226.09961222222222,
+        "p50": 194.84300000000002,
+        "p95": 388.285,
+        "max": 2434.763
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 51308.548,
+        "mean": 57.009497777777774,
+        "p50": 51.4075,
+        "p95": 116.144,
+        "max": 901.737
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 220849.962,
+        "mean": 245.38884666666667,
+        "p50": 230.237,
+        "p95": 511.921,
+        "max": 2575.606
+      },
+      "frame_selected": {
+        "original": 494,
+        "proposed": 406
+      },
+      "cache_selected": {
+        "original_cache": 494,
+        "proposed_cache": 406
+      },
+      "table_reasons": {
+        "no_change": 494,
+        "accepted": 406
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 10,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.887397815007716,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 1874,
+        "mean": 2.082222222222222,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 310430.765,
+        "mean": 344.92307222222223,
+        "p50": 313.302,
+        "p95": 766.7940000000001,
+        "max": 2331.94
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 174351.901,
+        "mean": 193.72433444444445,
+        "p50": 186.521,
+        "p95": 387.083,
+        "max": 1428.14
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 36729.293,
+        "mean": 40.81032555555556,
+        "p50": 44.641999999999996,
+        "p95": 96.665,
+        "max": 256.196
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 188851.599,
+        "mean": 209.83511,
+        "p50": 155.91500000000002,
+        "p95": 472.121,
+        "max": 994.807
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "no_change": 522,
+        "accepted": 378
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 4,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_01_constant_3.5m_s131071__combined",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 13.986186043999624,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 1874,
+        "mean": 2.082222222222222,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 306515.724,
+        "mean": 340.5730266666667,
+        "p50": 289.0355,
+        "p95": 732.843,
+        "max": 2879.734
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 171258.26,
+        "mean": 190.28695555555555,
+        "p50": 185.7145,
+        "p95": 363.066,
+        "max": 1085.483
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 37674.204,
+        "mean": 41.86022666666667,
+        "p50": 47.311499999999995,
+        "p95": 96.746,
+        "max": 332.72
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 188556.959,
+        "mean": 209.50773222222222,
+        "p50": 152.865,
+        "p95": 488.194,
+        "max": 1619.167
+      },
+      "frame_selected": {
+        "original": 522,
+        "proposed": 378
+      },
+      "cache_selected": {
+        "original_cache": 522,
+        "proposed_cache": 378
+      },
+      "table_reasons": {
+        "no_change": 522,
+        "accepted": 378
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 4,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.382123783027055,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2224,
+        "mean": 2.471111111111111,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 364218.429,
+        "mean": 404.6871433333333,
+        "p50": 347.0775,
+        "p95": 796.538,
+        "max": 1298.925
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 195692.994,
+        "mean": 217.43666,
+        "p50": 193.742,
+        "p95": 368.365,
+        "max": 591.481
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 46762.956,
+        "mean": 51.95884,
+        "p50": 47.17100000000001,
+        "p95": 114.001,
+        "max": 321.384
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 225661.298,
+        "mean": 250.73477555555556,
+        "p50": 230.4765,
+        "p95": 518.24,
+        "max": 3257.998
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "accepted": 408,
+        "no_change": 492
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 7,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__old",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.480516439012717,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2224,
+        "mean": 2.471111111111111,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 353242.645,
+        "mean": 392.49182777777776,
+        "p50": 341.6345,
+        "p95": 746.5129999999999,
+        "max": 1874.1499999999999
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 203378.41,
+        "mean": 225.97601111111112,
+        "p50": 205.494,
+        "p95": 380.152,
+        "max": 2131.226
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 51575.246,
+        "mean": 57.30582888888889,
+        "p50": 51.843,
+        "p95": 109.415,
+        "max": 3205.268
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 216758.366,
+        "mean": 240.8426288888889,
+        "p50": 230.6975,
+        "p95": 481.715,
+        "max": 1368.409
+      },
+      "frame_selected": {
+        "proposed": 408,
+        "original": 492
+      },
+      "cache_selected": {
+        "proposed_cache": 408,
+        "original_cache": 492
+      },
+      "table_reasons": {
+        "accepted": 408,
+        "no_change": 492
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 7,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.708304836996831,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 1884,
+        "mean": 2.0933333333333333,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 297808.317,
+        "mean": 330.89813,
+        "p50": 286.5765,
+        "p95": 712.552,
+        "max": 1757.345
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 172000.724,
+        "mean": 191.11191555555556,
+        "p50": 180.3965,
+        "p95": 363.316,
+        "max": 1069.94
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 35054.008,
+        "mean": 38.94889777777778,
+        "p50": 44.201499999999996,
+        "p95": 91.698,
+        "max": 315.815
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 185393.429,
+        "mean": 205.9926988888889,
+        "p50": 156.5505,
+        "p95": 472.231,
+        "max": 1526.827
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "accepted": 358,
+        "no_change": 542
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 9,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_02_sine_nonreversing_3.5m_s131071__combined",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.071776839991799,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 1884,
+        "mean": 2.0933333333333333,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 308389.001,
+        "mean": 342.6544455555556,
+        "p50": 274.73350000000005,
+        "p95": 757.159,
+        "max": 2238.7380000000003
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 180072.275,
+        "mean": 200.08030555555555,
+        "p50": 189.64100000000002,
+        "p95": 376.787,
+        "max": 2333.12
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 38222.213,
+        "mean": 42.46912555555556,
+        "p50": 46.62,
+        "p95": 101.102,
+        "max": 337.698
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 192934.419,
+        "mean": 214.37157666666667,
+        "p50": 154.71800000000002,
+        "p95": 508.935,
+        "max": 2060.45
+      },
+      "frame_selected": {
+        "proposed": 358,
+        "original": 542
+      },
+      "cache_selected": {
+        "proposed_cache": 358,
+        "original_cache": 542
+      },
+      "table_reasons": {
+        "accepted": 358,
+        "no_change": 542
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 9,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.392137677001301,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2288,
+        "mean": 2.542222222222222,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 379494.945,
+        "mean": 421.66105,
+        "p50": 346.016,
+        "p95": 811.581,
+        "max": 2567.7239999999997
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 200668.933,
+        "mean": 222.9654811111111,
+        "p50": 201.498,
+        "p95": 371.099,
+        "max": 2254.042
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 44322.425,
+        "mean": 49.24713888888889,
+        "p50": 47.161,
+        "p95": 104.598,
+        "max": 438.399
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 238196.775,
+        "mean": 264.66308333333336,
+        "p50": 233.71699999999998,
+        "p95": 556.438,
+        "max": 960.375
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "no_change": 445,
+        "accepted": 455
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 7,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__old",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.57578343199566,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2288,
+        "mean": 2.542222222222222,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 384805.388,
+        "mean": 427.5615422222222,
+        "p50": 346.1005,
+        "p95": 823.219,
+        "max": 2899.088
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 209201.676,
+        "mean": 232.44630666666666,
+        "p50": 208.57299999999998,
+        "p95": 415.405,
+        "max": 3327.727
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 47655.688,
+        "mean": 52.950764444444445,
+        "p50": 51.447,
+        "p95": 114.182,
+        "max": 675.056
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 240544.726,
+        "mean": 267.2719177777778,
+        "p50": 234.633,
+        "p95": 537.279,
+        "max": 2622.646
+      },
+      "frame_selected": {
+        "original": 445,
+        "proposed": 455
+      },
+      "cache_selected": {
+        "original_cache": 445,
+        "proposed_cache": 455
+      },
+      "table_reasons": {
+        "no_change": 445,
+        "accepted": 455
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 7,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.8072797920031,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 1960,
+        "mean": 2.1777777777777776,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 313318.855,
+        "mean": 348.1320611111111,
+        "p50": 314.8085,
+        "p95": 741.366,
+        "max": 1633.154
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 185625.751,
+        "mean": 206.25083444444445,
+        "p50": 182.35449999999997,
+        "p95": 379.23,
+        "max": 2395.51
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 36452.577,
+        "mean": 40.50286333333333,
+        "p50": 45.919,
+        "p95": 93.18,
+        "max": 290.757
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 192244.528,
+        "mean": 213.60503111111112,
+        "p50": 177.112,
+        "p95": 473.462,
+        "max": 890.85
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "no_change": 538,
+        "accepted": 362
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 6,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_04_alternating_plate_heights_3.5m_s131071__combined",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.159723806980764,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 1960,
+        "mean": 2.1777777777777776,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 316522.244,
+        "mean": 351.6913822222222,
+        "p50": 326.411,
+        "p95": 720.704,
+        "max": 1839.699
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 184845.761,
+        "mean": 205.3841788888889,
+        "p50": 188.85899999999998,
+        "p95": 379.341,
+        "max": 2839.723
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 39026.334,
+        "mean": 43.362593333333336,
+        "p50": 47.426500000000004,
+        "p95": 104.247,
+        "max": 315.926
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 193336.031,
+        "mean": 214.81781222222222,
+        "p50": 178.9595,
+        "p95": 485.07,
+        "max": 812.532
+      },
+      "frame_selected": {
+        "original": 538,
+        "proposed": 362
+      },
+      "cache_selected": {
+        "original_cache": 538,
+        "proposed_cache": 362
+      },
+      "table_reasons": {
+        "no_change": 538,
+        "accepted": 362
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 6,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.457252171996515,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2178,
+        "mean": 2.42,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 352029.834,
+        "mean": 391.14426,
+        "p50": 341.2885,
+        "p95": 758.962,
+        "max": 1503.682
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 198650.611,
+        "mean": 220.7229011111111,
+        "p50": 197.472,
+        "p95": 389.997,
+        "max": 1340.277
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 46072.461,
+        "mean": 51.19162333333333,
+        "p50": 47.852,
+        "p95": 107.822,
+        "max": 691.831
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 215313.015,
+        "mean": 239.23668333333333,
+        "p50": 219.3755,
+        "p95": 505.981,
+        "max": 1333.107
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "no_change": 504,
+        "accepted": 396
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 5,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__old",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.524324284022441,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2178,
+        "mean": 2.42,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 393221.404,
+        "mean": 436.91267111111114,
+        "p50": 355.0195,
+        "p95": 907.926,
+        "max": 3410.641
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 226101.705,
+        "mean": 251.22411666666667,
+        "p50": 234.0565,
+        "p95": 471.799,
+        "max": 1770.915
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 60332.911,
+        "mean": 67.03656777777778,
+        "p50": 60.03,
+        "p95": 134.663,
+        "max": 4179.438
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 240237.246,
+        "mean": 266.93027333333333,
+        "p50": 235.719,
+        "p95": 591.931,
+        "max": 2489.866
+      },
+      "frame_selected": {
+        "original": 504,
+        "proposed": 396
+      },
+      "cache_selected": {
+        "original_cache": 504,
+        "proposed_cache": 396
+      },
+      "table_reasons": {
+        "no_change": 504,
+        "accepted": 396
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 5,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.139846826001303,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2030,
+        "mean": 2.2555555555555555,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 327692.955,
+        "mean": 364.1032833333333,
+        "p50": 310.488,
+        "p95": 774.406,
+        "max": 1566.5330000000001
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 188373.423,
+        "mean": 209.30380333333332,
+        "p50": 183.3005,
+        "p95": 383.587,
+        "max": 3156.3
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 39534.108,
+        "mean": 43.926786666666665,
+        "p50": 46.2545,
+        "p95": 98.478,
+        "max": 258.059
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 198159.669,
+        "mean": 220.17741,
+        "p50": 163.49099999999999,
+        "p95": 486.241,
+        "max": 975.708
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "no_change": 536,
+        "accepted": 364
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 4,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_05_whole_target_vertical_sine_3.5m_s131071__combined",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.094716666004388,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2030,
+        "mean": 2.2555555555555555,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 323976.63,
+        "mean": 359.97403333333335,
+        "p50": 297.52200000000005,
+        "p95": 749.679,
+        "max": 1769.783
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 186720.073,
+        "mean": 207.46674777777778,
+        "p50": 187.6675,
+        "p95": 381.535,
+        "max": 1599.808
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 41702.476,
+        "mean": 46.336084444444445,
+        "p50": 47.196,
+        "p95": 111.678,
+        "max": 325.47
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 207358.47,
+        "mean": 230.3983,
+        "p50": 156.115,
+        "p95": 492.1,
+        "max": 5710.939
+      },
+      "frame_selected": {
+        "original": 536,
+        "proposed": 364
+      },
+      "cache_selected": {
+        "original_cache": 536,
+        "proposed_cache": 364
+      },
+      "table_reasons": {
+        "no_change": 536,
+        "accepted": 364
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 4,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__old",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.76596236397745,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2276,
+        "mean": 2.528888888888889,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 370242.325,
+        "mean": 411.3803611111111,
+        "p50": 344.9695,
+        "p95": 772.0419999999999,
+        "max": 2826.584
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 199812.743,
+        "mean": 222.0141588888889,
+        "p50": 195.705,
+        "p95": 369.656,
+        "max": 1032.654
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 46056.702,
+        "mean": 51.17411333333333,
+        "p50": 46.43,
+        "p95": 105.87,
+        "max": 1297.248
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 228311.915,
+        "mean": 253.67990555555556,
+        "p50": 231.338,
+        "p95": 500.102,
+        "max": 2714.044
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "accepted": 441,
+        "no_change": 459
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 14,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__old",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.51462292499491,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2276,
+        "mean": 2.528888888888889,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 368217.158,
+        "mean": 409.1301755555556,
+        "p50": 345.134,
+        "p95": 766.0219999999999,
+        "max": 1991.219
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 205397.614,
+        "mean": 228.21957111111112,
+        "p50": 195.2385,
+        "p95": 379.27,
+        "max": 2049.594
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 50108.485,
+        "mean": 55.676094444444445,
+        "p50": 50.8815,
+        "p95": 119.821,
+        "max": 353.141
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 229794.758,
+        "mean": 255.3275088888889,
+        "p50": 232.39999999999998,
+        "p95": 527.874,
+        "max": 1240.357
+      },
+      "frame_selected": {
+        "proposed": 441,
+        "original": 459
+      },
+      "cache_selected": {
+        "proposed_cache": 441,
+        "original_cache": 459
+      },
+      "table_reasons": {
+        "accepted": 441,
+        "no_change": 459
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 14,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+      "mode": "RI",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 15.692277574999025,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2278,
+        "mean": 2.531111111111111,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 375426.264,
+        "mean": 417.1402933333333,
+        "p50": 345.17499999999995,
+        "p95": 801.157,
+        "max": 2314.9539999999997
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 210860.017,
+        "mean": 234.28890777777778,
+        "p50": 203.8665,
+        "p95": 394.985,
+        "max": 3245.234
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 50325.191,
+        "mean": 55.91687888888889,
+        "p50": 53.6405,
+        "p95": 117.157,
+        "max": 652.142
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 239068.743,
+        "mean": 265.63193666666666,
+        "p50": 233.2855,
+        "p95": 540.403,
+        "max": 2974.156
+      },
+      "frame_selected": {
+        "original": 900
+      },
+      "cache_selected": {
+        "original_cache": 900
+      },
+      "table_reasons": {
+        "accepted": 450,
+        "no_change": 450
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 15,
+      "late_faults": 0
+    },
+    {
+      "stream": "dynamic_stage1_06_combined_3.5m_s131071__combined",
+      "mode": "RC",
+      "controls": 2501,
+      "positive_exposures": 900,
+      "scheduled_with_t0": 901,
+      "run_elapsed_s": 14.37470869300887,
+      "extra_init_PnP_calls": {
+        "n": 900,
+        "sum": 2278,
+        "mean": 2.531111111111111,
+        "p50": 2.0,
+        "p95": 4,
+        "max": 4
+      },
+      "per_exposure_2N_bound": true,
+      "extra_init_host_us": {
+        "n": 900,
+        "sum": 375773.815,
+        "mean": 417.52646111111113,
+        "p50": 348.089,
+        "p95": 792.653,
+        "max": 2043.3450000000003
+      },
+      "current_original_pose_us": {
+        "n": 900,
+        "sum": 214094.084,
+        "mean": 237.88231555555555,
+        "p50": 217.177,
+        "p95": 412.721,
+        "max": 2116.314
+      },
+      "pixel_refine_us": {
+        "n": 900,
+        "sum": 47113.743,
+        "mean": 52.34860333333334,
+        "p50": 50.084999999999994,
+        "p95": 114.472,
+        "max": 218.889
+      },
+      "proposed_pose_us": {
+        "n": 900,
+        "sum": 234037.555,
+        "mean": 260.0417277777778,
+        "p50": 237.998,
+        "p95": 527.383,
+        "max": 893.925
+      },
+      "frame_selected": {
+        "proposed": 450,
+        "original": 450
+      },
+      "cache_selected": {
+        "proposed_cache": 450,
+        "original_cache": 450
+      },
+      "table_reasons": {
+        "accepted": 450,
+        "no_change": 450
+      },
+      "newly_accepted_init_rows": 0,
+      "actual_init_cache_hits": 14,
+      "late_faults": 0
+    }
+  ]
+}

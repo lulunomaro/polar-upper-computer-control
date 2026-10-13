@@ -1,0 +1,20 @@
+{
+  "status": "PASS_R0_RI_PRERUN_ONLY",
+  "source_seal_sha256": "75e6544046a35cc6c961a30825ca8dfd4387204cc7adab9e87acbb2171bfc603",
+  "scope": "Fixed CPU qualification first. R0/RI eleven stored streams only after CPU gates pass; no RC/NN/GL. Any unexpected parity/fault fails and preserves output.",
+  "independent_unit_tests": 15,
+  "verified_files": 10273,
+  "source_cache_review": "97ed3a2e3bc6c479921858a267862f55b00f2516ab03dd086babc198676d5b29",
+  "format_revision_sha256": "1b5e03c63e16718148d76ff0a5fdb6730b3da81fd5f7d58584c231f6918b7a88",
+  "reviewed": [
+    "numeric original observation only, current full original PoseEstimator supplies fallback",
+    "source/frame/feature/default flags immutable preflight prior to tracker mutation",
+    "one original frame tracker update in RI; late identity fault exits before fire/normal control",
+    "production excludes fault-injection macro; fixed test-only binary",
+    "held control ticks do not rebuild cache; original 21 fields kept",
+    "new state/P/cache/init/kernel/wrapper nonempty gates, exact prior seven stream identity",
+    "three fixed mechanical proxy pairs, original gap indices0/3/31 and latefault110 prefix",
+    "source trials never touch outpost/rune tracker instances; public-state scope disclosed"
+  ],
+  "remaining": "Actual successful CPU/cacheON/reinit/latefault and R0/RI outputs pending; this is pre-run source approval only."
+}

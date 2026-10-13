@@ -1,0 +1,81 @@
+{
+  "status": "PASS_INDEPENDENT_CPU_SAVED_RAW_STATE_AND_FAILSTOP",
+  "mechanics": {
+    "lifecycle": {
+      "state_bytes_sha256": "c53a2ff809b3a4edb845ada8f0f895e701c2207aa5f7cd55e1b49c7a035bd6ac",
+      "events": {
+        "model_initialization": 7,
+        "p4_fixture_guard": 83,
+        "p4_init_full_state": 4,
+        "model_prediction": 74,
+        "transaction_decision": 76,
+        "model_correction_trial": 76,
+        "model_association_candidate": 76,
+        "full_model_state": 152,
+        "model_correction_commit": 76
+      },
+      "reasons": {
+        "new_model_init": 7,
+        "constant_velocity_transition": 74,
+        "measurement_correction": 150,
+        "reinit_zero_accepted_corrections": 2
+      },
+      "cache_guard_calls": 83,
+      "lookups": 9,
+      "hits": 6
+    },
+    "recorded": {
+      "state_bytes_sha256": "1527f7b88b80def132acde3b3bcede04a4636fd53bbf11c25579543b3d49a167",
+      "events": {
+        "p4_init_full_state": 5,
+        "model_initialization": 3,
+        "p4_fixture_guard": 58,
+        "model_prediction": 54,
+        "transaction_decision": 55,
+        "model_correction_trial": 57,
+        "model_association_candidate": 57,
+        "full_model_state": 110,
+        "model_correction_commit": 55
+      },
+      "reasons": {
+        "new_model_init": 2,
+        "constant_velocity_transition": 54,
+        "measurement_correction": 108,
+        "reinit_zero_accepted_corrections": 4,
+        "external_reinitialization": 1
+      },
+      "cache_guard_calls": 58,
+      "lookups": 6,
+      "hits": 5
+    },
+    "motion": {
+      "state_bytes_sha256": "0468efd9c3b7f426b1b02c0a2abd61f28a7fa318e848583e033733368c9d4cfd",
+      "events": {
+        "math_input": 6498,
+        "p4_init_full_state": 18,
+        "model_initialization": 18,
+        "p4_fixture_guard": 6498,
+        "model_prediction": 6480,
+        "transaction_decision": 6480,
+        "model_correction_trial": 10192,
+        "model_association_candidate": 10192,
+        "full_model_state": 12960,
+        "model_correction_commit": 6480
+      },
+      "reasons": {
+        "new_model_init": 18,
+        "constant_velocity_transition": 6480,
+        "measurement_correction": 16672
+      },
+      "cache_guard_calls": 6498,
+      "lookups": 18,
+      "hits": 18
+    }
+  },
+  "gap_full_state_bytes_equal": true,
+  "gap_cached_hits": 2,
+  "late_fault_normal_outputs_before_fault": 3,
+  "late_fault_success_response_at_fault": false,
+  "missing_coverage": "no_associated_complete internal reinit not exercised in these fixtures; cannot claim both internal rebuild branches qualified",
+  "motion_limit": "1406 inherited accuracy assertion failures and2 readiness_false retained, only direct/cache equality qualified"
+}

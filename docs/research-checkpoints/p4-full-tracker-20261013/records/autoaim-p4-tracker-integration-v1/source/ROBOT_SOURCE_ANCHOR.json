@@ -1,0 +1,8 @@
+{
+  "source": "autoaim-adjacent-visibility-recovery-v1/baseline_source/module/tracker/model/robot.cpp",
+  "sha256": "e91d941cebf7bd5174f885adaba76bad77fb7cc8c4d2eeea9ce2d256b12d5ef6",
+  "hook_file": "module/tracker/model/robot.cpp",
+  "hook_sha256": "dcd8671fa19226df350d5885e86e63825a8eef3b89a7de4da02faa873b78b08e",
+  "original_widest_block": "        const Armor2d* best_armor2d = nullptr;\n        {\n            auto best_width = 0.0;\n            for (const auto& armor2d : armors2d) {\n                const auto w = std::abs(armor2d.tr.x - armor2d.tl.x);\n                if (w <= best_width) continue;\n                best_width   = w;\n                best_armor2d = &armor2d;\n            }\n            if (!best_armor2d) return false;\n        }\n",
+  "note": "Exact diagnosed T2 baseline source; no H1 or failed neighboring model changes. New successful-init trace excludes uninitialized addition.armors."
+}

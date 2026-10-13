@@ -1,0 +1,13 @@
+{
+  "status": "PASS_ALL_NEW_RI_ALLOW_REGISTERED_RC",
+  "source_seal_sha256": "69099e982976d617ec5dd4b59fd10e2b6d166899b41cbf9dab4c4363b09175ff",
+  "time_utc": "2026-10-12T23:13:21.428280+00:00",
+  "independent_review_sha256": "3216e376bdaa64730a985beee5a9d2adfa4e65240e85698b548e5014b02c5396",
+  "streams": 11,
+  "controls": 27511,
+  "fields": 21,
+  "old_and_new_state_full_covariance_raw_bytes_exact": true,
+  "cache_hits": 89,
+  "direct_fallbacks": 0,
+  "scope": "Only the single preregistered RC eleven-stream run and fixed saved-output evaluation. Zero NN/new image/GL; no new holdout, hit-rate or hardware qualification."
+}
